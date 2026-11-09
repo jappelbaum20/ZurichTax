@@ -1,0 +1,2 @@
+Fictional brokerage statement: one holder owns a foreign security; its applicable official security tax price and valuation basis are absent.
+Fictional distribution record: foreign-currency securities income USD 64 paid on 10 June 2025; the applicable daily FX quote has not been obtained.

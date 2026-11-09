@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "tax_year": 2025,
+  "verdict": "pass",
+  "reviewer": "Fresh independent GPT-6.1 Sol reviewer, extra-high reasoning",
+  "reviewed_at": "2026-11-09T13:39:59Z",
+  "review_evidence": "verification/M3-source-review.md; recorded by manager from reviewer verdict, not authored by rule worker",
+  "reviewed_files": {
+    "rules/zh-2025.yaml": "8be53a00a437a5b99a4581be432cef295926b589a673b6318152ac01a56d9eac",
+    "rules/field-map-zh.yaml": "fcd00e65db3dfcf78e7398a7c8bec99498d910bef68d38788e6910963554e2c5",
+    "rules/source-lock-2025.json": "e40abec801503e5f5eda8d253554ac1d39331bb68139ca25ea63e87f9021ebd0"
+  },
+  "reviewed_documents": {
+    "W25": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "F300": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+    "F340": "37754899b711927c52c8e8d556e859d2a841c8c0b29505dd003113d720229004",
+    "F350": "15310365b1733d10116e695201a071ce7ced1c47362eb11c8b7b798b7e95a27f",
+    "F360": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+    "F365": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+    "F367": "dd595ea03d3a3a7d452562f101911eec6235639952108291d767545b7bec9062",
+    "F370": "387b0d60749e2d77294cd20ac81da9b6d0ce6fb3e05ae5bdf440146c468a07a1",
+    "H32": "838bcca2739f4f10f785c1cfd40539fb849536af8de13a4771a33ba2b311f321",
+    "SO_DBST": "2fe1b3811bd6cce317d7a0e4e1ceb1348efa38c215ebb8b086b01abfbcfebd48",
+    "Q87": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+    "FX_AVG": "9e39b3afec145855e1d9877df3fc965e21c5b4b136f816347daa03df14411bd1",
+    "FX_END": "4fba11d55945d0ca6b6d56e2cb3b4d1e3fe8a06eb7b6919a6f459275b1c340f1"
+  }
+}

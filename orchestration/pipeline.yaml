@@ -1,0 +1,220 @@
+{
+  "contract": "zurich-tax-module-pipeline",
+  "version": 1,
+  "workflow": {
+    "states": [
+      "not started",
+      "in progress",
+      "in review",
+      "changes requested",
+      "passed",
+      "approved",
+      "closed"
+    ],
+    "initial_state": "not started",
+    "transitions": {
+      "not started": [
+        "in progress"
+      ],
+      "in progress": [
+        "in review"
+      ],
+      "in review": [
+        "changes requested",
+        "passed"
+      ],
+      "changes requested": [
+        "in progress"
+      ],
+      "passed": [
+        "approved",
+        "closed"
+      ],
+      "approved": [
+        "closed"
+      ],
+      "closed": [
+        "in progress"
+      ]
+    },
+    "gated_close_path": [
+      "passed",
+      "approved",
+      "closed"
+    ],
+    "ungated_close_path": [
+      "passed",
+      "closed"
+    ],
+    "review_policy": {
+      "required_check_verdict": "pass",
+      "require_evidence": true,
+      "missing_or_unverified": "fail",
+      "reviewer_distinct_from_worker": true,
+      "failed_rounds_before_escalation": 2,
+      "escalation_target": "taxpayer",
+      "escalation_blocks_progress": true
+    },
+    "approval_policy": {
+      "actor": "taxpayer",
+      "explicit": true,
+      "scope": [
+        "run_id",
+        "run_kind",
+        "module_id",
+        "tax_year",
+        "artifact_hash"
+      ],
+      "invalidate_on_artifact_change": true,
+      "synthetic_approval_real_run": false
+    },
+    "reopen_policy": {
+      "from": "closed",
+      "target_state": "in progress",
+      "downstream_state": "not started",
+      "clear_review_and_approval": true,
+      "preserve_failed_rounds": true,
+      "artifact_change_also_invalidates": true
+    }
+  },
+  "modules": [
+    {
+      "id": "01-intake",
+      "depends_on": [],
+      "goal": "modules/01-intake/GOAL.md",
+      "instructions": "modules/01-intake/INSTRUCTIONS.md",
+      "checks": "modules/01-intake/CHECKS.md",
+      "check_ids": [
+        "01-plan",
+        "01-safety"
+      ],
+      "requires_taxpayer_approval": true
+    },
+    {
+      "id": "02-documents",
+      "depends_on": [
+        "01-intake"
+      ],
+      "goal": "modules/02-documents/GOAL.md",
+      "instructions": "modules/02-documents/INSTRUCTIONS.md",
+      "checks": "modules/02-documents/CHECKS.md",
+      "check_ids": [
+        "02-plan",
+        "02-safety"
+      ],
+      "requires_taxpayer_approval": false
+    },
+    {
+      "id": "03-extraction",
+      "depends_on": [
+        "02-documents"
+      ],
+      "goal": "modules/03-extraction/GOAL.md",
+      "instructions": "modules/03-extraction/INSTRUCTIONS.md",
+      "checks": "modules/03-extraction/CHECKS.md",
+      "check_ids": [
+        "03-plan",
+        "03-safety"
+      ],
+      "requires_taxpayer_approval": false
+    },
+    {
+      "id": "04-valuation",
+      "depends_on": [
+        "03-extraction"
+      ],
+      "goal": "modules/04-valuation/GOAL.md",
+      "instructions": "modules/04-valuation/INSTRUCTIONS.md",
+      "checks": "modules/04-valuation/CHECKS.md",
+      "check_ids": [
+        "04-plan",
+        "04-safety"
+      ],
+      "requires_taxpayer_approval": false
+    },
+    {
+      "id": "05-deductions",
+      "depends_on": [
+        "04-valuation"
+      ],
+      "goal": "modules/05-deductions/GOAL.md",
+      "instructions": "modules/05-deductions/INSTRUCTIONS.md",
+      "checks": "modules/05-deductions/CHECKS.md",
+      "check_ids": [
+        "05-plan",
+        "05-safety"
+      ],
+      "requires_taxpayer_approval": false
+    },
+    {
+      "id": "06-optimization",
+      "depends_on": [
+        "05-deductions"
+      ],
+      "goal": "modules/06-optimization/GOAL.md",
+      "instructions": "modules/06-optimization/INSTRUCTIONS.md",
+      "checks": "modules/06-optimization/CHECKS.md",
+      "check_ids": [
+        "06-plan",
+        "06-safety"
+      ],
+      "requires_taxpayer_approval": true
+    },
+    {
+      "id": "07-schedule",
+      "depends_on": [
+        "06-optimization"
+      ],
+      "goal": "modules/07-schedule/GOAL.md",
+      "instructions": "modules/07-schedule/INSTRUCTIONS.md",
+      "checks": "modules/07-schedule/CHECKS.md",
+      "check_ids": [
+        "07-plan",
+        "07-safety"
+      ],
+      "requires_taxpayer_approval": false
+    },
+    {
+      "id": "08-filing",
+      "depends_on": [
+        "07-schedule"
+      ],
+      "goal": "modules/08-filing/GOAL.md",
+      "instructions": "modules/08-filing/INSTRUCTIONS.md",
+      "checks": "modules/08-filing/CHECKS.md",
+      "check_ids": [
+        "08-plan",
+        "08-safety"
+      ],
+      "requires_taxpayer_approval": true
+    },
+    {
+      "id": "09-reconciliation",
+      "depends_on": [
+        "08-filing"
+      ],
+      "goal": "modules/09-reconciliation/GOAL.md",
+      "instructions": "modules/09-reconciliation/INSTRUCTIONS.md",
+      "checks": "modules/09-reconciliation/CHECKS.md",
+      "check_ids": [
+        "09-plan",
+        "09-safety"
+      ],
+      "requires_taxpayer_approval": false
+    },
+    {
+      "id": "10-archive",
+      "depends_on": [
+        "09-reconciliation"
+      ],
+      "goal": "modules/10-archive/GOAL.md",
+      "instructions": "modules/10-archive/INSTRUCTIONS.md",
+      "checks": "modules/10-archive/CHECKS.md",
+      "check_ids": [
+        "10-plan",
+        "10-safety"
+      ],
+      "requires_taxpayer_approval": false
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+# Taxpayer-specific material remains local, including in nested directories.
+[Pp][Rr][Oo][Ff][Ii][Ll][Ee]/
+[Dd][Oo][Cc][Uu][Mm][Ee][Nn][Tt][Ss]/
+[Oo][Uu][Tt][Pp][Uu][Tt]/
+[Pp][Rr][Ii][Vv][Aa][Tt][Ee]/
+[Pp][Ee][Rr][Ss][Oo][Nn][Aa][Ll]/
+*_[Pp][Rr][Ii][Vv][Aa][Tt][Ee]*
+
+# Original documents, archives, mail and other common private containers.
+*.[Pp][Dd][Ff]
+*.[Zz][Ii][Pp]
+*.[Dd][Oo][Cc]
+*.[Dd][Oo][Cc][Xx]
+*.[Xx][Ll][Ss]
+*.[Xx][Ll][Ss][Xx]
+*.[Xx][Ll][Ss][Mm]
+*.[Oo][Dd][Tt]
+*.[Oo][Dd][Ss]
+*.[Pp][Pp][Tt]
+*.[Pp][Pp][Tt][Xx]
+*.[Ee][Mm][Ll]
+*.[Mm][Ss][Gg]
+*.[Tt][Aa][Rr]
+*.[Gg][Zz]
+*.[Rr][Aa][Rr]
+*.7[zZ]
+*.[Dd][Bb]
+*.[Ss][Qq][Ll][Ii][Tt][Ee]
+*.[Pp]12
+*.[Pp][Ff][Xx]
+*.[Pp][Ee][Mm]
+*.[Kk][Ee][Yy]
+
+__pycache__/
+*.py[cod]
+.pytest_cache/

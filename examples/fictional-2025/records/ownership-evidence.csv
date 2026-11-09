@@ -1,0 +1,18 @@
+ledger_id,share,source_file,page,locator,reason
+SAL-GROSS,1,salary.md,1,P1-L01,Source identifies the sole synthetic case.
+SAL-PAYROLL-DEDUCTIONS,1,salary.md,1,P1-L01,Source identifies the sole synthetic case.
+SAL-NET,1,salary.md,1,P1-L01,Source identifies the sole synthetic case.
+WAGE-WITHHOLDING,1,salary.md,1,P1-L01,Source identifies the sole synthetic case.
+CHF-JOINT,0.40,ownership.md,1,P1-L03,Supported position share
+CHF-INTEREST,0.40,ownership.md,1,P1-L03,Supported position share
+CHF-VST,0.40,ownership.md,1,P1-L03,Supported position share
+USD-BANK,1,ownership.md,1,P1-L04,Supported position share
+FOREIGN-CHF-INTEREST,1,ownership.md,1,P1-L04,Supported position share
+WORK-EQUIPMENT,1,expenses.md,1,P1-L01,Source identifies the sole synthetic case.
+HEALTH-PREMIUM,1,expenses.md,1,P1-L01,Source identifies the sole synthetic case.
+PREMIUM-REDUCTION,1,expenses.md,1,P1-L01,Source identifies the sole synthetic case.
+BASE-TAX,1,projection.md,1,P1-L01,Source identifies the sole synthetic case.
+ALT-TAX,1,projection.md,1,P1-L01,Source identifies the sole synthetic case.
+PROV-ZH,1,provisional.md,1,P1-L01,Source identifies the sole synthetic case.
+PROV-DBST,1,provisional.md,1,P1-L01,Source identifies the sole synthetic case.
+PREPAYMENT,1,provisional.md,1,P1-L01,Source identifies the sole synthetic case.

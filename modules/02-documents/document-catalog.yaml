@@ -1,0 +1,291 @@
+{
+  "version": 1,
+  "purpose": "A trigger starts a document assessment. Determine actual requirement, person, year and scope using the approved facts and verified rules.",
+  "statuses": [
+    "received",
+    "not applicable",
+    "[PENDING]"
+  ],
+  "pending_requires": [
+    "owner",
+    "reason"
+  ],
+  "not_applicable_requires": [
+    "reason"
+  ],
+  "coverage": "received required items / all required items; exclude only documented not-applicable items; handle an empty denominator explicitly.",
+  "source_rule": "A missing year-specific rule or source blocks a final checklist. The list is not a substitute for applicable law.",
+  "documents": [
+    {
+      "id": "prior-return",
+      "description": "Prior-year return, when provided",
+      "trigger_question_ids": [
+        "has_prior_return"
+      ]
+    },
+    {
+      "id": "carry-forward",
+      "description": "Prior-year carry-forward, when provided",
+      "trigger_question_ids": [
+        "has_carry_forward"
+      ]
+    },
+    {
+      "id": "civil-status",
+      "description": "Evidence of household or civil-status change",
+      "trigger_question_ids": [
+        "household_members",
+        "civil_status_dec31",
+        "married_during_year"
+      ]
+    },
+    {
+      "id": "children",
+      "description": "Evidence relating to children and custody",
+      "trigger_question_ids": [
+        "children",
+        "children_details"
+      ]
+    },
+    {
+      "id": "childcare",
+      "description": "Childcare invoices and payment evidence",
+      "trigger_question_ids": [
+        "childcare"
+      ]
+    },
+    {
+      "id": "supported-person",
+      "description": "Evidence of support and recipient",
+      "trigger_question_ids": [
+        "supported_persons"
+      ]
+    },
+    {
+      "id": "church",
+      "description": "Evidence of church membership where relevant",
+      "trigger_question_ids": [
+        "church_membership"
+      ]
+    },
+    {
+      "id": "residence",
+      "description": "Residence and municipality documentation",
+      "trigger_question_ids": [
+        "resident_canton",
+        "municipality_dec31",
+        "residence_address"
+      ]
+    },
+    {
+      "id": "move",
+      "description": "Move dates and residence or arrival/departure evidence",
+      "trigger_question_ids": [
+        "moved_during_year",
+        "move_details",
+        "cross_border_move",
+        "cross_border_dates"
+      ]
+    },
+    {
+      "id": "housing",
+      "description": "Rental or owner housing documentation",
+      "trigger_question_ids": [
+        "home_tenure",
+        "rooms"
+      ]
+    },
+    {
+      "id": "home-office",
+      "description": "Home-office space and work-pattern evidence",
+      "trigger_question_ids": [
+        "home_office",
+        "home_office_details"
+      ]
+    },
+    {
+      "id": "salary",
+      "description": "Lohnausweis and employment-period records",
+      "trigger_question_ids": [
+        "employed",
+        "employers_periods",
+        "gross_salary"
+      ]
+    },
+    {
+      "id": "withholding",
+      "description": "Quellensteuer and other withholding statements",
+      "trigger_question_ids": [
+        "quellensteuer"
+      ]
+    },
+    {
+      "id": "commute",
+      "description": "Commuting records and supported expenses",
+      "trigger_question_ids": [
+        "commute",
+        "commute_details"
+      ]
+    },
+    {
+      "id": "meals",
+      "description": "Work-related meal expense evidence",
+      "trigger_question_ids": [
+        "work_meals"
+      ]
+    },
+    {
+      "id": "education",
+      "description": "Privately paid further-education evidence",
+      "trigger_question_ids": [
+        "education"
+      ]
+    },
+    {
+      "id": "accounts",
+      "description": "Year-end account and income statements",
+      "trigger_question_ids": [
+        "accounts",
+        "account_details"
+      ]
+    },
+    {
+      "id": "ownership",
+      "description": "Account title and other evidence of beneficial ownership shares",
+      "trigger_question_ids": [
+        "joint_or_coowned"
+      ]
+    },
+    {
+      "id": "foreign-accounts",
+      "description": "Foreign account, broker and related income statements",
+      "trigger_question_ids": [
+        "foreign_accounts"
+      ]
+    },
+    {
+      "id": "crypto",
+      "description": "Crypto holdings and transaction records",
+      "trigger_question_ids": [
+        "crypto"
+      ]
+    },
+    {
+      "id": "pension-accounts",
+      "description": "Pension account and year-end statements",
+      "trigger_question_ids": [
+        "pension_accounts"
+      ]
+    },
+    {
+      "id": "vehicle",
+      "description": "Vehicle ownership and value evidence",
+      "trigger_question_ids": [
+        "vehicles"
+      ]
+    },
+    {
+      "id": "property",
+      "description": "Domestic property, income, expense and valuation documents",
+      "trigger_question_ids": [
+        "owned_property",
+        "property_location",
+        "foreign_property"
+      ]
+    },
+    {
+      "id": "receivables",
+      "description": "Loans given and income or outstanding balance evidence",
+      "trigger_question_ids": [
+        "loans_given"
+      ]
+    },
+    {
+      "id": "debt",
+      "description": "Debt balances, creditor statements and interest records",
+      "trigger_question_ids": [
+        "debts",
+        "debt_details"
+      ]
+    },
+    {
+      "id": "health-premiums",
+      "description": "Health insurance premium statements",
+      "trigger_question_ids": [
+        "health_premiums"
+      ]
+    },
+    {
+      "id": "medical",
+      "description": "Out-of-pocket medical and dental payment evidence",
+      "trigger_question_ids": [
+        "medical_costs"
+      ]
+    },
+    {
+      "id": "premium-reduction",
+      "description": "Health premium reduction documentation",
+      "trigger_question_ids": [
+        "premium_reductions"
+      ]
+    },
+    {
+      "id": "pillar-3a",
+      "description": "Pillar 3a contribution certificate",
+      "trigger_question_ids": [
+        "pillar_3a"
+      ]
+    },
+    {
+      "id": "pillar-2-buyin",
+      "description": "Pillar 2 buy-in certificate and pension fund information",
+      "trigger_question_ids": [
+        "pillar_2_buyin"
+      ]
+    },
+    {
+      "id": "pension-withdrawal",
+      "description": "Pension withdrawal records",
+      "trigger_question_ids": [
+        "pension_withdrawal"
+      ]
+    },
+    {
+      "id": "donations",
+      "description": "Donation receipts",
+      "trigger_question_ids": [
+        "donations"
+      ]
+    },
+    {
+      "id": "alimony",
+      "description": "Alimony agreement and payment evidence",
+      "trigger_question_ids": [
+        "alimony"
+      ]
+    },
+    {
+      "id": "side-income",
+      "description": "Side-income records and scope assessment",
+      "trigger_question_ids": [
+        "side_income",
+        "self_employment",
+        "active_business_owner"
+      ]
+    },
+    {
+      "id": "rental-income",
+      "description": "Rental income and supported expenses",
+      "trigger_question_ids": [
+        "rental_income"
+      ]
+    },
+    {
+      "id": "inheritance-gift",
+      "description": "Inheritance or gift documentation and scope assessment",
+      "trigger_question_ids": [
+        "inheritance_gift"
+      ]
+    }
+  ]
+}

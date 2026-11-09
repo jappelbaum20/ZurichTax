@@ -1,0 +1,4 @@
+id,section,item,amount_orig,currency,fx_rate,fx_source,amount_chf,share,chf_declared,source_file,page,extracted_by,reviewed_by,status
+PROV-ZH,reconciliation,Gross cantonal municipal liability,8000.00,CHF,,,,,,provisional.md,1,simulated-extractor,,extracted
+PROV-DBST,reconciliation,Gross federal liability,1500.00,CHF,,,,,,provisional.md,1,simulated-extractor,,extracted
+PREPAYMENT,reconciliation,Tax prepayment,10000.00,CHF,,,,,,provisional.md,1,simulated-extractor,,extracted

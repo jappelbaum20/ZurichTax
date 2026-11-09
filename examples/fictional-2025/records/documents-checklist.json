@@ -1,0 +1,58 @@
+{
+  "fixture_status": "synthetic checklist; no real taxpayer documents",
+  "tax_year": 2025,
+  "items": [
+    {
+      "document_id": "accounts",
+      "status": "received",
+      "source_ref": "accounts.md P1-L01"
+    },
+    {
+      "document_id": "civil-status",
+      "status": "received",
+      "source_ref": "facts.md P1-L02"
+    },
+    {
+      "document_id": "commute",
+      "status": "received",
+      "source_ref": "facts.md P1-L07"
+    },
+    {
+      "document_id": "foreign-accounts",
+      "status": "received",
+      "source_ref": "accounts.md P1-L05"
+    },
+    {
+      "document_id": "health-premiums",
+      "status": "received",
+      "source_ref": "expenses.md P1-L03"
+    },
+    {
+      "document_id": "housing",
+      "status": "received",
+      "source_ref": "facts.md P1-L04"
+    },
+    {
+      "document_id": "ownership",
+      "status": "received",
+      "source_ref": "ownership.md P1-L03 and P1-L04"
+    },
+    {
+      "document_id": "pension-accounts",
+      "status": "received",
+      "source_ref": "salary.md P1-L06"
+    },
+    {
+      "document_id": "residence",
+      "status": "received",
+      "source_ref": "facts.md P1-L03"
+    },
+    {
+      "document_id": "salary",
+      "status": "received",
+      "source_ref": "salary.md P1-L01"
+    }
+  ],
+  "pending": [],
+  "coverage": "10 received / 10 required; 100% in this synthetic fixture"
+}

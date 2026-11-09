@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "field_map_dependency": "rules/field-map-zh.yaml, verified for the stated tax year, is required before mapping.",
+  "entry_record": [
+    "field_number",
+    "German_form_label",
+    "schedule_line",
+    "ledger_ids",
+    "amount_or_answer",
+    "source_reference",
+    "tax_year"
+  ],
+  "deliverables": [
+    "field-by-field entry sheet",
+    "Beilagen index and local attachment folder numbered by form section",
+    "supported German Bemerkungen",
+    "taxpayer confirmation and approval record"
+  ],
+  "responsibility": "The taxpayer manually enters and submits. Never collect credentials or autonomously submit.",
+  "gate": "The real taxpayer explicitly approves the actual case before module 09; examples do not authorize real actions.",
+  "block_on": [
+    "missing field map",
+    "unverified tax-year applicability",
+    "unmapped schedule line",
+    "unmatched attachment",
+    "missing taxpayer confirmation"
+  ]
+}

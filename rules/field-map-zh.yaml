@@ -1,0 +1,2571 @@
+{
+  "schema_version": 1,
+  "tax_year": 2025,
+  "candidate_only": true,
+  "description": "2025 paper forms; no ZHprivateTax screen mapping has been verified.",
+  "fields": {
+    "income.employment.person1": {
+      "paper_id": "100",
+      "form": "300",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Haupterwerb Person 1",
+      "section": "page 2",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2
+      }
+    },
+    "income.employment.person2": {
+      "paper_id": "101",
+      "form": "300",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Haupterwerb Person 2",
+      "section": "page 2",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2
+      }
+    },
+    "income.secondary.person1": {
+      "paper_id": "102",
+      "form": "300",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Nebenerwerb Person 1",
+      "section": "page 2",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2
+      }
+    },
+    "income.secondary.person2": {
+      "paper_id": "103",
+      "form": "300",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Nebenerwerb Person 2",
+      "section": "page 2",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2
+      }
+    },
+    "income.securities": {
+      "paper_id": "150",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Ertrag aus Wertschriften, Guthaben und Lotterien",
+      "section": "page 2",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2
+      }
+    },
+    "income.property.net": {
+      "paper_id": "188",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Nettoertrag aus Liegenschaften",
+      "section": "page 2",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2
+      }
+    },
+    "income.total": {
+      "paper_id": "199",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total der Einkünfte",
+      "section": "page 2",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2
+      }
+    },
+    "deduction.professional.person1": {
+      "paper_id": "220",
+      "form": "300",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Berufsauslagen Person 1",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.professional.person2": {
+      "paper_id": "240",
+      "form": "300",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Berufsauslagen Person 2",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.debt_interest": {
+      "paper_id": "250",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Schuldzinsen",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.spousal_alimony": {
+      "paper_id": "254",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Unterhaltsbeiträge an geschiedenen oder getrennt lebenden Ehegatten",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.child_alimony": {
+      "paper_id": "255",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Unterhaltsbeiträge für minderjährige Kinder",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.annuity_income_component": {
+      "paper_id": "256",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Rentenleistungen: abzugsfähiger Ertragsanteil",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.pillar3a.actual.person1": {
+      "paper_id": "262",
+      "form": "300",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Effektive Beiträge Säule 3a Person 1",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.pillar3a.actual.person2": {
+      "paper_id": "263",
+      "form": "300",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Effektive Beiträge Säule 3a Person 2",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.pillar3a.person1": {
+      "paper_id": "260",
+      "form": "300",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Beiträge Säule 3a Person 1",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.pillar3a.person2": {
+      "paper_id": "261",
+      "form": "300",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Beiträge Säule 3a Person 2",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.insurance": {
+      "paper_id": "270",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Versicherungsprämien, Zinsen von Sparkapitalien",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.pillar2": {
+      "paper_id": "280",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Beiträge an AHV, IV und 2. Säule",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.education": {
+      "paper_id": "292",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Berufsorientierte Aus- und Weiterbildungskosten",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.asset_management": {
+      "paper_id": "283",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Kosten für die Verwaltung des beweglichen Privatvermögens",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.disability": {
+      "paper_id": "3160",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Behinderungsbedingte Kosten",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.other": {
+      "paper_id": "284",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Weitere Abzüge",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.childcare": {
+      "paper_id": "376",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Abzug für fremdbetreute Kinder",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.two_earner": {
+      "paper_id": "290",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Sonderabzug bei Erwerbstätigkeit beider Ehegatten/Partn.",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.total": {
+      "paper_id": "299",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total der Abzüge",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "income.net": {
+      "paper_id": "310",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Nettoeinkommen",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.medical": {
+      "paper_id": "320",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Krankheits- und Unfallkosten",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.donations": {
+      "paper_id": "324",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Gemeinnützige Zuwendungen",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "income.after_special": {
+      "paper_id": "350",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Reineinkommen",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.child.in_household": {
+      "paper_id": "370",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Abzug für Kinder in Ihrem Haushalt",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.child.outside_household": {
+      "paper_id": "372",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Abzug für Kinder ausserhalb Ihres Haushaltes",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.supported_person": {
+      "paper_id": "374",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Abzug für unterstützte Personen",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "deduction.spouse": {
+      "paper_id": "365",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "DBST"
+      ],
+      "german_label": "Abzug für Ehegatten / Partn.",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "income.taxable.total": {
+      "paper_id": "390",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Steuerbares Einkommen gesamt",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "income.other_canton": {
+      "paper_id": "394",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Auf steuerbare Einkünfte in anderen Kantonen",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "income.foreign": {
+      "paper_id": "396",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Auf steuerbare Einkünfte im Ausland",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "income.taxable.zh_or_ch": {
+      "paper_id": "398",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Steuerbares Einkommen im Kanton Zürich bzw. in der Schweiz",
+      "section": "page 3",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3
+      }
+    },
+    "wealth.securities": {
+      "paper_id": "400",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Wertschriften und Guthaben",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "wealth.cash_precious": {
+      "paper_id": "404",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Bargeld, Gold und andere Edelmetalle",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "wealth.insurance": {
+      "paper_id": "406",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Lebens- und Rentenversicherungen",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "wealth.vehicles": {
+      "paper_id": "412",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Motorfahrzeuge",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "wealth.business_interests": {
+      "paper_id": "414",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Geschäfts-/Korporationsanteile",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "wealth.other": {
+      "paper_id": "416",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Übrige Vermögenswerte",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "wealth.property.market": {
+      "paper_id": "421",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Liegenschaften zum Verkehrswert",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "wealth.property.yield": {
+      "paper_id": "422",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Liegenschaften zum Ertragswert",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "wealth.business_equity": {
+      "paper_id": "430",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Eigenkapital Selbständigerwerbender",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "wealth.assets.total": {
+      "paper_id": "460",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Total der Vermögenswerte",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "wealth.debts": {
+      "paper_id": "470",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Schulden",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "wealth.taxable.total": {
+      "paper_id": "490",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Steuerbares Vermögen gesamt",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "wealth.other_canton": {
+      "paper_id": "494",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Vermögenswerte in anderen Kantonen",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "wealth.foreign": {
+      "paper_id": "496",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Vermögenswerte im Ausland",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "wealth.taxable.zh": {
+      "paper_id": "498",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Steuerbares Vermögen im Kanton Zürich",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "capital.payments": {
+      "paper_id": "510",
+      "form": "300",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Kapitalleistungen",
+      "section": "page 4",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F300",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "professional.public_transport.person1": {
+      "paper_id": "201",
+      "form": "360",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Abonnementkosten für öffentliche Verkehrsmittel",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "professional.public_transport.person2": {
+      "paper_id": "221",
+      "form": "360",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Abonnementkosten für öffentliche Verkehrsmittel",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "professional.bicycle.person1": {
+      "paper_id": "202",
+      "form": "360",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Fahrrad, Kleinmotorrad",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "professional.bicycle.person2": {
+      "paper_id": "222",
+      "form": "360",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Fahrrad, Kleinmotorrad",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "professional.private_vehicle.person1": {
+      "paper_id": "204",
+      "form": "360",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Auto, Motorrad",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "professional.private_vehicle.person2": {
+      "paper_id": "224",
+      "form": "360",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Auto, Motorrad",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "professional.travel_subtotal.person1": {
+      "paper_id": "205",
+      "form": "360",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Zwischentotal Fahrkosten",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "professional.travel_subtotal.person2": {
+      "paper_id": "225",
+      "form": "360",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Zwischentotal Fahrkosten",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "professional.meal_subsidized.person1": {
+      "paper_id": "206",
+      "form": "360",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Verbilligte auswärtige Verpflegung",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "professional.meal_subsidized.person2": {
+      "paper_id": "226",
+      "form": "360",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Verbilligte auswärtige Verpflegung",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "professional.meal_full.person1": {
+      "paper_id": "208",
+      "form": "360",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Auswärtige Verpflegung voll zu Lasten des Arbeitnehmers",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "professional.meal_full.person2": {
+      "paper_id": "228",
+      "form": "360",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Auswärtige Verpflegung voll zu Lasten des Arbeitnehmers",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "professional.meal_shift.person1": {
+      "paper_id": "210",
+      "form": "360",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Schicht- / Nachtarbeit Verpflegung",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "professional.meal_shift.person2": {
+      "paper_id": "230",
+      "form": "360",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Schicht- / Nachtarbeit Verpflegung",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "professional.other_flat.person1": {
+      "paper_id": "212",
+      "form": "360",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Übrige Berufskosten pauschal",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "professional.other_flat.person2": {
+      "paper_id": "232",
+      "form": "360",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Übrige Berufskosten pauschal",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "professional.other_actual.person1": {
+      "paper_id": "213",
+      "form": "360",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Übrige Berufskosten effektiv",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "professional.other_actual.person2": {
+      "paper_id": "233",
+      "form": "360",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Übrige Berufskosten effektiv",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "professional.weekly_residence.person1": {
+      "paper_id": "2860",
+      "form": "360",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Mehrkosten bei auswärtigem Wochenaufenthalt",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "professional.weekly_residence.person2": {
+      "paper_id": "2861",
+      "form": "360",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Mehrkosten bei auswärtigem Wochenaufenthalt",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "professional.secondary_flat.person1": {
+      "paper_id": "216",
+      "form": "360",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Auslagen bei Nebenerwerb pauschal",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "professional.secondary_flat.person2": {
+      "paper_id": "236",
+      "form": "360",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Auslagen bei Nebenerwerb pauschal",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "professional.secondary_actual.person1": {
+      "paper_id": "217",
+      "form": "360",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Auslagen bei Nebenerwerb effektiv",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "professional.secondary_actual.person2": {
+      "paper_id": "237",
+      "form": "360",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Auslagen bei Nebenerwerb effektiv",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "professional.total.person1": {
+      "paper_id": "220",
+      "form": "360",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total der Berufsauslagen",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "professional.total.person2": {
+      "paper_id": "240",
+      "form": "360",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total der Berufsauslagen",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "insurance.health": {
+      "paper_id": "601",
+      "form": "365",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Private Krankenversicherungsprämien",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F365",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "insurance.accident": {
+      "paper_id": "602",
+      "form": "365",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Private Unfallversicherungsprämien",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F365",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "insurance.life": {
+      "paper_id": "603",
+      "form": "365",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Private Lebens- und Rentenversicherungsprämien",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F365",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "insurance.savings_interest": {
+      "paper_id": "604",
+      "form": "365",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Zinsen von Sparkapitalien",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F365",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "insurance.subsidy": {
+      "paper_id": "605",
+      "form": "365",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Erhaltene Prämienverbilligungen",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F365",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "insurance.eligible_total": {
+      "paper_id": "606",
+      "form": "365",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total bezahlte Versicherungsprämien und Zinsen von Sparkapitalien",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F365",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "insurance.subtotal": {
+      "paper_id": "607",
+      "form": "365",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Zwischentotal",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F365",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "insurance.married_cap": {
+      "paper_id": "611",
+      "form": "365",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Für Verheiratete",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F365",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "insurance.other_cap": {
+      "paper_id": "612",
+      "form": "365",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Übrige Steuerpflichtige",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F365",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "insurance.child_increment": {
+      "paper_id": "613",
+      "form": "365",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Zusätzlicher Abzug für jedes Kind",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F365",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "insurance.dependent_increment_zh": {
+      "paper_id": "614",
+      "form": "365",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Zusätzlicher Abzug für jede unterstützungsbedürftige Person",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F365",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "insurance.dependent_increment_dbst": {
+      "paper_id": "615",
+      "form": "365",
+      "person": "joint",
+      "jurisdictions": [
+        "DBST"
+      ],
+      "german_label": "Zusätzlicher Abzug für jede unterstützungsbedürftige Person",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F365",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "insurance.total_cap": {
+      "paper_id": "616",
+      "form": "365",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total der Abzüge für Versicherungsprämien und Zinsen von Sparkapitalien",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F365",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "insurance.deduction": {
+      "paper_id": "270",
+      "form": "365",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Abzug: der niedrigere Betrag A oder B",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F365",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "education.total_cost.person1": {
+      "paper_id": "2900",
+      "form": "367",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total der Kosten",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F367",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/367%20Aus-%20und%20Weiterbildung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "dd595ea03d3a3a7d452562f101911eec6235639952108291d767545b7bec9062",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "education.total_cost.person2": {
+      "paper_id": "2903",
+      "form": "367",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total der Kosten",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F367",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/367%20Aus-%20und%20Weiterbildung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "dd595ea03d3a3a7d452562f101911eec6235639952108291d767545b7bec9062",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "education.third_party.person1": {
+      "paper_id": "2901",
+      "form": "367",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Beitrag Arbeitgeber oder weiterer Stellen",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F367",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/367%20Aus-%20und%20Weiterbildung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "dd595ea03d3a3a7d452562f101911eec6235639952108291d767545b7bec9062",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "education.third_party.person2": {
+      "paper_id": "2904",
+      "form": "367",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Beitrag Arbeitgeber oder weiterer Stellen",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F367",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/367%20Aus-%20und%20Weiterbildung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "dd595ea03d3a3a7d452562f101911eec6235639952108291d767545b7bec9062",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "education.self_paid.person1": {
+      "paper_id": "2902",
+      "form": "367",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Selbstgetragene Kosten",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F367",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/367%20Aus-%20und%20Weiterbildung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "dd595ea03d3a3a7d452562f101911eec6235639952108291d767545b7bec9062",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "education.self_paid.person2": {
+      "paper_id": "2905",
+      "form": "367",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Selbstgetragene Kosten",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F367",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/367%20Aus-%20und%20Weiterbildung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "dd595ea03d3a3a7d452562f101911eec6235639952108291d767545b7bec9062",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "education.allowable.person1": {
+      "paper_id": "2920",
+      "form": "367",
+      "person": "person_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Zulässiger Abzug",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F367",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/367%20Aus-%20und%20Weiterbildung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "dd595ea03d3a3a7d452562f101911eec6235639952108291d767545b7bec9062",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "education.allowable.person2": {
+      "paper_id": "2921",
+      "form": "367",
+      "person": "person_2",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Zulässiger Abzug",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F367",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/367%20Aus-%20und%20Weiterbildung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "dd595ea03d3a3a7d452562f101911eec6235639952108291d767545b7bec9062",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "education.total": {
+      "paper_id": "292",
+      "form": "367",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Zulässiger Abzug insgesamt",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F367",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/367%20Aus-%20und%20Weiterbildung%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "dd595ea03d3a3a7d452562f101911eec6235639952108291d767545b7bec9062",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "property.residential_yield.1": {
+      "paper_id": "5701",
+      "form": "350",
+      "person": "property_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Eigenmietwert / Miet- und Pachtzinseinnahmen Wohnungen",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F350",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/350%20Liegensch%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "15310365b1733d10116e695201a071ce7ced1c47362eb11c8b7b798b7e95a27f",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "property.commercial_yield.1": {
+      "paper_id": "5711",
+      "form": "350",
+      "person": "property_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Gewerblich / geschäftlich benutzte Räume",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F350",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/350%20Liegensch%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "15310365b1733d10116e695201a071ce7ced1c47362eb11c8b7b798b7e95a27f",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "property.gross_yield.1": {
+      "paper_id": "5721",
+      "form": "350",
+      "person": "property_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total Eigenmietwert / Miet- und Pachtzinseinnahmen",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F350",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/350%20Liegensch%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "15310365b1733d10116e695201a071ce7ced1c47362eb11c8b7b798b7e95a27f",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "property.flat.1": {
+      "paper_id": "5731",
+      "form": "350",
+      "person": "property_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Unterhalts- und Verwaltungskosten pauschal",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F350",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/350%20Liegensch%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "15310365b1733d10116e695201a071ce7ced1c47362eb11c8b7b798b7e95a27f",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "property.actual.1": {
+      "paper_id": "5741",
+      "form": "350",
+      "person": "property_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Unterhalts- und Verwaltungskosten effektiv",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F350",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/350%20Liegensch%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "15310365b1733d10116e695201a071ce7ced1c47362eb11c8b7b798b7e95a27f",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "property.net_yield.1": {
+      "paper_id": "5751",
+      "form": "350",
+      "person": "property_1",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Verbleibender Ertrag",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F350",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/350%20Liegensch%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "15310365b1733d10116e695201a071ce7ced1c47362eb11c8b7b798b7e95a27f",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "property.net.total": {
+      "paper_id": "3953",
+      "form": "350",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Nettoertrag aus Liegenschaften",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F350",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/350%20Liegensch%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "15310365b1733d10116e695201a071ce7ced1c47362eb11c8b7b798b7e95a27f",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "medical.expenses": {
+      "paper_id": "317",
+      "form": "370",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total der Aufwendungen",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F370",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/370_krankheit_zh_2020_def.pdf",
+        "sha256": "387b0d60749e2d77294cd20ac81da9b6d0ce6fb3e05ae5bdf440146c468a07a1",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "medical.third_party": {
+      "paper_id": "318",
+      "form": "370",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total der Vergütungen Dritter",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F370",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/370_krankheit_zh_2020_def.pdf",
+        "sha256": "387b0d60749e2d77294cd20ac81da9b6d0ce6fb3e05ae5bdf440146c468a07a1",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "medical.net": {
+      "paper_id": "314",
+      "form": "370",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total der Auslagen",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F370",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/370_krankheit_zh_2020_def.pdf",
+        "sha256": "387b0d60749e2d77294cd20ac81da9b6d0ce6fb3e05ae5bdf440146c468a07a1",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "medical.diet_flat": {
+      "paper_id": "315",
+      "form": "370",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Pauschale",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F370",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/370_krankheit_zh_2020_def.pdf",
+        "sha256": "387b0d60749e2d77294cd20ac81da9b6d0ce6fb3e05ae5bdf440146c468a07a1",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "medical.threshold": {
+      "paper_id": "319",
+      "form": "370",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Selbstbehalt 5%",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F370",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/370_krankheit_zh_2020_def.pdf",
+        "sha256": "387b0d60749e2d77294cd20ac81da9b6d0ce6fb3e05ae5bdf440146c468a07a1",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "medical.deduction": {
+      "paper_id": "320",
+      "form": "370",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Abzug",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F370",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/370_krankheit_zh_2020_def.pdf",
+        "sha256": "387b0d60749e2d77294cd20ac81da9b6d0ce6fb3e05ae5bdf440146c468a07a1",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null
+      }
+    },
+    "disability.expenses": {
+      "paper_id": "3120",
+      "form": "370",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total behinderungsbedingte Kosten",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F370",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/370_krankheit_zh_2020_def.pdf",
+        "sha256": "387b0d60749e2d77294cd20ac81da9b6d0ce6fb3e05ae5bdf440146c468a07a1",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "disability.third_party": {
+      "paper_id": "3150",
+      "form": "370",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total der Vergütungen Dritter",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F370",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/370_krankheit_zh_2020_def.pdf",
+        "sha256": "387b0d60749e2d77294cd20ac81da9b6d0ce6fb3e05ae5bdf440146c468a07a1",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "disability.net": {
+      "paper_id": "3155",
+      "form": "370",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total der abzugsberechtigten Kosten",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F370",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/370_krankheit_zh_2020_def.pdf",
+        "sha256": "387b0d60749e2d77294cd20ac81da9b6d0ce6fb3e05ae5bdf440146c468a07a1",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "disability.flat": {
+      "paper_id": "3103",
+      "form": "370",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Pauschale",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F370",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/370_krankheit_zh_2020_def.pdf",
+        "sha256": "387b0d60749e2d77294cd20ac81da9b6d0ce6fb3e05ae5bdf440146c468a07a1",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null
+      }
+    },
+    "securities.tax_value": {
+      "paper_id": "400",
+      "form": "340",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "german_label": "Total Steuerwert",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F340",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/340%20WV%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "37754899b711927c52c8e8d556e859d2a841c8c0b29505dd003113d720229004",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": null
+      }
+    },
+    "securities.gross_income": {
+      "paper_id": "150",
+      "form": "340",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Total Bruttoertrag A + B",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F340",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/340%20WV%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "37754899b711927c52c8e8d556e859d2a841c8c0b29505dd003113d720229004",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": null
+      }
+    },
+    "securities.withholding_claim": {
+      "paper_id": "540",
+      "form": "340",
+      "person": "joint",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "german_label": "Ihr Verrechnungssteueranspruch 35% von Total Bruttoertrag A",
+      "section": "worksheet",
+      "digital_ui_verified": false,
+      "tax_year": 2025,
+      "source": {
+        "document_id": "F340",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/340%20WV%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "37754899b711927c52c8e8d556e859d2a841c8c0b29505dd003113d720229004",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": null
+      }
+    }
+  }
+}

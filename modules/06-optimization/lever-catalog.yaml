@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "statuses": [
+    "applied",
+    "not eligible",
+    "not worth it",
+    "needs advisor"
+  ],
+  "required_record_fields": [
+    "lever_id",
+    "status",
+    "reason",
+    "rule_reference",
+    "source_locator",
+    "eligibility",
+    "ledger_ids",
+    "alternatives_compared",
+    "tax_year",
+    "timing",
+    "effect_chf",
+    "effect_method",
+    "uncertainty",
+    "decision_reference"
+  ],
+  "comparison_boundary": "Compare only evidence-supported alternatives; no global minimum tax is guaranteed.",
+  "applied_requires": [
+    "verified rule",
+    "supported eligibility",
+    "documented taxpayer choice",
+    "quantified non-duplicated CHF effect"
+  ],
+  "levers": [
+    {
+      "id": "professional-expenses",
+      "purpose": "Compare supported effective professional expenses with the applicable Pauschale, including eligible home-office, commute, meals and education facts."
+    },
+    {
+      "id": "pillar-3a",
+      "purpose": "Check contribution eligibility and verified remaining contribution room for a prospective year."
+    },
+    {
+      "id": "pillar-2-buyin",
+      "purpose": "Check pension certificate, eligibility, and any sourced withdrawal restrictions."
+    },
+    {
+      "id": "debt-interest",
+      "purpose": "Check complete supported capture and applicable period or allocation treatment."
+    },
+    {
+      "id": "property-maintenance",
+      "purpose": "Compare applicable property maintenance Pauschale and effective costs; assess documented timing choices."
+    },
+    {
+      "id": "medical-costs",
+      "purpose": "Assess supported medical expenses and the applicable threshold; distinguish future timing choices."
+    },
+    {
+      "id": "donations",
+      "purpose": "Check eligible donations and the applicable minimum and cap."
+    },
+    {
+      "id": "two-earner",
+      "purpose": "Check an eligible household two-earner deduction using verified facts and rules."
+    },
+    {
+      "id": "childcare",
+      "purpose": "Check documented childcare and applicable eligibility and limits."
+    },
+    {
+      "id": "account-allocation",
+      "purpose": "Establish account ownership allocation from evidence; do not presume equal spouse shares."
+    },
+    {
+      "id": "voluntary-ordinary-assessment",
+      "purpose": "Check eligibility, deadlines and a supported comparison for voluntary ordinary assessment."
+    },
+    {
+      "id": "future-timing",
+      "purpose": "Record prospective timing opportunities and deadlines for the next year."
+    }
+  ]
+}

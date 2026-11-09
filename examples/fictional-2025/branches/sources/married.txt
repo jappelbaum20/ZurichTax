@@ -1,0 +1,15 @@
+Fictional household record: Person A and Person B lived together in an unseparated marriage throughout 2025.
+Fictional pension record: contributions to a qualifying second-pillar plan were made in 2025.
+Fictional annual insurance records: health premiums CHF 6740; accident premiums CHF 210; savings interest CHF 85; premium reduction CHF 200, not included in the premium figures.
+Fictional child record: one qualifying child, age 10 at year end, lived with both parents; both parents supported the child.
+Fictional childcare receipts: qualifying third-party care CHF 10000 plus CHF 16300, incurred while both parents were working.
+Fictional work record: both spouses had independent employment; lower remaining earned income scenarios below are after supported work-related deductions and contributions.
+Fictional independent alternative 1: lower remaining earned income CHF 5700; other spouse CHF 48500.
+Fictional independent alternative 2: lower remaining earned income CHF 8600; other spouse CHF 48500.
+Fictional independent alternative 3: lower remaining earned income CHF 9200; other spouse CHF 48500.
+Fictional independent alternative 4: lower remaining earned income CHF 23800; other spouse CHF 48500.
+Fictional independent alternative 5: lower remaining earned income CHF 36000; other spouse CHF 48500.
+Fictional independent alternative 6: lower remaining earned income CHF 0; other spouse CHF 48500.
+Fictional independent alternative 7: lower remaining earned income CHF 6100; other spouse CHF 48500.
+Fictional independent alternative 8: lower remaining earned income CHF 17200; other spouse CHF 48500.
+Fictional independent alternative 9: lower remaining earned income CHF 28200; other spouse CHF 48500.

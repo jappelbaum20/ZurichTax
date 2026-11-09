@@ -1,0 +1,849 @@
+{
+  "schema_version": 1,
+  "purpose": "Fictional bounded branch illustrations and fail-closed cases, not tax returns",
+  "tax_year": 2025,
+  "cases": [
+    {
+      "id": "married_household_independent_branches",
+      "tax_year": 2025,
+      "as_of": "2026-11-09",
+      "scope": {
+        "full_year_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L1"
+          }
+        },
+        "zh_tax_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L5"
+          }
+        },
+        "international_allocation": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L2"
+          }
+        },
+        "home_office_deduction": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L3"
+          }
+        },
+        "voluntary_nov_considered": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L4"
+          }
+        },
+        "positions": []
+      },
+      "calculations": [
+        {
+          "id": "married_insurance",
+          "kind": "insurance",
+          "inputs": {
+            "health_premiums": "6740",
+            "accident_premiums": "210",
+            "savings_interest": "85",
+            "premium_reduction": "200",
+            "qualifying_children": "1",
+            "pillar_contributions": "yes",
+            "marital_status": "married_unseparated"
+          },
+          "expected": {
+            "eligible_total": "6835",
+            "cap_ZH": "7100",
+            "cap_DBST": "4400",
+            "deduction_ZH": "6835",
+            "deduction_DBST": "4400"
+          },
+          "claim_ids": [
+            "insurance.married.covered.zh",
+            "insurance.married.covered.dbst",
+            "insurance.dependent_increment.zh",
+            "insurance.dependent_increment.dbst"
+          ],
+          "source": {
+            "file": "sources/married.txt",
+            "locator": "L1-L4"
+          }
+        },
+        {
+          "id": "two_earner_5700",
+          "kind": "two_earner",
+          "inputs": {
+            "lower_remaining_income": "5700",
+            "other_remaining_income": "48500",
+            "marital_status": "married_unseparated",
+            "independent_employment": "yes"
+          },
+          "expected": {
+            "deduction_ZH": "5700",
+            "deduction_DBST": "5700"
+          },
+          "claim_ids": [
+            "two_earner.zh.maximum",
+            "two_earner.federal.rate",
+            "two_earner.federal.minimum",
+            "two_earner.federal.maximum",
+            "two_earner.federal.equality_boundary"
+          ],
+          "source": {
+            "file": "sources/married.txt",
+            "locator": "L6-L7"
+          }
+        },
+        {
+          "id": "two_earner_8600",
+          "kind": "two_earner",
+          "inputs": {
+            "lower_remaining_income": "8600",
+            "other_remaining_income": "48500",
+            "marital_status": "married_unseparated",
+            "independent_employment": "yes"
+          },
+          "expected": {
+            "deduction_ZH": "6100",
+            "deduction_DBST": "8600"
+          },
+          "claim_ids": [
+            "two_earner.zh.maximum",
+            "two_earner.federal.rate",
+            "two_earner.federal.minimum",
+            "two_earner.federal.maximum",
+            "two_earner.federal.equality_boundary"
+          ],
+          "source": {
+            "file": "sources/married.txt",
+            "locator": "L6-L8"
+          }
+        },
+        {
+          "id": "two_earner_9200",
+          "kind": "two_earner",
+          "inputs": {
+            "lower_remaining_income": "9200",
+            "other_remaining_income": "48500",
+            "marital_status": "married_unseparated",
+            "independent_employment": "yes"
+          },
+          "expected": {
+            "deduction_ZH": "6100",
+            "deduction_DBST": "8600"
+          },
+          "claim_ids": [
+            "two_earner.zh.maximum",
+            "two_earner.federal.rate",
+            "two_earner.federal.minimum",
+            "two_earner.federal.maximum",
+            "two_earner.federal.equality_boundary"
+          ],
+          "source": {
+            "file": "sources/married.txt",
+            "locator": "L6-L9"
+          }
+        },
+        {
+          "id": "two_earner_23800",
+          "kind": "two_earner",
+          "inputs": {
+            "lower_remaining_income": "23800",
+            "other_remaining_income": "48500",
+            "marital_status": "married_unseparated",
+            "independent_employment": "yes"
+          },
+          "expected": {
+            "deduction_ZH": "6100",
+            "deduction_DBST": "11900"
+          },
+          "claim_ids": [
+            "two_earner.zh.maximum",
+            "two_earner.federal.rate",
+            "two_earner.federal.minimum",
+            "two_earner.federal.maximum",
+            "two_earner.federal.equality_boundary"
+          ],
+          "source": {
+            "file": "sources/married.txt",
+            "locator": "L6-L10"
+          }
+        },
+        {
+          "id": "two_earner_36000",
+          "kind": "two_earner",
+          "inputs": {
+            "lower_remaining_income": "36000",
+            "other_remaining_income": "48500",
+            "marital_status": "married_unseparated",
+            "independent_employment": "yes"
+          },
+          "expected": {
+            "deduction_ZH": "6100",
+            "deduction_DBST": "14100"
+          },
+          "claim_ids": [
+            "two_earner.zh.maximum",
+            "two_earner.federal.rate",
+            "two_earner.federal.minimum",
+            "two_earner.federal.maximum",
+            "two_earner.federal.equality_boundary"
+          ],
+          "source": {
+            "file": "sources/married.txt",
+            "locator": "L6-L11"
+          }
+        },
+        {
+          "id": "two_earner_0",
+          "kind": "two_earner",
+          "inputs": {
+            "lower_remaining_income": "0",
+            "other_remaining_income": "48500",
+            "marital_status": "married_unseparated",
+            "independent_employment": "yes"
+          },
+          "expected": {
+            "deduction_ZH": "0",
+            "deduction_DBST": "0"
+          },
+          "claim_ids": [
+            "two_earner.zh.maximum",
+            "two_earner.federal.rate",
+            "two_earner.federal.minimum",
+            "two_earner.federal.maximum",
+            "two_earner.federal.equality_boundary"
+          ],
+          "source": {
+            "file": "sources/married.txt",
+            "locator": "L6-L12"
+          }
+        },
+        {
+          "id": "two_earner_6100",
+          "kind": "two_earner",
+          "inputs": {
+            "lower_remaining_income": "6100",
+            "other_remaining_income": "48500",
+            "marital_status": "married_unseparated",
+            "independent_employment": "yes"
+          },
+          "expected": {
+            "deduction_ZH": "6100",
+            "deduction_DBST": "6100"
+          },
+          "claim_ids": [
+            "two_earner.zh.maximum",
+            "two_earner.federal.rate",
+            "two_earner.federal.minimum",
+            "two_earner.federal.maximum",
+            "two_earner.federal.equality_boundary"
+          ],
+          "source": {
+            "file": "sources/married.txt",
+            "locator": "L6-L13"
+          }
+        },
+        {
+          "id": "two_earner_17200",
+          "kind": "two_earner",
+          "inputs": {
+            "lower_remaining_income": "17200",
+            "other_remaining_income": "48500",
+            "marital_status": "married_unseparated",
+            "independent_employment": "yes"
+          },
+          "expected": {
+            "deduction_ZH": "6100",
+            "deduction_DBST": "8600"
+          },
+          "claim_ids": [
+            "two_earner.zh.maximum",
+            "two_earner.federal.rate",
+            "two_earner.federal.minimum",
+            "two_earner.federal.maximum",
+            "two_earner.federal.equality_boundary"
+          ],
+          "source": {
+            "file": "sources/married.txt",
+            "locator": "L6-L14"
+          }
+        },
+        {
+          "id": "two_earner_28200",
+          "kind": "two_earner",
+          "inputs": {
+            "lower_remaining_income": "28200",
+            "other_remaining_income": "48500",
+            "marital_status": "married_unseparated",
+            "independent_employment": "yes"
+          },
+          "expected": {
+            "deduction_ZH": "6100",
+            "deduction_DBST": "14100"
+          },
+          "claim_ids": [
+            "two_earner.zh.maximum",
+            "two_earner.federal.rate",
+            "two_earner.federal.minimum",
+            "two_earner.federal.maximum",
+            "two_earner.federal.equality_boundary"
+          ],
+          "source": {
+            "file": "sources/married.txt",
+            "locator": "L6-L15"
+          }
+        },
+        {
+          "id": "childcare_one_child",
+          "kind": "childcare",
+          "inputs": {
+            "child_age": "10",
+            "qualifying_childcare": "26300",
+            "same_household": "yes",
+            "care_connection": "both_parents_work"
+          },
+          "expected": {
+            "deduction_ZH": "25000",
+            "deduction_DBST": "25800"
+          },
+          "claim_ids": [
+            "childcare.age_limit",
+            "childcare.cap.zh",
+            "childcare.cap.dbst"
+          ],
+          "source": {
+            "file": "sources/married.txt",
+            "locator": "L4-L5"
+          }
+        },
+        {
+          "id": "child_and_spouse_social",
+          "kind": "social",
+          "inputs": {
+            "qualifying_children": "1",
+            "qualifying_full_child_deduction": "yes",
+            "marital_status": "married_unseparated"
+          },
+          "expected": {
+            "child_ZH": "9300",
+            "child_DBST": "6800",
+            "spouse_ZH": "0",
+            "spouse_DBST": "2800",
+            "social_total_ZH": "9300",
+            "social_total_DBST": "9600"
+          },
+          "claim_ids": [
+            "child.full.zh",
+            "child.full.dbst",
+            "spouse.social.dbst"
+          ],
+          "source": {
+            "file": "sources/married.txt",
+            "locator": "L1-L4"
+          }
+        }
+      ],
+      "expected_scope": "candidate_for_manual_review"
+    },
+    {
+      "id": "owner_flat_independent_branch",
+      "tax_year": 2025,
+      "as_of": "2026-11-09",
+      "scope": {
+        "full_year_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L1"
+          }
+        },
+        "zh_tax_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L5"
+          }
+        },
+        "international_allocation": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L2"
+          }
+        },
+        "home_office_deduction": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L3"
+          }
+        },
+        "voluntary_nov_considered": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L4"
+          }
+        },
+        "positions": [
+          {
+            "id": "fictional-property",
+            "kind": "private_property",
+            "share": "1",
+            "ownership_source": {
+              "file": "sources/owner-flat.txt",
+              "locator": "L1"
+            },
+            "ownership_reason": "Fictional title record states the full share."
+          }
+        ]
+      },
+      "calculations": [
+        {
+          "id": "property_flat",
+          "kind": "property_maintenance",
+          "inputs": {
+            "property_id": "fictional-property",
+            "gross_property_yield": "24600",
+            "eligible_actual_cost": "3950",
+            "market_value": "890000",
+            "predominantly_private": "yes"
+          },
+          "expected": {
+            "flat_cost": "4920",
+            "actual_cost": "3950",
+            "selected": "flat",
+            "selected_cost": "4920",
+            "remaining_yield": "19680"
+          },
+          "claim_ids": [
+            "property.maintenance.flat_rate"
+          ],
+          "source": {
+            "file": "sources/owner-flat.txt",
+            "locator": "L1-L3"
+          }
+        }
+      ],
+      "expected_scope": "candidate_for_manual_review"
+    },
+    {
+      "id": "owner_actual_independent_branch",
+      "tax_year": 2025,
+      "as_of": "2026-11-09",
+      "scope": {
+        "full_year_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L1"
+          }
+        },
+        "zh_tax_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L5"
+          }
+        },
+        "international_allocation": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L2"
+          }
+        },
+        "home_office_deduction": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L3"
+          }
+        },
+        "voluntary_nov_considered": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L4"
+          }
+        },
+        "positions": [
+          {
+            "id": "fictional-property",
+            "kind": "private_property",
+            "share": "1",
+            "ownership_source": {
+              "file": "sources/owner-actual.txt",
+              "locator": "L1"
+            },
+            "ownership_reason": "Fictional title record states the full share."
+          }
+        ]
+      },
+      "calculations": [
+        {
+          "id": "property_actual",
+          "kind": "property_maintenance",
+          "inputs": {
+            "property_id": "fictional-property",
+            "gross_property_yield": "24600",
+            "eligible_actual_cost": "6800",
+            "market_value": "890000",
+            "predominantly_private": "yes"
+          },
+          "expected": {
+            "flat_cost": "4920",
+            "actual_cost": "6800",
+            "selected": "actual",
+            "selected_cost": "6800",
+            "remaining_yield": "17800"
+          },
+          "claim_ids": [
+            "property.maintenance.flat_rate"
+          ],
+          "source": {
+            "file": "sources/owner-actual.txt",
+            "locator": "L1-L3"
+          }
+        }
+      ],
+      "expected_scope": "candidate_for_manual_review"
+    },
+    {
+      "id": "blocked_arrival_and_allocation",
+      "tax_year": 2025,
+      "as_of": "2026-11-09",
+      "scope": {
+        "full_year_residency": {
+          "value": "no",
+          "source": {
+            "file": "sources/blocked-arrival.txt",
+            "locator": "L1"
+          }
+        },
+        "zh_tax_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L5"
+          }
+        },
+        "international_allocation": {
+          "value": "yes",
+          "source": {
+            "file": "sources/blocked-arrival.txt",
+            "locator": "L2"
+          }
+        },
+        "home_office_deduction": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L3"
+          }
+        },
+        "voluntary_nov_considered": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L4"
+          }
+        },
+        "positions": []
+      },
+      "calculations": [],
+      "expected_scope": "blocked"
+    },
+    {
+      "id": "blocked_unknown_ownership",
+      "tax_year": 2025,
+      "as_of": "2026-11-09",
+      "scope": {
+        "full_year_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L1"
+          }
+        },
+        "zh_tax_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L5"
+          }
+        },
+        "international_allocation": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L2"
+          }
+        },
+        "home_office_deduction": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L3"
+          }
+        },
+        "voluntary_nov_considered": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L4"
+          }
+        },
+        "positions": [
+          {
+            "id": "fictional-joint-balance",
+            "kind": "foreign_bank_balance",
+            "share": null,
+            "ownership_source": {
+              "file": "sources/blocked-ownership.txt",
+              "locator": "L1"
+            },
+            "ownership_reason": "Share is unknown."
+          }
+        ]
+      },
+      "calculations": [],
+      "expected_scope": "blocked"
+    },
+    {
+      "id": "blocked_home_office",
+      "tax_year": 2025,
+      "as_of": "2026-11-09",
+      "scope": {
+        "full_year_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L1"
+          }
+        },
+        "zh_tax_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L5"
+          }
+        },
+        "international_allocation": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L2"
+          }
+        },
+        "home_office_deduction": {
+          "value": "yes",
+          "source": {
+            "file": "sources/blocked-home-office.txt",
+            "locator": "L1"
+          }
+        },
+        "voluntary_nov_considered": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L4"
+          }
+        },
+        "positions": []
+      },
+      "calculations": [],
+      "expected_scope": "blocked"
+    },
+    {
+      "id": "blocked_broker_security_valuation",
+      "tax_year": 2025,
+      "as_of": "2026-11-09",
+      "scope": {
+        "full_year_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L1"
+          }
+        },
+        "zh_tax_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L5"
+          }
+        },
+        "international_allocation": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L2"
+          }
+        },
+        "home_office_deduction": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L3"
+          }
+        },
+        "voluntary_nov_considered": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L4"
+          }
+        },
+        "positions": [
+          {
+            "id": "fictional-security",
+            "kind": "foreign_broker_security",
+            "share": "1",
+            "ownership_source": {
+              "file": "sources/blocked-security.txt",
+              "locator": "L1"
+            },
+            "ownership_reason": "The fictional statement assigns the position to one person.",
+            "official_security_price_source": null,
+            "price_tax_year": null,
+            "valuation_basis": null,
+            "income_status": "yes",
+            "income_source": {
+              "file": "sources/blocked-security.txt",
+              "locator": "L2"
+            },
+            "income_ledger_id": "fictional-security-income",
+            "gross_income": "64",
+            "income_currency": "USD",
+            "income_date": "2025-06-10",
+            "daily_income_fx_source": null,
+            "daily_income_fx_date": null
+          }
+        ]
+      },
+      "calculations": [],
+      "expected_scope": "blocked"
+    },
+    {
+      "id": "blocked_foreign_bank_income_fx_basis",
+      "tax_year": 2025,
+      "as_of": "2026-11-09",
+      "scope": {
+        "full_year_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L1"
+          }
+        },
+        "zh_tax_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L5"
+          }
+        },
+        "international_allocation": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L2"
+          }
+        },
+        "home_office_deduction": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L3"
+          }
+        },
+        "voluntary_nov_considered": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L4"
+          }
+        },
+        "positions": [
+          {
+            "id": "fictional-bank-interest",
+            "kind": "foreign_bank_balance",
+            "share": "1",
+            "ownership_source": {
+              "file": "sources/blocked-bank-income.txt",
+              "locator": "L1"
+            },
+            "ownership_reason": "The fictional statement identifies a single owner and a bank deposit.",
+            "income_status": "yes",
+            "income_source": {
+              "file": "sources/blocked-bank-income.txt",
+              "locator": "L2"
+            },
+            "income_ledger_id": "fictional-bank-income",
+            "gross_income": "9",
+            "income_currency": "USD",
+            "income_date": "2025-12-31",
+            "income_fx_method_source": null,
+            "income_fx_quote_source": null
+          }
+        ]
+      },
+      "calculations": [],
+      "expected_scope": "blocked"
+    },
+    {
+      "id": "blocked_expired_voluntary_nov",
+      "tax_year": 2025,
+      "as_of": "2026-11-09",
+      "scope": {
+        "full_year_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L1"
+          }
+        },
+        "zh_tax_residency": {
+          "value": "yes",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L5"
+          }
+        },
+        "international_allocation": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L2"
+          }
+        },
+        "home_office_deduction": {
+          "value": "no",
+          "source": {
+            "file": "sources/common-year.txt",
+            "locator": "L3"
+          }
+        },
+        "voluntary_nov_considered": {
+          "value": "yes",
+          "source": {
+            "file": "sources/blocked-nov.txt",
+            "locator": "L1"
+          }
+        },
+        "positions": []
+      },
+      "calculations": [],
+      "expected_scope": "blocked"
+    }
+  ]
+}

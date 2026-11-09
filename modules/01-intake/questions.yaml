@@ -1,0 +1,1792 @@
+{
+  "version": 1,
+  "branch_rules": {
+    "unknown": "A predicate depending on an unresolved or unknown answer is unresolved; do not skip, trigger or infer false.",
+    "answered": "A question is answered only with an actual resolved answer; not applicable and pending are not answers.",
+    "skipped": "A true skip_if marks the question not applicable with the triggering answer recorded. An any predicate is true if any member is true, false only if all members are false, and unresolved otherwise. An all predicate is false if any member is false, true only if all members are true, and unresolved otherwise.",
+    "triggers": "Evaluate each when predicate against its referenced answer; targets use module:<id> or document:<id>.",
+    "approval": "Confirm the completed summary with the real taxpayer before module 01 closes."
+  },
+  "scope_flags": {
+    "married": {
+      "question": "civil_status_dec31",
+      "op": "equals",
+      "value": "married"
+    },
+    "owner": {
+      "question": "home_tenure",
+      "op": "equals",
+      "value": "owned"
+    },
+    "quellensteuer": {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": true
+    },
+    "foreign_accounts": {
+      "question": "foreign_accounts",
+      "op": "equals",
+      "value": true
+    },
+    "moved": {
+      "question": "moved_during_year",
+      "op": "equals",
+      "value": true
+    },
+    "cross_border_move": {
+      "question": "cross_border_move",
+      "op": "equals",
+      "value": true
+    },
+    "foreign_property": {
+      "all": [
+        {
+          "question": "owned_property",
+          "op": "equals",
+          "value": true
+        },
+        {
+          "question": "foreign_property",
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    "self_employment": {
+      "question": "self_employment",
+      "op": "equals",
+      "value": true
+    },
+    "active_business_owner": {
+      "question": "active_business_owner",
+      "op": "equals",
+      "value": true
+    }
+  },
+  "scope_handling": "Route self-employment bookkeeping, actively owned businesses, foreign property valuation and other cantons out of first-version scope. Passive holdings of listed securities are ordinary account assets. Cross-border or partial-year treatment without a verified method remains blocked for an advisor.",
+  "consistency_checks": [
+    {
+      "id": "owned-home-vs-property",
+      "when": {
+        "all": [
+          {
+            "question": "home_tenure",
+            "op": "equals",
+            "value": "owned"
+          },
+          {
+            "question": "owned_property",
+            "op": "equals",
+            "value": false
+          }
+        ]
+      },
+      "action": "Resolve the apparent contradiction with the taxpayer before approval."
+    },
+    {
+      "id": "cross-border-vs-move",
+      "when": {
+        "all": [
+          {
+            "question": "moved_during_year",
+            "op": "equals",
+            "value": false
+          },
+          {
+            "question": "cross_border_move",
+            "op": "equals",
+            "value": true
+          }
+        ]
+      },
+      "action": "Resolve the apparent contradiction with the taxpayer before approval."
+    }
+  ],
+  "questions": [
+    {
+      "id": "household_members",
+      "group": "person_and_household",
+      "text": "List the people in the filing household and their relationships for the tax year.",
+      "why_it_matters": "A complete person and household picture is needed for the intake.",
+      "answer_type": "list",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "household_members",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:civil-status",
+          "when": {
+            "question": "household_members",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "has_prior_return",
+      "group": "person_and_household",
+      "text": "Do you have the prior-year return available?",
+      "why_it_matters": "It supports the year-over-year change check.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "has_prior_return",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:prior-return",
+          "when": {
+            "question": "has_prior_return",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "has_carry_forward",
+      "group": "carry_forward",
+      "text": "Is a prior-year carry-forward available?",
+      "why_it_matters": "It can seed the current intake after confirmation.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "has_carry_forward",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:carry-forward",
+          "when": {
+            "question": "has_carry_forward",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "carry_forward_review",
+      "group": "carry_forward",
+      "text": "For every carry-forward item, is it still true for this tax year?",
+      "why_it_matters": "Each carried fact needs fresh confirmation.",
+      "answer_type": "text",
+      "triggers": [
+        {
+          "target": "module:01-intake",
+          "when": {
+            "question": "carry_forward_review",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": {
+        "question": "has_carry_forward",
+        "op": "equals",
+        "value": false
+      }
+    },
+    {
+      "id": "prior_year_changes",
+      "group": "person_and_household",
+      "text": "What changed since last year in your household, residence, work, assets or deductions?",
+      "why_it_matters": "Changes affect scope and document needs.",
+      "answer_type": "text",
+      "triggers": [
+        {
+          "target": "module:01-intake",
+          "when": {
+            "question": "prior_year_changes",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "civil_status_dec31",
+      "group": "person_and_household",
+      "text": "What was your civil status on 31 December of the tax year?",
+      "why_it_matters": "Civil status affects household treatment and the questions to ask.",
+      "answer_type": "single_choice",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "civil_status_dec31",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:civil-status",
+          "when": {
+            "question": "civil_status_dec31",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": null,
+      "options": [
+        "single",
+        "married",
+        "registered_partnership",
+        "separated",
+        "divorced",
+        "widowed",
+        "other"
+      ]
+    },
+    {
+      "id": "married_during_year",
+      "group": "person_and_household",
+      "text": "Did you marry during the tax year?",
+      "why_it_matters": "A status change must be checked against the year-specific filing rules.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "married_during_year",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:civil-status",
+          "when": {
+            "question": "married_during_year",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "children",
+      "group": "person_and_household",
+      "text": "Did you have children or custody arrangements relevant to the tax year?",
+      "why_it_matters": "Children and custody determine further facts and supporting documents.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "children",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:children",
+          "when": {
+            "question": "children",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "children_details",
+      "group": "person_and_household",
+      "text": "List each relevant child and the applicable custody or support facts.",
+      "why_it_matters": "The household facts must be confirmed for the year.",
+      "answer_type": "list",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "children_details",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:children",
+          "when": {
+            "question": "children_details",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": {
+        "question": "children",
+        "op": "equals",
+        "value": false
+      }
+    },
+    {
+      "id": "childcare",
+      "group": "person_and_household",
+      "text": "Were childcare expenses paid during the year?",
+      "why_it_matters": "Potential childcare treatment requires documented facts.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "childcare",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:childcare",
+          "when": {
+            "question": "childcare",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": {
+        "question": "children",
+        "op": "equals",
+        "value": false
+      }
+    },
+    {
+      "id": "supported_persons",
+      "group": "person_and_household",
+      "text": "Did you support another person financially?",
+      "why_it_matters": "Supported-person treatment requires evidence and rule checks.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "supported_persons",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:supported-person",
+          "when": {
+            "question": "supported_persons",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "church_membership",
+      "group": "person_and_household",
+      "text": "Was anyone in the household a member of a relevant church?",
+      "why_it_matters": "Church membership may affect the assessment and requires confirmation.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "church_membership",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:church",
+          "when": {
+            "question": "church_membership",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "resident_canton",
+      "group": "residence",
+      "text": "Which canton was your tax residence during the relevant period?",
+      "why_it_matters": "Cases outside Canton Zürich are outside the planned first-version scope.",
+      "answer_type": "text",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "resident_canton",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:residence",
+          "when": {
+            "question": "resident_canton",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "municipality_dec31",
+      "group": "residence",
+      "text": "In which municipality did you reside on 31 December?",
+      "why_it_matters": "The municipality is an essential residence fact.",
+      "answer_type": "text",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "municipality_dec31",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:residence",
+          "when": {
+            "question": "municipality_dec31",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "residence_address",
+      "group": "residence",
+      "text": "What was your residence address at the relevant year-end date?",
+      "why_it_matters": "The address is needed to verify residence and source documents.",
+      "answer_type": "text",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "residence_address",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:residence",
+          "when": {
+            "question": "residence_address",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "moved_during_year",
+      "group": "residence",
+      "text": "Did you move during the tax year?",
+      "why_it_matters": "A move requires dates and residence records.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "moved_during_year",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:move",
+          "when": {
+            "question": "moved_during_year",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "move_details",
+      "group": "residence",
+      "text": "List the places and dates of each move during the year.",
+      "why_it_matters": "The relevant residence periods need evidence.",
+      "answer_type": "list",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "move_details",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:move",
+          "when": {
+            "question": "move_details",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": {
+        "question": "moved_during_year",
+        "op": "equals",
+        "value": false
+      }
+    },
+    {
+      "id": "cross_border_move",
+      "group": "residence",
+      "text": "Did you arrive from or depart to a country outside Switzerland during the tax year?",
+      "why_it_matters": "A partial tax year or international allocation may require an advisor.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "cross_border_move",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:04-valuation",
+          "when": {
+            "question": "cross_border_move",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:move",
+          "when": {
+            "question": "cross_border_move",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "cross_border_dates",
+      "group": "residence",
+      "text": "What were the supported arrival or departure dates?",
+      "why_it_matters": "The applicable treatment depends on verified facts and rules.",
+      "answer_type": "list",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "cross_border_dates",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:move",
+          "when": {
+            "question": "cross_border_dates",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": {
+        "question": "cross_border_move",
+        "op": "equals",
+        "value": false
+      }
+    },
+    {
+      "id": "home_tenure",
+      "group": "residence",
+      "text": "Did you rent or own your home during the tax year?",
+      "why_it_matters": "Housing evidence and potential property questions differ.",
+      "answer_type": "single_choice",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "home_tenure",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:housing",
+          "when": {
+            "question": "home_tenure",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": null,
+      "options": [
+        "rented",
+        "owned",
+        "other"
+      ]
+    },
+    {
+      "id": "rooms",
+      "group": "residence",
+      "text": "How many rooms were in each relevant home?",
+      "why_it_matters": "A documented room count can support an eligible home-office comparison.",
+      "answer_type": "integer",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "rooms",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:housing",
+          "when": {
+            "question": "rooms",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "home_office",
+      "group": "residence",
+      "text": "Did you use space at home for work during the tax year?",
+      "why_it_matters": "Home-office treatment depends on evidence and year-specific eligibility.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "home_office",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:05-deductions",
+          "when": {
+            "question": "home_office",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:06-optimization",
+          "when": {
+            "question": "home_office",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:home-office",
+          "when": {
+            "question": "home_office",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "home_office_details",
+      "group": "residence",
+      "text": "Describe the work space, room use, work days and availability of an employer workplace.",
+      "why_it_matters": "The comparison requires documented facts rather than a presumed room share.",
+      "answer_type": "text",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "home_office_details",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:home-office",
+          "when": {
+            "question": "home_office_details",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": {
+        "question": "home_office",
+        "op": "equals",
+        "value": false
+      }
+    },
+    {
+      "id": "employed",
+      "group": "work",
+      "text": "Did you have employment during the tax year?",
+      "why_it_matters": "Each employment period needs its own salary evidence.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "employed",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:salary",
+          "when": {
+            "question": "employed",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "employers_periods",
+      "group": "work",
+      "text": "List employers and employment periods for the year.",
+      "why_it_matters": "This determines the Lohnausweis documents to collect.",
+      "answer_type": "list",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "employers_periods",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:salary",
+          "when": {
+            "question": "employers_periods",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": {
+        "question": "employed",
+        "op": "equals",
+        "value": false
+      }
+    },
+    {
+      "id": "gross_salary",
+      "group": "work",
+      "text": "What gross salary is shown on each Lohnausweis?",
+      "why_it_matters": "The figure may affect assessment eligibility, subject to verified rules.",
+      "answer_type": "money_list",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "gross_salary",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:salary",
+          "when": {
+            "question": "gross_salary",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": {
+        "question": "employed",
+        "op": "equals",
+        "value": false
+      }
+    },
+    {
+      "id": "quellensteuer",
+      "group": "work",
+      "text": "Was Quellensteuer withheld from employment income?",
+      "why_it_matters": "Withholding evidence is needed for assessment and reconciliation.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "quellensteuer",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:06-optimization",
+          "when": {
+            "question": "quellensteuer",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:09-reconciliation",
+          "when": {
+            "question": "quellensteuer",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:withholding",
+          "when": {
+            "question": "quellensteuer",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "commute",
+      "group": "work",
+      "text": "Did you have a work commute or related expenses?",
+      "why_it_matters": "Commute mode, distance and evidence support a rule-based evaluation.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "commute",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:commute",
+          "when": {
+            "question": "commute",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": {
+        "question": "employed",
+        "op": "equals",
+        "value": false
+      }
+    },
+    {
+      "id": "commute_details",
+      "group": "work",
+      "text": "For each commute, give the mode, distance, days and documented costs.",
+      "why_it_matters": "The later deduction comparison needs supported inputs.",
+      "answer_type": "text",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "commute_details",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:commute",
+          "when": {
+            "question": "commute_details",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": {
+        "any": [
+          {
+            "question": "employed",
+            "op": "equals",
+            "value": false
+          },
+          {
+            "question": "commute",
+            "op": "equals",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "work_meals",
+      "group": "work",
+      "text": "Did you incur work-related meal costs?",
+      "why_it_matters": "Meal treatment depends on eligibility and evidence.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "work_meals",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:meals",
+          "when": {
+            "question": "work_meals",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": {
+        "question": "employed",
+        "op": "equals",
+        "value": false
+      }
+    },
+    {
+      "id": "education",
+      "group": "work",
+      "text": "Did you personally pay for further education?",
+      "why_it_matters": "Paid education may require a rule-based deduction review.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "education",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:education",
+          "when": {
+            "question": "education",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "accounts",
+      "group": "assets",
+      "text": "Did you hold any bank or broker accounts in Switzerland or abroad?",
+      "why_it_matters": "Every account requires a year-end and income review.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "accounts",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:04-valuation",
+          "when": {
+            "question": "accounts",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:accounts",
+          "when": {
+            "question": "accounts",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "account_details",
+      "group": "assets",
+      "text": "List all bank and broker accounts, currencies, locations and owners.",
+      "why_it_matters": "A complete account register supports valuation and ownership checks.",
+      "answer_type": "account_list",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "account_details",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:accounts",
+          "when": {
+            "question": "account_details",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": {
+        "question": "accounts",
+        "op": "equals",
+        "value": false
+      }
+    },
+    {
+      "id": "joint_or_coowned",
+      "group": "assets",
+      "text": "Were any accounts held jointly or with co-owners?",
+      "why_it_matters": "Each reported ownership share must be supported by evidence.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "joint_or_coowned",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:04-valuation",
+          "when": {
+            "question": "joint_or_coowned",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:ownership",
+          "when": {
+            "question": "joint_or_coowned",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": {
+        "question": "accounts",
+        "op": "equals",
+        "value": false
+      }
+    },
+    {
+      "id": "foreign_accounts",
+      "group": "assets",
+      "text": "Did you hold accounts or brokerage assets outside Switzerland?",
+      "why_it_matters": "Foreign holdings require source documents and applicable currency rates.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "foreign_accounts",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:04-valuation",
+          "when": {
+            "question": "foreign_accounts",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:foreign-accounts",
+          "when": {
+            "question": "foreign_accounts",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "crypto",
+      "group": "assets",
+      "text": "Did you hold cryptocurrency or similar digital assets?",
+      "why_it_matters": "Holdings and transactions require complete source evidence.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "crypto",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:04-valuation",
+          "when": {
+            "question": "crypto",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:crypto",
+          "when": {
+            "question": "crypto",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "pension_accounts",
+      "group": "assets",
+      "text": "Did you have pension accounts or related pension assets?",
+      "why_it_matters": "Pension accounts and payments require year-specific treatment.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "pension_accounts",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:pension-accounts",
+          "when": {
+            "question": "pension_accounts",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "vehicles",
+      "group": "assets",
+      "text": "Did you own a vehicle during the year?",
+      "why_it_matters": "Ownership and value require evidence.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "vehicles",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:vehicle",
+          "when": {
+            "question": "vehicles",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "owned_property",
+      "group": "assets",
+      "text": "Did you own any property during the year?",
+      "why_it_matters": "Property location, ownership and supporting records determine scope.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "owned_property",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:04-valuation",
+          "when": {
+            "question": "owned_property",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:06-optimization",
+          "when": {
+            "question": "owned_property",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:property",
+          "when": {
+            "question": "owned_property",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "property_location",
+      "group": "assets",
+      "text": "Where was each property located, and who owned it?",
+      "why_it_matters": "Foreign property valuation is outside the first-version scope.",
+      "answer_type": "list",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "property_location",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:property",
+          "when": {
+            "question": "property_location",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": {
+        "question": "owned_property",
+        "op": "equals",
+        "value": false
+      }
+    },
+    {
+      "id": "foreign_property",
+      "group": "assets",
+      "text": "Did you own property outside Switzerland?",
+      "why_it_matters": "Foreign property valuation is outside the first-version scope and requires an advisor.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:01-intake",
+          "when": {
+            "question": "foreign_property",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:04-valuation",
+          "when": {
+            "question": "foreign_property",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:property",
+          "when": {
+            "question": "foreign_property",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": {
+        "question": "owned_property",
+        "op": "equals",
+        "value": false
+      }
+    },
+    {
+      "id": "loans_given",
+      "group": "assets",
+      "text": "Did anyone owe you money under a loan?",
+      "why_it_matters": "Receivable balances and interest need supporting evidence.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "loans_given",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:receivables",
+          "when": {
+            "question": "loans_given",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "debts",
+      "group": "debts",
+      "text": "Did you have loans, overdrafts, mortgages or other debts?",
+      "why_it_matters": "Balances and interest require creditor evidence.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "debts",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:debt",
+          "when": {
+            "question": "debts",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "debt_details",
+      "group": "debts",
+      "text": "List each debt, creditor, period, year-end balance and interest paid.",
+      "why_it_matters": "Supported figures and relevant periods are needed for review.",
+      "answer_type": "list",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "debt_details",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "document:debt",
+          "when": {
+            "question": "debt_details",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": {
+        "question": "debts",
+        "op": "equals",
+        "value": false
+      }
+    },
+    {
+      "id": "health_premiums",
+      "group": "insurance_and_health",
+      "text": "Did you pay health insurance premiums?",
+      "why_it_matters": "Premiums require statements and applicable rule checks.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "health_premiums",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:health-premiums",
+          "when": {
+            "question": "health_premiums",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "medical_costs",
+      "group": "insurance_and_health",
+      "text": "Did you pay out-of-pocket medical or dental costs?",
+      "why_it_matters": "Costs and payment evidence are needed for a threshold test.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "medical_costs",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:05-deductions",
+          "when": {
+            "question": "medical_costs",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:06-optimization",
+          "when": {
+            "question": "medical_costs",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:medical",
+          "when": {
+            "question": "medical_costs",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "premium_reductions",
+      "group": "insurance_and_health",
+      "text": "Did you receive a health premium reduction?",
+      "why_it_matters": "The reduction must be considered consistently with supported rules.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "premium_reductions",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:premium-reduction",
+          "when": {
+            "question": "premium_reductions",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "pillar_3a",
+      "group": "pension",
+      "text": "Did you pay contributions to Pillar 3a during the year?",
+      "why_it_matters": "Contributions require a certificate and year-specific eligibility.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "pillar_3a",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:05-deductions",
+          "when": {
+            "question": "pillar_3a",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:06-optimization",
+          "when": {
+            "question": "pillar_3a",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:pillar-3a",
+          "when": {
+            "question": "pillar_3a",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "pillar_2_buyin",
+      "group": "pension",
+      "text": "Did you make a Pillar 2 buy-in during the year?",
+      "why_it_matters": "Buy-ins and any relevant withdrawal restrictions require evidence.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "pillar_2_buyin",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:05-deductions",
+          "when": {
+            "question": "pillar_2_buyin",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "module:06-optimization",
+          "when": {
+            "question": "pillar_2_buyin",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:pillar-2-buyin",
+          "when": {
+            "question": "pillar_2_buyin",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "pension_withdrawal",
+      "group": "pension",
+      "text": "Did you withdraw pension assets during the year?",
+      "why_it_matters": "Withdrawal treatment and interactions require source documents.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "pension_withdrawal",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:pension-withdrawal",
+          "when": {
+            "question": "pension_withdrawal",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "donations",
+      "group": "other",
+      "text": "Did you make charitable donations?",
+      "why_it_matters": "Receipts and applicable thresholds support a deduction review.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "donations",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:donations",
+          "when": {
+            "question": "donations",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "alimony",
+      "group": "other",
+      "text": "Did you pay or receive alimony?",
+      "why_it_matters": "Treatment depends on the agreement, recipient and payment evidence.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "alimony",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:alimony",
+          "when": {
+            "question": "alimony",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "side_income",
+      "group": "other",
+      "text": "Did you receive side income?",
+      "why_it_matters": "The activity and sources must be assessed for scope and reporting.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "side_income",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:side-income",
+          "when": {
+            "question": "side_income",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "self_employment",
+      "group": "other",
+      "text": "Did you perform self-employed work requiring business bookkeeping?",
+      "why_it_matters": "Self-employment bookkeeping is outside the first-version scope.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:01-intake",
+          "when": {
+            "question": "self_employment",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:side-income",
+          "when": {
+            "question": "self_employment",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "active_business_owner",
+      "group": "other",
+      "text": "Did you own or operate a business, beyond holding ordinary listed securities?",
+      "why_it_matters": "Business-owner cases are outside the first-version scope; passive listed securities remain account assets.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:01-intake",
+          "when": {
+            "question": "active_business_owner",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:side-income",
+          "when": {
+            "question": "active_business_owner",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "rental_income",
+      "group": "other",
+      "text": "Did you receive rental income?",
+      "why_it_matters": "Rental income and relevant costs require documentation.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "rental_income",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:rental-income",
+          "when": {
+            "question": "rental_income",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "inheritance_gift",
+      "group": "other",
+      "text": "Did you receive an inheritance or gift?",
+      "why_it_matters": "The facts may affect the return; inheritance and gift tax are out of scope.",
+      "answer_type": "boolean",
+      "triggers": [
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "inheritance_gift",
+            "op": "equals",
+            "value": true
+          }
+        },
+        {
+          "target": "document:inheritance-gift",
+          "when": {
+            "question": "inheritance_gift",
+            "op": "equals",
+            "value": true
+          }
+        }
+      ],
+      "skip_if": null
+    },
+    {
+      "id": "other_changes",
+      "group": "other",
+      "text": "Is there any other event or income relevant to this tax year?",
+      "why_it_matters": "Unexpected facts may require more documents or an advisor.",
+      "answer_type": "text",
+      "triggers": [
+        {
+          "target": "module:01-intake",
+          "when": {
+            "question": "other_changes",
+            "op": "answered"
+          }
+        },
+        {
+          "target": "module:02-documents",
+          "when": {
+            "question": "other_changes",
+            "op": "answered"
+          }
+        }
+      ],
+      "skip_if": null
+    }
+  ]
+}

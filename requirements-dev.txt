@@ -1,0 +1,2 @@
+# JSON Schema is needed for contract tests, not for the optional runtime.
+jsonschema>=4.18,<5

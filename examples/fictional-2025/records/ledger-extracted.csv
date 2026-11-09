@@ -1,0 +1,18 @@
+id,section,item,amount_orig,currency,fx_rate,fx_source,amount_chf,share,chf_declared,source_file,page,extracted_by,reviewed_by,status
+SAL-GROSS,income,Gross employment salary,66000.00,CHF,,,,,,salary.md,1,simulated-extractor,,extracted
+SAL-PAYROLL-DEDUCTIONS,income,Salary payroll deductions,6000.00,CHF,,,,,,salary.md,1,simulated-extractor,,extracted
+SAL-NET,income,Net employment salary,60000.00,CHF,,,,,,salary.md,1,simulated-extractor,,extracted
+WAGE-WITHHOLDING,credits,Wage withholding,0.00,CHF,,,,,,salary.md,1,simulated-extractor,,extracted
+CHF-JOINT,assets,Joint Swiss bank balance,10000.00,CHF,,,,,,accounts.md,1,simulated-extractor,,extracted
+CHF-INTEREST,income,Swiss bank interest,0.00,CHF,,,,,,accounts.md,1,simulated-extractor,,extracted
+CHF-VST,credits,Swiss investment withholding,0.00,CHF,,,,,,accounts.md,1,simulated-extractor,,extracted
+USD-BANK,assets,Foreign bank balance,8000.00,USD,,,,,,accounts.md,1,simulated-extractor,,extracted
+FOREIGN-CHF-INTEREST,income,Foreign bank gross interest reported directly in CHF,200.00,CHF,,,,,,accounts.md,1,simulated-extractor,,extracted
+WORK-EQUIPMENT,deduction-input,Actual other professional cost,600.00,CHF,,,,,,expenses.md,1,simulated-extractor,,extracted
+HEALTH-PREMIUM,deduction-input,Private health premiums,1200.00,CHF,,,,,,expenses.md,1,simulated-extractor,,extracted
+PREMIUM-REDUCTION,deduction-input,Premium reduction,0.00,CHF,,,,,,expenses.md,1,simulated-extractor,,extracted
+BASE-TAX,optimization,Baseline scenario liability,9500.00,CHF,,,,,,projection.md,1,simulated-extractor,,extracted
+ALT-TAX,optimization,Alternative scenario liability,9850.00,CHF,,,,,,projection.md,1,simulated-extractor,,extracted
+PROV-ZH,reconciliation,Gross cantonal municipal liability,8000.00,CHF,,,,,,provisional.md,1,simulated-extractor,,extracted
+PROV-DBST,reconciliation,Gross federal liability,1500.00,CHF,,,,,,provisional.md,1,simulated-extractor,,extracted
+PREPAYMENT,reconciliation,Tax prepayment,10000.00,CHF,,,,,,provisional.md,1,simulated-extractor,,extracted

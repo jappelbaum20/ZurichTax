@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "inputs": [
+    "profile/ledger.csv",
+    "profile/accounts.csv",
+    "official ESTV Kursliste for the tax year",
+    "ownership evidence",
+    "applicable year-specific rule",
+    "profile securities register and supporting position, income and withholding evidence when applicable"
+  ],
+  "ledger_fields_updated": [
+    "fx_rate",
+    "fx_source",
+    "amount_chf",
+    "share",
+    "chf_declared"
+  ],
+  "source_fields_preserved": [
+    "amount_orig",
+    "currency",
+    "source_file",
+    "page"
+  ],
+  "rate_evidence": [
+    "tax year",
+    "currency pair",
+    "rate type",
+    "applicable date or period",
+    "official source and page or exact locator"
+  ],
+  "ownership_evidence": [
+    "account identity",
+    "title or other owner proof",
+    "supported share",
+    "reason and source locator"
+  ],
+  "blocking_conditions": [
+    "missing or placeholder rate",
+    "unsupported ownership share",
+    "missing source or year-end value",
+    "partial-year or international allocation without a verified applicable method and facts",
+    "missing security price or supported valuation basis",
+    "unclassified broker cash or position",
+    "missing securities income evidence when applicable",
+    "unsupported foreign withholding credit"
+  ],
+  "partial_year": "Do not apply blanket proration; refer unsupported cases to an advisor.",
+  "joint_accounts": "Neither marriage nor a joint-account label alone proves equal shares.",
+  "manual_securities": {
+    "classification": "Distinguish each evidenced security from account or broker cash. Broker cash is not assumed to be a bank deposit.",
+    "position_evidence": [
+      "instrument type and exact description",
+      "ISIN or Valor when available",
+      "quantity and quantity unit",
+      "official tax-year price or supported alternative valuation basis",
+      "price currency, quoted unit and valuation date",
+      "official source and page or exact locator",
+      "ownership share and proof"
+    ],
+    "income_evidence": [
+      "source-ledger ID and classification",
+      "gross amount and original currency",
+      "payment or due date and original source/page/locator",
+      "for foreign securities distributions: 2025 daily quote and date, quote currency/units, official or source-approved quote provenance, source year/page/locator, and reviewer-confirmed basis",
+      "CHF amounts on supported tax-reporting statements must not be converted a second time",
+      "Swiss investment withholding as a separate item",
+      "foreign-source withholding as a separate item",
+      "evidence supporting any claimed credit or relief"
+    ],
+    "calculation": "Apply quantity only to a unit quote; do not multiply an already totalled value twice. Convert only a foreign-currency amount and only with a verified applicable basis; apply evidenced ownership without automatic division.",
+    "source_2025": "Zürich Wegleitung 2025 printed/PDF pages 24–27; Zürich 2025 form 340 PDF pages 2–3.",
+    "reference_calculator": "The optional helper does not price securities, retrieve daily FX, or authorize foreign-income FX. A separately reviewed manual calculation remains available when the item-specific method, quote and source evidence are established.",
+    "blocked_without": [
+      "security classification",
+      "quantity or unit",
+      "supported 2025 tax price or applicable valuation basis",
+      "income evidence when income exists",
+      "ownership proof",
+      "verified applicable FX basis",
+      "credit eligibility when credit is requested",
+      "daily quote and supported basis when foreign-currency securities income requires conversion",
+      "resolved item-specific FX basis for nonzero foreign-currency bank income"
+    ],
+    "advisor": [
+      "uncertain fund income",
+      "professional-trading status",
+      "foreign tax credit eligibility",
+      "unresolved source conflict over the applicable income FX rate"
+    ]
+  }
+}

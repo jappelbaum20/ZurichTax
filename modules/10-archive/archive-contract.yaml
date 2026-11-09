@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "local_final_pack": [
+    "reviewed working schedule",
+    "ledger and source index",
+    "decisions log",
+    "submitted return export",
+    "provisional calculation",
+    "document and provenance inventory"
+  ],
+  "freeze": "Save the final pack read-only and verify accessibility; do not delete the working originals.",
+  "carry_forward_contents": [
+    "recurring document needs",
+    "open or future levers",
+    "expected changes",
+    "source references",
+    "mapped next-year intake question ids",
+    "fresh confirmation status"
+  ],
+  "prefill_measure": "Count supported pre-filled applicable intake questions over applicable intake questions, and record the numerator and denominator; confirm all carried facts with the taxpayer.",
+  "privacy": "Keep the final pack and carry-forward in ignored local storage."
+}

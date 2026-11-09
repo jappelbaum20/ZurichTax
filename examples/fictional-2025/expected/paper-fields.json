@@ -1,0 +1,325 @@
+{
+  "tax_year": 2025,
+  "fields": [
+    {
+      "field_key": "income.employment.person1",
+      "form": "300",
+      "paper_id": "100",
+      "figure": "salary",
+      "amount": "60000.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F300",
+      "source_pdf_page": 2
+    },
+    {
+      "field_key": "income.securities",
+      "form": "300",
+      "paper_id": "150",
+      "figure": "interest",
+      "amount": "200.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F300",
+      "source_pdf_page": 2
+    },
+    {
+      "field_key": "income.total",
+      "form": "300",
+      "paper_id": "199",
+      "figure": "income_total",
+      "amount": "60200.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F300",
+      "source_pdf_page": 2
+    },
+    {
+      "field_key": "professional.other_flat.person1",
+      "form": "360",
+      "paper_id": "212",
+      "figure": "professional_flat",
+      "amount": "2000.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F360",
+      "source_pdf_page": 1
+    },
+    {
+      "field_key": "professional.total.person1",
+      "form": "360",
+      "paper_id": "220",
+      "figure": "professional_flat",
+      "amount": "2000.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F360",
+      "source_pdf_page": 1
+    },
+    {
+      "field_key": "deduction.professional.person1",
+      "form": "300",
+      "paper_id": "220",
+      "figure": "professional_flat",
+      "amount": "2000.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F300",
+      "source_pdf_page": 3
+    },
+    {
+      "field_key": "insurance.health",
+      "form": "365",
+      "paper_id": "601",
+      "figure": "premium",
+      "amount": "1200.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F365",
+      "source_pdf_page": 1
+    },
+    {
+      "field_key": "insurance.savings_interest",
+      "form": "365",
+      "paper_id": "604",
+      "figure": "interest",
+      "amount": "200.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F365",
+      "source_pdf_page": 1
+    },
+    {
+      "field_key": "insurance.subsidy",
+      "form": "365",
+      "paper_id": "605",
+      "figure": "premium_reduction",
+      "amount": "0.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F365",
+      "source_pdf_page": 1
+    },
+    {
+      "field_key": "insurance.eligible_total",
+      "form": "365",
+      "paper_id": "606",
+      "figure": "eligible_insurance",
+      "amount": "1400.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F365",
+      "source_pdf_page": 1
+    },
+    {
+      "field_key": "insurance.subtotal",
+      "form": "365",
+      "paper_id": "607",
+      "figure": "insurance_subtotal",
+      "amount": "1400.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F365",
+      "source_pdf_page": 1
+    },
+    {
+      "field_key": "insurance.deduction",
+      "form": "365",
+      "paper_id": "270",
+      "figure": "insurance",
+      "amount": "1400.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F365",
+      "source_pdf_page": 1
+    },
+    {
+      "field_key": "deduction.insurance",
+      "form": "300",
+      "paper_id": "270",
+      "figure": "insurance",
+      "amount": "1400.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F300",
+      "source_pdf_page": 3
+    },
+    {
+      "field_key": "deduction.total",
+      "form": "300",
+      "paper_id": "299",
+      "figure": "deductions",
+      "amount": "3400.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F300",
+      "source_pdf_page": 3
+    },
+    {
+      "field_key": "income.net",
+      "form": "300",
+      "paper_id": "310",
+      "figure": "net_income",
+      "amount": "56800.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F300",
+      "source_pdf_page": 3
+    },
+    {
+      "field_key": "income.after_special",
+      "form": "300",
+      "paper_id": "350",
+      "figure": "net_income",
+      "amount": "56800.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F300",
+      "source_pdf_page": 3
+    },
+    {
+      "field_key": "income.taxable.total",
+      "form": "300",
+      "paper_id": "390",
+      "figure": "taxable_income",
+      "amount": "56800.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F300",
+      "source_pdf_page": 3
+    },
+    {
+      "field_key": "income.taxable.zh_or_ch",
+      "form": "300",
+      "paper_id": "398",
+      "figure": "taxable_income",
+      "amount": "56800.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F300",
+      "source_pdf_page": 3
+    },
+    {
+      "field_key": "securities.tax_value",
+      "form": "340",
+      "paper_id": "400",
+      "figure": "wealth_total",
+      "amount": "10338.00",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "source_document": "F340",
+      "source_pdf_page": 3
+    },
+    {
+      "field_key": "securities.gross_income",
+      "form": "340",
+      "paper_id": "150",
+      "figure": "interest",
+      "amount": "200.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F340",
+      "source_pdf_page": 3
+    },
+    {
+      "field_key": "securities.withholding_claim",
+      "form": "340",
+      "paper_id": "540",
+      "figure": "investment_withholding",
+      "amount": "0.00",
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "source_document": "F340",
+      "source_pdf_page": 3
+    },
+    {
+      "field_key": "wealth.securities",
+      "form": "300",
+      "paper_id": "400",
+      "figure": "wealth_total",
+      "amount": "10338.00",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "source_document": "F300",
+      "source_pdf_page": 4
+    },
+    {
+      "field_key": "wealth.assets.total",
+      "form": "300",
+      "paper_id": "460",
+      "figure": "wealth_total",
+      "amount": "10338.00",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "source_document": "F300",
+      "source_pdf_page": 4
+    },
+    {
+      "field_key": "wealth.taxable.total",
+      "form": "300",
+      "paper_id": "490",
+      "figure": "wealth_total",
+      "amount": "10338.00",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "source_document": "F300",
+      "source_pdf_page": 4
+    },
+    {
+      "field_key": "wealth.taxable.zh",
+      "form": "300",
+      "paper_id": "498",
+      "figure": "wealth_total",
+      "amount": "10338.00",
+      "jurisdictions": [
+        "ZH"
+      ],
+      "source_document": "F300",
+      "source_pdf_page": 4
+    }
+  ]
+}

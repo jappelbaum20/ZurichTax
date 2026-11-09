@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "source": "rules/zh-YYYY.yaml for the actual tax year; the file and its values are a later milestone dependency.",
+  "evaluation_statuses": [
+    "applied",
+    "not eligible",
+    "needs advisor"
+  ],
+  "record_fields": [
+    "rule_id",
+    "status",
+    "reason",
+    "source_document",
+    "source_page",
+    "ledger_ids",
+    "formula",
+    "input_values",
+    "applicable_cap_or_threshold_with_source",
+    "result_chf",
+    "decision_reference"
+  ],
+  "not_eligible": "Give evidence and a reason; do not fabricate a zero.",
+  "needs_advisor": "Leave material results pending until supported or resolved.",
+  "block_on": [
+    "missing rule",
+    "missing year-specific cap or threshold",
+    "missing source page",
+    "unavailable input",
+    "unverified legal treatment"
+  ]
+}

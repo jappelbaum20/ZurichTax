@@ -1,0 +1,5 @@
+Fictional residency record: this illustrative household lived in Switzerland throughout the 2025 calendar year.
+Fictional allocation note: this bounded case asserts that no international tax allocation is required.
+Fictional work record: this bounded case does not claim a private home-office deduction.
+Fictional procedure record: this bounded case does not request a voluntary NOV.
+Fictional jurisdiction record: the household was resident in Canton Zürich at the end of 2025.

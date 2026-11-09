@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "required_exports": [
+    "SteuererklärungKompakt",
+    "ProvisorischeSteuerberechnung"
+  ],
+  "variance_fields": [
+    "schedule_reference",
+    "export_reference",
+    "expected",
+    "actual",
+    "difference",
+    "explanation",
+    "owner",
+    "status",
+    "source"
+  ],
+  "plan_estimate": "withholding paid minus cantonal/municipal minus federal tax",
+  "credit_handling": "Determine gross-versus-net treatment first. Count each verified withholding, credit or payment once; include other amounts only when supported.",
+  "unknown_treatment": "A missing export, unclear credit treatment, missing authority or unexplained variance blocks a numeric conclusion and closure.",
+  "labels": [
+    "estimated refund",
+    "estimated payment"
+  ],
+  "not_final": "A provisional estimate is not a final assessment."
+}
