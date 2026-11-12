@@ -219,6 +219,50 @@ class CompareWithTariffTests(unittest.TestCase):
         self.assertIsNone(res.option("tariff_correction").tax_effect["total"])
 
 
+class ArrivalOriginTests(unittest.TestCase):
+    ALL = [item("all", "Proven deductions", D("12558"), D("11458"))]  # 2'400 + 2'900 + 7'258 (canton), 2'400 + 1'800 + 7'258 (federal)
+
+    def test_arrival_from_another_canton_means_the_whole_year(self):
+        # Moved to Zürich in July from another canton: Zürich taxes the whole year, so the 80'000 of the whole year count and
+        # nothing is scaled. Same figures as the full-year case: ordinary tax 7'283.3012 + 923.85 = 8'207.1512; withheld 9'000
+        # (for the months in Zürich) -> 9'000 - 8'207.1512 = 792.8488, i.e. 792.85 less with an ordinary assessment.
+        res = compare_voluntary_nov(net_salary=80000, withheld_tax=9000, deductions=self.ALL, municipality="Zürich", part_year=True,
+                                    months_liable=6, arrived_in_year=True, arrival_from="canton")
+        self.assertEqual(res.status, "ok")
+        self.assertEqual(res.option("voluntary_nov").tax_effect["total"].quantize(CENT), D("792.85"))
+        self.assertIn("another canton", res.text())
+        for cid in ("wh.part_year.arrival_from_canton_whole_year", "wh.part_year.arrival_from_canton_declare_whole_income"):
+            self.assertIn(cid, res.claims_used)
+
+    def test_arrival_from_abroad_scales_the_rate_and_an_unknown_origin_is_not_guessed(self):
+        # From abroad: the six-month case worked above (ordinary tax 8'207.1512 x 6 / 12 = 4'103.5756; withheld 3'000 -> 1'103.58 more)
+        res = compare_voluntary_nov(net_salary=40000, withheld_tax=3000, deductions=[item("all", "Proven deductions", D("6279"), D("5729"))],
+                                    municipality="Zürich", part_year=True, months_liable=6, arrived_in_year=True, arrival_from="abroad")
+        self.assertEqual(res.option("voluntary_nov").tax_effect["total"].quantize(CENT), D("-1103.58"))
+        self.assertIn("wh.part_year.arrival_income_from_arrival", res.claims_used)
+        res = compare_voluntary_nov(net_salary=40000, withheld_tax=3000, municipality="Zürich", part_year=True, months_liable=6,
+                                    arrived_in_year=True)
+        self.assertEqual(res.status, CANNOT)
+        self.assertIn("another canton", res.reason)
+
+    def test_the_arrival_claims_carry_their_condition(self):
+        claims = BOOK.fresh()
+        self.assertIn("ABROAD", claims.claim("wh.part_year.arrival_income_from_arrival")["description"])
+        self.assertIn("ANOTHER CANTON", claims.claim("wh.part_year.arrival_from_canton_whole_year")["description"])
+
+
+class OneConsistentPropertyRuleTests(unittest.TestCase):
+    def test_the_twenty_percent_flat_rate_is_cantonal_only(self):
+        from tools.comparisons._core import MissingClaim
+        book = BOOK.fresh()
+        self.assertEqual(book.value("property.maintenance.flat_rate", "ZH"), D("0.20"))
+        with self.assertRaises(MissingClaim):
+            book.value("property.maintenance.flat_rate", "DBST")
+        # the federal tax follows the LKV by building age: 10 % up to ten years, 20 % above
+        self.assertEqual(book.value("property.federal.flat_rate_young", "DBST"), D("0.10"))
+        self.assertEqual(book.value("property.federal.flat_rate_old", "DBST"), D("0.20"))
+
+
 class DeductionSuggestionTests(unittest.TestCase):
     def test_new_deduction_claims_are_pinned_and_listed(self):
         queue = (ROOT / "rules/2025/REVIEW-QUEUE.md").read_text(encoding="utf8")
@@ -275,6 +319,31 @@ class TariffClaimFileTests(unittest.TestCase):
                                       str(Path(CACHE) / key[0]), "-"], capture_output=True, check=True)
                 pages[key] = norm(out.stdout.decode("utf8", "replace"))
             self.assertIn(norm(source["locator"]), pages[key], cid)
+
+
+class CorrectedMainFileQuoteTests(unittest.TestCase):
+    """The main rules file claims whose quotes were made contiguous after the 2026-11-12 source review."""
+    CLAIMS = ("commute.cap.zh", "commute.cap.dbst", "pillar3a.covered.maximum", "debt_interest.gross_return_extra",
+              "nov.other_income.threshold", "commute.private_vehicle.typical_days", "disability.flat.deafness_or_dialysis",
+              "two_earner.federal.equality_boundary", "fx.USD.annual_average", "fx.EUR.annual_average", "fx.JPY.annual_average",
+              "fx.USD.year_end", "fx.EUR.year_end", "fx.JPY.year_end", "wh.part_year.arrival_income_from_arrival",
+              "wh.part_year.arrival_from_canton_whole_year", "wh.part_year.arrival_from_canton_declare_whole_income")
+
+    @unittest.skipUnless(CACHE and shutil.which("pdftotext"), "needs TAX_SKILL_SOURCE_DIR and pdftotext")
+    def test_quotes_are_contiguous_on_the_stated_page_and_carry_no_ellipsis(self):
+        def join(text):  # only line breaks and hyphenation are joined: the quote must be the printed text
+            text = re.sub("\u00ad\\s*", "", unicodedata.normalize("NFC", text))
+            return re.sub(r"\s+", " ", re.sub(r"-\s*\n\s*", "", text)).strip()
+        main = json.loads((ROOT / "rules/2025/zh-2025.json").read_text(encoding="utf8"))["claims"]
+        withholding = json.loads((ROOT / "rules/2025/withholding-2025.json").read_text(encoding="utf8"))["claims"]
+        for cid in self.CLAIMS:
+            claim = main.get(cid) or withholding[cid]
+            src = claim["source"]
+            doc = BOOK.documents[src["document_id"]]
+            out = subprocess.run(["pdftotext", "-enc", "UTF-8", "-f", str(src["pdf_page"]), "-l", str(src["pdf_page"]), "-raw",
+                                  str(Path(CACHE) / doc["cache_filename"]), "-"], capture_output=True, check=True)
+            self.assertNotIn("[...]", src["locator"], cid)
+            self.assertIn(src["locator"], join(out.stdout.decode("utf8", "replace")), cid)
 
 
 if __name__ == "__main__":

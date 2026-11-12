@@ -112,6 +112,7 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
                           children_federal: int = 0, other_income=0, wealth=0, spouse_net_salary=0,
                           spouse_withheld_tax=0, spouse_earns: bool | None = None, part_year: bool = False,
                           tariff_mismatch: Sequence[str] = (), months_liable: int | None = None, entry_exit_days: int | None = None, one_off_pay=0,
+                          arrived_in_year: bool = False, arrival_from: str | None = None,
                           tariff_code: str | None = None, correct_code: str | None = None, gross_salary=None,
                           facts: Mapping[str, Any] | None = None, book: ClaimBook | None = None) -> Result:
     """Options: ``stay`` (tax at source), ``voluntary_nov`` (ordinary assessment), ``tariff_correction`` (fix the code).
@@ -135,7 +136,8 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
                        municipality, church, area, children_federal, dec(other_income, "income outside the salary"),
                        dec(wealth, "wealth"), dec(spouse_net_salary, "spouse net salary"),
                        dec(spouse_withheld_tax, "spouse withheld tax"), spouse_earns, part_year, tariff_mismatch, months_liable,
-                       tariff_code, correct_code, gross_salary, facts, estimated_withheld, entry_exit_days, one_off_pay)
+                       tariff_code, correct_code, gross_salary, facts, estimated_withheld, entry_exit_days, one_off_pay,
+                       arrived_in_year, arrival_from)
     except MissingClaim as exc:
         reason = book.provisional_note if not book.figures_allowed else \
             f"The official rules for this are not in our {book.year} rule set yet (missing: {exc}), so no amount is given."
@@ -151,13 +153,26 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
 
 def _compare(book, title, net, withheld, deductions, marital, municipality, church, area, children_federal, other,
              wealth, spouse_net, spouse_withheld, spouse_earns, part_year, mismatch, months, tariff_code, correct_code, gross,
-             facts, estimated_withheld, entry_exit_days=None, one_off_pay=0) -> Result:
+             facts, estimated_withheld, entry_exit_days=None, one_off_pay=0, arrived_in_year=False, arrival_from=None) -> Result:
     if net <= 0:
         raise NeedsInput("net salary must be above zero")
     if withheld < 0:
         raise NeedsInput("withheld tax cannot be negative")
     if marital == "married" and spouse_earns is None:
         raise NeedsInput("whether your spouse also earns an income (a couple must ask together)")
+    arrival_notes: list[str] = []
+    if arrived_in_year:
+        if arrival_from not in ("abroad", "canton"):
+            raise NeedsInput("whether you moved to Zürich from abroad or from another canton")
+        if arrival_from == "canton":
+            # Zürich taxes the whole year (Wegleitung p. 5): no part-year scaling; the income of the whole year counts
+            book.claim("wh.part_year.arrival_from_canton_whole_year")
+            book.claim("wh.part_year.arrival_from_canton_declare_whole_income")
+            part_year = False
+            arrival_notes.append("You moved to Zürich from another canton, so Zürich taxes the whole of the year and the income of the whole year "
+                                 "counts, including the time in your former canton. The tax withheld only covers the months in Zürich.")
+        else:
+            book.claim("wh.part_year.arrival_income_from_arrival")
     scale = Decimal(1)  # actual income = annualised income x months / 12
     if part_year:
         if not isinstance(months, int) or not 1 <= months <= 12:
@@ -189,7 +204,7 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
     book.flag("wh.params.flat_deductions_in_tariff")
     book.flag("wh.nov.voluntary.purpose_deductions")
     withheld_all = withheld + spouse_withheld
-    notes: list[str] = []
+    notes: list[str] = list(arrival_notes)
     wealth_state = None
     if wealth > 0:
         w = tax_estimate.estimate_wealth_tax(taxable_wealth=wealth, marital=marital, book=book)

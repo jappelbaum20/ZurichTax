@@ -15,6 +15,40 @@
       "printed_page_numbering": "same_as_pdf",
       "cache_filename": "estv-ks-45-2019.pdf",
       "source_tier": 2
+    },
+    "Q87": {
+      "title": "Zürich employee withholding guidance",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+      "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+      "size_bytes": 147279,
+      "tax_year": 2025,
+      "tax_year_basis": "instruction_effective_2024",
+      "pdf_pages": 12,
+      "printed_page_numbering": "same_as_pdf",
+      "cache_filename": "zh-withholding-zstb-87-3.pdf"
+    },
+    "W25": {
+      "title": "2025 full-year Zürich individual tax guide",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+      "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+      "size_bytes": 1497565,
+      "tax_year": 2025,
+      "tax_year_basis": "2025_title",
+      "pdf_pages": 40,
+      "printed_page_numbering": "same_as_pdf",
+      "cache_filename": "zh-wegleitung-2025.pdf"
+    },
+    "ZH_QS25": {
+      "title": "Zürich Quellensteuertarife 2025: Grundlagen und Berechnungsparameter (states the 2025 Staatssteuerfuss)",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/quellensteuer/quellensteuertarif/grundlagen_und_berechnungsparameter_2025.pdf",
+      "sha256": "e8e64d2c1a1a57c53b83939125d7a88cfd0782f1bc31d509b718f21c2cd4727b",
+      "size_bytes": 245529,
+      "tax_year": 2025,
+      "tax_year_basis": "2025_title",
+      "pdf_pages": 2,
+      "printed_page_numbering": "unverified",
+      "cache_filename": "zh-quellensteuer-grundlagen-2025.pdf",
+      "source_tier": 2
     }
   },
   "claims": {
@@ -405,7 +439,7 @@
       ],
       "value": "1",
       "unit": "rule_flag",
-      "description": "The 2025 tariff parameters list professional costs, insurance premiums, BVG, child deduction and married deduction as built-in flat amounts.",
+      "description": "The 2025 tariff parameters list professional costs, insurance premiums, BVG and the child deduction as built-in flat amounts in the cantonal tariff; the married deduction (CHF 2,800) is built into the federal part only.",
       "source": {
         "document_id": "ZH_QS25",
         "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/quellensteuer/quellensteuertarif/grundlagen_und_berechnungsparameter_2025.pdf",
@@ -1439,7 +1473,7 @@
       ],
       "value": "1",
       "unit": "rule_flag",
-      "description": "Arrival: taxable income is based on actual income from arrival.",
+      "description": "Arrival from ABROAD only: the taxable income is the income actually earned from arrival (start of liability) to the end of 2025. For arrival from another canton see wh.part_year.arrival_from_canton_whole_year.",
       "source": {
         "document_id": "W25",
         "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
@@ -1447,7 +1481,7 @@
         "tax_year": 2025,
         "pdf_page": 5,
         "printed_page": 5,
-        "locator": "Das steuerbare Einkommen bemisst sich nach den tatsächlichen, ab Zuzug (Beginn der"
+        "locator": "Das steuerbare Einkommen bemisst sich nach den tatsächlichen, ab Zuzug (Beginn der Steuerpflicht) bis Ende 2025 erzielten Einkünften."
       },
       "source_tier": 1
     },
@@ -2047,6 +2081,46 @@
         "pdf_page": 7,
         "printed_page": 7,
         "locator": "Die Steuererklärung ist bis am 31. März 2026 einzureichen."
+      },
+      "source_tier": 1
+    },
+    "wh.part_year.arrival_from_canton_whole_year": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": 1,
+      "unit": "rule_flag",
+      "description": "Arrival from ANOTHER CANTON: liability in Zürich lasts for the whole of 2025, and the income of the whole year is declared, including the part that falls on the time in the former canton of residence.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 5,
+        "printed_page": 5,
+        "locator": "Die Steuerpflicht besteht im Kanton Zürich für die Staats- und Gemeindesteuern sowie für die direkte Bundessteuer für die ganze Steuerperiode 2025."
+      },
+      "source_tier": 1
+    },
+    "wh.part_year.arrival_from_canton_declare_whole_income": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": 1,
+      "unit": "rule_flag",
+      "description": "Arrival from another canton: the whole income of the calendar year 2025 is entered in the Zürich return, also the part that falls on the former canton.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 5,
+        "printed_page": 5,
+        "locator": "auch soweit dieses noch auf die Zeit im früheren Wohnsitzkanton entfällt."
       },
       "source_tier": 1
     }
