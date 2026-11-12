@@ -1,11 +1,11 @@
 """Record an independent source review of a year pack in one command (standard library only).
 
-    python tools/record_review.py --year 2025 --findings findings.json
+    python tools/record_review.py --year N --findings findings.json
 
 The findings file is written by the reviewer, not by the person who built the rules::
 
-    {"reviewer": "name", "date": "2026-12-01", "scope": "what was checked", "verdict": "pass",
-     "evidence": "where the review notes are", "files": ["zh-2025.json", "extension-2025.json"],
+    {"reviewer": "name", "date": "YYYY-MM-DD", "scope": "what was checked", "verdict": "pass",
+     "evidence": "where the review notes are", "files": ["zh-N.json", "extension-N.json"],
      "open_findings": []}
 
 The command refuses while any finding is open, when the verdict is not "pass", when a named file still says
