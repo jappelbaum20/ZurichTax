@@ -24,3 +24,5 @@ Always: the taxpayer logs in personally, the assistant never requests or types
 passwords, codes or the AHV number, never presses the final submit button, and
 uploads only after a separate explicit confirmation for that document. If the
 page shows anything the plan does not mention, stop and ask.
+
+The plan is only available after the final entry sheet (08) is approved and the year pack is reviewed. While the pack is a candidate, filing is blocked: give the entry guide for checking only, and fill nothing.

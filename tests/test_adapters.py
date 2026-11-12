@@ -47,6 +47,32 @@ class AdapterTests(unittest.TestCase):
         self.assertIn('pdfinfo', readme)
         self.assertIn('pdftotext', readme)
 
+    def test_adapters_describe_the_v2_journey(self):
+        for path in ('adapters/claude/README.md', 'adapters/chatgpt/instructions.md',
+                     'adapters/generic/system-prompt.md', 'adapters/generic/README.md'):
+            with self.subTest(path=path):
+                text = (ROOT / path).read_text(encoding='utf-8')
+                for phrase in ('journey', 'Where you left off', 'candidate', 'Notion'):
+                    self.assertIn(phrase.lower(), text.lower())
+                self.assertNotIn('limited 2025', text)
+        for name in ('claude', 'chatgpt', 'generic'):
+            for part in ('BROWSER.md', 'NOTION-SETUP.md'):
+                with self.subTest(adapter=name, part=part):
+                    text = (ROOT / 'adapters' / name / part).read_text(encoding='utf-8').lower()
+                    self.assertTrue('continue my tax return' in text or 'candidate' in text)
+        for path in ('AGENTS.md', 'SKILL.md'):
+            text = (ROOT / path).read_text(encoding='utf-8')
+            self.assertIn('tools/journey.py', text)
+            self.assertNotIn('limited 2025 method', text)
+
+    def test_readme_quick_start_is_one_page_with_a_short_disclaimer(self):
+        lines = (ROOT / 'README.md').read_text(encoding='utf-8').splitlines()
+        self.assertLessEqual(len(lines), 60)
+        text = chr(10).join(lines)
+        self.assertIn('not tax advice', text.lower())
+        tail = text.lower().split('## disclaimer')[1]
+        self.assertLessEqual(len(tail.split()), 60)
+
     def test_public_core_allowlist_covers_method_files_once(self):
         allowed_suffixes = {'.md', '.yaml', '.json', '.csv'}
         expected = {'AGENTS.md'}

@@ -41,3 +41,11 @@ Treat fictional approvals as fictional. Do not put private data in the shared
 repository. Uploading tax documents to this service sends them to its provider;
 follow the user's privacy choices and suggest redaction and available no-training
 settings. State uncertainty and unresolved items clearly.
+
+## Journey
+
+Run `tools/journey.py` (see `docs/JOURNEY.md`) if code execution has the repository, otherwise follow the same five
+stages by hand: About you, Documents, Numbers, Choices, File and archive, with "step n of N" and a "Where you left off"
+card when the taxpayer says "continue my tax return". Year pack status: reviewed allows figures; candidate labels
+figures provisional and blocks filing; missing collects documents and master data only. Ask "Do you have Notion?" and
+never ask for a password or key. Offer choices as options; checks run silently and only failures are shown.
