@@ -174,14 +174,17 @@ def prefill_report(proposals: dict[str, dict[str, Any]], questions: list[dict[st
     Every applicable question lands in exactly one group:
     ``stable_facts`` (carried, confirmable), ``same_as_last_year`` (a yes/no that follows from an
     item on file, confirmable), ``reusable_not_on_file`` (could be carried but nothing is on
-    file) and ``asked_fresh`` (about the year itself; always asked).
+    file), ``events`` (one-year events: never carried, asked in the "What happened in N?"
+    checklist) and ``asked_fresh`` (follow-ups and amounts about the year itself).
+    ``reusable_ratio`` is the share of applicable stable-fact questions (the ones the bank marks
+    reusable) that are pre-filled; that is the G6 measure.
     """
     questions = questions if questions is not None else load_questions()
     context = {q: {"status": "answered", "value": v} for q, v in (last_answers or {}).items() if v is not None}
     context.update({q: {"status": "answered", "value": p["value"]} for q, p in proposals.items()
                     if p["value"] is not None})
     groups: dict[str, list[str]] = {"stable_facts": [], "same_as_last_year": [], "reusable_not_on_file": [],
-                                    "asked_fresh": []}
+                                    "events": [], "asked_fresh": []}
     applicable = 0
     for question in questions:
         skip = question.get("skip_if")
@@ -193,14 +196,79 @@ def prefill_report(proposals: dict[str, dict[str, Any]], questions: list[dict[st
             groups["same_as_last_year" if proposals[qid]["group"] == "derived" else "stable_facts"].append(qid)
         elif is_reusable(question):
             groups["reusable_not_on_file"].append(qid)
+        elif question.get("event"):
+            groups["events"].append(qid)
         else:
             groups["asked_fresh"].append(qid)
     prefilled = len(groups["stable_facts"]) + len(groups["same_as_last_year"])
     ratio = prefilled / applicable if applicable else 0.0
+    reusable_total = prefilled + len(groups["reusable_not_on_file"])
+    reusable_ratio = prefilled / reusable_total if reusable_total else 1.0
     return {"applicable": applicable, "prefilled": prefilled, "ratio": round(ratio, 3), "groups": groups,
-            "still_to_ask": groups["reusable_not_on_file"] + groups["asked_fresh"],
+            "reusable_applicable": reusable_total, "reusable_ratio": round(reusable_ratio, 3),
+            "still_to_ask": groups["reusable_not_on_file"] + groups["events"] + groups["asked_fresh"],
             "asked_fresh": groups["asked_fresh"],
             "unknown_mapped_ids": sorted(set(proposals) - {q["id"] for q in questions})}
+
+
+# ---- "What happened in N?" --------------------------------------------------
+def is_event(question: dict[str, Any]) -> bool:
+    return bool(question.get("event")) and not is_reusable(question)
+
+
+def event_checklist(answers: dict[str, Any] | None = None, year: int | None = None,
+                    questions: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """The one-year event questions that apply, grouped by topic, in plain wording.
+
+    ``answers`` are the answers of the year-N run so far (``RunSession.answers``). An event
+    question already answered is left out; one whose ``skip_if`` is true (for example the
+    commute of someone with no job) is not offered. Nothing here is carried from last year.
+    """
+    questions = questions if questions is not None else load_questions()
+    answers = answers or {}
+    topics: dict[str, list[dict[str, str]]] = {}
+    for question in questions:
+        if not is_event(question):
+            continue
+        if answers.get(question["id"], {}).get("status") in ("answered", "not applicable"):
+            continue
+        skip = question.get("skip_if")
+        if skip is not None and evaluate(skip, answers) is True:
+            continue
+        topics.setdefault(question["event"]["topic"], []).append(
+            {"question_id": question["id"], "wording": question["event"]["wording"]})
+    heading = f"What happened in {year}?" if year else "What happened this year?"
+    return {"heading": heading, "groups": [{"topic": t, "items": items} for t, items in topics.items()],
+            "question_ids": [i["question_id"] for items in topics.values() for i in items],
+            "note": "Tick everything that applies. Anything you leave unticked counts as no."}
+
+
+def event_checklist_text(checklist: dict[str, Any]) -> str:
+    lines = [checklist["heading"], checklist["note"], ""]
+    for group in checklist["groups"]:
+        lines.append(group["topic"])
+        lines += [f"  [ ] {item['wording']}" for item in group["items"]]
+        lines.append("")
+    return "\n".join(lines).rstrip()
+
+
+def apply_event_checklist(session: Any, ticked: list[str] | set[str],
+                          questions: list[dict[str, Any]] | None = None) -> dict[str, list[str]]:
+    """Record the taxpayer's ticks in the year-N run: ticked is yes, everything else offered is no.
+
+    Both are answers with origin "new". A yes switches on the follow-up questions, a no skips
+    them, so intake does not ask these one by one again. Returns ``{"yes": [...], "no": [...]}``.
+    """
+    offered = event_checklist(session.answers, None, questions)["question_ids"]
+    unknown = set(ticked) - set(offered)
+    if unknown:
+        raise StorageError("not on the checklist: " + ", ".join(sorted(unknown)))
+    done: dict[str, list[str]] = {"yes": [], "no": []}
+    for qid in offered:
+        yes = qid in ticked
+        session.answer(qid, yes, origin="new")
+        done["yes" if yes else "no"].append(qid)
+    return done
 
 
 # ---- build the list -------------------------------------------------------

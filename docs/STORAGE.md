@@ -174,17 +174,30 @@ them into the year-N run.
 
 Only questions the bank marks `master_data.reusable` are pre-filled. They are
 stable facts (members, birth date, address, employer, accounts, insurer, pension
-provider, and so on), carried from the item or from last year's answer, and
+provider, and for people taxed at source the tariff code, the spouse's status
+and the residence type), carried from the item or from last year's answer, and
 derived yes/no questions (children, employed, accounts, pension accounts,
 vehicles, owned property, health premiums, pillar 3a) that are backed by an item
-on file. One-year events (salary, commute, donations, medical costs, side
-income and the like) are asked fresh. `prefill_report` returns the numerator,
-the denominator and the groups `stable_facts`, `same_as_last_year`,
-`reusable_not_on_file` and `asked_fresh`. Measured through a real `RunSession`
-for the fictional household in year N-1: 29 of 61 questions pre-filled (47.5%),
-21 stable facts and 8 derived yes/no questions. G6 asks for at least 70%; that is
-not met honestly, and the test that asserts it is marked as an expected failure
-rather than lowered. Reaching 70% would need one-year facts to be carried.
+on file. Nothing is carried silently: each line is confirmed on its own.
+
+One-year events (a move, a marriage, a pension buy-in, an inheritance, expenses
+such as donations or medical costs) are never carried. The bank marks them with
+an `event` entry (topic and plain wording). `event_checklist(session.answers,
+year)` returns the ones that apply, grouped by topic, as one "What happened in
+N?" checklist (`event_checklist_text` renders it; the taxpayer text is
+`what_happened_checklist` in `modules/01-intake/USER-TEXTS.md`).
+`apply_event_checklist(session, ticked)` records a tick as yes (which switches on
+that question's follow-ups) and everything else offered as no, both as answers
+with origin "new", so intake does not ask them one by one. Amounts, dates and
+free text about the year stay follow-up questions and are asked fresh.
+
+`prefill_report` returns the numerator, the denominator and the groups
+`stable_facts`, `same_as_last_year`, `reusable_not_on_file`, `events` and
+`asked_fresh`; `reusable_ratio` is the G6 measure (applicable stable-fact
+questions that are pre-filled). For the fictional household entered through
+`RunSession` in year N-1 it is 29 of 29 (100%); 26 events go to the checklist and
+6 follow-ups are asked fresh. Of all 61 applicable questions, 29 (47.5%) are
+pre-filled, because about half of the questions are one-year events.
 
 ## Adding another backend
 

@@ -100,7 +100,7 @@ without filtering.
   pension buy-in, an inheritance) are never carried over; they are asked
   together as one "What happened in N?" checklist where nothing ticked means
   no. Nothing is carried silently. The test reports the measured share of
-  pre-filled questions and built from a household entered through the normal
+  pre-filled questions and is built from a household entered through the normal
   intake flow, not from hand-filled records. (An earlier draft of this goal
   demanded 70% of all questions; an honest measurement gave 29 of 61, since
   about half of the questions are one-year events that must not be carried.)

@@ -19,13 +19,24 @@ from vault_helpers import TempCase, consent  # noqa: E402
 STABLE = {"property_location", "household_members", "civil_status_dec31", "children_details", "date_of_birth", "ahv_number",
           "nationality", "residence_permit", "church_membership", "confession", "refund_iban", "resident_canton",
           "municipality_dec31", "residence_address", "home_tenure", "rooms", "employer_name", "employers_periods",
-          "account_details", "health_insurer", "pillar_3a_provider", "pension_fund_name"}
+          "account_details", "health_insurer", "pillar_3a_provider", "pension_fund_name",
+          "wt_tariff_code", "wt_spouse_status", "wt_spouse_swiss_c", "wt_residence_type"}
 DERIVED = {"children", "employed", "accounts", "pension_accounts", "vehicles", "owned_property",
            "health_premiums", "pillar_3a"}
-HOUSEHOLD_STABLE = STABLE - {"property_location"}      # this household owns no property
+WITHHOLDING_STABLE = {"wt_tariff_code", "wt_spouse_status", "wt_spouse_swiss_c", "wt_residence_type"}
+HOUSEHOLD_STABLE = STABLE - {"property_location"} - WITHHOLDING_STABLE   # owns no property, no tax at source
 EVENTS = {"married_during_year", "moved_during_year", "cross_border_move", "pillar_2_buyin", "pension_withdrawal",
           "inheritance_gift", "education", "donations", "medical_costs", "other_changes"}
+# never carried: arrival, departure and permit change in the year, and the amounts of the year
+WITHHOLDING_ONE_YEAR = {"wt_arrival_date", "wt_departure_date", "wt_permit_change", "wt_permit_change_date",
+                        "wt_previous_nov", "wt_vst_refund", "wt_foreign_tax_paid", "wt_wants_nov",
+                        "wt_gross_income", "wt_withheld_total", "wt_months_withheld", "wt_months_in_ch",
+                        "wt_untaxed", "wt_children_count", "wt_gross_irregular"}
 SNAKE = re.compile(r"\b[a-z]+_[a-z_]+\b")
+
+
+def marker_identifier(question):
+    return (question.get("master_data") or {}).get("identifier_name")
 
 
 def tick(sheet, only=None, row_type=None):
@@ -48,9 +59,27 @@ class BankTests(unittest.TestCase):
         self.assertEqual(reusable - derived, STABLE)
         self.assertEqual(derived, DERIVED)
         self.assertFalse(EVENTS & reusable)
+        self.assertFalse(WITHHOLDING_ONE_YEAR & reusable)
+        by_id = {q["id"]: q for q in bank}
+        for qid in WITHHOLDING_STABLE:       # tax at source: stable facts, taken from last year's answer
+            self.assertEqual(by_id[qid]["master_data"]["category"], "withholding")
+            self.assertFalse(by_id[qid]["master_data"]["sensitive"], qid)
+        for q in bank:                       # no new question carries an identifier
+            if q["id"].startswith("wt_"):
+                self.assertFalse(marker_identifier(q), q["id"])
         for q in bank:                      # a derived question is a yes/no
             if q["id"] in DERIVED:
                 self.assertEqual(q["answer_type"], "boolean")
+
+    def test_every_event_question_is_a_yes_no_that_is_never_reusable(self):
+        bank = yc.load_questions()
+        events = [q for q in bank if q.get("event")]
+        self.assertGreaterEqual(len(events), 20)
+        for q in events:
+            self.assertEqual(q["answer_type"], "boolean", q["id"])
+            self.assertFalse(yc.is_reusable(q), q["id"])
+            self.assertNotRegex(q["event"]["wording"], SNAKE)
+        self.assertTrue(EVENTS - {"other_changes"} <= {q["id"] for q in events})
 
     def test_details_named_like_a_question_do_not_prefill_anything(self):
         padded = hh.item("alex", "person", "Alex (fictional)", details={
@@ -149,7 +178,7 @@ class BackendCase:
         self.assertEqual(set(before["groups"]["stable_facts"]), HOUSEHOLD_STABLE)
         self.assertEqual(set(before["groups"]["same_as_last_year"]), DERIVED)
         self.assertEqual(before["groups"]["reusable_not_on_file"], [])
-        self.assertTrue(EVENTS & set(before["groups"]["asked_fresh"]) >= {"married_during_year", "moved_during_year"})
+        self.assertTrue({"married_during_year", "moved_during_year"} <= set(before["groups"]["events"]))
         sheet = yc.start_year(self.vault, 2026)
         tick(sheet)
         self.vault.save_confirmation_sheet(sheet)
@@ -169,11 +198,91 @@ class BackendCase:
         self.assertTrue(all(v["last_confirmed_year"] == 2026 for v in self.vault.query("master_data")))
         self.assertEqual(len(self.vault.query("master_data")), 11)               # no new versions
 
-    @unittest.expectedFailure
-    def test_g6_threshold_of_70_percent_on_the_honest_measure(self):
-        """G6 asks for at least 70%. The honest figure is 29 of 61 (47.5%); this stays as the
-        stated threshold and is expected to fail until more questions can honestly be carried."""
-        self.assertGreaterEqual(yc.prefill_ratio(self.vault, 2026)["ratio"], 0.70)
+    def test_g6_every_applicable_stable_fact_is_prefilled_and_confirmable(self):
+        report = yc.prefill_ratio(self.vault, 2026)
+        stable_ids = {q["id"] for q in yc.load_questions() if yc.is_reusable(q)}
+        applicable_stable = (report["groups"]["stable_facts"] + report["groups"]["same_as_last_year"]
+                             + report["groups"]["reusable_not_on_file"])
+        self.assertEqual(set(applicable_stable), HOUSEHOLD_STABLE | DERIVED)
+        self.assertTrue(set(applicable_stable) <= stable_ids)
+        self.assertEqual(report["groups"]["reusable_not_on_file"], [])
+        self.assertEqual(report["reusable_ratio"], 1.0)                            # 100% of the stable facts
+        print(f"\nG6 measured: {report['prefilled']} of {report['reusable_applicable']} applicable stable-fact "
+              f"questions pre-filled ({report['reusable_ratio']:.0%}); {len(report['groups']['events'])} one-year "
+              f"events go to the checklist, {len(report['groups']['asked_fresh'])} follow-ups asked fresh; "
+              f"{report['prefilled']} of all {report['applicable']} applicable questions "
+              f"({report['ratio']:.1%}) are pre-filled", file=sys.stderr)
+        sheet = yc.start_year(self.vault, 2026)                                    # each one is on the list, unticked
+        listed = {r["question_id"] for r in sheet["rows"] if r["row_type"] == "answer"}
+        self.assertEqual(listed, HOUSEHOLD_STABLE | DERIVED)
+
+    def test_no_one_year_event_is_carried(self):
+        events = {q["id"] for q in yc.load_questions() if q.get("event")}
+        sheet = yc.start_year(self.vault, 2026)
+        tick(sheet)
+        self.vault.save_confirmation_sheet(sheet)
+        yc.apply_saved_confirmation(self.vault, 2026)
+        carried = {a["question_id"] for a in self.vault.query("answers", tax_year=2026)}
+        self.assertFalse(carried & events)
+        self.assertFalse(carried & (EVENTS | WITHHOLDING_ONE_YEAR))
+        self.assertFalse(events & {r["question_id"] for r in sheet["rows"]})
+        report = yc.prefill_ratio(self.vault, 2026)
+        self.assertTrue({"moved_during_year", "donations", "debts"} <= set(report["groups"]["events"]))
+
+    def _year_n_session(self):
+        sheet = yc.start_year(self.vault, 2026)
+        tick(sheet)
+        self.vault.save_confirmation_sheet(sheet)
+        yc.apply_saved_confirmation(self.vault, 2026)
+        return RunSession.start(hh.PIPELINE, self.folder / "state26", tax_year=2026, run_kind="synthetic",
+                                taxpayer_id="taxpayer-1", storage=self.vault)
+
+    def test_the_what_happened_checklist_groups_events_by_topic_in_plain_words(self):
+        session = self._year_n_session()
+        checklist = yc.event_checklist(session.answers, 2026)
+        self.assertEqual(checklist["heading"], "What happened in 2026?")
+        topics = [g["topic"] for g in checklist["groups"]]
+        self.assertEqual(len(topics), len(set(topics)))
+        offered = set(checklist["question_ids"])
+        self.assertTrue({"moved_during_year", "donations", "debts", "quellensteuer", "childcare", "commute"} <= offered)
+        self.assertFalse(offered & (HOUSEHOLD_STABLE | DERIVED))
+        self.assertNotIn("foreign_property", offered)                              # owns no property: not offered
+        text = yc.event_checklist_text(checklist)
+        self.assertIn("What happened in 2026?", text)
+        self.assertIn("unticked counts as no", text)
+        self.assertNotRegex(text.replace("(Quellensteuer)", ""), SNAKE)
+
+    def test_ticks_become_yes_the_rest_no_and_intake_does_not_ask_them_again(self):
+        session = self._year_n_session()
+        offered = yc.event_checklist(session.answers, 2026)["question_ids"]
+        done = yc.apply_event_checklist(session, {"moved_during_year", "donations"})
+        self.assertEqual(sorted(done["yes"]), ["donations", "moved_during_year"])
+        self.assertEqual(sorted(done["yes"] + done["no"]), sorted(offered))
+        for qid in offered:
+            record = session.answers[qid]
+            self.assertEqual((record["status"], record["origin"], record["value"]),
+                             ("answered", "new", qid in {"moved_during_year", "donations"}), qid)
+        self.assertEqual(yc.event_checklist(session.answers, 2026)["question_ids"], [])   # not offered twice
+        asked = []
+        while (question := session.next_question()) is not None:
+            asked.append(question["id"])
+            value = ["Beispielweg 1 to Neuweg 7"] if question["id"] == "move_details" else hh.ANSWERS.get(question["id"], "x")
+            session.answer(question["id"], value)
+        self.assertFalse(set(asked) & set(offered))                                 # no event question one by one
+        self.assertIn("move_details", asked)                                       # a tick switches on its follow-up
+        self.assertNotIn("debt_details", asked)                                    # an unticked one switches it off
+        self.assertNotIn("commute_details", asked)
+        row = self.vault.get("answers", "2026:moved_during_year")
+        self.assertEqual((row["value"], row["origin"]), (True, "new"))
+        self.assertEqual(self.vault.get("answers", "2026:debts")["value"], False)
+
+    def test_nothing_ticked_means_no_and_a_stray_tick_is_refused(self):
+        session = self._year_n_session()
+        with self.assertRaises(StorageError):
+            yc.apply_event_checklist(session, {"not_a_question"})
+        done = yc.apply_event_checklist(session, set())
+        self.assertEqual(done["yes"], [])
+        self.assertTrue(all(session.answers[q]["value"] is False for q in done["no"]))
 
     def test_address_change_and_closed_account(self):
         sheet = yc.start_year(self.vault, 2026)
@@ -355,6 +464,60 @@ class NotionTests(BackendCase, TempCase):
         self.assertEqual(self.vault.direct_edits(), [])
         props = next(r["properties"] for r in self.fake.rows.values() if r["properties"].get("Record ID") == "home@v1")
         self.assertTrue(props["Content hash"])
+
+
+WT_ANSWERS = dict(hh.ANSWERS, quellensteuer=True, wt_tariff_code="B1Y",
+                  wt_gross_income=[{"employer": "Acme AG (fictional)", "chf": 100000}],
+                  wt_spouse_status="spouse_ordinary", wt_untaxed="none", wt_months_withheld=12, wt_months_in_ch=12,
+                  wt_withheld_total=[{"employer": "Acme AG (fictional)", "chf": 5000}], wt_gross_irregular=[],
+                  wt_spouse_swiss_c=True, wt_residence_type="lives_zurich", wt_permit_change="none",
+                  wt_previous_nov=False, wt_vst_refund=False, wt_foreign_tax_paid=False, wt_wants_nov=False,
+                  wt_children_count=1)
+
+
+class WithholdingHouseholdTests(TempCase):
+    """A household taxed at source, entered through the normal flow."""
+
+    def _year_n(self, tick_events):
+        vault = self.memory()
+        hh.build(vault, self.policy().consent, self.folder, self.folder / "state25", answers=WT_ANSWERS)
+        sheet = yc.start_year(vault, 2026)
+        tick(sheet)
+        vault.save_confirmation_sheet(sheet)
+        yc.apply_saved_confirmation(vault, 2026)
+        session = RunSession.start(hh.PIPELINE, self.folder / "state26", tax_year=2026, run_kind="synthetic",
+                                   taxpayer_id="taxpayer-1", storage=vault)
+        yc.apply_event_checklist(session, tick_events)
+        asked = []
+        while (question := session.next_question()) is not None:
+            asked.append(question["id"])
+            session.answer(question["id"], WT_ANSWERS.get(question["id"], "x"))
+        return vault, session, asked
+
+    def test_stable_withholding_facts_are_prefilled_and_the_rest_is_asked_fresh(self):
+        vault = self.memory()
+        hh.build(vault, self.policy().consent, self.folder, self.folder / "state25", answers=WT_ANSWERS)
+        report = yc.prefill_ratio(vault, 2026)
+        self.assertEqual(report["reusable_ratio"], 1.0)
+        self.assertEqual(report["groups"]["reusable_not_on_file"], [])
+        self.assertTrue(WITHHOLDING_STABLE <= set(report["groups"]["stable_facts"]))
+        self.assertFalse(WITHHOLDING_ONE_YEAR & set(report["groups"]["stable_facts"]))
+        self.assertTrue({"wt_gross_income", "wt_withheld_total", "wt_permit_change"} <= set(report["groups"]["asked_fresh"]))
+        self.assertIn("quellensteuer", report["groups"]["events"])
+        sheet = yc.start_year(vault, 2026)
+        self.assertEqual(next(r for r in sheet["rows"] if r["question_id"] == "wt_tariff_code")["current"], "B1Y")
+        self.assertEqual(next(r for r in sheet["rows"] if r["question_id"] == "wt_spouse_status")["current"],
+                         "Lives in Switzerland and files an ordinary return")
+
+    def test_ticking_tax_at_source_switches_on_its_follow_up_questions(self):
+        vault, session, asked = self._year_n({"quellensteuer"})
+        self.assertEqual(session.answers["wt_tariff_code"]["origin"], "carried and confirmed")
+        self.assertIn("wt_gross_income", asked)
+        self.assertNotIn("wt_tariff_code", asked)                                  # carried, not asked again
+
+    def test_without_the_tick_the_withholding_questions_stay_off(self):
+        vault, session, asked = self._year_n(set())
+        self.assertFalse([q for q in asked if q.startswith("wt_") and q in WITHHOLDING_ONE_YEAR])
 
 
 class MappingTests(unittest.TestCase):

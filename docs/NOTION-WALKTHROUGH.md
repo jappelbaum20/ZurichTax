@@ -82,8 +82,8 @@ real name, address, AHV number, IBAN or document.
     account row tick "Ended" instead. Leave the car row untouched.
 16. Tell the assistant you are done. Expect a summary: items confirmed,
     one changed, one ended, one still to ask, and the share of questions
-    pre-filled (about 48% for the fictional household; 70% is the goal and is
-    not reached). Evidence: the summary.
+    pre-filled (every applicable stable fact; the events of the year come
+    as one "What happened in 2026?" checklist). Evidence: the summary.
 17. Check in Notion: the old address row is still there; a new version row
     exists with the new address; the savings account has an "Ended year" of
     2026 and sits in "Ended items"; the car row is not confirmed. In Answers,
@@ -99,8 +99,8 @@ real name, address, AHV number, IBAN or document.
   in one step; consent shown before storage; originals never in Notion;
   declining works.
 - G5: step 10 and 11; exports equal (step 12).
-- G6: steps 14 to 17; pre-filled share reported honestly (target 70%, measured
-  47.5% in the unit test); new version kept beside the old
+- G6: steps 14 to 17; every applicable stable fact pre-filled (100% in the unit
+  test); no one-year event carried; new version kept beside the old
   one; ended item kept; nothing carried without a tick.
 
 ## Clean up
