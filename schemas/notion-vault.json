@@ -241,6 +241,26 @@
         "key_results": {
           "column": "Key results",
           "type": "text"
+        },
+        "filed_on": {
+          "column": "Filed on",
+          "type": "text"
+        },
+        "assessment_on": {
+          "column": "Assessment received on",
+          "type": "text"
+        },
+        "final_bill_on": {
+          "column": "Final bill received on",
+          "type": "text"
+        },
+        "lessons": {
+          "column": "Lessons for next year",
+          "type": "text"
+        },
+        "reminders": {
+          "column": "Reminders for next year",
+          "type": "text"
         }
       },
       "derived": {
@@ -590,6 +610,10 @@
         "approved": {
           "column": "Approved",
           "type": "checkbox"
+        },
+        "reason": {
+          "column": "Why",
+          "type": "text"
         }
       },
       "derived": {},
@@ -707,6 +731,10 @@
         },
         "source": {
           "column": "Source",
+          "type": "text"
+        },
+        "recorded_on": {
+          "column": "Recorded on",
           "type": "text"
         }
       },
