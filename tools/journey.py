@@ -32,7 +32,7 @@ from tools import form_filler as ff
 from tools import screen_map as smap
 from tools import setup_flow, tax_estimate, year_pack
 from tools import yearly_confirmation as yc
-from tools.comparisons import ClaimBook, MissingClaim, triggers
+from tools.comparisons import CANNOT, ClaimBook, MissingClaim, triggers
 from tools.document_checklist import checklist_text
 from tools.pipeline_state import PipelineError, load_pipeline
 from tools.run_session import STATE_NAME, RunSession, SessionError, resume_card
@@ -504,8 +504,17 @@ class Journey:
         """Cantonal, municipal and federal income tax from the pinned tariffs; kept as the year's estimate."""
         book = self.book()
         basis = self.tax_basis(taxable_income_cantonal)
-        out = tax_estimate.estimate_income_tax(**basis, taxable_income_federal=taxable_income_federal,
-                                               children_federal=children_federal, book=book)
+        try:
+            out = tax_estimate.estimate_income_tax(**basis, taxable_income_federal=taxable_income_federal,
+                                                   children_federal=children_federal, book=book)
+        except MissingClaim:
+            self.data["estimate"] = {"status": CANNOT, "total_tax": None, "label": book.label, "blocked": True,
+                                     "reason": f"The official figures for this estimate are not in the rules for tax year "
+                                               f"{self.year} yet. Nothing is guessed; the estimate is left out."}
+            self._save()
+            return self.data["estimate"]
+        except tax_estimate.NeedsInput as exc:
+            return {"status": "needs input", "total_tax": None, "message": str(exc)}
         self._use(out["claims_used"])
         figures = {k: out[k] for k in ("cantonal_municipal_tax", "federal_tax", "total_tax") if out.get(k) is not None}
         if figures:

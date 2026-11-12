@@ -461,3 +461,19 @@ class CarriedWithholdingAnswersTests(JourneyCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MissingTariffTests(JourneyCase):
+    def test_a_missing_tariff_gives_cannot_quantify_yet_not_an_error(self):
+        path = self.rules / "2025" / "extension-2025.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        del data["tables"]["tariff.dbst.income.2025"]
+        path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        j = self.open(2025, consent=consent())
+        j.triage(TRIAGE)
+        answer_all(j)
+        out = j.estimate(80000, children_federal=1)
+        self.assertEqual(out["status"], "cannot quantify yet")
+        self.assertIsNone(out["total_tax"])
+        self.assertIn("not in the rules", out["reason"])
+        self.assertNotIn("tariff.", out["reason"])
