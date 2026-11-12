@@ -32,11 +32,28 @@
   "levers": [
     {
       "id": "professional-expenses",
-      "purpose": "Compare supported effective professional expenses with the applicable Pauschale, including eligible home-office, commute, meals and education facts."
+      "purpose": "Compare supported effective professional expenses with the applicable Pauschale, including eligible home-office, commute, meals and education facts.",
+      "comparisons": [
+        "professional_expenses",
+        "commute",
+        "home_office_days"
+      ],
+      "intake_signals": [
+        "commute",
+        "employed",
+        "home_office"
+      ]
     },
     {
       "id": "pillar-3a",
-      "purpose": "Check contribution eligibility and verified remaining contribution room for a prospective year."
+      "purpose": "Check contribution eligibility and verified remaining contribution room for a prospective year.",
+      "comparisons": [
+        "pillar_3a"
+      ],
+      "intake_signals": [
+        "pension_accounts",
+        "pillar_3a"
+      ]
     },
     {
       "id": "pillar-2-buyin",
@@ -48,23 +65,67 @@
     },
     {
       "id": "property-maintenance",
-      "purpose": "Compare applicable property maintenance Pauschale and effective costs; assess documented timing choices."
+      "purpose": "Compare applicable property maintenance Pauschale and effective costs; assess documented timing choices.",
+      "comparisons": [
+        "property_maintenance"
+      ],
+      "intake_signals": [
+        "home_tenure",
+        "owned_property",
+        "rental_income"
+      ]
+    },
+    {
+      "id": "asset-management",
+      "purpose": "Compare the flat deduction for securities held with a third party against proven actual fees.",
+      "comparisons": [
+        "asset_management"
+      ],
+      "intake_signals": [
+        "accounts",
+        "foreign_accounts"
+      ]
     },
     {
       "id": "medical-costs",
-      "purpose": "Assess supported medical expenses and the applicable threshold; distinguish future timing choices."
+      "purpose": "Assess supported medical expenses and the applicable threshold; distinguish future timing choices.",
+      "comparisons": [
+        "medical_costs"
+      ],
+      "intake_signals": [
+        "medical_costs"
+      ]
     },
     {
       "id": "donations",
-      "purpose": "Check eligible donations and the applicable minimum and cap."
+      "purpose": "Check eligible donations and the applicable minimum and cap.",
+      "comparisons": [
+        "donations"
+      ],
+      "intake_signals": [
+        "donations"
+      ]
     },
     {
       "id": "two-earner",
-      "purpose": "Check an eligible household two-earner deduction using verified facts and rules."
+      "purpose": "Check an eligible household two-earner deduction using verified facts and rules.",
+      "comparisons": [
+        "two_earner"
+      ],
+      "intake_signals": [
+        "civil_status_dec31",
+        "employed"
+      ]
     },
     {
       "id": "childcare",
-      "purpose": "Check documented childcare and applicable eligibility and limits."
+      "purpose": "Check documented childcare and applicable eligibility and limits.",
+      "comparisons": [
+        "childcare"
+      ],
+      "intake_signals": [
+        "childcare"
+      ]
     },
     {
       "id": "account-allocation",
@@ -77,6 +138,21 @@
     {
       "id": "future-timing",
       "purpose": "Record prospective timing opportunities and deadlines for the next year."
+    },
+    {
+      "id": "further-education",
+      "purpose": "Check work-related training costs paid by the taxpayer against the conditions and the yearly maximum.",
+      "comparisons": [
+        "further_education"
+      ],
+      "intake_signals": [
+        "education"
+      ]
     }
-  ]
+  ],
+  "comparison_engine": {
+    "package": "tools/comparisons",
+    "estimate": "tools/tax_estimate.py",
+    "note": "Each comparison is deterministic, returns the options, the CHF deduction per option for canton and federal tax, the estimated tax effect, a recommendation, a short reason, the claims used and what blocks it. A missing rule or fact gives 'cannot quantify yet'; never fill the gap by estimation. Intake answers switch comparisons on with tools.comparisons.triggered_comparisons."
+  }
 }

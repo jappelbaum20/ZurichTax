@@ -1,0 +1,3885 @@
+{
+ "schema_version": 1,
+ "tax_year": 2025,
+ "candidate_only": true,
+ "note": "New claims for the comparison engine and tax estimate. Kept apart from zh-2025.json so the existing independent review receipt stays valid. Every entry is a candidate until an independent source review passes (see REVIEW-QUEUE.md).",
+ "documents": {
+  "TAR_DBST": {
+   "title": "2025 direct federal tax tariff table, natural persons (Form. 58c, ESTV)",
+   "url": "https://www.estv.admin.ch/dam/de/sd-web/ZbaRlMm2u6u2/dbst-tarife-58c-2025-de.pdf",
+   "sha256": "bbba56628ec32afa3fd2af4da6b980b01a92ca69b863370bfd3738f819ba64a8",
+   "size_bytes": 142181,
+   "tax_year": 2025,
+   "tax_year_basis": "2025_title",
+   "pdf_pages": 1,
+   "printed_page_numbering": "unverified",
+   "cache_filename": "estv-dbst-tarife-58c-2025.pdf",
+   "source_tier": 2
+  },
+  "ZH_RRB": {
+   "title": "Zürich Regierungsrat resolution RRB 2025-0833 with the cantonal income and wealth tariffs (state after the 1 Jan 2024 inflation adjustment)",
+   "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/regelm%C3%A4ssiger-ausgleich/RRB-2025-0833%20Erm%C3%A4chtigungsbeschluss%20mit%20Erl%C3%A4uterungen.pdf",
+   "sha256": "3956009ba66aabfe45862f3532e2fcb44c87e94e2e7f1fbb4923a5a5316b7cab",
+   "size_bytes": 191721,
+   "tax_year": 2025,
+   "tax_year_basis": "linked_from_2025_tariff_period_2024_2025",
+   "pdf_pages": 8,
+   "printed_page_numbering": "unverified",
+   "cache_filename": "zh-rrb-2025-0833-tarife.pdf",
+   "source_tier": 2
+  },
+  "ZH_ZSTB341": {
+   "title": "Zürcher Steuerbuch 34.1 (Weisung Finanzdirektion Sozialabzüge und Steuertarife, valid to 31 Dec 2025)",
+   "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-34-1/zstb-nr-34-1_gueltig-bis-31_12_2025.pdf",
+   "sha256": "b7212ce95a9fcba9276c920f6851c3eb83d93293d39a3a042d96579351aeca2b",
+   "size_bytes": 117189,
+   "tax_year": 2025,
+   "tax_year_basis": "valid_through_2025",
+   "pdf_pages": 16,
+   "printed_page_numbering": "unverified",
+   "cache_filename": "zh-zstb-34-1-valid-to-2025.pdf",
+   "source_tier": 2
+  },
+  "ZH_QS25": {
+   "title": "Zürich Quellensteuertarife 2025: Grundlagen und Berechnungsparameter (states the 2025 Staatssteuerfuss)",
+   "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/quellensteuer/quellensteuertarif/grundlagen_und_berechnungsparameter_2025.pdf",
+   "sha256": "e8e64d2c1a1a57c53b83939125d7a88cfd0782f1bc31d509b718f21c2cd4727b",
+   "size_bytes": 245529,
+   "tax_year": 2025,
+   "tax_year_basis": "2025_title",
+   "pdf_pages": 2,
+   "printed_page_numbering": "unverified",
+   "cache_filename": "zh-quellensteuer-grundlagen-2025.pdf",
+   "source_tier": 2
+  },
+  "ZH_STF": {
+   "title": "Zürcher Gemeindesteuerfüsse, time series since 2012 (Statistisches Amt Kanton Zürich open data, CSV)",
+   "url": "https://www.web.statistik.zh.ch/ogd/data/steuerfuesse/kanton_zuerich_stf_timeseries.csv",
+   "sha256": "a1ea6ac0e60888a50a0e17be7905bb66b4e5d681d218ccf4a6427037ddb4cd2a",
+   "size_bytes": 144917,
+   "tax_year": 2025,
+   "tax_year_basis": "csv_column_YEAR_2025",
+   "pdf_pages": 0,
+   "format": "csv",
+   "printed_page_numbering": "not_applicable",
+   "cache_filename": "zh-gemeindesteuerfuesse-zeitreihe.csv",
+   "source_tier": 2
+  }
+ },
+ "claims": {
+  "commute.company_car.excluded": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 13,
+    "printed_page": 13,
+    "locator": "Arbeitnehmende, die über ein Geschäftsfahrzeug verfügen, können keine Fahrkosten in Abzug bringen"
+   },
+   "source_tier": 1
+  },
+  "commute.private_vehicle.exceptional": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 13,
+    "printed_page": 13,
+    "locator": "Die Kosten für das private Motorfahrzeug können nur ausnahmsweise geltend gemacht werden"
+   },
+   "source_tier": 1
+  },
+  "commute.midday.meal_cap": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 13,
+    "printed_page": 13,
+    "locator": "für die Verpflegung abzugsber"
+   },
+   "source_tier": 1
+  },
+  "commute.public_transport.necessary_cost": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 13,
+    "printed_page": 13,
+    "locator": "die notwendigen Abonnementskosten"
+   },
+   "source_tier": 1
+  },
+  "meals.deductions.not_cumulative": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 13,
+    "printed_page": 13,
+    "locator": "Die vorstehenden Abzüge dürfen nicht kumuliert werden"
+   },
+   "source_tier": 1
+  },
+  "meals.external_meal_only": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 13,
+    "printed_page": 13,
+    "locator": "Bei auswärtiger Verpflegung, sofern die Dauer der Arbeitspause die Heimkehr nicht"
+   },
+   "source_tier": 1
+  },
+  "professional.actual.full_proof": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 14,
+    "printed_page": 14,
+    "locator": "so sind diese Berufsauslagen in vollem Umfange nachzuweisen"
+   },
+   "source_tier": 1
+  },
+  "professional.workroom.in_other_costs": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 14,
+    "printed_page": 14,
+    "locator": "privates Arbeitszimmer"
+   },
+   "source_tier": 1
+  },
+  "property.maintenance.choice_per_property": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 28,
+    "printed_page": 28,
+    "locator": "Die Steuerpflichtigen können für jede Liegenschaft zwischen dem Abzug der tatsächlichen Kosten und dem"
+   },
+   "source_tier": 1
+  },
+  "property.maintenance.flat_not_if_business": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 28,
+    "printed_page": 28,
+    "locator": "Ein Pauschalabzug ist jedoch nicht zulässig, wenn die Liegenschaft vorwiegend geschäftlich genutzt wird"
+   },
+   "source_tier": 1
+  },
+  "property.maintenance.flat_excludes_other": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 29,
+    "printed_page": 29,
+    "locator": "keine weiteren Abzüge geltend gemacht werden"
+   },
+   "source_tier": 1
+  },
+  "childcare.same_household": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 18,
+    "printed_page": 18,
+    "locator": "im gleichen Haushalt leben"
+   },
+   "source_tier": 1
+  },
+  "childcare.work_link": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 18,
+    "printed_page": 18,
+    "locator": "in direktem Zusammenhang mit der Erwerbstätigkeit, Ausbildung oder Erwerbsunfähigkeit"
+   },
+   "source_tier": 1
+  },
+  "two_earner.remaining_income_basis": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 18,
+    "printed_page": 18,
+    "locator": "Massgebend für die Berechnung ist das verbleibende niedrigere Erwerbseinkommen"
+   },
+   "source_tier": 1
+  },
+  "two_earner.zh.lower_income_rule": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 18,
+    "printed_page": 18,
+    "locator": "so kann nur der niedrigere Betrag abgezogen werden"
+   },
+   "source_tier": 1
+  },
+  "two_earner.federal.below_minimum_rule": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 18,
+    "printed_page": 18,
+    "locator": "kann ein Abzug in der Höhe des niedrigeren"
+   },
+   "source_tier": 1
+  },
+  "donations.recipient_switzerland": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 19,
+    "printed_page": 19,
+    "locator": "juristische Personen mit Sitz in der Schweiz"
+   },
+   "source_tier": 1
+  },
+  "education.own_costs_only": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 16,
+    "printed_page": 16,
+    "locator": "die selbst getragenen Kosten"
+   },
+   "source_tier": 1
+  },
+  "asset_management.third_party_only": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 16,
+    "printed_page": 16,
+    "locator": "Werden Wertschriften durch Dritte verwaltet, dann können diese Kosten entweder pauschal oder effektiv in Abzug gebracht werden"
+   },
+   "source_tier": 1
+  },
+  "asset_management.actual_full_proof": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 16,
+    "printed_page": 16,
+    "locator": "im vollen Umfang nachzuweisen"
+   },
+   "source_tier": 1
+  },
+  "pillar3a.paid_in_year_only": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 15,
+    "printed_page": 15,
+    "locator": "Es dürfen nur die tatsächlich im Jahr 2025 bezahlten"
+   },
+   "source_tier": 1
+  },
+  "pillar3a.both_spouses": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 15,
+    "printed_page": 15,
+    "locator": "Sind beide Ehegatten erwerbstätig, so kann der Abzug von beiden Ehegatten je für sich beansprucht werden"
+   },
+   "source_tier": 1
+  },
+  "medical.net_of_third_parties": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 19,
+    "printed_page": 19,
+    "locator": "abzüglich Total der Vergütungen Dritter"
+   },
+   "source_tier": 1
+  },
+  "tax.zh.state_multiplier": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH"
+   ],
+   "value": "98",
+   "unit": "percent_of_basic_tax",
+   "description": "Staatssteuerfuss 2025 (Quellensteuer-Grundlagen 2025, Steuerfüsse / Staatssteuer)",
+   "source": {
+    "document_id": "ZH_QS25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/quellensteuer/quellensteuertarif/grundlagen_und_berechnungsparameter_2025.pdf",
+    "sha256": "e8e64d2c1a1a57c53b83939125d7a88cfd0782f1bc31d509b718f21c2cd4727b",
+    "tax_year": 2025,
+    "pdf_page": 2,
+    "printed_page": null,
+    "locator": "98%"
+   },
+   "source_tier": 2
+  },
+  "tariff.dbst.child_credit": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "DBST"
+   ],
+   "value": "263",
+   "unit": "CHF_per_child_or_dependent",
+   "description": "",
+   "source": {
+    "document_id": "TAR_DBST",
+    "url": "https://www.estv.admin.ch/dam/de/sd-web/ZbaRlMm2u6u2/dbst-tarife-58c-2025-de.pdf",
+    "sha256": "bbba56628ec32afa3fd2af4da6b980b01a92ca69b863370bfd3738f819ba64a8",
+    "tax_year": 2025,
+    "pdf_page": 1,
+    "printed_page": null,
+    "locator": "263 Franken"
+   },
+   "source_tier": 2
+  },
+  "tariff.dbst.rate_above_table": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "DBST"
+   ],
+   "value": "11.5",
+   "unit": "percent_of_taxable_income",
+   "description": "",
+   "source": {
+    "document_id": "TAR_DBST",
+    "url": "https://www.estv.admin.ch/dam/de/sd-web/ZbaRlMm2u6u2/dbst-tarife-58c-2025-de.pdf",
+    "sha256": "bbba56628ec32afa3fd2af4da6b980b01a92ca69b863370bfd3738f819ba64a8",
+    "tax_year": 2025,
+    "pdf_page": 1,
+    "printed_page": null,
+    "locator": "einheitlich 11.5 %"
+   },
+   "source_tier": 2
+  },
+  "tariff.dbst.income_round_down": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "DBST"
+   ],
+   "value": "100",
+   "unit": "CHF_step",
+   "description": "",
+   "source": {
+    "document_id": "TAR_DBST",
+    "url": "https://www.estv.admin.ch/dam/de/sd-web/ZbaRlMm2u6u2/dbst-tarife-58c-2025-de.pdf",
+    "sha256": "bbba56628ec32afa3fd2af4da6b980b01a92ca69b863370bfd3738f819ba64a8",
+    "tax_year": 2025,
+    "pdf_page": 1,
+    "printed_page": null,
+    "locator": "Restbeträge von weniger als CHF 100"
+   },
+   "source_tier": 2
+  },
+  "tariff.dbst.tax_round_down": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "DBST"
+   ],
+   "value": "0.05",
+   "unit": "CHF_step",
+   "description": "",
+   "source": {
+    "document_id": "TAR_DBST",
+    "url": "https://www.estv.admin.ch/dam/de/sd-web/ZbaRlMm2u6u2/dbst-tarife-58c-2025-de.pdf",
+    "sha256": "bbba56628ec32afa3fd2af4da6b980b01a92ca69b863370bfd3738f819ba64a8",
+    "tax_year": 2025,
+    "pdf_page": 1,
+    "printed_page": null,
+    "locator": "auf die nächs"
+   },
+   "source_tier": 2
+  }
+ },
+ "tables": {
+  "tariff.dbst.income.2025": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "DBST"
+   ],
+   "source_tier": 2,
+   "kind": "federal_rows",
+   "description": "Rows of [taxable income, tax single, tax married and single-parent]; tax between rows rises linearly per full CHF 100",
+   "source": {
+    "document_id": "TAR_DBST",
+    "url": "https://www.estv.admin.ch/dam/de/sd-web/ZbaRlMm2u6u2/dbst-tarife-58c-2025-de.pdf",
+    "sha256": "bbba56628ec32afa3fd2af4da6b980b01a92ca69b863370bfd3738f819ba64a8",
+    "tax_year": 2025,
+    "pdf_page": 1,
+    "printed_page": null,
+    "locator": "Tabelle für die Berechnung der direkten Bundessteuer der natürlichen Personen"
+   },
+   "rows": [
+    [
+     18500,
+     "25.41",
+     null
+    ],
+    [
+     19000,
+     "29.26",
+     null
+    ],
+    [
+     20000,
+     "36.96",
+     null
+    ],
+    [
+     21000,
+     "44.66",
+     null
+    ],
+    [
+     22000,
+     "52.36",
+     null
+    ],
+    [
+     23000,
+     "60.06",
+     null
+    ],
+    [
+     24000,
+     "67.76",
+     null
+    ],
+    [
+     25000,
+     "75.46",
+     null
+    ],
+    [
+     26000,
+     "83.16",
+     null
+    ],
+    [
+     27000,
+     "90.86",
+     null
+    ],
+    [
+     28000,
+     "98.56",
+     null
+    ],
+    [
+     29000,
+     "106.26",
+     null
+    ],
+    [
+     30000,
+     "113.96",
+     null
+    ],
+    [
+     31000,
+     "121.66",
+     null
+    ],
+    [
+     32000,
+     "129.36",
+     null
+    ],
+    [
+     33000,
+     "137.06",
+     "33.00"
+    ],
+    [
+     33200,
+     "138.60",
+     "35.00"
+    ],
+    [
+     33300,
+     "139.48",
+     "36.00"
+    ],
+    [
+     34000,
+     "145.64",
+     "43.00"
+    ],
+    [
+     35000,
+     "154.44",
+     "53.00"
+    ],
+    [
+     36000,
+     "163.24",
+     "63.00"
+    ],
+    [
+     37000,
+     "172.04",
+     "73.00"
+    ],
+    [
+     38000,
+     "180.84",
+     "83.00"
+    ],
+    [
+     39000,
+     "189.64",
+     "93.00"
+    ],
+    [
+     40000,
+     "198.44",
+     "103.00"
+    ],
+    [
+     41000,
+     "207.24",
+     "113.00"
+    ],
+    [
+     42000,
+     "216.04",
+     "123.00"
+    ],
+    [
+     43500,
+     "229.20",
+     "138.00"
+    ],
+    [
+     43600,
+     "231.84",
+     "139.00"
+    ],
+    [
+     44000,
+     "242.40",
+     "143.00"
+    ],
+    [
+     45000,
+     "268.80",
+     "153.00"
+    ],
+    [
+     46000,
+     "295.20",
+     "163.00"
+    ],
+    [
+     47000,
+     "321.60",
+     "173.00"
+    ],
+    [
+     48000,
+     "348.00",
+     "183.00"
+    ],
+    [
+     49000,
+     "374.40",
+     "193.00"
+    ],
+    [
+     50000,
+     "400.80",
+     "203.00"
+    ],
+    [
+     51000,
+     "427.20",
+     "213.00"
+    ],
+    [
+     53400,
+     "490.56",
+     "237.00"
+    ],
+    [
+     53500,
+     "493.20",
+     "239.00"
+    ],
+    [
+     54000,
+     "506.40",
+     "249.00"
+    ],
+    [
+     55000,
+     "532.80",
+     "269.00"
+    ],
+    [
+     56000,
+     "559.20",
+     "289.00"
+    ],
+    [
+     57000,
+     "585.60",
+     "309.00"
+    ],
+    [
+     58000,
+     "612.00",
+     "329.00"
+    ],
+    [
+     58100,
+     "614.97",
+     "331.00"
+    ],
+    [
+     59000,
+     "641.70",
+     "349.00"
+    ],
+    [
+     60000,
+     "671.40",
+     "369.00"
+    ],
+    [
+     61300,
+     "710.01",
+     "395.00"
+    ],
+    [
+     61400,
+     "712.98",
+     "398.00"
+    ],
+    [
+     65000,
+     "819.90",
+     "506.00"
+    ],
+    [
+     70000,
+     "968.40",
+     "656.00"
+    ],
+    [
+     75000,
+     "1116.90",
+     "806.00"
+    ],
+    [
+     76100,
+     "1149.55",
+     "839.00"
+    ],
+    [
+     76200,
+     "1155.49",
+     "842.00"
+    ],
+    [
+     77500,
+     "1232.71",
+     "881.00"
+    ],
+    [
+     79100,
+     "1327.75",
+     "929.00"
+    ],
+    [
+     79200,
+     "1333.69",
+     "933.00"
+    ],
+    [
+     82000,
+     "1500.00",
+     "1045.00"
+    ],
+    [
+     82100,
+     "1506.60",
+     "1049.00"
+    ],
+    [
+     85000,
+     "1698.00",
+     "1165.00"
+    ],
+    [
+     90000,
+     "2028.00",
+     "1365.00"
+    ],
+    [
+     94900,
+     "2351.40",
+     "1561.00"
+    ],
+    [
+     95000,
+     "2358.00",
+     "1566.00"
+    ],
+    [
+     100000,
+     "2688.00",
+     "1816.00"
+    ],
+    [
+     105000,
+     "3018.00",
+     "2066.00"
+    ],
+    [
+     108600,
+     "3255.60",
+     "2246.00"
+    ],
+    [
+     108700,
+     "3262.20",
+     "2252.00"
+    ],
+    [
+     108800,
+     "3268.80",
+     "2258.00"
+    ],
+    [
+     108900,
+     "3277.60",
+     "2264.00"
+    ],
+    [
+     110000,
+     "3374.40",
+     "2330.00"
+    ],
+    [
+     115000,
+     "3814.40",
+     "2630.00"
+    ],
+    [
+     120500,
+     "4298.40",
+     "2960.00"
+    ],
+    [
+     120600,
+     "4307.20",
+     "2967.00"
+    ],
+    [
+     125000,
+     "4694.40",
+     "3275.00"
+    ],
+    [
+     130000,
+     "5134.40",
+     "3625.00"
+    ],
+    [
+     130500,
+     "5178.40",
+     "3660.00"
+    ],
+    [
+     130600,
+     "5187.20",
+     "3668.00"
+    ],
+    [
+     135000,
+     "5574.40",
+     "4020.00"
+    ],
+    [
+     138300,
+     "5864.80",
+     "4284.00"
+    ],
+    [
+     138400,
+     "5873.60",
+     "4293.00"
+    ],
+    [
+     141500,
+     "6146.40",
+     "4572.00"
+    ],
+    [
+     141600,
+     "6157.40",
+     "4581.00"
+    ],
+    [
+     144200,
+     "6443.40",
+     "4815.00"
+    ],
+    [
+     144300,
+     "6454.40",
+     "4825.00"
+    ],
+    [
+     148200,
+     "6883.40",
+     "5215.00"
+    ],
+    [
+     148300,
+     "6894.40",
+     "5226.00"
+    ],
+    [
+     150300,
+     "7114.40",
+     "5446.00"
+    ],
+    [
+     150400,
+     "7125.40",
+     "5458.00"
+    ],
+    [
+     151000,
+     "7191.40",
+     "5530.00"
+    ],
+    [
+     152300,
+     "7334.40",
+     "5686.00"
+    ],
+    [
+     152400,
+     "7345.40",
+     "5699.00"
+    ],
+    [
+     155000,
+     "7631.40",
+     "6037.00"
+    ],
+    [
+     160000,
+     "8181.40",
+     "6687.00"
+    ],
+    [
+     170000,
+     "9281.40",
+     "7987.00"
+    ],
+    [
+     184900,
+     "10920.40",
+     "9924.00"
+    ],
+    [
+     185000,
+     "10933.60",
+     "9937.00"
+    ],
+    [
+     186000,
+     "11065.60",
+     "10067.00"
+    ],
+    [
+     190000,
+     "11593.60",
+     "10587.00"
+    ],
+    [
+     200000,
+     "12913.60",
+     "11887.00"
+    ],
+    [
+     250000,
+     "19513.60",
+     "18387.00"
+    ],
+    [
+     300000,
+     "26113.60",
+     "24887.00"
+    ],
+    [
+     350000,
+     "32713.60",
+     "31387.00"
+    ],
+    [
+     400000,
+     "39313.60",
+     "37887.00"
+    ],
+    [
+     500000,
+     "52513.60",
+     "50887.00"
+    ],
+    [
+     650000,
+     "72313.60",
+     "70387.00"
+    ],
+    [
+     700000,
+     "78913.60",
+     "76887.00"
+    ],
+    [
+     793300,
+     "91229.20",
+     "89016.00"
+    ],
+    [
+     793400,
+     "91241.00",
+     "89029.00"
+    ],
+    [
+     800000,
+     "92000.00",
+     "89887.00"
+    ],
+    [
+     940800,
+     "108192.00",
+     "108191.00"
+    ],
+    [
+     940900,
+     "108203.50",
+     "108203.50"
+    ],
+    [
+     950000,
+     "109250.00",
+     "109250.00"
+    ]
+   ]
+  },
+  "tariff.zh.income.single": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH"
+   ],
+   "source_tier": 2,
+   "kind": "zh_brackets",
+   "unit": "percent_of_slice",
+   "description": "Grundtarif (§ 35 Abs. 1 StG), column 'teuerungsausgeglichen' (in force 2024-2025; next adjustment 1 Jan 2026). Rows: [rate, slice width in CHF or null for 'above']",
+   "source": {
+    "document_id": "ZH_RRB",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/regelm%C3%A4ssiger-ausgleich/RRB-2025-0833%20Erm%C3%A4chtigungsbeschluss%20mit%20Erl%C3%A4uterungen.pdf",
+    "sha256": "3956009ba66aabfe45862f3532e2fcb44c87e94e2e7f1fbb4923a5a5316b7cab",
+    "tax_year": 2025,
+    "pdf_page": 5,
+    "printed_page": null,
+    "locator": "Einkommenssteuertarif – Grundtarif (§ 35 Abs. 1 StG)"
+   },
+   "rows": [
+    [
+     "0",
+     "6900"
+    ],
+    [
+     "2",
+     "4900"
+    ],
+    [
+     "3",
+     "4800"
+    ],
+    [
+     "4",
+     "7900"
+    ],
+    [
+     "5",
+     "9600"
+    ],
+    [
+     "6",
+     "11000"
+    ],
+    [
+     "7",
+     "12900"
+    ],
+    [
+     "8",
+     "17400"
+    ],
+    [
+     "9",
+     "33600"
+    ],
+    [
+     "10",
+     "33200"
+    ],
+    [
+     "11",
+     "52700"
+    ],
+    [
+     "12",
+     "68400"
+    ],
+    [
+     "13",
+     null
+    ]
+   ]
+  },
+  "tariff.zh.income.married": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH"
+   ],
+   "source_tier": 2,
+   "kind": "zh_brackets",
+   "unit": "percent_of_slice",
+   "description": "Verheiratetentarif (§ 35 Abs. 2 StG), column 'teuerungsausgeglichen' (in force 2024-2025; next adjustment 1 Jan 2026). Rows: [rate, slice width in CHF or null for 'above']",
+   "source": {
+    "document_id": "ZH_RRB",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/regelm%C3%A4ssiger-ausgleich/RRB-2025-0833%20Erm%C3%A4chtigungsbeschluss%20mit%20Erl%C3%A4uterungen.pdf",
+    "sha256": "3956009ba66aabfe45862f3532e2fcb44c87e94e2e7f1fbb4923a5a5316b7cab",
+    "tax_year": 2025,
+    "pdf_page": 5,
+    "printed_page": null,
+    "locator": "Einkommenssteuertarif – Verheiratetentarif (§ 35 Abs. 2 StG)"
+   },
+   "rows": [
+    [
+     "0",
+     "13900"
+    ],
+    [
+     "2",
+     "6300"
+    ],
+    [
+     "3",
+     "8000"
+    ],
+    [
+     "4",
+     "9700"
+    ],
+    [
+     "5",
+     "11100"
+    ],
+    [
+     "6",
+     "14300"
+    ],
+    [
+     "7",
+     "31800"
+    ],
+    [
+     "8",
+     "31900"
+    ],
+    [
+     "9",
+     "47900"
+    ],
+    [
+     "10",
+     "57200"
+    ],
+    [
+     "11",
+     "62100"
+    ],
+    [
+     "12",
+     "71600"
+    ],
+    [
+     "13",
+     null
+    ]
+   ]
+  },
+  "tariff.zh.wealth.single": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH"
+   ],
+   "source_tier": 2,
+   "kind": "zh_brackets",
+   "unit": "permille_of_slice",
+   "description": "Vermögenssteuertarif Grundtarif (§ 47 Abs. 1 StG), column 'teuerungsausgeglichen' (in force 2024-2025; next adjustment 1 Jan 2026). Rows: [rate, slice width in CHF or null for 'above']",
+   "source": {
+    "document_id": "ZH_RRB",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/regelm%C3%A4ssiger-ausgleich/RRB-2025-0833%20Erm%C3%A4chtigungsbeschluss%20mit%20Erl%C3%A4uterungen.pdf",
+    "sha256": "3956009ba66aabfe45862f3532e2fcb44c87e94e2e7f1fbb4923a5a5316b7cab",
+    "tax_year": 2025,
+    "pdf_page": 5,
+    "printed_page": null,
+    "locator": "Vermögenssteuertarif – Grundtarif (§ 47 Abs. 1 StG)"
+   },
+   "rows": [
+    [
+     "0",
+     "80000"
+    ],
+    [
+     "0.5",
+     "238000"
+    ],
+    [
+     "1",
+     "399000"
+    ],
+    [
+     "1.5",
+     "636000"
+    ],
+    [
+     "2",
+     "956000"
+    ],
+    [
+     "2.5",
+     "953000"
+    ],
+    [
+     "3",
+     null
+    ]
+   ]
+  },
+  "tariff.zh.wealth.married": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH"
+   ],
+   "source_tier": 2,
+   "kind": "zh_brackets",
+   "unit": "permille_of_slice",
+   "description": "Vermögenssteuertarif Verheiratetentarif (§ 47 Abs. 2 StG), column 'teuerungsausgeglichen' (in force 2024-2025; next adjustment 1 Jan 2026). Rows: [rate, slice width in CHF or null for 'above']",
+   "source": {
+    "document_id": "ZH_RRB",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/regelm%C3%A4ssiger-ausgleich/RRB-2025-0833%20Erm%C3%A4chtigungsbeschluss%20mit%20Erl%C3%A4uterungen.pdf",
+    "sha256": "3956009ba66aabfe45862f3532e2fcb44c87e94e2e7f1fbb4923a5a5316b7cab",
+    "tax_year": 2025,
+    "pdf_page": 6,
+    "printed_page": null,
+    "locator": "Vermögenssteuertarif – Verheiratetentarif (§ 47 Abs. 2 StG)"
+   },
+   "rows": [
+    [
+     "0",
+     "159000"
+    ],
+    [
+     "0.5",
+     "239000"
+    ],
+    [
+     "1",
+     "397000"
+    ],
+    [
+     "1.5",
+     "637000"
+    ],
+    [
+     "2",
+     "955000"
+    ],
+    [
+     "2.5",
+     "955000"
+    ],
+    [
+     "3",
+     null
+    ]
+   ]
+  },
+  "municipal.multipliers.2025": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH"
+   ],
+   "source_tier": 2,
+   "kind": "municipal_multipliers",
+   "description": "Gemeindesteuerfuss in percent of the basic tax (CSV columns STF_O_KIRCHE = without church, STF_REF / STF_KATH / STF_CKRKATH = including that church's tax; up to three rates where a municipality has several areas)",
+   "source": {
+    "document_id": "ZH_STF",
+    "url": "https://www.web.statistik.zh.ch/ogd/data/steuerfuesse/kanton_zuerich_stf_timeseries.csv",
+    "sha256": "a1ea6ac0e60888a50a0e17be7905bb66b4e5d681d218ccf4a6427037ddb4cd2a",
+    "tax_year": 2025,
+    "pdf_page": 0,
+    "printed_page": null,
+    "locator": "YEAR=2025"
+   },
+   "rows": {
+    "Aeugst a.A.": {
+     "bfs": 1,
+     "no_church": [
+      92
+     ],
+     "reformed": [
+      104
+     ],
+     "catholic": [
+      105
+     ],
+     "christ_catholic": [
+      106
+     ]
+    },
+    "Affoltern a.A.": {
+     "bfs": 2,
+     "no_church": [
+      122
+     ],
+     "reformed": [
+      134
+     ],
+     "catholic": [
+      135
+     ],
+     "christ_catholic": [
+      136
+     ]
+    },
+    "Bonstetten": {
+     "bfs": 3,
+     "no_church": [
+      109
+     ],
+     "reformed": [
+      121
+     ],
+     "catholic": [
+      120
+     ],
+     "christ_catholic": [
+      123
+     ]
+    },
+    "Hausen a.A.": {
+     "bfs": 4,
+     "no_church": [
+      112
+     ],
+     "reformed": [
+      124
+     ],
+     "catholic": [
+      126
+     ],
+     "christ_catholic": [
+      126
+     ]
+    },
+    "Hedingen": {
+     "bfs": 5,
+     "no_church": [
+      100
+     ],
+     "reformed": [
+      112
+     ],
+     "catholic": [
+      113
+     ],
+     "christ_catholic": [
+      114
+     ]
+    },
+    "Kappel a.A.": {
+     "bfs": 6,
+     "no_church": [
+      102
+     ],
+     "reformed": [
+      116
+     ],
+     "catholic": [
+      116
+     ],
+     "christ_catholic": [
+      116
+     ]
+    },
+    "Knonau": {
+     "bfs": 7,
+     "no_church": [
+      116
+     ],
+     "reformed": [
+      130
+     ],
+     "catholic": [
+      130
+     ],
+     "christ_catholic": [
+      130
+     ]
+    },
+    "Maschwanden": {
+     "bfs": 8,
+     "no_church": [
+      129
+     ],
+     "reformed": [
+      141
+     ],
+     "catholic": [
+      143
+     ],
+     "christ_catholic": [
+      143
+     ]
+    },
+    "Mettmenstetten": {
+     "bfs": 9,
+     "no_church": [
+      98
+     ],
+     "reformed": [
+      110
+     ],
+     "catholic": [
+      112
+     ],
+     "christ_catholic": [
+      112
+     ]
+    },
+    "Obfelden": {
+     "bfs": 10,
+     "no_church": [
+      119
+     ],
+     "reformed": [
+      131
+     ],
+     "catholic": [
+      132
+     ],
+     "christ_catholic": [
+      133
+     ]
+    },
+    "Ottenbach": {
+     "bfs": 11,
+     "no_church": [
+      115
+     ],
+     "reformed": [
+      127
+     ],
+     "catholic": [
+      128
+     ],
+     "christ_catholic": [
+      129
+     ]
+    },
+    "Rifferswil": {
+     "bfs": 12,
+     "no_church": [
+      122
+     ],
+     "reformed": [
+      134
+     ],
+     "catholic": [
+      136
+     ],
+     "christ_catholic": [
+      136
+     ]
+    },
+    "Stallikon": {
+     "bfs": 13,
+     "no_church": [
+      103
+     ],
+     "reformed": [
+      114
+     ],
+     "catholic": [
+      114
+     ],
+     "christ_catholic": [
+      117
+     ]
+    },
+    "Wettswil a.A.": {
+     "bfs": 14,
+     "no_church": [
+      91
+     ],
+     "reformed": [
+      102
+     ],
+     "catholic": [
+      102
+     ],
+     "christ_catholic": [
+      105
+     ]
+    },
+    "Benken": {
+     "bfs": 22,
+     "no_church": [
+      110
+     ],
+     "reformed": [
+      124
+     ],
+     "catholic": [
+      124
+     ],
+     "christ_catholic": [
+      124
+     ]
+    },
+    "Berg a.I.": {
+     "bfs": 23,
+     "no_church": [
+      98
+     ],
+     "reformed": [
+      110
+     ],
+     "catholic": [
+      111
+     ],
+     "christ_catholic": [
+      112
+     ]
+    },
+    "Buch a.I.": {
+     "bfs": 24,
+     "no_church": [
+      106
+     ],
+     "reformed": [
+      118
+     ],
+     "catholic": [
+      119
+     ],
+     "christ_catholic": [
+      120
+     ]
+    },
+    "Dachsen": {
+     "bfs": 25,
+     "no_church": [
+      111
+     ],
+     "reformed": [
+      123
+     ],
+     "catholic": [
+      125
+     ],
+     "christ_catholic": [
+      125
+     ]
+    },
+    "Dorf": {
+     "bfs": 26,
+     "no_church": [
+      104
+     ],
+     "reformed": [
+      118
+     ],
+     "catholic": [
+      117
+     ],
+     "christ_catholic": [
+      118
+     ]
+    },
+    "Feuerthalen": {
+     "bfs": 27,
+     "no_church": [
+      114
+     ],
+     "reformed": [
+      128
+     ],
+     "catholic": [
+      128
+     ],
+     "christ_catholic": [
+      128
+     ]
+    },
+    "Flaach": {
+     "bfs": 28,
+     "no_church": [
+      107
+     ],
+     "reformed": [
+      119
+     ],
+     "catholic": [
+      120
+     ],
+     "christ_catholic": [
+      121
+     ]
+    },
+    "Flurlingen": {
+     "bfs": 29,
+     "no_church": [
+      111
+     ],
+     "reformed": [
+      123
+     ],
+     "catholic": [
+      125
+     ],
+     "christ_catholic": [
+      125
+     ]
+    },
+    "Henggart": {
+     "bfs": 31,
+     "no_church": [
+      103
+     ],
+     "reformed": [
+      117
+     ],
+     "catholic": [
+      116
+     ],
+     "christ_catholic": [
+      117
+     ]
+    },
+    "Kleinandelfingen": {
+     "bfs": 33,
+     "no_church": [
+      116
+     ],
+     "reformed": [
+      128
+     ],
+     "catholic": [
+      130
+     ],
+     "christ_catholic": [
+      130
+     ]
+    },
+    "Laufen-Uhwiesen": {
+     "bfs": 34,
+     "no_church": [
+      104
+     ],
+     "reformed": [
+      116
+     ],
+     "catholic": [
+      118
+     ],
+     "christ_catholic": [
+      118
+     ]
+    },
+    "Marthalen": {
+     "bfs": 35,
+     "no_church": [
+      107
+     ],
+     "reformed": [
+      121
+     ],
+     "catholic": [
+      121
+     ],
+     "christ_catholic": [
+      121
+     ]
+    },
+    "Ossingen": {
+     "bfs": 37,
+     "no_church": [
+      99
+     ],
+     "reformed": [
+      113
+     ],
+     "catholic": [
+      113
+     ],
+     "christ_catholic": [
+      113
+     ]
+    },
+    "Rheinau": {
+     "bfs": 38,
+     "no_church": [
+      112
+     ],
+     "reformed": [
+      126
+     ],
+     "catholic": [
+      126
+     ],
+     "christ_catholic": [
+      126
+     ]
+    },
+    "Thalheim a.d.Th.": {
+     "bfs": 39,
+     "no_church": [
+      115
+     ],
+     "reformed": [
+      127
+     ],
+     "catholic": [
+      128
+     ],
+     "christ_catholic": [
+      129
+     ]
+    },
+    "Trüllikon": {
+     "bfs": 40,
+     "no_church": [
+      110
+     ],
+     "reformed": [
+      124
+     ],
+     "catholic": [
+      124
+     ],
+     "christ_catholic": [
+      124
+     ]
+    },
+    "Truttikon": {
+     "bfs": 41,
+     "no_church": [
+      107
+     ],
+     "reformed": [
+      121
+     ],
+     "catholic": [
+      121
+     ],
+     "christ_catholic": [
+      121
+     ]
+    },
+    "Volken": {
+     "bfs": 43,
+     "no_church": [
+      111
+     ],
+     "reformed": [
+      123
+     ],
+     "catholic": [
+      124
+     ],
+     "christ_catholic": [
+      125
+     ]
+    },
+    "Bachenbülach": {
+     "bfs": 51,
+     "no_church": [
+      106
+     ],
+     "reformed": [
+      116
+     ],
+     "catholic": [
+      117
+     ],
+     "christ_catholic": [
+      120
+     ]
+    },
+    "Bassersdorf": {
+     "bfs": 52,
+     "no_church": [
+      114
+     ],
+     "reformed": [
+      126
+     ],
+     "catholic": [
+      123
+     ],
+     "christ_catholic": [
+      128
+     ]
+    },
+    "Bülach": {
+     "bfs": 53,
+     "no_church": [
+      114
+     ],
+     "reformed": [
+      124
+     ],
+     "catholic": [
+      125
+     ],
+     "christ_catholic": [
+      128
+     ]
+    },
+    "Dietlikon": {
+     "bfs": 54,
+     "no_church": [
+      105
+     ],
+     "reformed": [
+      116
+     ],
+     "catholic": [
+      113
+     ],
+     "christ_catholic": [
+      119
+     ]
+    },
+    "Eglisau": {
+     "bfs": 55,
+     "no_church": [
+      113
+     ],
+     "reformed": [
+      126
+     ],
+     "catholic": [
+      126
+     ],
+     "christ_catholic": [
+      127
+     ]
+    },
+    "Embrach": {
+     "bfs": 56,
+     "no_church": [
+      114
+     ],
+     "reformed": [
+      126
+     ],
+     "catholic": [
+      127
+     ],
+     "christ_catholic": [
+      128
+     ]
+    },
+    "Freienstein-Teufen": {
+     "bfs": 57,
+     "no_church": [
+      99
+     ],
+     "reformed": [
+      113
+     ],
+     "catholic": [
+      112
+     ],
+     "christ_catholic": [
+      113
+     ]
+    },
+    "Glattfelden": {
+     "bfs": 58,
+     "no_church": [
+      120
+     ],
+     "reformed": [
+      134
+     ],
+     "catholic": [
+      133
+     ],
+     "christ_catholic": [
+      134
+     ]
+    },
+    "Hochfelden": {
+     "bfs": 59,
+     "no_church": [
+      116
+     ],
+     "reformed": [
+      126
+     ],
+     "catholic": [
+      127
+     ],
+     "christ_catholic": [
+      130
+     ]
+    },
+    "Höri": {
+     "bfs": 60,
+     "no_church": [
+      110
+     ],
+     "reformed": [
+      120
+     ],
+     "catholic": [
+      121
+     ],
+     "christ_catholic": [
+      124
+     ]
+    },
+    "Hüntwangen": {
+     "bfs": 61,
+     "no_church": [
+      108
+     ],
+     "reformed": [
+      122
+     ],
+     "catholic": [
+      121
+     ],
+     "christ_catholic": [
+      122
+     ]
+    },
+    "Kloten": {
+     "bfs": 62,
+     "no_church": [
+      100
+     ],
+     "reformed": [
+      109
+     ],
+     "catholic": [
+      109
+     ],
+     "christ_catholic": [
+      114
+     ]
+    },
+    "Lufingen": {
+     "bfs": 63,
+     "no_church": [
+      92
+     ],
+     "reformed": [
+      104
+     ],
+     "catholic": [
+      105
+     ],
+     "christ_catholic": [
+      106
+     ]
+    },
+    "Nürensdorf": {
+     "bfs": 64,
+     "no_church": [
+      90
+     ],
+     "reformed": [
+      102
+     ],
+     "catholic": [
+      99
+     ],
+     "christ_catholic": [
+      104
+     ]
+    },
+    "Oberembrach": {
+     "bfs": 65,
+     "no_church": [
+      122
+     ],
+     "reformed": [
+      134
+     ],
+     "catholic": [
+      135
+     ],
+     "christ_catholic": [
+      136
+     ]
+    },
+    "Opfikon": {
+     "bfs": 66,
+     "no_church": [
+      94
+     ],
+     "reformed": [
+      102
+     ],
+     "catholic": [
+      101
+     ],
+     "christ_catholic": [
+      108
+     ]
+    },
+    "Rafz": {
+     "bfs": 67,
+     "no_church": [
+      113
+     ],
+     "reformed": [
+      127
+     ],
+     "catholic": [
+      126
+     ],
+     "christ_catholic": [
+      127
+     ]
+    },
+    "Rorbas": {
+     "bfs": 68,
+     "no_church": [
+      103
+     ],
+     "reformed": [
+      117
+     ],
+     "catholic": [
+      116
+     ],
+     "christ_catholic": [
+      117
+     ]
+    },
+    "Wallisellen": {
+     "bfs": 69,
+     "no_church": [
+      93
+     ],
+     "reformed": [
+      100
+     ],
+     "catholic": [
+      101
+     ],
+     "christ_catholic": [
+      107
+     ]
+    },
+    "Wasterkingen": {
+     "bfs": 70,
+     "no_church": [
+      116
+     ],
+     "reformed": [
+      130
+     ],
+     "catholic": [
+      129
+     ],
+     "christ_catholic": [
+      130
+     ]
+    },
+    "Wil": {
+     "bfs": 71,
+     "no_church": [
+      99
+     ],
+     "reformed": [
+      113
+     ],
+     "catholic": [
+      112
+     ],
+     "christ_catholic": [
+      113
+     ]
+    },
+    "Winkel": {
+     "bfs": 72,
+     "no_church": [
+      76
+     ],
+     "reformed": [
+      86
+     ],
+     "catholic": [
+      87
+     ],
+     "christ_catholic": [
+      90
+     ]
+    },
+    "Bachs": {
+     "bfs": 81,
+     "no_church": [
+      128
+     ],
+     "reformed": [
+      142
+     ],
+     "catholic": [
+      138
+     ],
+     "christ_catholic": [
+      142
+     ]
+    },
+    "Boppelsen": {
+     "bfs": 82,
+     "no_church": [
+      94
+     ],
+     "reformed": [
+      107
+     ],
+     "catholic": [
+      104
+     ],
+     "christ_catholic": [
+      108
+     ]
+    },
+    "Buchs": {
+     "bfs": 83,
+     "no_church": [
+      105
+     ],
+     "reformed": [
+      116
+     ],
+     "catholic": [
+      115
+     ],
+     "christ_catholic": [
+      119
+     ]
+    },
+    "Dällikon": {
+     "bfs": 84,
+     "no_church": [
+      107
+     ],
+     "reformed": [
+      118
+     ],
+     "catholic": [
+      117
+     ],
+     "christ_catholic": [
+      121
+     ]
+    },
+    "Dänikon": {
+     "bfs": 85,
+     "no_church": [
+      120
+     ],
+     "reformed": [
+      131
+     ],
+     "catholic": [
+      130
+     ],
+     "christ_catholic": [
+      134
+     ]
+    },
+    "Dielsdorf": {
+     "bfs": 86,
+     "no_church": [
+      105
+     ],
+     "reformed": [
+      117
+     ],
+     "catholic": [
+      115
+     ],
+     "christ_catholic": [
+      119
+     ]
+    },
+    "Hüttikon": {
+     "bfs": 87,
+     "no_church": [
+      113
+     ],
+     "reformed": [
+      126
+     ],
+     "catholic": [
+      123
+     ],
+     "christ_catholic": [
+      127
+     ]
+    },
+    "Neerach": {
+     "bfs": 88,
+     "no_church": [
+      77
+     ],
+     "reformed": [
+      89
+     ],
+     "catholic": [
+      87
+     ],
+     "christ_catholic": [
+      91
+     ]
+    },
+    "Niederglatt": {
+     "bfs": 89,
+     "no_church": [
+      106
+     ],
+     "reformed": [
+      119
+     ],
+     "catholic": [
+      116
+     ],
+     "christ_catholic": [
+      120
+     ]
+    },
+    "Niederhasli": {
+     "bfs": 90,
+     "no_church": [
+      112
+     ],
+     "reformed": [
+      125
+     ],
+     "catholic": [
+      122
+     ],
+     "christ_catholic": [
+      126
+     ]
+    },
+    "Niederweningen": {
+     "bfs": 91,
+     "no_church": [
+      102
+     ],
+     "reformed": [
+      112
+     ],
+     "catholic": [
+      112
+     ],
+     "christ_catholic": [
+      116
+     ]
+    },
+    "Oberglatt": {
+     "bfs": 92,
+     "no_church": [
+      117
+     ],
+     "reformed": [
+      130
+     ],
+     "catholic": [
+      127
+     ],
+     "christ_catholic": [
+      131
+     ]
+    },
+    "Oberweningen": {
+     "bfs": 93,
+     "no_church": [
+      96
+     ],
+     "reformed": [
+      106
+     ],
+     "catholic": [
+      106
+     ],
+     "christ_catholic": [
+      110
+     ]
+    },
+    "Otelfingen": {
+     "bfs": 94,
+     "no_church": [
+      112
+     ],
+     "reformed": [
+      125
+     ],
+     "catholic": [
+      122
+     ],
+     "christ_catholic": [
+      126
+     ]
+    },
+    "Regensberg": {
+     "bfs": 95,
+     "no_church": [
+      110
+     ],
+     "reformed": [
+      124
+     ],
+     "catholic": [
+      120
+     ],
+     "christ_catholic": [
+      124
+     ]
+    },
+    "Regensdorf": {
+     "bfs": 96,
+     "no_church": [
+      117
+     ],
+     "reformed": [
+      128
+     ],
+     "catholic": [
+      127
+     ],
+     "christ_catholic": [
+      131
+     ]
+    },
+    "Rümlang": {
+     "bfs": 97,
+     "no_church": [
+      109
+     ],
+     "reformed": [
+      123
+     ],
+     "catholic": [
+      123
+     ],
+     "christ_catholic": [
+      123
+     ]
+    },
+    "Schleinikon": {
+     "bfs": 98,
+     "no_church": [
+      108
+     ],
+     "reformed": [
+      118
+     ],
+     "catholic": [
+      118
+     ],
+     "christ_catholic": [
+      122
+     ]
+    },
+    "Schöfflisdorf": {
+     "bfs": 99,
+     "no_church": [
+      99
+     ],
+     "reformed": [
+      109
+     ],
+     "catholic": [
+      109
+     ],
+     "christ_catholic": [
+      113
+     ]
+    },
+    "Stadel": {
+     "bfs": 100,
+     "no_church": [
+      113
+     ],
+     "reformed": [
+      127
+     ],
+     "catholic": [
+      126
+     ],
+     "christ_catholic": [
+      127
+     ]
+    },
+    "Steinmaur": {
+     "bfs": 101,
+     "no_church": [
+      108
+     ],
+     "reformed": [
+      120
+     ],
+     "catholic": [
+      118
+     ],
+     "christ_catholic": [
+      122
+     ]
+    },
+    "Weiach": {
+     "bfs": 102,
+     "no_church": [
+      96
+     ],
+     "reformed": [
+      107
+     ],
+     "catholic": [
+      109
+     ],
+     "christ_catholic": [
+      110
+     ]
+    },
+    "Bäretswil": {
+     "bfs": 111,
+     "no_church": [
+      106
+     ],
+     "reformed": [
+      120
+     ],
+     "catholic": [
+      119
+     ],
+     "christ_catholic": [
+      120
+     ]
+    },
+    "Bubikon": {
+     "bfs": 112,
+     "no_church": [
+      118
+     ],
+     "reformed": [
+      132
+     ],
+     "catholic": [
+      130,
+      131
+     ],
+     "christ_catholic": [
+      132
+     ]
+    },
+    "Dürnten": {
+     "bfs": 113,
+     "no_church": [
+      113
+     ],
+     "reformed": [
+      127
+     ],
+     "catholic": [
+      125
+     ],
+     "christ_catholic": [
+      127
+     ]
+    },
+    "Fischenthal": {
+     "bfs": 114,
+     "no_church": [
+      122
+     ],
+     "reformed": [
+      136
+     ],
+     "catholic": [
+      135
+     ],
+     "christ_catholic": [
+      136
+     ]
+    },
+    "Gossau": {
+     "bfs": 115,
+     "no_church": [
+      117
+     ],
+     "reformed": [
+      131
+     ],
+     "catholic": [
+      131
+     ],
+     "christ_catholic": [
+      131
+     ]
+    },
+    "Grüningen": {
+     "bfs": 116,
+     "no_church": [
+      116
+     ],
+     "reformed": [
+      128
+     ],
+     "catholic": [
+      129
+     ],
+     "christ_catholic": [
+      130
+     ]
+    },
+    "Hinwil": {
+     "bfs": 117,
+     "no_church": [
+      119
+     ],
+     "reformed": [
+      131
+     ],
+     "catholic": [
+      135
+     ],
+     "christ_catholic": [
+      133
+     ]
+    },
+    "Rüti": {
+     "bfs": 118,
+     "no_church": [
+      119
+     ],
+     "reformed": [
+      133
+     ],
+     "catholic": [
+      131
+     ],
+     "christ_catholic": [
+      133
+     ]
+    },
+    "Seegräben": {
+     "bfs": 119,
+     "no_church": [
+      111
+     ],
+     "reformed": [
+      123
+     ],
+     "catholic": [
+      125
+     ],
+     "christ_catholic": [
+      125
+     ]
+    },
+    "Wald": {
+     "bfs": 120,
+     "no_church": [
+      122
+     ],
+     "reformed": [
+      136
+     ],
+     "catholic": [
+      134
+     ],
+     "christ_catholic": [
+      136
+     ]
+    },
+    "Wetzikon": {
+     "bfs": 121,
+     "no_church": [
+      119
+     ],
+     "reformed": [
+      133
+     ],
+     "catholic": [
+      133
+     ],
+     "christ_catholic": [
+      133
+     ]
+    },
+    "Adliswil": {
+     "bfs": 131,
+     "no_church": [
+      102
+     ],
+     "reformed": [
+      112
+     ],
+     "catholic": [
+      112
+     ],
+     "christ_catholic": [
+      116
+     ]
+    },
+    "Kilchberg": {
+     "bfs": 135,
+     "no_church": [
+      72
+     ],
+     "reformed": [
+      80
+     ],
+     "catholic": [
+      78
+     ],
+     "christ_catholic": [
+      86
+     ]
+    },
+    "Langnau a.A.": {
+     "bfs": 136,
+     "no_church": [
+      106
+     ],
+     "reformed": [
+      116
+     ],
+     "catholic": [
+      119
+     ],
+     "christ_catholic": [
+      120
+     ]
+    },
+    "Oberrieden": {
+     "bfs": 137,
+     "no_church": [
+      84
+     ],
+     "reformed": [
+      96
+     ],
+     "catholic": [
+      95
+     ],
+     "christ_catholic": [
+      98
+     ]
+    },
+    "Richterswil": {
+     "bfs": 138,
+     "no_church": [
+      99
+     ],
+     "reformed": [
+      111
+     ],
+     "catholic": [
+      113
+     ],
+     "christ_catholic": [
+      113
+     ]
+    },
+    "Rüschlikon": {
+     "bfs": 139,
+     "no_church": [
+      75
+     ],
+     "reformed": [
+      85
+     ],
+     "catholic": [
+      85
+     ],
+     "christ_catholic": [
+      89
+     ]
+    },
+    "Thalwil": {
+     "bfs": 141,
+     "no_church": [
+      78
+     ],
+     "reformed": [
+      89
+     ],
+     "catholic": [
+      88
+     ],
+     "christ_catholic": [
+      92
+     ]
+    },
+    "Erlenbach": {
+     "bfs": 151,
+     "no_church": [
+      76
+     ],
+     "reformed": [
+      84
+     ],
+     "catholic": [
+      83
+     ],
+     "christ_catholic": [
+      90
+     ]
+    },
+    "Herrliberg": {
+     "bfs": 152,
+     "no_church": [
+      75
+     ],
+     "reformed": [
+      84
+     ],
+     "catholic": [
+      83
+     ],
+     "christ_catholic": [
+      89
+     ]
+    },
+    "Hombrechtikon": {
+     "bfs": 153,
+     "no_church": [
+      113
+     ],
+     "reformed": [
+      124
+     ],
+     "catholic": [
+      126
+     ],
+     "christ_catholic": [
+      127
+     ]
+    },
+    "Küsnacht": {
+     "bfs": 154,
+     "no_church": [
+      73
+     ],
+     "reformed": [
+      80
+     ],
+     "catholic": [
+      80
+     ],
+     "christ_catholic": [
+      87
+     ]
+    },
+    "Männedorf": {
+     "bfs": 155,
+     "no_church": [
+      91
+     ],
+     "reformed": [
+      102
+     ],
+     "catholic": [
+      102
+     ],
+     "christ_catholic": [
+      105
+     ]
+    },
+    "Meilen": {
+     "bfs": 156,
+     "no_church": [
+      79
+     ],
+     "reformed": [
+      88
+     ],
+     "catholic": [
+      86
+     ],
+     "christ_catholic": [
+      93
+     ]
+    },
+    "Oetwil a.S.": {
+     "bfs": 157,
+     "no_church": [
+      116
+     ],
+     "reformed": [
+      130
+     ],
+     "catholic": [
+      125
+     ],
+     "christ_catholic": [
+      130
+     ]
+    },
+    "Stäfa": {
+     "bfs": 158,
+     "no_church": [
+      78
+     ],
+     "reformed": [
+      89
+     ],
+     "catholic": [
+      89
+     ],
+     "christ_catholic": [
+      92
+     ]
+    },
+    "Uetikon a.S.": {
+     "bfs": 159,
+     "no_church": [
+      84
+     ],
+     "reformed": [
+      95
+     ],
+     "catholic": [
+      95
+     ],
+     "christ_catholic": [
+      98
+     ]
+    },
+    "Zumikon": {
+     "bfs": 160,
+     "no_church": [
+      75
+     ],
+     "reformed": [
+      83
+     ],
+     "catholic": [
+      83
+     ],
+     "christ_catholic": [
+      89
+     ]
+    },
+    "Zollikon": {
+     "bfs": 161,
+     "no_church": [
+      76
+     ],
+     "reformed": [
+      84
+     ],
+     "catholic": [
+      84
+     ],
+     "christ_catholic": [
+      90
+     ]
+    },
+    "Fehraltorf": {
+     "bfs": 172,
+     "no_church": [
+      111
+     ],
+     "reformed": [
+      124
+     ],
+     "catholic": [
+      122
+     ],
+     "christ_catholic": [
+      125
+     ]
+    },
+    "Hittnau": {
+     "bfs": 173,
+     "no_church": [
+      113
+     ],
+     "reformed": [
+      126
+     ],
+     "catholic": [
+      124
+     ],
+     "christ_catholic": [
+      127
+     ]
+    },
+    "Lindau": {
+     "bfs": 176,
+     "no_church": [
+      106
+     ],
+     "reformed": [
+      118
+     ],
+     "catholic": [
+      119
+     ],
+     "christ_catholic": [
+      120
+     ]
+    },
+    "Pfäffikon": {
+     "bfs": 177,
+     "no_church": [
+      110
+     ],
+     "reformed": [
+      122
+     ],
+     "catholic": [
+      121
+     ],
+     "christ_catholic": [
+      124
+     ]
+    },
+    "Russikon": {
+     "bfs": 178,
+     "no_church": [
+      113
+     ],
+     "reformed": [
+      125
+     ],
+     "catholic": [
+      124
+     ],
+     "christ_catholic": [
+      127
+     ]
+    },
+    "Weisslingen": {
+     "bfs": 180,
+     "no_church": [
+      116
+     ],
+     "reformed": [
+      129
+     ],
+     "catholic": [
+      129
+     ],
+     "christ_catholic": [
+      130
+     ]
+    },
+    "Wila": {
+     "bfs": 181,
+     "no_church": [
+      125
+     ],
+     "reformed": [
+      139
+     ],
+     "catholic": [
+      138
+     ],
+     "christ_catholic": [
+      139
+     ]
+    },
+    "Wildberg": {
+     "bfs": 182,
+     "no_church": [
+      127
+     ],
+     "reformed": [
+      141
+     ],
+     "catholic": [
+      140
+     ],
+     "christ_catholic": [
+      141
+     ]
+    },
+    "Dübendorf": {
+     "bfs": 191,
+     "no_church": [
+      96
+     ],
+     "reformed": [
+      107
+     ],
+     "catholic": [
+      107
+     ],
+     "christ_catholic": [
+      110
+     ]
+    },
+    "Egg": {
+     "bfs": 192,
+     "no_church": [
+      101
+     ],
+     "reformed": [
+      113
+     ],
+     "catholic": [
+      110
+     ],
+     "christ_catholic": [
+      115
+     ]
+    },
+    "Fällanden": {
+     "bfs": 193,
+     "no_church": [
+      99
+     ],
+     "reformed": [
+      110
+     ],
+     "catholic": [
+      110
+     ],
+     "christ_catholic": [
+      113
+     ]
+    },
+    "Greifensee": {
+     "bfs": 194,
+     "no_church": [
+      96
+     ],
+     "reformed": [
+      107
+     ],
+     "catholic": [
+      106
+     ],
+     "christ_catholic": [
+      110
+     ]
+    },
+    "Maur": {
+     "bfs": 195,
+     "no_church": [
+      85
+     ],
+     "reformed": [
+      94
+     ],
+     "catholic": [
+      94
+     ],
+     "christ_catholic": [
+      99
+     ]
+    },
+    "Mönchaltorf": {
+     "bfs": 196,
+     "no_church": [
+      108
+     ],
+     "reformed": [
+      121
+     ],
+     "catholic": [
+      117
+     ],
+     "christ_catholic": [
+      122
+     ]
+    },
+    "Schwerzenbach": {
+     "bfs": 197,
+     "no_church": [
+      104
+     ],
+     "reformed": [
+      115
+     ],
+     "catholic": [
+      115
+     ],
+     "christ_catholic": [
+      118
+     ]
+    },
+    "Uster": {
+     "bfs": 198,
+     "no_church": [
+      112,
+      110
+     ],
+     "reformed": [
+      123,
+      121
+     ],
+     "catholic": [
+      122,
+      120
+     ],
+     "christ_catholic": [
+      126,
+      124
+     ]
+    },
+    "Volketswil": {
+     "bfs": 199,
+     "no_church": [
+      101
+     ],
+     "reformed": [
+      111
+     ],
+     "catholic": [
+      111
+     ],
+     "christ_catholic": [
+      115
+     ]
+    },
+    "Wangen-Brüttisellen": {
+     "bfs": 200,
+     "no_church": [
+      101
+     ],
+     "reformed": [
+      112
+     ],
+     "catholic": [
+      109
+     ],
+     "christ_catholic": [
+      115
+     ]
+    },
+    "Altikon": {
+     "bfs": 211,
+     "no_church": [
+      114
+     ],
+     "reformed": [
+      126
+     ],
+     "catholic": [
+      127
+     ],
+     "christ_catholic": [
+      128
+     ]
+    },
+    "Brütten": {
+     "bfs": 213,
+     "no_church": [
+      85
+     ],
+     "reformed": [
+      97
+     ],
+     "catholic": [
+      98
+     ],
+     "christ_catholic": [
+      99
+     ]
+    },
+    "Dägerlen": {
+     "bfs": 214,
+     "no_church": [
+      106
+     ],
+     "reformed": [
+      120
+     ],
+     "catholic": [
+      119
+     ],
+     "christ_catholic": [
+      120
+     ]
+    },
+    "Dättlikon": {
+     "bfs": 215,
+     "no_church": [
+      114
+     ],
+     "reformed": [
+      126
+     ],
+     "catholic": [
+      127
+     ],
+     "christ_catholic": [
+      128
+     ]
+    },
+    "Dinhard": {
+     "bfs": 216,
+     "no_church": [
+      90
+     ],
+     "reformed": [
+      102
+     ],
+     "catholic": [
+      103
+     ],
+     "christ_catholic": [
+      104
+     ]
+    },
+    "Ellikon a.d.Th.": {
+     "bfs": 218,
+     "no_church": [
+      117
+     ],
+     "reformed": [
+      129
+     ],
+     "catholic": [
+      130
+     ],
+     "christ_catholic": [
+      131
+     ]
+    },
+    "Elsau": {
+     "bfs": 219,
+     "no_church": [
+      117
+     ],
+     "reformed": [
+      131
+     ],
+     "catholic": [
+      130
+     ],
+     "christ_catholic": [
+      131
+     ]
+    },
+    "Hagenbuch": {
+     "bfs": 220,
+     "no_church": [
+      123
+     ],
+     "reformed": [
+      137
+     ],
+     "catholic": [
+      137
+     ],
+     "christ_catholic": [
+      137
+     ]
+    },
+    "Hettlingen": {
+     "bfs": 221,
+     "no_church": [
+      97
+     ],
+     "reformed": [
+      110
+     ],
+     "catholic": [
+      110
+     ],
+     "christ_catholic": [
+      111
+     ]
+    },
+    "Neftenbach": {
+     "bfs": 223,
+     "no_church": [
+      102
+     ],
+     "reformed": [
+      112
+     ],
+     "catholic": [
+      115
+     ],
+     "christ_catholic": [
+      116
+     ]
+    },
+    "Pfungen": {
+     "bfs": 224,
+     "no_church": [
+      117
+     ],
+     "reformed": [
+      129
+     ],
+     "catholic": [
+      130
+     ],
+     "christ_catholic": [
+      131
+     ]
+    },
+    "Rickenbach": {
+     "bfs": 225,
+     "no_church": [
+      108
+     ],
+     "reformed": [
+      120
+     ],
+     "catholic": [
+      121
+     ],
+     "christ_catholic": [
+      122
+     ]
+    },
+    "Schlatt": {
+     "bfs": 226,
+     "no_church": [
+      125
+     ],
+     "reformed": [
+      139
+     ],
+     "catholic": [
+      137
+     ],
+     "christ_catholic": [
+      139
+     ]
+    },
+    "Seuzach": {
+     "bfs": 227,
+     "no_church": [
+      100
+     ],
+     "reformed": [
+      112
+     ],
+     "catholic": [
+      113
+     ],
+     "christ_catholic": [
+      114
+     ]
+    },
+    "Turbenthal": {
+     "bfs": 228,
+     "no_church": [
+      122,
+      112
+     ],
+     "reformed": [
+      136,
+      126
+     ],
+     "catholic": [
+      135,
+      125
+     ],
+     "christ_catholic": [
+      136,
+      126
+     ]
+    },
+    "Winterthur": {
+     "bfs": 230,
+     "no_church": [
+      125
+     ],
+     "reformed": [
+      138
+     ],
+     "catholic": [
+      142
+     ],
+     "christ_catholic": [
+      139
+     ]
+    },
+    "Zell": {
+     "bfs": 231,
+     "no_church": [
+      118
+     ],
+     "reformed": [
+      132
+     ],
+     "catholic": [
+      130
+     ],
+     "christ_catholic": [
+      132
+     ]
+    },
+    "Aesch": {
+     "bfs": 241,
+     "no_church": [
+      91
+     ],
+     "reformed": [
+      102
+     ],
+     "catholic": [
+      101
+     ],
+     "christ_catholic": [
+      105
+     ]
+    },
+    "Birmensdorf": {
+     "bfs": 242,
+     "no_church": [
+      112
+     ],
+     "reformed": [
+      123
+     ],
+     "catholic": [
+      122
+     ],
+     "christ_catholic": [
+      126
+     ]
+    },
+    "Dietikon": {
+     "bfs": 243,
+     "no_church": [
+      121
+     ],
+     "reformed": [
+      133
+     ],
+     "catholic": [
+      134
+     ],
+     "christ_catholic": [
+      135
+     ]
+    },
+    "Geroldswil": {
+     "bfs": 244,
+     "no_church": [
+      112
+     ],
+     "reformed": [
+      123
+     ],
+     "catholic": [
+      121
+     ],
+     "christ_catholic": [
+      126
+     ]
+    },
+    "Oberengstringen": {
+     "bfs": 245,
+     "no_church": [
+      109
+     ],
+     "reformed": [
+      119
+     ],
+     "catholic": [
+      122
+     ],
+     "christ_catholic": [
+      123
+     ]
+    },
+    "Oetwil a.d.L.": {
+     "bfs": 246,
+     "no_church": [
+      107
+     ],
+     "reformed": [
+      118
+     ],
+     "catholic": [
+      116
+     ],
+     "christ_catholic": [
+      121
+     ]
+    },
+    "Schlieren": {
+     "bfs": 247,
+     "no_church": [
+      111
+     ],
+     "reformed": [
+      122
+     ],
+     "catholic": [
+      121
+     ],
+     "christ_catholic": [
+      125
+     ]
+    },
+    "Uitikon": {
+     "bfs": 248,
+     "no_church": [
+      78
+     ],
+     "reformed": [
+      88
+     ],
+     "catholic": [
+      88
+     ],
+     "christ_catholic": [
+      92
+     ]
+    },
+    "Unterengstringen": {
+     "bfs": 249,
+     "no_church": [
+      102
+     ],
+     "reformed": [
+      113
+     ],
+     "catholic": [
+      115
+     ],
+     "christ_catholic": [
+      116
+     ]
+    },
+    "Urdorf": {
+     "bfs": 250,
+     "no_church": [
+      115
+     ],
+     "reformed": [
+      125
+     ],
+     "catholic": [
+      126
+     ],
+     "christ_catholic": [
+      129
+     ]
+    },
+    "Weiningen": {
+     "bfs": 251,
+     "no_church": [
+      107
+     ],
+     "reformed": [
+      118
+     ],
+     "catholic": [
+      116
+     ],
+     "christ_catholic": [
+      121
+     ]
+    },
+    "Zürich": {
+     "bfs": 261,
+     "no_church": [
+      119
+     ],
+     "reformed": [
+      129
+     ],
+     "catholic": [
+      129
+     ],
+     "christ_catholic": [
+      133
+     ]
+    },
+    "Andelfingen": {
+     "bfs": 291,
+     "no_church": [
+      117
+     ],
+     "reformed": [
+      129
+     ],
+     "catholic": [
+      131
+     ],
+     "christ_catholic": [
+      131
+     ]
+    },
+    "Stammheim": {
+     "bfs": 292,
+     "no_church": [
+      114
+     ],
+     "reformed": [
+      128
+     ],
+     "catholic": [
+      128
+     ],
+     "christ_catholic": [
+      128
+     ]
+    },
+    "Wädenswil": {
+     "bfs": 293,
+     "no_church": [
+      103
+     ],
+     "reformed": [
+      114,
+      117
+     ],
+     "catholic": [
+      116
+     ],
+     "christ_catholic": [
+      117
+     ]
+    },
+    "Elgg": {
+     "bfs": 294,
+     "no_church": [
+      121
+     ],
+     "reformed": [
+      135
+     ],
+     "catholic": [
+      135
+     ],
+     "christ_catholic": [
+      135
+     ]
+    },
+    "Horgen": {
+     "bfs": 295,
+     "no_church": [
+      90
+     ],
+     "reformed": [
+      100
+     ],
+     "catholic": [
+      97
+     ],
+     "christ_catholic": [
+      104
+     ]
+    },
+    "Illnau-Effretikon": {
+     "bfs": 296,
+     "no_church": [
+      113
+     ],
+     "reformed": [
+      126
+     ],
+     "catholic": [
+      126,
+      113
+     ],
+     "christ_catholic": [
+      127
+     ]
+    },
+    "Bauma": {
+     "bfs": 297,
+     "no_church": [
+      120
+     ],
+     "reformed": [
+      134
+     ],
+     "catholic": [
+      133
+     ],
+     "christ_catholic": [
+      134
+     ]
+    },
+    "Wiesendangen": {
+     "bfs": 298,
+     "no_church": [
+      88
+     ],
+     "reformed": [
+      102,
+      102
+     ],
+     "catholic": [
+      101,
+      101
+     ],
+     "christ_catholic": [
+      102
+     ]
+    }
+   }
+  }
+ }
+}
