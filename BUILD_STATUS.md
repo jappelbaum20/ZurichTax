@@ -32,7 +32,7 @@ what was run, on which platform, with what result, and what is still open. Goal 
 | --- | --- | --- | --- |
 | 9 November 2026 | Independent reviewer (older build, v1) | full suite | 140 passed, 0 skipped (reviewer's report) |
 | 12 November 2026 | Windows 11, Python 3.12.10, `core.autocrlf=true`, `TAX_SKILL_SOURCE_DIR` set to the pinned PDF cache | `python -m pytest -q -p no:cacheprovider` before this work package | 549 passed, 0 failed, 0 skipped (581 s) |
-| 12 November 2026 | same | same, at the end of this work package | FINAL_RUN_PLACEHOLDER |
+| 12 November 2026 | same | same, at the end of this work package | 581 passed, 0 failed, 0 xfail, 0 skipped, 1173 subtests passed (625 s) at commit 0608c5b |
 
 Without the PDF cache the tests that need the official bytes skip, and each skip message names `TAX_SKILL_SOURCE_DIR`.
 
