@@ -1,6 +1,6 @@
 """Professional expenses: flat versus actual (with a home workroom), commute, home-office days.
 
-Source of truth: Wegleitung 2025 pages 13-14 (claims professional.*, commute.*, meals.*).
+Source of truth: the Wegleitung of the pack year, pages 13-14 (claims professional.*, commute.*, meals.*).
 """
 from __future__ import annotations
 

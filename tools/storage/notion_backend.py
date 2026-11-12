@@ -184,7 +184,7 @@ def record_to_cells(collection: str, record: dict[str, Any]) -> dict[str, Any]:
 
 def cells_to_record(collection: str, cells: dict[str, Any]) -> dict[str, Any]:
     """Notion column values -> one vault record. Tolerates what hosts return
-    for checkboxes and numbers (``__YES__``, ``"2025"``)."""
+    for checkboxes and numbers (``__YES__``, ``"7"``)."""
     mapping = load_mapping()
     spec = mapping["databases"][collection]
     raw_blank = cells.get(mapping["blank_fields_column"])

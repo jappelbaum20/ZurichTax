@@ -349,7 +349,7 @@ def compare_professional_other_expenses(*, bundle: Any, tax_year: int, jurisdict
 
 
 def home_office_deduction(**facts: Any) -> dict:
-    """Home-office result for 2025: the flat-versus-actual comparison including a private workroom.
+    """Home-office result for the tax year: the flat-versus-actual comparison including a private workroom.
 
     Zürich has no separate home-office deduction. A private workroom belongs to the "other professional costs",
     so the answer compares the flat amount with documented actual costs plus the workroom (see

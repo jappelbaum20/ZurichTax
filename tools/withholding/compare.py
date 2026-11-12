@@ -1,12 +1,12 @@
 """Stay taxed at source, or ask for an ordinary assessment (voluntary NOV)? Plus the correction alternative.
 
 The withheld tax comes from the employer's statement. Only when the statement lacks it, and the tariff code and gross
-pay are known, it is estimated from the pinned Zürich 2025 tariff (``tools.withholding.tariff``) and labelled an estimate.
+pay are known, it is estimated from the pinned Zürich tariff (``tools.withholding.tariff``) and labelled an estimate.
 The ordinary tax is estimated with ``tools.tax_estimate`` on the salary after the deductions the taxpayer can prove.
 Positive "tax effect" means less tax than staying at source. Result shape as in the G9 comparisons.
 
 Part year: the ordinary tax is an interpreted estimate. The rate is that of the income scaled to twelve months, applied
-to the income actually earned (Wegleitung 2025 p. 7); the deductions are scaled the same way. Not modelled (result is then
+to the income actually earned (Wegleitung, p. 7); the deductions are scaled the same way. Not modelled (result is then
 "cannot quantify yet", never a guess): the municipal and church share of the wealth tax, a part year for a couple, other
 income in a part year, and a correction amount without a tariff code and gross pay.
 """

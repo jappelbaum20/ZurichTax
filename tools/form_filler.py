@@ -442,7 +442,7 @@ def request_upload(driver: Any, document: str, confirmation: Mapping[str, Any] |
 # ---- command line (for the assistant) ----------------------------------------------------
 
 def _load_context(args: list[str]) -> tuple[Any, dict[str, Any], Path]:
-    opts = {"--state-dir": None, "--sheet-name": SHEET_NAME, "--overlay": None, "--year": "2025"}
+    opts = {"--state-dir": None, "--sheet-name": SHEET_NAME, "--overlay": None, "--year": None}
     rest = []
     it = iter(args)
     for a in it:
@@ -457,7 +457,7 @@ def _load_context(args: list[str]) -> tuple[Any, dict[str, Any], Path]:
     pipeline = load_pipeline(ROOT / "orchestration/pipeline.json")
     session = RunSession.resume(pipeline, opts["--state-dir"])
     sheet = check_approval(session, approved_artifacts(session), opts["--sheet-name"])
-    data = smap.load(year=int(opts["--year"]), overlay=opts["--overlay"])
+    data = smap.load(year=int(opts["--year"]) if opts["--year"] else session.run.tax_year, overlay=opts["--overlay"])
     return build_plan(sheet, data), {"rest": rest}, Path(opts["--state-dir"])
 
 

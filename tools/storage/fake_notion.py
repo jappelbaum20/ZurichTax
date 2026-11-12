@@ -161,7 +161,7 @@ class FakeNotion:
                     raise ConnectorError(f"column {name} has no option '{value}'")
             elif kind == "date":
                 if not isinstance(value, str) or len(value) != 10:
-                    raise ConnectorError(f"column {name} takes a date like 2025-01-01")
+                    raise ConnectorError(f"column {name} takes a date like YYYY-MM-DD")
             elif kind == "relation":
                 if not isinstance(value, list) or any(
                         r not in self.rows or self.rows[r]["database_id"] != spec["target"] for r in value):

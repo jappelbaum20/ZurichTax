@@ -29,11 +29,17 @@ CREDENTIAL_WORDS = re.compile(
     r"authenticator|sicherheitsschl|ahv-?nummer|ahv-?nr|kennwort|benutzername|username", re.I)
 
 
+def _latest_year() -> int:
+    from tools import year_pack
+    return year_pack.latest_year()
+
+
 class ScreenMapError(ValueError):
     """The screen map or an overlay is malformed or unsafe."""
 
 
-def default_path(year: int = 2025, root: Path = ROOT) -> Path:
+def default_path(year: int | None = None, root: Path = ROOT) -> Path:
+    year = _latest_year() if year is None else year
     return Path(root) / "rules" / str(year) / "screen-map.json"
 
 
@@ -46,7 +52,7 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def load(path: str | Path | None = None, *, year: int = 2025, overlay: str | Path | None = None,
+def load(path: str | Path | None = None, *, year: int | None = None, overlay: str | Path | None = None,
          root: Path = ROOT) -> dict[str, Any]:
     """Load the map (and an optional confirmed overlay) and validate it."""
     target = Path(path) if path else default_path(year, root)

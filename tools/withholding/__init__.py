@@ -5,7 +5,7 @@
 * ``credit``  - the withheld tax is credited exactly once in the refund or payment estimate.
 * ``suggestions`` - optimisation notes with trigger conditions, each backed by a claim.
 
-Standard library only. Every figure and rule comes from a claim in ``rules/2025/withholding-2025.json``
+Standard library only. Every figure and rule comes from a claim in the year pack's withholding claim file
 or the rest of the year pack; a missing fact or claim gives "cannot quantify yet" or "needs an advisor".
 """
 from .book import load_book

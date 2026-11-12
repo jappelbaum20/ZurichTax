@@ -1,9 +1,8 @@
-"""Tax estimate for 2025: canton and municipality (and church), direct federal tax, wealth tax.
+"""Tax estimate for the tax year of the pack: canton and municipality (and church), direct federal tax, wealth tax.
 
-Standard library only. All figures come from the pinned 2025 sources listed in
-``rules/2025/extension-2025.json``: the cantonal tariffs (Regierungsratsbeschluss
-RRB 2025-0833, column in force 2024-2025), the Staatssteuerfuss, the municipal rates
-(Statistisches Amt) and the federal table Form. 58c-2025 (ESTV). An estimate is not an
+Standard library only. All figures come from the pinned sources listed in the year pack's extension claim file:
+the cantonal tariffs (Regierungsratsbeschluss), the Staatssteuerfuss, the municipal rates
+(Statistisches Amt) and the federal table (ESTV). An estimate is not an
 assessment. Anything the pinned data does not cover returns "cannot quantify yet" with
 the reason, never a guess.
 """
@@ -76,11 +75,11 @@ def multipliers(book: ClaimBook, municipality: Any, church: str, area: int | Non
         raise NeedsInput("the municipality is needed for the municipal rate")
     if church not in CHURCH_KEYS:
         raise NeedsInput("church tax is only supported for none, reformed, catholic or christ_catholic")
-    rows = book.table("municipal.multipliers.2025")["rows"]
+    rows = book.table(f"municipal.multipliers.{book.year}")["rows"]
     wanted = _norm(municipality)
     match = [(name, row) for name, row in rows.items() if _norm(name) == wanted or str(row["bfs"]) == str(municipality).strip()]
     if not match:
-        raise NeedsInput(f"municipality '{municipality}' is not in the pinned 2025 municipal list")
+        raise NeedsInput(f"municipality '{municipality}' is not in the pinned municipal list for tax year {book.year}")
     name, row = match[0]
     count = len(row["no_church"])
     if count > 1 and area is None:
@@ -102,7 +101,7 @@ def multipliers(book: ClaimBook, municipality: Any, church: str, area: int | Non
 # ------------------------------------------------------------------ federal tariff
 def _federal_rows(book: ClaimBook) -> list[tuple[Decimal, Decimal | None, Decimal | None]]:
     out = []
-    for income, single, married in book.table("tariff.dbst.income.2025")["rows"]:
+    for income, single, married in book.table(f"tariff.dbst.income.{book.year}")["rows"]:
         out.append((Decimal(income), None if single is None else Decimal(single), None if married is None else Decimal(married)))
     return out
 
@@ -136,7 +135,7 @@ def federal_tax(income: Decimal, tariff: str, book: ClaimBook) -> tuple[Decimal,
 def estimate_income_tax(*, taxable_income_cantonal: Any, taxable_income_federal: Any = None, marital: str = "single",
                         municipality: Any = None, church: str = "none", area: int | None = None,
                         children_federal: int = 0, book: ClaimBook | None = None) -> dict:
-    """Income tax for 2025 on the given taxable incomes.
+    """Income tax for the pack year on the given taxable incomes.
 
     Returns Decimals: ``basic_tax_cantonal`` (einfache Staatssteuer), ``state_tax``, ``municipal_tax``,
     ``church_tax``, ``cantonal_municipal_tax``, ``federal_tax``, ``total_tax`` and the marginal rates
@@ -203,5 +202,5 @@ def estimate_wealth_tax(*, taxable_wealth: Any, marital: str = "single", book: C
     state = basic * book.value("tax.zh.state_multiplier", "ZH") / HUNDRED
     return {"year": book.year, "tariff": tariff, "label": book.label, "basic_tax_cantonal": basic, "state_tax": state,
             "marginal_permille_basic": margin, "municipal_and_church_wealth_tax": None,
-            "blocked": [f"municipal and church share of the wealth tax {CANNOT}: the pinned 2025 sources do not state it"],
+            "blocked": [f"municipal and church share of the wealth tax {CANNOT}: the pinned sources do not state it"],
             "status": "partial", "claims_used": list(book.used)}

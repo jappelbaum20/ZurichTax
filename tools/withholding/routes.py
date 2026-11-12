@@ -9,7 +9,7 @@
 * ``tariff_correction`` - recalculation of the withholding (Neuberechnung / Quellensteuerkorrektur)
 * ``needs_advisor``  - the pinned sources do not settle the case
 
-Every rule is a claim in the year pack (``rules/2025/withholding-2025.json`` plus the claims it reuses). The function
+Every rule is a claim in the year pack (the year pack's withholding claim file plus the claims it reuses). The function
 is deterministic, uses no network and never guesses: a fact that decides the outcome and is unknown gives
 ``status == "needs_facts"`` with a plain list of what to ask. The result is a routing aid, not an assessment.
 """
@@ -23,6 +23,8 @@ from decimal import Decimal
 from typing import Any, Mapping
 
 from tools.comparisons._core import ClaimBook, MissingClaim, NeedsInput, chf, dec
+
+from tools import year_pack
 
 from .book import load_book
 
@@ -248,8 +250,9 @@ def _request_deadline(book: ClaimBook, year: int, facts: Mapping) -> tuple[str, 
     return final.isoformat(), text, notes
 
 
-def decide_route(facts: Mapping[str, Any], *, book: ClaimBook | None = None, tax_year: int = 2025) -> RouteDecision:
+def decide_route(facts: Mapping[str, Any], *, book: ClaimBook | None = None, tax_year: int | None = None) -> RouteDecision:
     """Decide which route applies; see the module text. ``facts`` keys are listed in ``facts_from_answers``."""
+    tax_year = book.year if book is not None else (tax_year if tax_year is not None else year_pack.latest_year())
     book = (book or load_book(tax_year)).fresh()
     if not book.figures_allowed:
         return RouteDecision(None, "no_rules", title="No figures yet", reason=book.provisional_note, label=book.label)
