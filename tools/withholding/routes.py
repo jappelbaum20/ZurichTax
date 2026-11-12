@@ -203,7 +203,7 @@ def _tariff_mismatch(facts: Mapping, book: ClaimBook) -> list[str]:
     if letter in "ABCH":
         for tariff in ("a", "b", "c", "h"):
             book.claim(f"wh.tariff.{tariff}")
-    if letter in "ABC" and civil in ("single", "divorced", "widowed", "separated"):
+    if letter in "BC" and civil in ("single", "divorced", "widowed", "separated"):
         found.append("your code starts with a letter for married people, but your civil status is not married")
     if letter in "AH" and civil in ("married", "registered_partnership"):
         found.append("your code is for people who are not married, but you are married")
