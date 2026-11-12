@@ -110,9 +110,15 @@ class OnboardingTests(TempRules):
         super().setUp()
         shutil.rmtree(self.root / "2026")   # year 2026 starts without a pack; 2025 is the baseline
         self.index = (FIX / "site" / "index-2026.html").read_text(encoding="utf8")
+        # *.pdf is git-ignored on purpose, so the stand-in PDFs are made here from the committed .txt files.
+        self.pdf_dir = self.root.parent / "pdf"
+        self.pdf_dir.mkdir()
+        for txt in (FIX / "pdf").glob("*.txt"):
+            shutil.copy(txt, self.pdf_dir / txt.name)
+            (self.pdf_dir / txt.with_suffix(".pdf").name).write_bytes(b"%PDF-1.4 fictional " + txt.read_bytes())
 
     def run_onboarding(self, **kwargs):
-        return onboard_year.onboard(2026, index_html=self.index, rules_root=self.root, pdf_dir=FIX / "pdf", today="2026-01-01", **kwargs)
+        return onboard_year.onboard(2026, index_html=self.index, rules_root=self.root, pdf_dir=self.pdf_dir, today="2026-01-01", **kwargs)
 
     def test_discovery_picks_the_full_guide_not_the_partial_year_one(self):
         html = (FIX / "site" / "index-2026-no-guide.html").read_text(encoding="utf8")
@@ -177,7 +183,7 @@ class OnboardingTests(TempRules):
 
     def test_command_line_uses_local_fixtures_only(self):
         code = onboard_year.main(["--year", "2026", "--rules-root", str(self.root), "--index-file", str(FIX / "site" / "index-2026.html"),
-                                  "--pdf-dir", str(FIX / "pdf")])
+                                  "--pdf-dir", str(self.pdf_dir)])
         self.assertEqual(code, 0)
         self.assertTrue((self.root / "2026" / "change-report-vs-2025.md").is_file())
 
