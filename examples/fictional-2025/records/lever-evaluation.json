@@ -38,6 +38,11 @@
     "reason": "No property owned."
   },
   {
+    "lever_id": "asset-management",
+    "status": "not eligible",
+    "reason": "No securities managed by a third party."
+  },
+  {
     "lever_id": "medical-costs",
     "status": "not eligible",
     "reason": "No qualifying costs."
@@ -71,5 +76,10 @@
     "lever_id": "future-timing",
     "status": "not eligible",
     "reason": "No current-year deduction; future year requires fresh rules and choice."
+  },
+  {
+    "lever_id": "further-education",
+    "status": "not eligible",
+    "reason": "No training costs."
   }
 ]

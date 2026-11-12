@@ -49,7 +49,7 @@ class CatalogueTests(unittest.TestCase):
         ids = {d["id"] for d in DOCS}
         self.assertTrue({"withholding", "residence-permit", "untaxed-income-evidence", "spouse-income-evidence",
                          "pension-fund-certificate"} <= ids)
-        self.assertEqual(len(DOCS), 40)
+        self.assertEqual(len(DOCS), 44)
 
 
 class ChecklistTests(unittest.TestCase):

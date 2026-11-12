@@ -1,6 +1,6 @@
 # Synthetic carry-forward to 2026
 
-`carry-forward.json` contains 40 prior-year answer candidates out of 73 current
+`carry-forward.json` contains 46 prior-year answer candidates out of 91 current
 questions, each explicitly unconfirmed for 2026. This demonstrates a numerical
 prefill of more than half; it is not a claim that the next year's facts remain
 true. Confirm every answer, ownership share and account before use. Request new

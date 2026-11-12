@@ -32,11 +32,28 @@
   "levers": [
     {
       "id": "professional-expenses",
-      "purpose": "Compare supported effective professional expenses with the applicable Pauschale, including eligible home-office, commute, meals and education facts."
+      "purpose": "Compare supported effective professional expenses with the applicable Pauschale, including eligible home-office, commute, meals and education facts.",
+      "comparisons": [
+        "professional_expenses",
+        "commute",
+        "home_office_days"
+      ],
+      "intake_signals": [
+        "commute",
+        "employed",
+        "home_office"
+      ]
     },
     {
       "id": "pillar-3a",
-      "purpose": "Check contribution eligibility and verified remaining contribution room for a prospective year."
+      "purpose": "Check contribution eligibility and verified remaining contribution room for a prospective year.",
+      "comparisons": [
+        "pillar_3a"
+      ],
+      "intake_signals": [
+        "pension_accounts",
+        "pillar_3a"
+      ]
     },
     {
       "id": "pillar-2-buyin",
@@ -48,23 +65,67 @@
     },
     {
       "id": "property-maintenance",
-      "purpose": "Compare applicable property maintenance Pauschale and effective costs; assess documented timing choices."
+      "purpose": "Compare applicable property maintenance Pauschale and effective costs; assess documented timing choices.",
+      "comparisons": [
+        "property_maintenance"
+      ],
+      "intake_signals": [
+        "home_tenure",
+        "owned_property",
+        "rental_income"
+      ]
+    },
+    {
+      "id": "asset-management",
+      "purpose": "Compare the flat deduction for securities held with a third party against proven actual fees.",
+      "comparisons": [
+        "asset_management"
+      ],
+      "intake_signals": [
+        "accounts",
+        "foreign_accounts"
+      ]
     },
     {
       "id": "medical-costs",
-      "purpose": "Assess supported medical expenses and the applicable threshold; distinguish future timing choices."
+      "purpose": "Assess supported medical expenses and the applicable threshold; distinguish future timing choices.",
+      "comparisons": [
+        "medical_costs"
+      ],
+      "intake_signals": [
+        "medical_costs"
+      ]
     },
     {
       "id": "donations",
-      "purpose": "Check eligible donations and the applicable minimum and cap."
+      "purpose": "Check eligible donations and the applicable minimum and cap.",
+      "comparisons": [
+        "donations"
+      ],
+      "intake_signals": [
+        "donations"
+      ]
     },
     {
       "id": "two-earner",
-      "purpose": "Check an eligible household two-earner deduction using verified facts and rules."
+      "purpose": "Check an eligible household two-earner deduction using verified facts and rules.",
+      "comparisons": [
+        "two_earner"
+      ],
+      "intake_signals": [
+        "civil_status_dec31",
+        "employed"
+      ]
     },
     {
       "id": "childcare",
-      "purpose": "Check documented childcare and applicable eligibility and limits."
+      "purpose": "Check documented childcare and applicable eligibility and limits.",
+      "comparisons": [
+        "childcare"
+      ],
+      "intake_signals": [
+        "childcare"
+      ]
     },
     {
       "id": "account-allocation",
@@ -72,11 +133,254 @@
     },
     {
       "id": "voluntary-ordinary-assessment",
-      "purpose": "Check eligibility, deadlines and a supported comparison for voluntary ordinary assessment."
+      "purpose": "Check eligibility, deadlines and a supported comparison for voluntary ordinary assessment.",
+      "tools": [
+        "tools/withholding/routes.py",
+        "tools/withholding/compare.py",
+        "tools/withholding/credit.py",
+        "tools/withholding/suggestions.py"
+      ],
+      "intake_signals": [
+        "quellensteuer",
+        "wt_wants_nov",
+        "wt_untaxed",
+        "wt_permit_change",
+        "wt_tariff_code",
+        "pillar_3a",
+        "alimony"
+      ],
+      "suggestions_note": "Structured suggestions for people taxed at source. Each one is backed by claims in rules/2025/withholding-2025.json (or the main pack), says when it applies, and is shown only when its trigger is true. Ideas that no official source confirms are not here; they are listed in rules/2025/REVIEW-QUEUE.md under 'Not confirmed by an official source'. Triggers use the same predicates as modules/01-intake/questions.json. An unresolved answer does not switch a suggestion on. Run tools/withholding/suggestions.py.",
+      "suggestions": [
+        {
+          "id": "wh-pillar-3a",
+          "title": "Pillar 3a payments are deducted only in an ordinary assessment",
+          "when": {
+            "all": [
+              {
+                "question": "quellensteuer",
+                "op": "equals",
+                "value": true
+              },
+              {
+                "question": "pillar_3a",
+                "op": "equals",
+                "value": true
+              }
+            ]
+          },
+          "text": "Payments into pillar 3a are one of the deductions that tax at source does not give. An ordinary assessment can give it, up to the yearly maximum. We compare both ways in francs before you decide.",
+          "claims": [
+            "wh.nov.voluntary.examples_in_guide",
+            "wh.nov.voluntary.purpose_deductions",
+            "pillar3a.covered.maximum"
+          ],
+          "action": "compare_voluntary_nov",
+          "lever": "voluntary-ordinary-assessment"
+        },
+        {
+          "id": "wh-alimony",
+          "title": "Alimony you pay is deducted only in an ordinary assessment",
+          "when": {
+            "all": [
+              {
+                "question": "quellensteuer",
+                "op": "equals",
+                "value": true
+              },
+              {
+                "question": "alimony",
+                "op": "equals",
+                "value": true
+              }
+            ]
+          },
+          "text": "Alimony you pay is another deduction that tax at source does not give. An ordinary assessment can give it. For some people who live in the canton, the tax office can also account for alimony on request without an ordinary assessment; ask the tax office whether that applies to you.",
+          "claims": [
+            "wh.nov.voluntary.examples_in_guide",
+            "wh.recalc.hardship_alimony",
+            "wh.recalc.hardship_review_two_years"
+          ],
+          "action": "compare_voluntary_nov",
+          "lever": "voluntary-ordinary-assessment"
+        },
+        {
+          "id": "wh-request-on-time",
+          "title": "Ask on time, because a late request does not change the year",
+          "when": {
+            "all": [
+              {
+                "question": "quellensteuer",
+                "op": "equals",
+                "value": true
+              },
+              {
+                "question": "wt_wants_nov",
+                "op": "equals",
+                "value": true
+              }
+            ]
+          },
+          "text": "You ask for an ordinary assessment electronically, up to 31 March of the year after the tax year; for a couple, both spouses ask. You cannot take the request back, and the ordinary assessment then continues in the following years. A request that comes too late leaves the withheld tax final for that year.",
+          "claims": [
+            "wh.nov.voluntary.deadline",
+            "wh.nov.voluntary.electronic_both_spouses",
+            "wh.nov.voluntary.irrevocable",
+            "wh.nov.voluntary.binds_later_years",
+            "wh.nov.voluntary.late_request_final",
+            "nov.request.month",
+            "nov.request.day"
+          ],
+          "action": "route_deadline",
+          "lever": "voluntary-ordinary-assessment"
+        },
+        {
+          "id": "wh-leaving",
+          "title": "If you are leaving Switzerland, ask before you deregister",
+          "when": {
+            "all": [
+              {
+                "question": "quellensteuer",
+                "op": "equals",
+                "value": true
+              },
+              {
+                "question": "wt_departure_date",
+                "op": "answered"
+              }
+            ]
+          },
+          "text": "If you leave Switzerland, the time to ask for an ordinary assessment ends when you deregister from your municipality, which can be before 31 March of the following year.",
+          "claims": [
+            "wh.nov.voluntary.departure_deadline"
+          ],
+          "action": "route_deadline",
+          "lever": "voluntary-ordinary-assessment"
+        },
+        {
+          "id": "wh-check-code",
+          "title": "Check the code on your payslip against your situation",
+          "when": {
+            "all": [
+              {
+                "question": "quellensteuer",
+                "op": "equals",
+                "value": true
+              },
+              {
+                "question": "wt_tariff_code",
+                "op": "answered"
+              }
+            ]
+          },
+          "text": "The deduction code (marital status, children, church tax) is set from the information your employer has. If it no longer matches your situation, tell your employer and you can ask the tax office for a recalculation. A recalculation can correct the code or wrong income figures; it cannot add deductions.",
+          "claims": [
+            "wh.tariff.taxpayer_must_report_changes",
+            "wh.tariff.change_next_month",
+            "wh.recalc.reasons_wrong_tariff",
+            "wh.recalc.no_extra_deductions",
+            "wh.recalc.zh_deadline"
+          ],
+          "action": "tariff_correction",
+          "lever": "voluntary-ordinary-assessment"
+        },
+        {
+          "id": "wh-church",
+          "title": "Church tax in your code follows your church membership",
+          "when": {
+            "all": [
+              {
+                "question": "quellensteuer",
+                "op": "equals",
+                "value": true
+              },
+              {
+                "question": "church_membership",
+                "op": "equals",
+                "value": false
+              }
+            ]
+          },
+          "text": "Tax at source includes church tax only for members of a recognised church. If you are not a member and your code includes church tax, tell your employer and the tax office.",
+          "claims": [
+            "wh.tariff.church",
+            "wh.tariff.code_no_church_n",
+            "wh.tariff.taxpayer_must_report_changes"
+          ],
+          "action": "tariff_correction",
+          "lever": "voluntary-ordinary-assessment"
+        },
+        {
+          "id": "wh-foreign-tax",
+          "title": "Tax paid abroad: use the DA-1 form",
+          "when": {
+            "all": [
+              {
+                "question": "quellensteuer",
+                "op": "equals",
+                "value": true
+              },
+              {
+                "question": "wt_foreign_tax_paid",
+                "op": "equals",
+                "value": true
+              }
+            ]
+          },
+          "text": "Tax paid abroad on income you declare in Switzerland is claimed on the form DA-1 with the foreign certificate. Small amounts may not give any relief. Ask an advisor how it works in your country.",
+          "claims": [
+            "wh.foreign.da1_form",
+            "wh.foreign.da1_minimum"
+          ],
+          "action": "advisor_for_relief",
+          "lever": "voluntary-ordinary-assessment"
+        },
+        {
+          "id": "wh-permit-change",
+          "title": "A new permit or a marriage changes the whole year",
+          "when": {
+            "all": [
+              {
+                "question": "quellensteuer",
+                "op": "equals",
+                "value": true
+              },
+              {
+                "question": "wt_permit_change",
+                "op": "equals",
+                "value": "c_permit"
+              }
+            ]
+          },
+          "text": "When you receive the settlement permit (C), you are assessed in the ordinary way for the whole period and tax is no longer taken at source from the following month. Tell your employer, and file an ordinary return with the withholding statement so the tax already paid is credited.",
+          "claims": [
+            "wh.switch.c_permit",
+            "wh.switch.whole_period_ordinary",
+            "wh.switch.following_month",
+            "wh.nov.credit_interest_free"
+          ],
+          "action": "route",
+          "lever": "voluntary-ordinary-assessment"
+        }
+      ]
     },
     {
       "id": "future-timing",
       "purpose": "Record prospective timing opportunities and deadlines for the next year."
+    },
+    {
+      "id": "further-education",
+      "purpose": "Check work-related training costs paid by the taxpayer against the conditions and the yearly maximum.",
+      "comparisons": [
+        "further_education"
+      ],
+      "intake_signals": [
+        "education"
+      ]
     }
-  ]
+  ],
+  "comparison_engine": {
+    "package": "tools/comparisons",
+    "estimate": "tools/tax_estimate.py",
+    "note": "Each comparison is deterministic, returns the options, the CHF deduction per option for canton and federal tax, the estimated tax effect, a recommendation, a short reason, the claims used and what blocks it. A missing rule or fact gives 'cannot quantify yet'; never fill the gap by estimation. Intake answers switch comparisons on with tools.comparisons.triggered_comparisons."
+  }
 }

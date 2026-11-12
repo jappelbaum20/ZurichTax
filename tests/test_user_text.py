@@ -97,6 +97,21 @@ class UserTextTests(unittest.TestCase):
         for text in texts:
             self.assert_clean("card", text)
 
+    def test_withholding_texts_and_route_output(self):
+        for path in ("modules/01-intake/USER-TEXTS.md", "modules/06-optimization/USER-TEXTS.md", "modules/08-filing/USER-TEXTS.md"):
+            self.assert_clean(path, (ROOT / path).read_text(encoding="utf-8"))
+        from decimal import Decimal as D
+        from tools.withholding import decide_route
+        from tools.withholding.compare import compare_voluntary_nov
+        facts = {"permit": "permit_b", "withheld": True, "civil_status": "single", "gross_income": D(130000), "other_income": D(0),
+                 "wealth": D(0), "self_employment": False, "vst_refund": False, "previously_in_nov": False, "months_liable": 12}
+        self.assert_clean("route", decide_route(facts).text())
+        self.assert_clean("route needs facts", decide_route({"permit": "permit_b", "withheld": True}).text())
+        self.assert_clean("comparison", compare_voluntary_nov(net_salary=80000, withheld_tax=9000, municipality="Zürich").text())
+        for item in load("modules/06-optimization/lever-catalog.json")["levers"]:
+            for suggestion in item.get("suggestions", []):
+                self.assert_clean(suggestion["id"], suggestion["title"] + " " + suggestion["text"])
+
     def test_the_check_catches_internal_terms(self):
         for bad in ("the module list", "see the Ledger", "a predicate", "[PENDING] item", "handoff", "worker", "reviewer"):
             with self.assertRaises(AssertionError):

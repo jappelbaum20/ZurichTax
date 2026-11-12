@@ -199,6 +199,78 @@
       "status": "not applicable",
       "reason": "No tax was taken at source."
     },
+    "wt_months_withheld": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_months_in_ch": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_withheld_total": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_gross_income_spouse": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_gross_irregular": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_spouse_swiss_c": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_residence_type": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_permit_change": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_permit_change_date": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_arrival_date": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_departure_date": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_previous_nov": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_untaxed_income_amount": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_untaxed_wealth_amount": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_vst_refund": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_foreign_tax_paid": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_wants_nov": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_children_count": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
     "accounts": {
       "status": "answered",
       "value": true

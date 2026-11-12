@@ -348,9 +348,22 @@ def compare_professional_other_expenses(*, bundle: Any, tax_year: int, jurisdict
                                   {part: claim.source for part, claim in claims.items()})
 
 
-def home_office_deduction(**_: Any) -> None:
-    """No supported legal allocation method is currently implemented."""
-    raise CalculationError("home-office deductible amount is unresolved; obtain a verified method and facts")
+def home_office_deduction(**facts: Any) -> dict:
+    """Home-office result for 2025: the flat-versus-actual comparison including a private workroom.
+
+    Zürich has no separate home-office deduction. A private workroom belongs to the "other professional costs",
+    so the answer compares the flat amount with documented actual costs plus the workroom (see
+    ``tools/comparisons``). Use ``compare_home_office_days`` for the effect of home-office days on commute and
+    meals. Facts: ``net_salary``, optional ``actual_other_costs``, ``workroom_cost``,
+    ``workroom_conditions_confirmed`` and ``tax``. Returns the comparison as a dict; a missing fact or rule gives
+    ``status == "cannot quantify yet"``.
+    """
+    unsupported = set(facts) - {"net_salary", "actual_other_costs", "workroom_cost", "workroom_conditions_confirmed", "tax", "book"}
+    if unsupported:
+        raise CalculationError("home office is not a separate deduction in Zürich; pass net_salary and the workroom cost "
+                               f"(unsupported: {', '.join(sorted(unsupported))})")
+    from tools.comparisons import compare_professional_expenses  # lazy: keeps this module's imports light
+    return compare_professional_expenses(**facts).to_dict()
 
 
 def illustrate_supplied_allocation(*, expense: Any, allocation_share: Any,

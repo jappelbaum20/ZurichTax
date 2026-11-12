@@ -33,16 +33,23 @@ TEMPLATE_FILES = (
     'bemerkungen.md', 'deduction-evaluation.md', 'entry-sheet.md',
     'variance-and-refund.md', 'approval.md', 'carry-forward.md',
 )
+def _claim_file_paths() -> list[str]:
+    """Additional claim files listed in the year pack manifest (see docs/YEAR-PACKS.md)."""
+    import json
+    manifest = json.loads((Path(__file__).resolve().parents[1] / 'rules' / str(TAX_YEAR) / 'pack.json').read_text(encoding='utf-8'))
+    return [f'rules/{TAX_YEAR}/{entry["file"]}' for entry in manifest.get('claim_files', [])]
+
+
 PUBLIC_CORE_FILES = (
     'AGENTS.md',
     *(f'modules/00-setup/{name}' for name in ('GOAL.md', 'INSTRUCTIONS.md', 'USER-TEXTS.md')),
     'orchestration/roles.md', 'orchestration/pipeline.json', 'orchestration/handoff-template.md',
     *(f'modules/{module}/{name}' for module, companion in MODULE_COMPANIONS.items()
       for name in ('GOAL.md', 'INSTRUCTIONS.md', 'CHECKS.md', companion)),
-    'modules/08-filing/USER-TEXTS.md',
+    'modules/08-filing/USER-TEXTS.md', 'modules/01-intake/USER-TEXTS.md', 'modules/06-optimization/USER-TEXTS.md',
     'modules/01-intake/guidance/triage.json', 'modules/01-intake/guidance/stages.json',
     'rules/FORMULAS.md', f'rules/{TAX_YEAR}/pack.json', f'rules/{TAX_YEAR}/zh-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/field-map-zh.json', f'rules/{TAX_YEAR}/screen-map.json', f'rules/{TAX_YEAR}/online-form-sources.json',
-    f'rules/{TAX_YEAR}/source-lock-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/source-review-{TAX_YEAR}.json',
+    *_claim_file_paths(), f'rules/{TAX_YEAR}/REVIEW-QUEUE.md', f'rules/{TAX_YEAR}/source-lock-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/source-review-{TAX_YEAR}.json',
     *(f'templates/{name}' for name in TEMPLATE_FILES),
 )
 OUTPUT_NAME = 'zurich-tax-public-core.md'

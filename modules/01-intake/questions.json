@@ -161,6 +161,24 @@
     ]
    },
    "action": "Resolve the apparent contradiction with the taxpayer before approval."
+  },
+  {
+   "id": "foreign-permit-vs-no-withholding",
+   "when": {
+    "all": [
+     {
+      "question": "residence_permit",
+      "op": "equals",
+      "value": "permit_b"
+     },
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     }
+    ]
+   },
+   "action": "Check with the taxpayer: a foreign national with a permit B is normally taxed at source unless something changed."
   }
  ],
  "questions": [
@@ -2173,7 +2191,7 @@
    "section": "withholding",
    "text": "What is your withholding tariff code? (Tarifcode der Quellensteuer)",
    "term_de": "Tarifcode der Quellensteuer",
-   "example": "A short code of letters and digits, such as B1N (made up). Copy yours exactly.",
+   "example": "A letter, a number and sometimes a last letter, such as B1Y (made up): the letter stands for your household type, the number for children, the last letter for church tax (Y) or none (N). Copy yours exactly.",
    "why_it_matters": "We record it so the later checks have the right facts; we work nothing out from it here.",
    "answer_type": "text",
    "choices": null,
@@ -2202,7 +2220,7 @@
     "op": "equals",
     "value": false
    },
-   "input_hint": "Copy the code from your payslip or withholding statement.",
+   "input_hint": "Copy the code from your payslip or withholding statement, with letter, number and any last letter.",
    "free_text_reason": "Codes vary, so you copy yours exactly."
   },
   {
@@ -2328,7 +2346,7 @@
    "section": "withholding",
    "text": "Do you have income or assets that are not taxed at source? (Einkünfte oder Vermögen ohne Quellensteuer)",
    "term_de": "Einkünfte oder Vermögen ohne Quellensteuer",
-   "example": "Interest on a savings account, shares, rent from a flat, or a bank balance.",
+   "example": "Interest on a savings account, shares, rent from a flat, alimony you receive, or a bank balance.",
    "why_it_matters": "Income and assets outside the salary need their own documents.",
    "answer_type": "single_choice",
    "choices": [
@@ -2442,6 +2460,905 @@
    },
    "input_hint": "One line per item: what it is, who pays it or holds it, rough amount.",
    "free_text_reason": "Items differ too much for a fixed list."
+  },
+  {
+   "id": "wt_months_withheld",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "For how many months of the year was tax taken from your salary at source? (Monate mit Quellensteuerabzug)",
+   "term_de": "Monate mit Quellensteuerabzug",
+   "example": "If your payslips for January to June show the deduction, the answer is 6. A full year is 12.",
+   "why_it_matters": "A part year changes how we read your income and your options.",
+   "answer_type": "integer",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_months_withheld",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "A whole number from 1 to 12.",
+   "free_text_reason": "A number of months cannot be offered as choices."
+  },
+  {
+   "id": "wt_months_in_ch",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "For how many months of the year did you live and work in Switzerland? (Monate in der Schweiz)",
+   "term_de": "Monate in der Schweiz",
+   "example": "If you arrived on 1 April, the answer is 9. If you were here all year, the answer is 12.",
+   "why_it_matters": "A part year is read differently from a full year.",
+   "answer_type": "integer",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_months_in_ch",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "A whole number from 1 to 12. A part month counts as a full month.",
+   "free_text_reason": "A number of months cannot be offered as choices."
+  },
+  {
+   "id": "wt_withheld_total",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "How much tax was taken from your salary at source in the year? (Total der Quellensteuer laut Bescheinigung)",
+   "term_de": "Total der Quellensteuer laut Bescheinigung",
+   "example": "Add the amounts on your withholding statement or monthly payslips; one line per employer.",
+   "why_it_matters": "We need the exact amount so it is credited once and not twice.",
+   "answer_type": "money_list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "document:wage-statement-withheld",
+     "when": {
+      "question": "wt_withheld_total",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_withheld_total",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "One line per employer: amount in CHF and where you read it.",
+   "free_text_reason": "Amounts cannot be offered as choices."
+  },
+  {
+   "id": "wt_gross_income_spouse",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "What was your spouse's total gross income for the year, before any deductions? (Bruttoeinkommen der Ehepartnerin oder des Ehepartners)",
+   "term_de": "Bruttoeinkommen der Ehepartnerin oder des Ehepartners",
+   "example": "The gross amounts on your spouse's salary statements; one line per employer.",
+   "why_it_matters": "Each spouse's income is looked at on its own, so we need both figures.",
+   "answer_type": "money_list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_gross_income_spouse",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "wt_spouse_status",
+      "op": "equals",
+      "value": "no_spouse"
+     },
+     {
+      "question": "wt_spouse_status",
+      "op": "equals",
+      "value": "spouse_ordinary"
+     },
+     {
+      "question": "wt_spouse_status",
+      "op": "equals",
+      "value": "spouse_no_income"
+     },
+     {
+      "question": "wt_spouse_status",
+      "op": "equals",
+      "value": "spouse_abroad"
+     }
+    ]
+   },
+   "input_hint": "One line per employer: amount in CHF and where you read it.",
+   "free_text_reason": "Amounts cannot be offered as choices."
+  },
+  {
+   "id": "wt_gross_irregular",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Of your gross income, how much was a one-off payment? (Einmalige Zahlungen)",
+   "term_de": "Einmalige Zahlungen",
+   "example": "A bonus, a 13th salary paid once, or a severance payment. Enter 0 if there was none.",
+   "why_it_matters": "One-off payments are treated differently from regular pay when only part of a year is counted.",
+   "answer_type": "money_list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_gross_irregular",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "One line per payment: amount in CHF, or a single line with 0.",
+   "free_text_reason": "Amounts cannot be offered as choices."
+  },
+  {
+   "id": "wt_spouse_swiss_c",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Is your spouse a Swiss citizen or does your spouse hold a settlement permit (C)? (Ehepartner mit Schweizer Bürgerrecht oder Niederlassungsbewilligung C)",
+   "term_de": "Ehepartner mit Schweizer Bürgerrecht oder Niederlassungsbewilligung C",
+   "example": "A spouse with a Swiss passport, or with the permit C card, answers Yes for you.",
+   "why_it_matters": "It decides how your household is taxed.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_spouse_swiss_c",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "wt_spouse_status",
+      "op": "equals",
+      "value": "no_spouse"
+     }
+    ]
+   }
+  },
+  {
+   "id": "wt_residence_type",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Where do you live while you work in Zurich? (Wohnsitz während der Arbeit in Zürich)",
+   "term_de": "Wohnsitz während der Arbeit in Zürich",
+   "example": "If you live in Zurich all week, choose the first answer. If you sleep abroad on weekends and in Zurich during the week, choose the second.",
+   "why_it_matters": "People who live abroad are handled differently.",
+   "answer_type": "single_choice",
+   "choices": [
+    {
+     "value": "lives_zurich",
+     "label": "I live in the canton of Zurich"
+    },
+    {
+     "value": "weekly_resident",
+     "label": "I stay in Zurich during the week and live abroad or elsewhere"
+    },
+    {
+     "value": "cross_border",
+     "label": "I live abroad and commute across the border"
+    },
+    {
+     "value": "other",
+     "label": "Something else"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_residence_type",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "options": [
+    "lives_zurich",
+    "weekly_resident",
+    "cross_border",
+    "other"
+   ]
+  },
+  {
+   "id": "wt_permit_change",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Did your permit or marital status change during the year in a way that affects tax at source? (Änderung von Bewilligung oder Zivilstand)",
+   "term_de": "Änderung von Bewilligung oder Zivilstand",
+   "example": "You received the settlement permit C, became Swiss, married a Swiss citizen, or divorced.",
+   "why_it_matters": "A change in the middle of the year changes how the whole year is taxed.",
+   "answer_type": "single_choice",
+   "choices": [
+    {
+     "value": "none",
+     "label": "No change"
+    },
+    {
+     "value": "c_permit",
+     "label": "I received the settlement permit (C)"
+    },
+    {
+     "value": "swiss_citizenship",
+     "label": "I became a Swiss citizen"
+    },
+    {
+     "value": "married_swiss_or_c",
+     "label": "I married a Swiss citizen or a permit C holder"
+    },
+    {
+     "value": "spouse_got_c_or_swiss",
+     "label": "My spouse received permit C or Swiss citizenship"
+    },
+    {
+     "value": "separated_or_divorced",
+     "label": "I separated or divorced"
+    },
+    {
+     "value": "spouse_died",
+     "label": "My spouse died"
+    },
+    {
+     "value": "other",
+     "label": "Something else changed"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_permit_change",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "options": [
+    "none",
+    "c_permit",
+    "swiss_citizenship",
+    "married_swiss_or_c",
+    "spouse_got_c_or_swiss",
+    "separated_or_divorced",
+    "spouse_died",
+    "other"
+   ]
+  },
+  {
+   "id": "wt_permit_change_date",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "On what date did the change happen? (Datum der Änderung)",
+   "term_de": "Datum der Änderung",
+   "example": "The date on the new permit card, the marriage certificate or the decision, for example 15.06.2025 (made up).",
+   "why_it_matters": "The month of the change decides from when the old treatment stops.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_permit_change_date",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "wt_permit_change",
+      "op": "equals",
+      "value": "none"
+     }
+    ]
+   },
+   "input_hint": "Write the date as day.month.year.",
+   "free_text_reason": "A date cannot be offered as choices."
+  },
+  {
+   "id": "wt_arrival_date",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "On what date did you arrive in Switzerland? (Datum der Einreise)",
+   "term_de": "Datum der Einreise",
+   "example": "The date on your registration confirmation, for example 01.04.2025 (made up). Leave it as Not sure if you were here all year.",
+   "why_it_matters": "It shows how many months of income and wealth belong to this return.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave it blank and treat the year as a full year until you tell us otherwise."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_arrival_date",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "cross_border_move",
+      "op": "equals",
+      "value": false
+     }
+    ]
+   },
+   "input_hint": "Write the date as day.month.year.",
+   "free_text_reason": "A date cannot be offered as choices."
+  },
+  {
+   "id": "wt_departure_date",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "On what date do you leave Switzerland, or did you leave? (Datum der Abmeldung)",
+   "term_de": "Datum der Abmeldung",
+   "example": "The date on your deregistration confirmation, for example 30.09.2025 (made up). Leave it as Not sure if you did not leave.",
+   "why_it_matters": "If you leave, the time to ask for changes can end earlier.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave it blank and treat the year as a full year until you tell us otherwise."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_departure_date",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "cross_border_move",
+      "op": "equals",
+      "value": false
+     }
+    ]
+   },
+   "input_hint": "Write the date as day.month.year.",
+   "free_text_reason": "A date cannot be offered as choices."
+  },
+  {
+   "id": "wt_previous_nov",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "In an earlier year, did you get a tax return assessed in the ordinary way even though tax was taken at source? (Frühere nachträgliche ordentliche Veranlagung)",
+   "term_de": "Frühere nachträgliche ordentliche Veranlagung",
+   "example": "An earlier assessment decision from the tax office (Veranlagungsverfügung) while you were also taxed at source.",
+   "why_it_matters": "Once started, it usually continues in later years.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "document:prior-nov-decision",
+     "when": {
+      "question": "wt_previous_nov",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_previous_nov",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   }
+  },
+  {
+   "id": "wt_untaxed_income_amount",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "About how much income do you have that is not taxed at source, in total for the year? (Einkünfte ohne Quellensteuer)",
+   "term_de": "Einkünfte ohne Quellensteuer",
+   "example": "Interest, dividends, rent, alimony you receive, a pension. Add the gross amounts; one line per source.",
+   "why_it_matters": "We need the rough total to know which route applies.",
+   "answer_type": "money_list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_untaxed_income_amount",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "wt_untaxed",
+      "op": "equals",
+      "value": "none"
+     },
+     {
+      "question": "wt_untaxed",
+      "op": "equals",
+      "value": "assets"
+     }
+    ]
+   },
+   "input_hint": "One line per source: amount in CHF before any costs, and what it is.",
+   "free_text_reason": "Amounts cannot be offered as choices."
+  },
+  {
+   "id": "wt_untaxed_wealth_amount",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "About how much wealth do you have at the end of the year that is not taxed at source? (Vermögen ohne Quellensteuer)",
+   "term_de": "Vermögen ohne Quellensteuer",
+   "example": "Bank balances, shares, vehicles and other things you own, not counting property abroad. One line per item.",
+   "why_it_matters": "We need the rough total to know which route applies.",
+   "answer_type": "money_list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_untaxed_wealth_amount",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "wt_untaxed",
+      "op": "equals",
+      "value": "none"
+     },
+     {
+      "question": "wt_untaxed",
+      "op": "equals",
+      "value": "income"
+     }
+    ]
+   },
+   "input_hint": "One line per item: amount in CHF on 31 December and what it is.",
+   "free_text_reason": "Amounts cannot be offered as choices."
+  },
+  {
+   "id": "wt_vst_refund",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Do you want to get back Swiss withholding tax (Verrechnungssteuer) that was taken from your interest or dividends? (Rückerstattung der Verrechnungssteuer)",
+   "term_de": "Rückerstattung der Verrechnungssteuer",
+   "example": "Your bank statement shows 35% withholding tax on interest, and you want it refunded.",
+   "why_it_matters": "It changes how your case is handled.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_vst_refund",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   }
+  },
+  {
+   "id": "wt_foreign_tax_paid",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Did you pay tax abroad on income that you also have to declare in Switzerland? (Im Ausland bezahlte Steuern)",
+   "term_de": "Im Ausland bezahlte Steuern",
+   "example": "Foreign dividends with tax already deducted abroad, or rent from a flat abroad.",
+   "why_it_matters": "We list the proof you need for any relief.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "document:foreign-tax-certificate",
+     "when": {
+      "question": "wt_foreign_tax_paid",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_foreign_tax_paid",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   }
+  },
+  {
+   "id": "wt_wants_nov",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Would you like us to check whether an ordinary tax return would be better for you than tax at source? (Antrag auf nachträgliche ordentliche Veranlagung)",
+   "term_de": "Antrag auf nachträgliche ordentliche Veranlagung",
+   "example": "You pay into pillar 3a or have high costs, and you wonder if you could save tax. We compare both ways in francs.",
+   "why_it_matters": "We only compare; you decide, and a request cannot be taken back.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We do not run the comparison for now and ask again later."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "document:nov-request-form",
+     "when": {
+      "question": "wt_wants_nov",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:06-optimization",
+     "when": {
+      "question": "wt_wants_nov",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_wants_nov",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   }
+  },
+  {
+   "id": "wt_children_count",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "How many children are in your household? (Anzahl Kinder im Haushalt)",
+   "term_de": "Anzahl Kinder im Haushalt",
+   "example": "Two children who live with you and are in school: the answer is 2.",
+   "why_it_matters": "It is compared with the number in your tax code.",
+   "answer_type": "integer",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_children_count",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "children",
+      "op": "equals",
+      "value": false
+     }
+    ]
+   },
+   "input_hint": "A whole number, 0 if none.",
+   "free_text_reason": "A number cannot be offered as choices."
   },
   {
    "id": "accounts",
