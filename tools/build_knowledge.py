@@ -7,10 +7,13 @@ from pathlib import Path
 import sys
 
 try:
+    from .check_case_scope import default_tax_year
     from .privacy_scan import MAX_BLOB_BYTES, identifier_kinds
 except ImportError:  # Direct execution from the tools directory.
+    from check_case_scope import default_tax_year
     from privacy_scan import MAX_BLOB_BYTES, identifier_kinds
 
+TAX_YEAR = default_tax_year()  # year declared by the shipped rules file
 MODULE_COMPANIONS = {
     '01-intake': 'questions.json',
     '02-documents': 'document-catalog.json',
@@ -35,7 +38,7 @@ PUBLIC_CORE_FILES = (
     'orchestration/roles.md', 'orchestration/pipeline.json', 'orchestration/handoff-template.md',
     *(f'modules/{module}/{name}' for module, companion in MODULE_COMPANIONS.items()
       for name in ('GOAL.md', 'INSTRUCTIONS.md', 'CHECKS.md', companion)),
-    'rules/FORMULAS.md', 'rules/zh-2025.json', 'rules/field-map-zh.json', 'rules/source-lock-2025.json',
+    'rules/FORMULAS.md', f'rules/zh-{TAX_YEAR}.json', 'rules/field-map-zh.json', f'rules/source-lock-{TAX_YEAR}.json',
     *(f'templates/{name}' for name in TEMPLATE_FILES),
 )
 OUTPUT_NAME = 'zurich-tax-public-core.md'

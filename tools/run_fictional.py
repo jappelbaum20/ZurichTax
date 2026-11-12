@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay the public synthetic 2025 main case against reviewed source claims.
+"""Replay the public synthetic main case against reviewed source claims.
 
 No portal, real taxpayer, real submission, or independent execution is
 involved. The state-machine portion uses mocked review and approval records
@@ -17,6 +17,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
+from tools.check_case_scope import default_tax_year
 from tools.calculators import (CalculationError, OtherProfessionalExpense, OwnershipEvidence,
     SourceAmount, TaxCredit, TaxLiability, compare_professional_other_expenses, convert_fx, estimate_refund)
 from tools.intake_logic import evaluate
@@ -26,10 +27,17 @@ from tools.validate_sources import validate_rule_bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CASE = ROOT / "examples/fictional-2025"
-RECORDS = CASE / "records"
-SOURCES = CASE / "source-docs"
-EXPECTED = CASE / "expected"
+# The default year is the one declared by the shipped rules file; every
+# function below also accepts an explicit tax_year.
+TAX_YEAR = default_tax_year()
+
+
+def fixture_paths(tax_year: int) -> tuple[Path, Path, Path, Path]:
+    case = ROOT / "examples" / f"fictional-{tax_year}"
+    return case, case / "records", case / "source-docs", case / "expected"
+
+
+CASE, RECORDS, SOURCES, EXPECTED = fixture_paths(TAX_YEAR)
 
 
 class FixtureError(ValueError):
@@ -58,10 +66,11 @@ def number(value: Any, label: str) -> Decimal:
     return result
 
 
-def validate_intake(profile: dict[str, Any], question_bank: dict[str, Any], checklist: dict[str, Any]) -> None:
+def validate_intake(profile: dict[str, Any], question_bank: dict[str, Any], checklist: dict[str, Any],
+                    tax_year: int = TAX_YEAR) -> None:
     answers = profile.get("answers", {})
     questions = question_bank["questions"]
-    if profile.get("tax_year") != 2025 or set(answers) != {item["id"] for item in questions}:
+    if profile.get("tax_year") != tax_year or set(answers) != {item["id"] for item in questions}:
         raise FixtureError("intake year or question coverage is incomplete")
     triggers: set[str] = set()
     for item in questions:
@@ -106,7 +115,8 @@ def validate_intake(profile: dict[str, Any], question_bank: dict[str, Any], chec
         raise FixtureError("fixture approval must be explicitly simulated")
 
 
-def validate_source_facts(ledger: list[dict[str, str]], source_index: list[dict[str, str]], source_root: Path) -> None:
+def validate_source_facts(ledger: list[dict[str, str]], source_index: list[dict[str, str]], source_root: Path,
+                          tax_year: int = TAX_YEAR) -> None:
     """Re-extract every fictional monetary fact from its exact Markdown line."""
     by_id = {row["id"]: row for row in ledger}
     if len(by_id) != len(ledger):
@@ -119,7 +129,7 @@ def validate_source_facts(ledger: list[dict[str, str]], source_index: list[dict[
     parsed: dict[tuple[str, str], tuple[str, str, str]] = {}
     for path in source_root.glob("*.md"):
         text = path.read_text(encoding="utf-8")
-        if "FICTIONAL" not in text or "2025" not in text or "Case A" not in text:
+        if "FICTIONAL" not in text or str(tax_year) not in text or "Case A" not in text:
             raise FixtureError("a fictional source lacks case, year or synthetic label")
         for line in text.splitlines():
             match = pattern.match(line)
@@ -141,9 +151,10 @@ def validate_source_facts(ledger: list[dict[str, str]], source_index: list[dict[
             raise FixtureError("source amount, currency or locator differs from extraction")
 
 
-def check_expected(expected: dict[str, Any], computed: dict[str, Decimal], ledger_ids: set[str], rule_ids: set[str]) -> None:
+def check_expected(expected: dict[str, Any], computed: dict[str, Decimal], ledger_ids: set[str], rule_ids: set[str],
+                   tax_year: int = TAX_YEAR) -> None:
     figures = expected.get("figures", {})
-    if expected.get("tax_year") != 2025 or set(figures) != set(computed):
+    if expected.get("tax_year") != tax_year or set(figures) != set(computed):
         raise FixtureError("expected schedule coverage differs from computed figures")
     for key, actual in computed.items():
         row = figures[key]
@@ -155,9 +166,10 @@ def check_expected(expected: dict[str, Any], computed: dict[str, Decimal], ledge
             raise FixtureError(f"unknown rule reference: {key}")
 
 
-def reconcile_export(fields: list[dict[str, Any]], export: dict[str, Any], ledger: list[dict[str, str]]) -> Decimal:
+def reconcile_export(fields: list[dict[str, Any]], export: dict[str, Any], ledger: list[dict[str, str]],
+                     tax_year: int = TAX_YEAR) -> Decimal:
     """Compare every fixture field and compute refund without duplicate credits."""
-    if export.get("tax_year") != 2025 or "synthetic" not in export.get("status", "").lower():
+    if export.get("tax_year") != tax_year or "synthetic" not in export.get("status", "").lower():
         raise FixtureError("export is not labeled as the synthetic tax-year fixture")
     expected = {field["field_key"]: number(field["amount"], field["field_key"]) for field in fields}
     if len(expected) != len(fields) or not isinstance(export.get("paper_fields"), dict) or set(export["paper_fields"]) != set(expected):
@@ -194,26 +206,27 @@ def reconcile_export(fields: list[dict[str, Any]], export: dict[str, Any], ledge
         if number(entry.get("amount"), "credit") != number(rows[ledger_id]["chf_declared"], ledger_id):
             raise FixtureError("credit amount differs from its source")
         credits.append(TaxCredit(credit_id=entry["credit_id"], payment_id=entry["payment_id"],
-            kind=entry["kind"], amount_chf=entry["amount"], tax_year=2025,
+            kind=entry["kind"], amount_chf=entry["amount"], tax_year=tax_year,
             source_file=rows[ledger_id]["source_file"], locator="fictional source index",
             applicability_evidence="fictional provisional statement identifies credit treatment"))
-    liabilities = [TaxLiability(jurisdiction=jurisdiction, amount_chf=provisional[key], tax_year=2025,
+    liabilities = [TaxLiability(jurisdiction=jurisdiction, amount_chf=provisional[key], tax_year=tax_year,
         basis="gross_before_credits", source_file="provisional.md", locator=locator,
         basis_evidence="fictional provisional statement P1-L05 explicitly says gross")
         for jurisdiction, key, locator in (("cantonal_municipal", "cantonal_municipal", "P1-L02"),
                                           ("federal", "federal", "P1-L03"))]
     try:
-        result = estimate_refund(tax_year=2025, liabilities=liabilities, credits=credits,
+        result = estimate_refund(tax_year=tax_year, liabilities=liabilities, credits=credits,
                                  credits_completeness_evidence="fictional provisional statement P1-L05")
     except CalculationError as exc:
         raise FixtureError("refund inputs are not consistent") from exc
     return result.net_credit_minus_liability
 
 
-def _mechanics_only_pipeline() -> dict[str, Any]:
+def _mechanics_only_pipeline(tax_year: int = TAX_YEAR) -> dict[str, Any]:
     """Exercise synthetic state transitions with mocked review/approval claims."""
+    CASE, RECORDS, SOURCES, EXPECTED = fixture_paths(tax_year)
     pipeline = load_pipeline(ROOT / "orchestration/pipeline.json")
-    run = PipelineRun(pipeline, tax_year=2025, run_kind="synthetic", taxpayer_id="simulated-taxpayer")
+    run = PipelineRun(pipeline, tax_year=tax_year, run_kind="synthetic", taxpayer_id="simulated-taxpayer")
     artifacts = {
         "01-intake": [CASE / "profile.json"],
         "02-documents": [RECORDS / "documents-checklist.json"],
@@ -236,26 +249,27 @@ def _mechanics_only_pipeline() -> dict[str, Any]:
         if module["requires_taxpayer_approval"]:
             run.approve(module_id, {"actor_id": run.taxpayer_id, "actor_role": "taxpayer", "explicit": True,
                 "run_id": run.run_id, "run_kind": "synthetic", "module_id": module_id,
-                "tax_year": 2025, "artifact_hash": run.status(module_id)["artifact_hash"]})
+                "tax_year": tax_year, "artifact_hash": run.status(module_id)["artifact_hash"]})
         run.close(module_id)
     return {"run_kind": "synthetic", "mock_state_count": len(pipeline["modules"]),
             "limitation": "Mocked review and gates demonstrate state mechanics only; no real module check, approval, entry or filing is established."}
 
 
-def run_fictional(source_dir: str | Path) -> dict[str, Any]:
+def run_fictional(source_dir: str | Path, tax_year: int = TAX_YEAR) -> dict[str, Any]:
     """Validate fixed synthetic inputs and independently specified expectations."""
-    bundle = validate_rule_bundle(ROOT / "rules/zh-2025.json", ROOT / "rules/field-map-zh.json",
-                                  source_dir, ROOT / "verification/source-review-2025.json")
+    CASE, RECORDS, SOURCES, EXPECTED = fixture_paths(tax_year)
+    bundle = validate_rule_bundle(ROOT / f"rules/zh-{tax_year}.json", ROOT / "rules/field-map-zh.json",
+                                  source_dir, ROOT / f"verification/source-review-{tax_year}.json")
     profile = read_json(CASE / "profile.json")
     bank = read_json(ROOT / "modules/01-intake/questions.json")
-    validate_intake(profile, bank, read_json(RECORDS / "documents-checklist.json"))
+    validate_intake(profile, bank, read_json(RECORDS / "documents-checklist.json"), tax_year)
     ledger = read_csv(RECORDS / "ledger.csv")
     index = read_csv(RECORDS / "source-index.csv")
     issues = Validator(SOURCES).validate(RECORDS / "ledger.csv", RECORDS / "source-index.csv",
         RECORDS / "ledger-classification.csv", RECORDS / "ownership-evidence.csv", RECORDS / "ledger-extracted.csv")
     if issues:
         raise FixtureError("fixture ledger structure is inconsistent")
-    validate_source_facts(ledger, index, SOURCES)
+    validate_source_facts(ledger, index, SOURCES, tax_year)
     phase03, phase09 = read_csv(RECORDS / "ledger-extracted-03.csv"), read_csv(RECORDS / "ledger-extracted-09.csv")
     if phase03 + phase09 != read_csv(RECORDS / "ledger-extracted.csv"):
         raise FixtureError("extraction snapshots are not an accumulated chronological baseline")
@@ -283,23 +297,23 @@ def run_fictional(source_dir: str | Path) -> dict[str, Any]:
             raise FixtureError("account ownership share is not supported by the fictional source")
     foreign = convert_fx(bundle=bundle,
         source_amount=SourceAmount(ledger_id="USD-BANK", position_id="USD-BANK", amount=rows["USD-BANK"]["amount_orig"],
-            currency="USD", tax_year=2025, source_file="accounts.md", locator="P1-L05"),
-        ownership=OwnershipEvidence(position_id="USD-BANK", share=rows["USD-BANK"]["share"], tax_year=2025,
+            currency="USD", tax_year=tax_year, source_file="accounts.md", locator="P1-L05"),
+        ownership=OwnershipEvidence(position_id="USD-BANK", share=rows["USD-BANK"]["share"], tax_year=tax_year,
             source_file="ownership.md", locator="P1-L04", reason="explicit synthetic ownership"),
         jurisdiction="ZH", rate_basis="year_end", value_kind="asset", position_type="foreign_bank_balance",
-        instrument_evidence="ownership.md P1-L05", basis_evidence="2025 year-end bank balance",
+        instrument_evidence="ownership.md P1-L05", basis_evidence=f"{tax_year} year-end bank balance",
         partial_year=False, residency_evidence="facts.md P1-L03", international_allocation=False,
-        allocation_evidence="facts.md P1-L03", valuation_date="2025-12-31")
+        allocation_evidence="facts.md P1-L03", valuation_date=f"{tax_year}-12-31")
     if (foreign.rate != number(rows["USD-BANK"]["fx_rate"], "rate") or foreign.amount_chf != number(rows["USD-BANK"]["amount_chf"], "CHF amount")
             or foreign.declared_chf != amount("USD-BANK") or rows["USD-BANK"]["fx_source"] != foreign.rate_claim_id):
         raise FixtureError("foreign bank FX result differs from the ledger")
     if rows["FOREIGN-CHF-INTEREST"]["currency"] != "CHF" or "CHF-denominated, CHF-paid" not in (SOURCES / "accounts.md").read_text(encoding="utf-8"):
         raise FixtureError("foreign interest must be directly sourced CHF, without inferred FX")
-    work = OtherProfessionalExpense(ledger_id="WORK-EQUIPMENT", amount_chf=amount("WORK-EQUIPMENT"), tax_year=2025,
+    work = OtherProfessionalExpense(ledger_id="WORK-EQUIPMENT", amount_chf=amount("WORK-EQUIPMENT"), tax_year=tax_year,
         category="other_professional", source_file="expenses.md", locator="P1-L02",
         classification_evidence="expenses.md P1-L05", home_office_related=False,
         reimbursement_status="none", reimbursement_evidence="salary.md P1-L07")
-    comparison = compare_professional_other_expenses(bundle=bundle, tax_year=2025, jurisdiction="ZH",
+    comparison = compare_professional_other_expenses(bundle=bundle, tax_year=tax_year, jurisdiction="ZH",
         net_employment_income=amount("SAL-NET"), salary_source="salary.md", salary_locator="P1-L04",
         employment_kind="primary", full_year_employment=True, full_year_residency=True,
         residency_evidence="facts.md P1-L03", eligibility_evidence="salary.md P1-L01",
@@ -314,7 +328,7 @@ def run_fictional(source_dir: str | Path) -> dict[str, Any]:
     cap_zh = bundle.claim("insurance.other.covered.zh")
     cap_dbst = bundle.claim("insurance.other.covered.dbst")
     for cap, jurisdiction in ((cap_zh, "ZH"), (cap_dbst, "DBST")):
-        if cap.tax_year != 2025 or cap.unit != "CHF_per_year" or jurisdiction not in cap.jurisdictions:
+        if cap.tax_year != tax_year or cap.unit != "CHF_per_year" or jurisdiction not in cap.jurisdictions:
             raise FixtureError("insurance cap claim metadata is incompatible")
     insurance_zh = min(eligible_insurance, cap_zh.value)
     insurance_dbst = min(eligible_insurance, cap_dbst.value)
@@ -339,8 +353,8 @@ def run_fictional(source_dir: str | Path) -> dict[str, Any]:
         "joint_chf":amount("CHF-JOINT"), "foreign_chf":amount("USD-BANK"), "wealth_total":wealth,
         "tax_zh":amount("PROV-ZH"), "tax_dbst":amount("PROV-DBST"), "prepayment":amount("PREPAYMENT"),
         "refund":refund, "optimization_saving":saving}
-    rules = read_json(ROOT / "rules/zh-2025.json")
-    check_expected(read_json(EXPECTED / "schedule.json"), computed, set(rows), set(rules["claims"]) | set(rules["definitions"]))
+    rules = read_json(ROOT / f"rules/zh-{tax_year}.json")
+    check_expected(read_json(EXPECTED / "schedule.json"), computed, set(rows), set(rules["claims"]) | set(rules["definitions"]), tax_year)
     evaluations = read_json(RECORDS / "rule-evaluation.json")
     if {item["rule_id"] for item in evaluations} != set(rules["definitions"]) or len(evaluations) != len(rules["definitions"]):
         raise FixtureError("rule evaluation does not cover every definition")
@@ -361,7 +375,7 @@ def run_fictional(source_dir: str | Path) -> dict[str, Any]:
     fields = read_json(EXPECTED / "paper-fields.json")["fields"]
     for field in fields:
         sourced = bundle.field(field["field_key"])
-        if (sourced.tax_year != 2025 or sourced.paper_id != field["paper_id"] or sourced.form != field["form"]
+        if (sourced.tax_year != tax_year or sourced.paper_id != field["paper_id"] or sourced.form != field["form"]
                 or tuple(field["jurisdictions"]) != sourced.jurisdictions or sourced.digital_ui_verified
                 or sourced.source["document_id"] != field["source_document"]
                 or sourced.source["pdf_page"] != field["source_pdf_page"]
@@ -372,10 +386,10 @@ def run_fictional(source_dir: str | Path) -> dict[str, Any]:
     if (carry["prefill_count"] != len(candidates) or len(candidates) * 2 < len(bank["questions"])
             or any(item["confirmed_for_target_year"] is not False for item in candidates.values())):
         raise FixtureError("carry-forward coverage or confirmation status is inconsistent")
-    return {"case": "fictional-case-A", "tax_year": 2025, "source_rows": len(ledger),
+    return {"case": "fictional-case-A", "tax_year": tax_year, "source_rows": len(ledger),
             "intake_questions": len(bank["questions"]), "rule_definitions": len(evaluations),
             "paper_fields": len(fields), "synthetic_refund_chf": str(refund),
-            "pipeline_mechanics": _mechanics_only_pipeline(),
+            "pipeline_mechanics": _mechanics_only_pipeline(tax_year),
             "limitation": "Deterministic synthetic replay only; no real review, entry, filing, taxpayer approval or platform-session acceptance."}
 
 
