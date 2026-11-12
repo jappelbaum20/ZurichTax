@@ -143,7 +143,7 @@ class VaultCreationTests(unittest.TestCase):
             fake = FakeNotion()
             vault = sf.create_vault(consent("notion"), temp, connector=fake, year=2026)
             self.assertIsInstance(vault, NotionBackend)
-            self.assertEqual(len(fake.databases), 6)
+            self.assertEqual(len(fake.databases), 7)
             self.assertEqual(fake.calls[0]["op"], "create_page")            # test page first
             self.assertEqual(fake.calls[0]["title"], "Zurich Tax connection test")
             self.assertEqual(fake.calls[1]["op"], "read_page")
@@ -165,14 +165,13 @@ class VaultCreationTests(unittest.TestCase):
             kept = LocalOnlyStore(temp)
             sf.save_master_item(local, kept, c, person("alex", "AHV number", FICTIONAL_AHV))
             fake = FakeNotion()
-            c2 = sf.Consent.load(temp)
-            c2.understood = False
+            notion_consent = sf.Consent.load(temp)         # the local consent is not enough
             with self.assertRaises(StorageError):
-                sf.migrate_to_notion(local, c2, temp, fake)
+                sf.migrate_to_notion(local, notion_consent, temp, fake)
             self.assertEqual(fake.calls, [])
-            c2.understood = True
-            target = sf.migrate_to_notion(local, c2, temp, fake, year=2026)
-            self.assertEqual(target.export(), local.export())
+            fresh = consent("notion", ahv="local_only")    # the Notion consent screen, answered again
+            target = sf.migrate_to_notion(local, fresh, temp, fake, year=2026)
+            self.assertEqual(target.query("master_data"), local.query("master_data"))
             self.assertEqual(sf.Consent.load(temp).backend, "notion")
             self.assertNotIn(FICTIONAL_AHV, json.dumps(fake.rows))
 

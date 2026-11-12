@@ -1,7 +1,7 @@
 {
   "format": "zurich-tax-notion-vault",
   "version": 1,
-  "description": "How the six vault collections in vault.schema.json map to Notion. Every collection becomes one database under one page; every field becomes one column. Columns are plain words a person can read. 'Record ID' and the other ID columns hold the exact keys the skill uses; the relation columns only make it easy to click through.",
+  "description": "How the vault collections in vault.schema.json map to Notion. Every collection becomes one database under one page; every field becomes one column. Columns are plain words a person can read. 'Record ID' and the other ID columns hold the exact keys the skill uses; the relation columns only make it easy to click through. A value the skill needs as data (a list, a yes/no, a set of details) is shown in a readable column and also kept, exactly, in a hidden '(data)' column; the skill reads the hidden one.",
   "parent_page": {
     "title": "Zurich Tax",
     "name_line_prefix": "Vault name: ",
@@ -51,9 +51,11 @@
           "type": "title"
         },
         "details": {
-          "column": "Details",
+          "column": "Details (data)",
           "type": "text",
-          "json": true
+          "json": true,
+          "hidden": true,
+          "readable_column": "Details"
         },
         "identifier_name": {
           "column": "Identifier name",
@@ -101,23 +103,11 @@
           "type": "date",
           "from": "valid_from_year",
           "note": "1 January of the year the version starts."
-        }
-      },
-      "confirmation_columns": {
-        "Confirm year": {
-          "type": "number"
         },
-        "Current value": {
-          "type": "text"
-        },
-        "Still correct": {
-          "type": "checkbox"
-        },
-        "Changed value": {
-          "type": "text"
-        },
-        "Ended": {
-          "type": "checkbox"
+        "Content hash": {
+          "type": "text",
+          "hidden": true,
+          "note": "Fingerprint of the version as the skill wrote it. If the row is edited directly in Notion the fingerprint no longer matches and the skill treats it as a change."
         }
       },
       "relations": [
@@ -197,32 +187,6 @@
             "Valid from year",
             "Replaces (record ID)"
           ]
-        },
-        {
-          "name": "Confirm for {year}",
-          "plain_description": "Last year's items. Tick 'Still correct', or write the new value under 'Changed value', or tick 'Ended'.",
-          "filter": [
-            {
-              "column": "Confirm year",
-              "op": "equals",
-              "value": "{year}"
-            }
-          ],
-          "sort": [
-            {
-              "column": "Kind",
-              "direction": "ascending"
-            }
-          ],
-          "columns": [
-            "Name",
-            "Kind",
-            "Current value",
-            "Still correct",
-            "Changed value",
-            "Ended"
-          ],
-          "per_year": true
         }
       ]
     },
@@ -350,9 +314,11 @@
           "type": "text"
         },
         "value": {
-          "column": "Answer",
+          "column": "Answer (data)",
           "type": "text",
-          "json": true
+          "json": true,
+          "hidden": true,
+          "readable_column": "Answer"
         },
         "state": {
           "column": "State",
@@ -611,9 +577,11 @@
           "type": "text"
         },
         "options": {
-          "column": "Options and CHF",
+          "column": "Options and CHF (data)",
           "type": "text",
-          "json": true
+          "json": true,
+          "hidden": true,
+          "readable_column": "Options and CHF"
         },
         "choice": {
           "column": "Choice",
@@ -796,6 +764,139 @@
             "Figure",
             "Tax year",
             "Amount CHF"
+          ]
+        }
+      ]
+    },
+    "confirmations": {
+      "title": "Yearly confirmations",
+      "title_column": "Name",
+      "title_template": "{label}",
+      "purpose": "Once a year: what is on file from last year, one line each. Tick 'Still correct' on every line that is right, or write the new value under 'Changed value'. Use 'Changed value' for changes; do not edit the other tables directly.",
+      "fields": {
+        "id": {
+          "column": "Record ID",
+          "type": "text"
+        },
+        "tax_year": {
+          "column": "Tax year",
+          "type": "number",
+          "number_kind": "int"
+        },
+        "row_type": {
+          "column": "Type",
+          "type": "select",
+          "options": {
+            "item": "Item on file",
+            "answer": "Answer from last year"
+          }
+        },
+        "item_id": {
+          "column": "Item ID",
+          "type": "text"
+        },
+        "question_id": {
+          "column": "Question ID",
+          "type": "text"
+        },
+        "record_id": {
+          "column": "Master data record ID",
+          "type": "text"
+        },
+        "label": {
+          "column": "Name",
+          "type": "title"
+        },
+        "current": {
+          "column": "Current value",
+          "type": "text"
+        },
+        "machine_value": {
+          "column": "Value (data)",
+          "type": "text",
+          "json": true,
+          "hidden": true
+        },
+        "still_correct": {
+          "column": "Still correct",
+          "type": "checkbox"
+        },
+        "changed": {
+          "column": "Changed value",
+          "type": "text"
+        },
+        "ended": {
+          "column": "Ended",
+          "type": "checkbox"
+        }
+      },
+      "derived": {},
+      "relations": [
+        {
+          "column": "Tax year row",
+          "target": "tax_years",
+          "from_field": "tax_year",
+          "match_field": "tax_year"
+        },
+        {
+          "column": "Master data row",
+          "target": "master_data",
+          "from_field": "item_id",
+          "match_field": "item_id"
+        }
+      ],
+      "views": [
+        {
+          "name": "Confirm for {year}",
+          "plain_description": "Last year's items and answers. Tick 'Still correct' on each line that is right, or write the new value under 'Changed value', or tick 'Ended'. Use 'Changed value' for changes; do not edit the other tables directly.",
+          "filter": [
+            {
+              "column": "Tax year",
+              "op": "equals",
+              "value": "{year}"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Type",
+              "direction": "ascending"
+            }
+          ],
+          "columns": [
+            "Name",
+            "Type",
+            "Current value",
+            "Still correct",
+            "Changed value",
+            "Ended"
+          ],
+          "per_year": true
+        },
+        {
+          "name": "Not confirmed yet",
+          "plain_description": "Lines you have not ticked yet.",
+          "filter": [
+            {
+              "column": "Still correct",
+              "op": "is_unchecked"
+            },
+            {
+              "column": "Ended",
+              "op": "is_unchecked"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Tax year",
+              "direction": "descending"
+            }
+          ],
+          "columns": [
+            "Name",
+            "Tax year",
+            "Current value",
+            "Still correct",
+            "Changed value"
           ]
         }
       ]

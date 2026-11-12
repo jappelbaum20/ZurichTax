@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 from test_storage import fill  # noqa: E402
+from vault_helpers import TempCase, consent  # noqa: E402
 from tools.storage import (COLLECTIONS, ConnectorError, LocalBackend, MemoryBackend,  # noqa: E402
                            NotionBackend, StorageError, migrate)
 from tools.storage import notion_backend as nb  # noqa: E402
@@ -20,9 +21,17 @@ from tools.storage.schema import load_schema  # noqa: E402
 PLAIN_BANNED = ("module", "ledger", "predicate", "[pending]", "handoff")
 
 
-def new_vault(year=None):
+_TEMPS = []
+
+
+def new_vault(year=None, **choices):
+    """A Notion vault on the fake connector with a completed consent (AHV stored, IBAN masked)."""
+    temp = tempfile.TemporaryDirectory()
+    _TEMPS.append(temp)
+    from tools.storage import LocalOnlyStore, StoragePolicy
     fake = FakeNotion()
-    vault = NotionBackend(fake)
+    c = consent(**({"iban": "masked"} | choices))
+    vault = NotionBackend(fake, StoragePolicy(c, LocalOnlyStore(temp.name)), sleep=lambda seconds: None)
     vault.create_vault("Fictional vault")
     return fake, vault
 
@@ -34,7 +43,8 @@ class MappingTests(unittest.TestCase):
 
     def test_every_schema_property_is_mapped_with_a_sensible_type(self):
         defs = {"master_data": "master_data_item", "tax_years": "tax_year", "answers": "answer",
-                "documents": "document", "deductions": "deduction_choice", "results": "result"}
+                "documents": "document", "deductions": "deduction_choice", "results": "result",
+                "confirmations": "confirmation"}
         self.assertEqual(list(self.mapping["databases"]), list(COLLECTIONS))
         for collection, name in defs.items():
             fields = self.mapping["databases"][collection]["fields"]
@@ -73,11 +83,11 @@ class MappingTests(unittest.TestCase):
 
 
 class SetupTests(unittest.TestCase):
-    def test_one_step_creates_page_six_databases_relations_and_views(self):
+    def test_one_step_creates_page_seven_databases_relations_and_views(self):
         fake, vault = new_vault()
         pages = [p for p in fake.pages.values() if p["parent_id"] is None]
         self.assertEqual([p["title"] for p in pages], ["Zurich Tax"])
-        self.assertEqual(len(fake.databases), 6)
+        self.assertEqual(len(fake.databases), 7)
         self.assertEqual(sorted(d["title"] for d in fake.databases.values()),
                          sorted(s["title"] for s in nb.load_mapping()["databases"].values()))
         for db in fake.databases.values():
@@ -89,9 +99,9 @@ class SetupTests(unittest.TestCase):
     def test_creating_twice_does_not_duplicate(self):
         fake, vault = new_vault()
         vault.create_vault("Fictional vault")
-        NotionBackend(fake).create_vault("Other name")
-        self.assertEqual(len(fake.databases), 6)
-        self.assertEqual(NotionBackend(fake)._name(), "Fictional vault")
+        NotionBackend(fake, vault.policy).create_vault("Other name")
+        self.assertEqual(len(fake.databases), 7)
+        self.assertEqual(NotionBackend(fake, vault.policy)._name(), "Fictional vault")
 
     def test_year_views_include_confirm_for_year(self):
         fake, vault = new_vault()
@@ -100,6 +110,8 @@ class SetupTests(unittest.TestCase):
         self.assertIn("Confirm for 2026", views)
         self.assertIn("This year", views)
         confirm = next(v for d in fake.databases.values() for v in d["views"] if v["name"] == "Confirm for 2026")
+        vault.add_year_views(2026)   # asking again adds nothing
+        self.assertEqual(sum(v["name"] == "Confirm for 2026" for d in fake.databases.values() for v in d["views"]), 1)
         self.assertEqual(confirm["filter"][0]["value"], 2026)
 
     def test_connection_test_writes_reads_and_cleans_up(self):
@@ -117,11 +129,11 @@ class SetupTests(unittest.TestCase):
 
     def test_connection_failure_is_a_clear_error(self):
         with self.assertRaises(ConnectorError):
-            NotionBackend(FakeNotion(fail_after=2)).create_vault("v")
+            NotionBackend(FakeNotion(fail_after=2), TempCase.policy_for(consent())).create_vault("v")
 
     def test_use_before_create_is_refused(self):
         with self.assertRaises(StorageError):
-            NotionBackend(FakeNotion()).query("answers")
+            NotionBackend(FakeNotion(), TempCase.policy_for(consent())).query("answers")
 
 
 class RoundTripTests(unittest.TestCase):
@@ -150,7 +162,7 @@ class RoundTripTests(unittest.TestCase):
     def test_a_second_session_reads_what_the_first_wrote(self):
         fake, notion = new_vault()
         fill(notion)
-        again = NotionBackend(fake)
+        again = NotionBackend(fake, notion.policy)
         self.assertEqual(again.export(), notion.export())
 
     def test_awkward_values_survive(self):
@@ -203,7 +215,7 @@ class RoundTripTests(unittest.TestCase):
                                       "state": "answered", "origin": "new"})
 
     def test_hosts_that_return_text_for_checkboxes_and_numbers(self):
-        cells = {"Record ID": "x", "Tax year": "2025", "Topic": "t", "Options and CHF": "[]", "Choice": None,
+        cells = {"Record ID": "x", "Tax year": "2025", "Topic": "t", "Options and CHF (data)": "[]", "Choice": None,
                  "Approved": "__YES__", "Name": "t (2025)"}
         rec = nb.cells_to_record("deductions", cells)
         self.assertEqual((rec["tax_year"], rec["approved"], rec["choice"]), (2025, True, ""))

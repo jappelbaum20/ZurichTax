@@ -13,10 +13,11 @@ from typing import Any
 
 SCHEMA_PATH = Path(__file__).resolve().parents[2] / "schemas" / "vault.schema.json"
 
-COLLECTIONS = ("master_data", "tax_years", "answers", "documents", "deductions", "results")
+COLLECTIONS = ("master_data", "tax_years", "answers", "documents", "deductions", "results", "confirmations")
 _DEF_NAMES = {
     "master_data": "master_data_item", "tax_years": "tax_year", "answers": "answer",
     "documents": "document", "deductions": "deduction_choice", "results": "result",
+    "confirmations": "confirmation",
 }
 
 

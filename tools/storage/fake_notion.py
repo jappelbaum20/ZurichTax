@@ -5,6 +5,12 @@ databases and rows in memory. It is deliberately strict, like the real thing:
 a column that does not exist, a value of the wrong type, a select option that
 is not defined, a relation to a row that does not exist and a cell longer than
 2000 characters are all errors, so a wrong mapping fails in tests.
+
+It also behaves like a real connector where that matters: it returns at most
+``page_size`` (100) rows per query and a cursor for the rest, it returns rows
+in the shapes Notion uses (rich-text arrays, select objects, date objects,
+relation lists), it can fail temporarily (``fail_temporarily``), and a search
+for the vault can come back empty although the page exists (``search_blind``).
 """
 
 from __future__ import annotations
@@ -13,17 +19,29 @@ import copy
 import itertools
 from typing import Any
 
-from .notion_backend import TEXT_LIMIT, ConnectorError
+from .notion_backend import TEXT_LIMIT, ConnectorError, RateLimited, TimedOut
 
 
 class FakeNotion:
-    def __init__(self, fail_after: int | None = None) -> None:
+    def __init__(self, fail_after: int | None = None, page_size: int = 100) -> None:
         self.pages: dict[str, dict[str, Any]] = {}
         self.databases: dict[str, dict[str, Any]] = {}
         self.rows: dict[str, dict[str, Any]] = {}
         self.calls: list[dict[str, Any]] = []
         self.fail_after = fail_after  # raise once this many operations have run
         self._ids = itertools.count(1)
+        self.page_size = page_size
+        self.search_blind = False         # find_vault by title finds nothing (search index lag)
+        self._temporary: list[dict[str, Any]] = []
+
+    def fail_temporarily(self, times: int, kind: str = "rate_limit", op: str | None = None,
+                         then_do_it: bool = False) -> None:
+        """The next ``times`` matching operations raise a rate-limit or timeout error, then work.
+
+        With ``then_do_it`` a timeout happens after the operation was carried out (the
+        connection dropped before the answer arrived), as it can with a real service.
+        """
+        self._temporary.append({"left": times, "kind": kind, "op": op, "after": then_do_it})
 
     def _new(self, prefix: str) -> str:
         return f"{prefix}-{next(self._ids):04d}"
@@ -31,15 +49,32 @@ class FakeNotion:
     def execute(self, operation: dict[str, Any]) -> dict[str, Any]:
         if self.fail_after is not None and len(self.calls) >= self.fail_after:
             raise ConnectorError("the connection to Notion was lost")
-        self.calls.append(copy.deepcopy(operation))
+        flaky = next((f for f in self._temporary if f["left"] > 0 and f["op"] in (None, operation.get("op"))), None)
         handler = getattr(self, "_op_" + str(operation.get("op")), None)
         if handler is None:
             raise ConnectorError(f"unknown operation {operation.get('op')}")
+        if flaky is not None:
+            flaky["left"] -= 1
+            error = RateLimited("Notion is rate limiting this connection") if flaky["kind"] == "rate_limit"                 else TimedOut("Notion did not answer in time")
+            if flaky["after"]:
+                self.calls.append(copy.deepcopy(operation))
+                handler(operation)
+            raise error
+        self.calls.append(copy.deepcopy(operation))
         return copy.deepcopy(handler(operation))
 
     # ---- pages
+    def _op_describe_database(self, op: dict[str, Any]) -> dict[str, Any]:
+        db = self._db(op["database_id"])
+        return {"properties": {n: {"type": p["type"]} for n, p in db["properties"].items()},
+                "views": [v["name"] for v in db["views"]]}
+
     def _op_find_vault(self, op: dict[str, Any]) -> dict[str, Any]:
+        if self.search_blind and "page_id" not in op:
+            return {"found": False}
         for page_id, page in self.pages.items():
+            if op.get("page_id") not in (None, page_id):
+                continue
             if page["title"] == op["title"] and page["parent_id"] is None and not page["archived"]:
                 dbs = {d["title"]: db_id for db_id, d in self.databases.items() if d["parent_id"] == page_id}
                 return {"found": True, "page_id": page_id, "body": page["body"], "databases": dbs}
@@ -150,15 +185,36 @@ class FakeNotion:
         row["properties"].update(copy.deepcopy(op["properties"]))
         return {}
 
+    def _shaped(self, db: dict[str, Any], properties: dict[str, Any]) -> dict[str, Any]:
+        """Stored plain values -> the shapes Notion returns."""
+        out: dict[str, Any] = {}
+        for name, value in properties.items():
+            kind = db["properties"][name]["type"]
+            if kind in ("text", "title"):
+                out[name] = [{"type": "text", "text": {"content": value}, "plain_text": value}] if value else []
+            elif kind == "select":
+                out[name] = {"name": value} if value is not None else None
+            elif kind == "date":
+                out[name] = {"start": value} if value is not None else None
+            elif kind == "relation":
+                out[name] = [{"id": r} for r in (value or [])]
+            else:
+                out[name] = value
+        return out
+
     def _op_query_rows(self, op: dict[str, Any]) -> dict[str, Any]:
         db = self._db(op["database_id"])
         flt = op.get("filter")
         if flt is not None and flt["column"] not in db["properties"]:
             raise ConnectorError(f"unknown column {flt['column']}")
-        out = []
+        matching = []
         for row_id, row in self.rows.items():
             if row["database_id"] != op["database_id"]:
                 continue
             if flt is None or row["properties"].get(flt["column"]) == flt["equals"]:
-                out.append({"row_id": row_id, "properties": row["properties"]})
-        return {"rows": out}
+                matching.append((row_id, row))
+        start = int(op.get("cursor") or 0)
+        chunk = matching[start:start + self.page_size]
+        more = start + self.page_size < len(matching)
+        return {"rows": [{"row_id": r, "properties": self._shaped(db, row["properties"])} for r, row in chunk],
+                "next_cursor": str(start + self.page_size) if more else None}
