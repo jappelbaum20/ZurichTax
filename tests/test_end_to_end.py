@@ -79,20 +79,14 @@ def consent(backend="local", **choices):
     return c
 
 
+from pack_helpers import review_pack  # noqa: E402
+
+
 def reviewed_rules_root(folder: Path) -> Path:
     """A copy of the 2025 pack as it would look once an independent source review is recorded (a test double)."""
     target = folder / "rules" / "2025"
     shutil.copytree(ROOT / "rules" / "2025", target)
-    manifest = json.loads((target / "pack.json").read_text(encoding="utf-8"))
-    manifest["status"] = "reviewed"
-    for entry in manifest["claim_files"]:
-        path = target / entry["file"]
-        data = json.loads(path.read_text(encoding="utf-8"))
-        data["candidate_only"] = False
-        path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-        entry["status"] = "reviewed"
-        entry["review_receipt"] = {"reviewer": "test double", "date": "2026-11-12", "sha256": year_pack.claim_file_digest(path)}
-    (target / "pack.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+    review_pack(folder / "rules", 2025)
     return folder / "rules"
 
 

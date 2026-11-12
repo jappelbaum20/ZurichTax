@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from pack_helpers import review_pack
 from tools import onboard_year, year_pack
 from tools.validate_sources import SourceValidationError, inspect_rule_bundle
 
@@ -28,12 +29,15 @@ class TempRules(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name) / "rules"
         shutil.copytree(FIX_RULES, self.root)
+        review_pack(self.root, 2026)        # the fixture's 2026 pack is a reviewed pack with a real receipt
 
     def set_status(self, year, status):
         path = self.root / str(year) / "pack.json"
         manifest = json.loads(path.read_text(encoding="utf8"))
         manifest["status"] = status
         path.write_text(json.dumps(manifest), encoding="utf8")
+        if status == "reviewed":
+            review_pack(self.root, year)
 
 
 class LoaderTests(TempRules):
