@@ -7,7 +7,8 @@
     "rules": "zh-2025.json",
     "field_map": "field-map-zh.json",
     "source_lock": "source-lock-2025.json",
-    "review_receipt": "source-review-2025.json"
+    "review_receipt": "source-review-2025.json",
+    "extension": "extension-2025.json"
   },
   "source_tiers": {
     "1": "the year's official Canton Zürich Wegleitung (main source of truth)",
