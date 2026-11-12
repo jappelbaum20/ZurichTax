@@ -41,7 +41,7 @@ PUBLIC_CORE_FILES = (
       for name in ('GOAL.md', 'INSTRUCTIONS.md', 'CHECKS.md', companion)),
     'modules/01-intake/guidance/triage.json', 'modules/01-intake/guidance/stages.json',
     'rules/FORMULAS.md', f'rules/{TAX_YEAR}/pack.json', f'rules/{TAX_YEAR}/zh-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/field-map-zh.json',
-    f'rules/{TAX_YEAR}/source-lock-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/source-review-{TAX_YEAR}.json',
+    f'rules/{TAX_YEAR}/extension-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/source-lock-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/source-review-{TAX_YEAR}.json',
     *(f'templates/{name}' for name in TEMPLATE_FILES),
 )
 OUTPUT_NAME = 'zurich-tax-public-core.md'
