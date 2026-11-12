@@ -5,10 +5,13 @@ This is a work list, not authority to publish, file a return or use private data
 - [x] v1 milestones M1 to M3 locally accepted after independent review.
 - [x] Full suite on Windows with the PDF cache: 0 failures, 0 skipped (see `BUILD_STATUS.md`).
 - [x] Goal evidence table for G1 to G14 written and its test ids checked (`docs/GOAL-EVIDENCE.md`).
-- [ ] Run the full suite on Linux (locally or through CI) and record the result.
+- [x] Linux run in WSL without the PDF cache: 628 OK, 18 skipped, privacy hook blocked a staged identifier.
+- [ ] Run the full suite on Linux with Poppler and the PDF cache (locally or through CI) and record the result.
 - [ ] Independent source review of the 2025 pack and the claim files added in v2; record it, then set the pack status.
 - [ ] Verify the screen map against the live online form (123 fields unverified) or keep the entry guide as the only
   route.
+- [ ] Run the Notion bridge with a real assistant and Notion tools (`adapters/*/NOTION-BRIDGE.md`); it was tested with
+  a scripted assistant only.
 - [ ] Run `docs/NOTION-WALKTHROUGH.md` against a real Notion workspace with fictional data and keep the evidence.
 - [ ] Fresh-platform runs of the Claude, ChatGPT and generic adapters on the fictional household.
 - [ ] Resolve or accept each open interpretation in `rules/2025/REVIEW-QUEUE.md`.
