@@ -119,6 +119,7 @@ class RunSession:
         self.triage = triage
         self.pending_writes: list[dict[str, Any]] = pending_writes or []   # changes not yet in the vault
         self.refused_writes: list[dict[str, Any]] = []                       # changes the vault refused for good
+        self._kept_row: dict[str, Any] | None = None                         # last tax years row read from the vault
         self._mirrored = mirrored                                            # last tax years row queued
         self.stages = load_stages()
         self.recovered_from_previous = False
@@ -197,10 +198,20 @@ class RunSession:
             return
         card = resume_card(self)
         year = self.run.tax_year
+        try:
+            kept = self.storage.get("tax_years", str(year)) or {}
+        except (ConnectorError, OSError):
+            if self._kept_row is None:
+                return                      # vault out of reach and nothing known yet: try at the next save
+            kept = self._kept_row
         row = {"id": str(year), "tax_year": year, "status": card["status"],
                "current_step": card["step"], "total_steps": card["total_steps"],
                "current_step_name": card["step_name"], "next_action": card["next_action"],
-               "pack_status": self.pack_status, "key_results": ""}
+               "pack_status": self.pack_status, "key_results": kept.get("key_results", "")}
+        for name in ("filed_on", "assessment_on", "final_bill_on", "lessons", "reminders"):
+            if kept.get(name):
+                row[name] = kept[name]            # written by the archive step; never lost by a later save
+        self._kept_row = {name: kept[name] for name in kept}
         if row != self._mirrored:
             self._mirrored = row
             self._queue("tax_years", row)
@@ -328,7 +339,33 @@ class RunSession:
             if status == "answered":
                 row["value"] = value
             self._queue("answers", row)
+        self._drop_stale()
         self.save()
+
+    def effective_answers(self) -> dict[str, dict[str, Any]]:
+        """The answers that count now: an answer to a question that is skipped at the moment is left out."""
+        by_id = {q["id"]: q for q in self.questions}
+        return {qid: rec for qid, rec in self.answers.items() if qid not in by_id or not self._skipped(by_id[qid])}
+
+    def _drop_stale(self) -> list[str]:
+        """Remove carried answers whose question is now skipped (for example tax-at-source details once
+        "tax at source" is unticked). The vault row becomes "not applicable" so nothing stale stays on file."""
+        dropped: list[str] = []
+        by_id = {q["id"]: q for q in self.questions}
+        changed = True
+        while changed:
+            changed = False
+            for qid, rec in list(self.answers.items()):
+                question = by_id.get(qid)
+                if (question is not None and rec["status"] == "answered"
+                        and rec.get("origin") in ("carried and confirmed", "changed") and self._skipped(question)):
+                    del self.answers[qid]
+                    dropped.append(qid)
+                    changed = True
+                    if self.storage is not None:
+                        self._queue("answers", {"id": f"{self.run.tax_year}:{qid}", "tax_year": self.run.tax_year,
+                                                "question_id": qid, "state": "not applicable", "origin": rec["origin"]})
+        return dropped
 
     def load_confirmed_answers(self) -> list[str]:
         """Bring the answers the taxpayer confirmed in "Confirm for N" into this run.
@@ -360,7 +397,9 @@ class RunSession:
             except SessionError:
                 continue
             loaded.append(qid)
-        return loaded
+        self._drop_stale()
+        self.save()
+        return [q for q in loaded if q in self.answers]
 
     def _local_identifier(self, rec: dict[str, Any], policy: Any) -> Any:
         """The full value of a sensitive answer, from the local-only store (answer or master data version)."""
@@ -560,6 +599,18 @@ def resume_card(session: RunSession) -> dict[str, Any]:
         next_action = advice["what_to_do"]
         status = "waiting for you"
 
+    pack_note = ""
+    if session.pack_status == "missing":
+        pack_note = ("The official guide for this tax year is not available yet, so no figures are produced. "
+                     "Your documents and master data can be collected and confirmed now.")
+        if current is not None and step >= 3:
+            status = "waiting for you"
+            missing = [{"what": "The official tax guide for this year to be published", "who": "the Canton Zürich tax office"}]
+            next_action = "Come back when the Canton Zürich guide for this tax year is published; nothing else can be done yet."
+    elif session.pack_status == "candidate":
+        pack_note = ("The rules for this tax year have not had their independent source review yet, so every figure is "
+                     "provisional and filing stays blocked until that review passes.")
+
     waiting = len(session.pending_writes)
     if waiting:
         missing.append({"what": f"{waiting} change{'s' if waiting != 1 else ''} not yet in Notion "
@@ -570,7 +621,7 @@ def resume_card(session: RunSession) -> dict[str, Any]:
             "stage": stage["name"], "stage_number": stage["number"], "total_stages": len(session.stages),
             "progress": _progress(session, stage, current),
             "status": status, "done": done, "missing": missing, "next_action": next_action,
-            "changes_not_in_notion": waiting}
+            "changes_not_in_notion": waiting, "pack_note": pack_note}
     card["text"] = _card_text(card)
     return card
 
@@ -606,6 +657,8 @@ def _card_text(card: Mapping[str, Any]) -> str:
     lines += ["", "Still missing:"]
     lines += [f"- {m['what']} (from {m['who']})" for m in card["missing"]] or ["- Nothing."]
     lines += ["", f"Next: {card['next_action']}"]
+    if card.get("pack_note"):
+        lines += ["", f"Note: {card['pack_note']}"]
     return "\n".join(lines)
 
 

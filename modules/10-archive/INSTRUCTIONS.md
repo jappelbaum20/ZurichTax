@@ -1,10 +1,13 @@
 # Worker instructions: 10-archive
 
-1. Start from closed prior modules and the `archive-contract.json` checklist. Confirm which return and evidence were actually submitted, and identify any pending or post-submission issues.
-2. Create the final local pack containing the reviewed schedule, ledger, decisions, exports and associated provenance; check that each file opens and that the versions correspond. Freeze the pack read-only without deleting the working originals.
-3. Write lessons learned and a local `carry-forward.md` covering recurring documents, unresolved or future levers, expected changes and their sources. Do not carry forward unconfirmed facts as current-year facts.
-4. Map carry-forward entries to next year's intake question ids and measure the proportion of applicable questions pre-filled. Flag any item needing fresh taxpayer confirmation; avoid counting unresolved or inapplicable questions as confirmed.
-5. Provide the archive inventory, freeze evidence, carry-forward mapping and outstanding items for independent review. Keep all real materials out of the shared repository.
+Run this step through `tools/journey.py` (`Journey.archive_year`); the storage operations are in `tools/archive.py`. Taxpayer texts are in `USER-TEXTS.md`.
+
+1. Ask whether the taxpayer pressed submit personally and on which date (`ask_filed`). Never say a return was filed without that statement. Record it with `Journey.mark_filed(date, taxpayer_submitted=True)`; it keeps the filed figure of every form field and the filing date.
+2. Ask for lessons and reminders (`lessons_and_reminders`) and save them with `Journey.archive_year(lessons, reminders)`.
+3. `archive_year` writes the read-only pack of the year (`records_saved`): entry sheet, choices, estimate, results, document index with local paths and checksums of the originals, source versions used, carry-forward and a checksum list. Originals are referenced and never copied; nothing from the pack goes to Notion. Do not overwrite a frozen pack.
+4. The step is checked automatically and silently: all files open, the checksum list matches, no identifier or credential is in any file. Show a result only when a check fails.
+5. Months later, when the assessment or the final bill arrives, use `Journey.record_assessment(figures, date)` and `Journey.record_final_bill(amount, date)` (`assessment_arrived`, `final_bill_arrived`). They add rows and show the variance against what was filed and estimated; they never change the filed figures.
+6. Tell the taxpayer what happens next year (`next_year_reminder`). Do not carry any unconfirmed fact into the next year as a fact: next year starts with "Confirm for N".
 
 Return the standard `orchestration/handoff-template.md` handoff. Do not pass
 your own work. Keep actual taxpayer data in local ignored storage.

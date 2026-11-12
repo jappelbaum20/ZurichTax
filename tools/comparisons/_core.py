@@ -104,7 +104,7 @@ class ClaimBook:
 
     # -- loading
     @classmethod
-    def load(cls, year: int = 2025, root=None, source_dir=None) -> "ClaimBook":
+    def load(cls, year: int, root=None, source_dir=None) -> "ClaimBook":
         policy = year_pack.figure_policy(year, root)
         if not policy.figures_allowed:
             return cls(year, {}, {}, {}, status=policy.status, label=policy.label, figures_allowed=False,
@@ -197,7 +197,8 @@ class ClaimBook:
 _DEFAULT: dict[tuple, ClaimBook] = {}
 
 
-def default_book(year: int = 2025) -> ClaimBook:
+def default_book(year: int | None = None) -> ClaimBook:
+    year = year_pack.latest_year() if year is None else year
     key = (year, os.environ.get("TAX_SKILL_SOURCE_DIR"))
     if key not in _DEFAULT:
         _DEFAULT[key] = ClaimBook.load(year)

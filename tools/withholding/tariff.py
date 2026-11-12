@@ -1,6 +1,6 @@
-"""Zürich 2025 withholding tariff: look up a rate and estimate the tax at source.
+"""Zürich withholding tariff: look up a rate and estimate the tax at source.
 
-The table ``tariff.zh.qst.2025`` comes from the ESTV file ``tar25zh.txt`` (layout: "Aufbau und Recordformate", QS_RF).
+The table ``tariff.zh.qst.<year>`` comes from the ESTV tariff file (layout: "Aufbau und Recordformate", QS_RF).
 A row says: from a monthly income of ``from`` Rappen, in steps of ``step`` Rappen, the rates (hundredths of a percent)
 in order. The tax at source is the monthly gross times that rate (KS 45, chapter 7). The rate is looked up with the
 rate-determining income of the year divided by twelve.
@@ -18,7 +18,11 @@ from typing import Any, Mapping
 
 from tools.comparisons._core import ClaimBook, NeedsInput, dec
 
-TABLE = "tariff.zh.qst.2025"
+TABLE_PREFIX = "tariff.zh.qst."
+
+
+def table_id(book: ClaimBook) -> str:
+    return f"{TABLE_PREFIX}{book.year}"
 CENT = Decimal("0.01")
 CODE_RE = re.compile(r"\s*([A-Z])\s*(\d{1,2})\s*([YNyn]?)\s*")
 ESTIMATE_NOTE = ("This is an estimate from the published tariff: we assume the annual model for the rate and a monthly "
@@ -39,10 +43,10 @@ def rate_percent(book: ClaimBook, code: str, monthly_income) -> Decimal:
     """Withholding rate in percent for a code and a MONTHLY income (CHF). Raises NeedsInput when the table has no row."""
     letter, kids, church = parse_code(code)
     name = f"{letter}{kids}{church}"
-    table = book.table(TABLE)
+    table = book.table(table_id(book))
     segments = table["rows"].get(name)
     if segments is None:
-        raise NeedsInput(f"a tariff code that exists in the Zürich 2025 table (code {name} is not in the codes we hold: A, B, C, H)")
+        raise NeedsInput(f"a tariff code that exists in the Zürich table (code {name} is not in the codes we hold: A, B, C, H)")
     income = dec(monthly_income, "monthly income")
     rappen = int((income * 100).to_integral_value(rounding=ROUND_DOWN))
     if rappen < 100:
@@ -97,7 +101,7 @@ def estimate_withholding(book: ClaimBook, code: str, gross, *, months: int = 12,
         annual = gross
     monthly = (annual / 12).quantize(CENT, rounding=ROUND_HALF_UP)
     rate = rate_percent(book, f"{letter}{kids}{church}", monthly)
-    book.table(TABLE)
+    book.table(table_id(book))
     amount = (gross * rate / 100).quantize(CENT, rounding=ROUND_HALF_UP)
     return Estimate(f"{letter}{kids}{church}", gross, monthly, rate, amount, notes)
 
@@ -134,4 +138,4 @@ def suggest_code(facts: Mapping[str, Any]) -> str | None:
     return None
 
 
-__all__ = ["TABLE", "Estimate", "parse_code", "rate_percent", "estimate_withholding", "correction_effect", "suggest_code"]
+__all__ = ["TABLE_PREFIX", "table_id", "Estimate", "parse_code", "rate_percent", "estimate_withholding", "correction_effect", "suggest_code"]

@@ -1,6 +1,6 @@
 """Comparisons and checks for pillar 3a, property, medical, donations, securities, childcare, two earners, training.
 
-Source of truth: Wegleitung 2025 (pages 15, 16, 18, 19, 28, 29). Each function returns a ``Result``.
+Source of truth: the Wegleitung of the pack year (pages 15, 16, 18, 19, 28, 29). Each function returns a ``Result``.
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def _claim_or_not(book, tax, cid, title, claim_label, ded_c, ded_f, no_label="Do
 @comparison("pillar_3a", "Pillar 3a: how much room is left")
 def compare_pillar_3a(*, contributed: Any, has_pension_fund: bool, earned_income: Any = None,
                       tax: Mapping | None = None, book: ClaimBook) -> Result:
-    """Remaining 3a room for 2025: the limit with a pension fund, or 20% of earned income up to a maximum without one.
+    """Remaining 3a room for the tax year: the limit with a pension fund, or 20% of earned income up to a maximum without one.
 
     ``tax`` must hold the taxable income before the extra payment (it should already include what was paid so far).
     """
@@ -230,7 +230,7 @@ def check_childcare(*, children: Sequence[Mapping], tax: Mapping | None = None, 
             notes.append(f"{name} is too old")
             continue
         if age == age_limit:
-            # Form line 16.6 covers children born 2011-2025 and ZStB 34.1 Rz 43 lets the deduction run until the 14th birthday.
+            # Form line 16.6 covers children up to the age limit and ZStB 34.1 Rz 43 lets the deduction run until the 14th birthday.
             book.flag("childcare.birth_years")
             book.flag("childcare.until_14th_birthday", ZH)
             if child.get("cost_until_14th_birthday") is None:

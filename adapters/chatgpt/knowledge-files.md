@@ -23,3 +23,8 @@
 Taxpayer documents are deliberately absent. Uploading any document to an AI
 provider transmits it to that provider; make the privacy decision separately.
 The required fresh ChatGPT fictional-run acceptance test has not yet occurred.
+
+Resume: the bundle holds the method only, not the taxpayer's saved run. For "continue my tax return", the taxpayer
+connects Notion (`NOTION-SETUP.md`) so the vault can be read, or pastes the "Where you left off" card from the last
+session. Code in `tools/` is not in the bundle; without repository access the session follows `docs/JOURNEY.md` by
+hand and keeps figure results pending.

@@ -148,6 +148,14 @@ def claim_files(pack: Pack) -> list[ClaimFile]:
     return out
 
 
+def latest_year(root=None) -> int:
+    """The newest year that has a pack with figures (the default when a caller names no year)."""
+    years = available_years(root)
+    if not years:
+        raise YearPackError("no year pack is available")
+    return years[-1]
+
+
 def pack_status(year: int, root=None) -> str:
     return load_pack(year, root).status
 

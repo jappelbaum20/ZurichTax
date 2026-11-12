@@ -1,11 +1,13 @@
 # Canonical entry point
 
-This is the model-neutral entry point for the Zurich Tax Skill. The repository
-contains a limited 2025 method, module contracts, sourced rules and optional
-validation helpers; consult `BUILD_STATUS.md` for current review and release
-status. The complete platform workflow has not yet been release-accepted. Do
-not claim to prepare, calculate, review or file a return using unsupported
-branches, missing rules, unverified sources or unavailable documents.
+This is the model-neutral entry point for the Zurich Tax Skill: a guided, multi-year preparation of a Canton Zürich
+return. Drive it through `tools/journey.py` (see `docs/JOURNEY.md`): setup and consent, then the five stages the
+taxpayer sees (About you, Documents, Numbers, Choices, File and archive), each with "step n of N" and a "Where you
+left off" card for coming back. Year-specific rules live in `rules/<year>/` and have a status: `reviewed` (figures
+allowed), `candidate` (figures labelled provisional, filing blocked until an independent source review passes) or
+`missing` (collect documents and confirm master data only). Consult `BUILD_STATUS.md` for what has and has not been
+verified. Do not claim to prepare, calculate, review or file a return using unsupported branches, missing rules,
+unverified sources or unavailable documents.
 
 ## Governing principles
 
@@ -44,6 +46,14 @@ branches, missing rules, unverified sources or unavailable documents.
   not count the same amount twice.
 - The core method is model-neutral. Platform adapters may map generic actions
   to available tools without adding platform-specific requirements to modules.
+
+## Where data goes
+
+First start asks whether the taxpayer has Notion (the vault, default) and shows a consent screen: what goes to Notion,
+what stays on the computer, and for each sensitive identifier (AHV number, IBAN, policy numbers) store, store masked or
+keep local. Declining Notion works end to end on the local backend. Never ask for a Notion password or token in chat.
+Original documents are never uploaded to Notion. Each year ends with a read-only local pack (`profile/archive/<year>/`)
+and the vault holds the filed figures, choices, estimate, assessment, final bill, filing date, lessons and reminders.
 
 ## Roles and handoff
 

@@ -62,7 +62,12 @@
         "current_step_name": {"type": "string"},
         "next_action": {"type": "string"},
         "pack_status": {"type": "string"},
-        "key_results": {"type": "string"}
+        "key_results": {"type": "string"},
+        "filed_on": {"type": "string"},
+        "assessment_on": {"type": "string"},
+        "final_bill_on": {"type": "string"},
+        "lessons": {"type": "string"},
+        "reminders": {"type": "string"}
       }
     },
     "answer": {
@@ -112,7 +117,8 @@
           }
         },
         "choice": {"type": ["string", "null"]},
-        "approved": {"type": "boolean"}
+        "approved": {"type": "boolean"},
+        "reason": {"type": "string"}
       }
     },
     "confirmation": {
@@ -145,7 +151,8 @@
         "field": {"type": "string", "minLength": 1},
         "kind": {"enum": ["filed", "estimate", "assessment", "final_bill"]},
         "amount_chf": {"type": ["number", "null"]},
-        "source": {"type": ["string", "null"]}
+        "source": {"type": ["string", "null"]},
+        "recorded_on": {"type": ["string", "null"]}
       }
     }
   }

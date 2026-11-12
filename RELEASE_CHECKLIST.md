@@ -1,27 +1,18 @@
 # Release checklist
 
-This is a work list, not authority to publish, file a return or use private
-data. The manager records a review result only after the reviewer returns it.
+This is a work list, not authority to publish, file a return or use private data.
 
-- [x] M1–M3 locally accepted after fresh independent source/build review;
-  privacy corrections rechecked by the reviewer.
-- [ ] Complete the remaining fictional full-run acceptance and review every
-  expected output and unresolved limitation, including the combined
-  arrival-from-abroad, foreign-broker and home-office shape.
-- [ ] Complete fresh Claude and fresh ChatGPT runs of modules 01–09 on the
-  fictional example, with no unexplained variances and evidence of the sessions.
-- [x] Obtain a new independent whole-repository review and resolve its findings
-  for the documented supported local implementation; see `REVIEW.md`.
-- [ ] Verify the current source files, rules, field map and scoped independent
-  review receipt; re-review if the pinned material has changed.
-- [ ] Review the exact staged material for private data; run the privacy hook
-  and the full applicable test suite. Recorded so far: Windows, Python 3.12.10,
-  12 November 2026, 127 passed, 13 skipped, 0 failed without the PDF cache. Still
-  to record: a run with `TAX_SKILL_SOURCE_DIR` set to the pinned PDF cache (0
-  skips expected) and a
-  Linux or CI run.
-- [ ] Obtain the owner's license decision and add the chosen license terms.
-- [ ] The owner runs the private benchmark locally and signs off; private
-  documents and figures never enter the repository or release evidence.
-- [ ] Obtain explicit owner authorization for any publication or release tag;
-  perform the approved release only after all preceding gates are satisfied.
+- [x] v1 milestones M1 to M3 locally accepted after independent review.
+- [x] Full suite on Windows with the PDF cache: 0 failures, 0 skipped (see `BUILD_STATUS.md`).
+- [x] Goal evidence table for G1 to G14 written and its test ids checked (`docs/GOAL-EVIDENCE.md`).
+- [ ] Run the full suite on Linux (locally or through CI) and record the result.
+- [ ] Independent source review of the 2025 pack and the claim files added in v2; record it, then set the pack status.
+- [ ] Verify the screen map against the live online form (123 fields unverified) or keep the entry guide as the only
+  route.
+- [ ] Run `docs/NOTION-WALKTHROUGH.md` against a real Notion workspace with fictional data and keep the evidence.
+- [ ] Fresh-platform runs of the Claude, ChatGPT and generic adapters on the fictional household.
+- [ ] Resolve or accept each open interpretation in `rules/2025/REVIEW-QUEUE.md`.
+- [ ] Review the exact staged material for private data; run the privacy hook.
+- [ ] Obtain the owner's license decision and add the chosen terms.
+- [ ] The owner runs the private benchmark locally and signs off; private documents never enter the repository.
+- [ ] Obtain explicit owner authorization for any publication or release tag.
