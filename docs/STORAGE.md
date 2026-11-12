@@ -129,8 +129,15 @@ or "changed"). Items map to intake questions in `proposed_answers` (people and
 children to the household, address to address, municipality and canton,
 employers, accounts, insurance, pension and 3a, property, vehicles) and any
 `details` key named like a question id pre-fills that question. `prefill_report`
-returns the share of applicable questions that have a proposed answer; the
-fictional household test requires at least 70% and reaches 75%.
+returns the share of applicable questions that have a proposed answer. Besides
+the fixed mapping, every question the intake bank marks `master_data.reusable`
+is pre-filled from the items of its `category` (identifier questions such as
+the AHV number and IBAN only record how the identifier is kept, never the
+number). A question is applicable unless its `skip_if` is already true or it is
+about this year only: the "Last year" questions (prior return, carry-forwards,
+what changed) are asked fresh and listed separately under `asked_fresh`, not
+counted against the reusable ratio. The fictional household test requires at
+least 70% and reaches about 82%.
 
 ## Adding another backend
 

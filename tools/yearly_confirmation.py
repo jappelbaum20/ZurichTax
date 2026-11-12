@@ -48,6 +48,34 @@ def _labels(items: list[dict[str, Any]]) -> list[str]:
     return [i["label"] for i in items]
 
 
+def _mark_driven(question: dict[str, Any], by_kind: dict[str, list[dict[str, Any]]], put) -> None:
+    """Pre-fill a question from the master data category its ``master_data`` marker names.
+
+    Only questions marked ``reusable`` take part. An identifier question (AHV
+    number, IBAN) is answered only by an item that carries that identifier, and
+    only with how it is kept, never with the number. A list question takes the
+    labels of all items of its category. A text question that asks for a name
+    takes the label of the first item. Other attribute questions (date of
+    birth, nationality, ...) are pre-filled only from a ``details`` entry named
+    like the question; see ``proposed_answers``. Pillar 3a items answer the 3a
+    provider question, all other pension items answer the pension fund question.
+    """
+    mark = question.get("master_data") or {}
+    if not mark.get("reusable") or not mark.get("category"):
+        return
+    sources = by_kind.get(mark["category"], [])
+    if mark["category"] == "pension":
+        is_3a = lambda i: str(i.get("details", {}).get("pillar", "")).lower() == "3a"  # noqa: E731
+        sources = [i for i in sources if is_3a(i) == (question["id"] == "pillar_3a_provider")]
+    if mark.get("identifier_name"):
+        have = [i for i in sources if i.get("identifier_name") == mark["identifier_name"]]
+        put(question["id"], f"on file ({have[0].get('identifier_choice', 'stored')})" if have else None, have[:1])
+    elif question.get("answer_type") in ("list", "account_list"):
+        put(question["id"], _labels(sources), sources)
+    elif question.get("answer_type") == "text" and "name" in question.get("input_hint", "").lower():
+        put(question["id"], sources[0]["label"] if sources else None, sources[:1])
+
+
 def proposed_answers(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     """Intake answers that follow from these master data versions.
 
@@ -89,7 +117,11 @@ def proposed_answers(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     put("owned_property", True, homes_owned)
     put("property_location", _labels(homes_owned), homes_owned)
     put("vehicles", True, by_kind.get("vehicle", []))
-    known = {s["id"] for s in load_questions()}
+    bank = load_questions()
+    for question in bank:                    # the bank's own reusable / category markers
+        if question["id"] not in out:
+            _mark_driven(question, by_kind, put)
+    known = {s["id"] for s in bank}
     for item in items:                       # standing facts named after a question
         for key, value in item.get("details", {}).items():
             if key in known and value is not None:
@@ -97,17 +129,36 @@ def proposed_answers(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return out
 
 
+FRESH_SECTIONS = {"last_year"}
+
+
+def asked_fresh(question: dict[str, Any]) -> bool:
+    """True for questions that are about this year only and are never pre-filled.
+
+    These are the "Last year" questions of the intake (do you have the prior
+    return, what changed since last year, ...). Their answer cannot be carried
+    over by definition, so they are asked fresh and reported separately
+    (``asked_fresh``) instead of counting against the reusable ratio.
+    """
+    return question.get("section") in FRESH_SECTIONS
+
+
 def prefill_report(proposals: dict[str, dict[str, Any]], questions: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """How many of the applicable intake questions have a proposed answer.
 
     A question is applicable unless its ``skip_if`` is already true given the
-    proposed answers; an unresolved condition keeps it applicable.
+    proposed answers (an unresolved condition keeps it applicable) or it is
+    about this year only (see ``asked_fresh``): those are listed under
+    ``asked_fresh`` and left out of ``applicable`` and the ratio.
     """
     questions = questions if questions is not None else load_questions()
     answers = {q: {"status": "answered", "value": p["value"]} for q, p in proposals.items()
                if p["value"] is not None}
-    applicable, prefilled, missing = [], [], []
+    applicable, prefilled, missing, fresh = [], [], [], []
     for question in questions:
+        if asked_fresh(question):
+            fresh.append(question["id"])
+            continue
         skip = question.get("skip_if")
         if skip is not None and evaluate(skip, answers) is True:
             continue
@@ -115,7 +166,7 @@ def prefill_report(proposals: dict[str, dict[str, Any]], questions: list[dict[st
         (prefilled if question["id"] in answers else missing).append(question["id"])
     ratio = len(prefilled) / len(applicable) if applicable else 0.0
     return {"applicable": len(applicable), "prefilled": len(prefilled), "ratio": round(ratio, 3),
-            "still_to_ask": missing, "unknown_mapped_ids": sorted(set(proposals) - {q["id"] for q in questions})}
+            "still_to_ask": missing, "asked_fresh": fresh, "unknown_mapped_ids": sorted(set(proposals) - {q["id"] for q in questions})}
 
 
 # ---- build the list -------------------------------------------------------
