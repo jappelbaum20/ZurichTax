@@ -44,4 +44,5 @@ I cannot give an amount yet. [reason] Please check this with the tax office or a
 ## nov_tariff_correction
 
 If the code on your payslip is wrong, you can ask for a recalculation. This corrects the code or wrong income figures. It
-cannot add deductions such as pillar 3a, and I cannot give an amount for it.
+cannot add deductions such as pillar 3a. When I have your code and your gross pay, I give an estimate of the
+difference in francs and say it is an estimate; otherwise I cannot give an amount for it.
