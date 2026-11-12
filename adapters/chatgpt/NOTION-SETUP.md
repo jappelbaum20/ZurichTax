@@ -1,0 +1,14 @@
+# Connect Notion to ChatGPT (short note for the taxpayer)
+
+1. Open ChatGPT's settings and find "Apps" or "Connectors" (the name can differ by plan and version).
+2. Choose Notion and press "Connect". Notion's own page opens in your browser.
+3. Sign in there and allow access to your workspace. Do not type any Notion
+   password or key into the chat.
+4. Come back to the chat, start a new message and say "Notion is connected".
+
+Some plans do not offer connectors. In that case choose "only on this
+computer" at the first question; you can move to Notion later.
+
+The assistant then uses the Notion tools ChatGPT lists (search, fetch, create
+database, create pages, update page, create view, query) to build and read the
+"Zurich Tax" page. See `docs/STORAGE.md` for the operations.

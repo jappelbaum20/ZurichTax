@@ -1,0 +1,15 @@
+# Connect Notion to Claude (short note for the taxpayer)
+
+1. Open Claude's settings and find "Connectors" (the name can differ a little by app).
+2. Choose Notion and press "Connect". Notion's own page opens in your browser.
+3. Sign in there and allow access to your workspace. Do not type any Notion
+   password or key into the chat.
+4. Come back to the chat and say "Notion is connected".
+
+In Claude Code, the same connection is added with the `/mcp` command and
+Notion's own sign-in page. Menu names change over time; if a step does not
+match what you see, say so and the assistant will adapt.
+
+The assistant then uses the Notion tools Claude lists (search, fetch, create
+database, create pages, update page, create view, query) to build and read the
+"Zurich Tax" page. See `docs/STORAGE.md` for the operations.
