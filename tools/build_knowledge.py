@@ -38,6 +38,7 @@ PUBLIC_CORE_FILES = (
     'orchestration/roles.md', 'orchestration/pipeline.json', 'orchestration/handoff-template.md',
     *(f'modules/{module}/{name}' for module, companion in MODULE_COMPANIONS.items()
       for name in ('GOAL.md', 'INSTRUCTIONS.md', 'CHECKS.md', companion)),
+    'modules/01-intake/guidance/triage.json', 'modules/01-intake/guidance/stages.json',
     'rules/FORMULAS.md', f'rules/zh-{TAX_YEAR}.json', 'rules/field-map-zh.json', f'rules/source-lock-{TAX_YEAR}.json',
     *(f'templates/{name}' for name in TEMPLATE_FILES),
 )

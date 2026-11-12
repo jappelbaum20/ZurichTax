@@ -96,8 +96,8 @@ class TriageTests(unittest.TestCase):
             check_answers({"nope": "yes"})
 
     def test_yes_no_answers_seed_the_intake(self):
-        seeded = seed_answers(case(t_property="yes", t_withheld="yes", t_self_employed=UNSURE))
-        self.assertEqual(seeded, {"owned_property": True, "quellensteuer": True})
+        seeded = seed_answers(case(t_property="yes", t_withheld="yes", t_self_employed=UNSURE, t_securities_abroad="securities"))
+        self.assertEqual(seeded, {"owned_property": True, "quellensteuer": True, "foreign_accounts": False, "cross_border_move": False})
 
 
 if __name__ == "__main__":

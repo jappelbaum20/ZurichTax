@@ -1,0 +1,21 @@
+{
+ "version": 1,
+ "purpose": "The five stages the taxpayer sees. Each internal step belongs to exactly one stage.",
+ "stages": [
+  {"id": "about-you", "number": 1, "name": "About you",
+   "summary": "A few short questions about you and your household, one topic at a time.",
+   "modules": ["01-intake"], "unit": "question"},
+  {"id": "documents", "number": 2, "name": "Documents",
+   "summary": "Your personal checklist of papers to collect, grouped by person and topic.",
+   "modules": ["02-documents"], "unit": "document"},
+  {"id": "numbers", "number": 3, "name": "Numbers",
+   "summary": "Reading the figures from your papers and checking them.",
+   "modules": ["03-extraction", "04-valuation", "05-deductions"], "unit": "step"},
+  {"id": "choices", "number": 4, "name": "Choices",
+   "summary": "Comparing your options so that you can decide.",
+   "modules": ["06-optimization"], "unit": "step"},
+  {"id": "file-and-archive", "number": 5, "name": "File and archive",
+   "summary": "Planning dates, preparing your return, checking it and saving your records.",
+   "modules": ["07-schedule", "08-filing", "09-reconciliation", "10-archive"], "unit": "step"}
+ ]
+}

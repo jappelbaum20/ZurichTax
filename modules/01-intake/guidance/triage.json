@@ -37,7 +37,7 @@
     "reason": "You are not sure where you lived on 31 December; please confirm it before relying on the result."
    },
    "ask_if": null,
-   "bank_id": null,
+   "seeds": {},
    "unsure": {
     "label": "Not sure",
     "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
@@ -71,7 +71,14 @@
     "reason": "You are not sure whether your work counts as self-employment; please clarify it with the tax office or an advisor."
    },
    "ask_if": null,
-   "bank_id": "self_employment",
+   "seeds": {
+    "yes": {
+     "self_employment": true
+    },
+    "no": {
+     "self_employment": false
+    }
+   },
    "unsure": {
     "label": "Not sure",
     "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
@@ -123,7 +130,7 @@
     "reason": "You are not sure who counts as part of your household."
    },
    "ask_if": null,
-   "bank_id": null,
+   "seeds": {},
    "unsure": {
     "label": "Not sure",
     "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
@@ -157,7 +164,14 @@
     "reason": "You are not sure whether you own property."
    },
    "ask_if": null,
-   "bank_id": "owned_property",
+   "seeds": {
+    "yes": {
+     "owned_property": true
+    },
+    "no": {
+     "owned_property": false
+    }
+   },
    "unsure": {
     "label": "Not sure",
     "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
@@ -209,7 +223,20 @@
     "reason": "You are not sure whether you hold securities or foreign accounts."
    },
    "ask_if": null,
-   "bank_id": null,
+   "seeds": {
+    "none": {
+     "foreign_accounts": false
+    },
+    "securities": {
+     "foreign_accounts": false
+    },
+    "abroad": {
+     "foreign_accounts": true
+    },
+    "both": {
+     "foreign_accounts": true
+    }
+   },
    "unsure": {
     "label": "Not sure",
     "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
@@ -251,7 +278,7 @@
     "reason": "You are not sure how you split home work and commuting."
    },
    "ask_if": null,
-   "bank_id": null,
+   "seeds": {},
    "unsure": {
     "label": "Not sure",
     "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
@@ -285,7 +312,14 @@
     "reason": "You are not sure whether tax is taken from your salary at source."
    },
    "ask_if": null,
-   "bank_id": "quellensteuer",
+   "seeds": {
+    "yes": {
+     "quellensteuer": true
+    },
+    "no": {
+     "quellensteuer": false
+    }
+   },
    "unsure": {
     "label": "Not sure",
     "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
@@ -328,7 +362,7 @@
     "reason": "You are not sure about your nationality or permit."
    },
    "ask_if": null,
-   "bank_id": null,
+   "seeds": {},
    "unsure": {
     "label": "Not sure",
     "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
@@ -368,7 +402,7 @@
      "unsure"
     ]
    },
-   "bank_id": null,
+   "seeds": {},
    "unsure": {
     "label": "Not sure",
     "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
@@ -402,7 +436,14 @@
     "reason": "You are not sure whether you arrived or left during the year."
    },
    "ask_if": null,
-   "bank_id": null,
+   "seeds": {
+    "yes": {
+     "cross_border_move": true
+    },
+    "no": {
+     "cross_border_move": false
+    }
+   },
    "unsure": {
     "label": "Not sure",
     "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."

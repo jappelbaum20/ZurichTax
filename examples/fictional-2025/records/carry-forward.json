@@ -1,17 +1,10 @@
 {
   "fixture_status": "synthetic carry-forward candidates; not confirmed 2026 facts",
   "target_year": 2026,
-  "total_current_question_count": 58,
-  "prefill_count": 32,
+  "total_current_question_count": 73,
+  "prefill_count": 40,
   "requires_fresh_confirmation": true,
   "candidates": {
-    "household_members": {
-      "prior_value": [
-        "Synthetic Case A only"
-      ],
-      "source": "profile.json answers.household_members",
-      "confirmed_for_target_year": false
-    },
     "has_prior_return": {
       "prior_value": false,
       "source": "profile.json answers.has_prior_return",
@@ -25,6 +18,13 @@
     "prior_year_changes": {
       "prior_value": "No material change reported in the simulated interview; no prior file available.",
       "source": "profile.json answers.prior_year_changes",
+      "confirmed_for_target_year": false
+    },
+    "household_members": {
+      "prior_value": [
+        "Synthetic Case A only"
+      ],
+      "source": "profile.json answers.household_members",
       "confirmed_for_target_year": false
     },
     "civil_status_dec31": {
@@ -47,9 +47,34 @@
       "source": "profile.json answers.supported_persons",
       "confirmed_for_target_year": false
     },
+    "date_of_birth": {
+      "prior_value": "01.01.1990",
+      "source": "profile.json answers.date_of_birth",
+      "confirmed_for_target_year": false
+    },
+    "ahv_number": {
+      "prior_value": "756.0000.0000.00",
+      "source": "profile.json answers.ahv_number",
+      "confirmed_for_target_year": false
+    },
+    "nationality": {
+      "prior_value": "Swiss",
+      "source": "profile.json answers.nationality",
+      "confirmed_for_target_year": false
+    },
+    "residence_permit": {
+      "prior_value": "swiss_citizen",
+      "source": "profile.json answers.residence_permit",
+      "confirmed_for_target_year": false
+    },
     "church_membership": {
       "prior_value": false,
       "source": "profile.json answers.church_membership",
+      "confirmed_for_target_year": false
+    },
+    "refund_iban": {
+      "prior_value": "CH00 0000 0000 0000 0000 0",
+      "source": "profile.json answers.refund_iban",
       "confirmed_for_target_year": false
     },
     "resident_canton": {
@@ -87,14 +112,14 @@
       "source": "profile.json answers.rooms",
       "confirmed_for_target_year": false
     },
-    "home_office": {
-      "prior_value": false,
-      "source": "profile.json answers.home_office",
-      "confirmed_for_target_year": false
-    },
     "employed": {
       "prior_value": true,
       "source": "profile.json answers.employed",
+      "confirmed_for_target_year": false
+    },
+    "employer_name": {
+      "prior_value": "Synthetic employer",
+      "source": "profile.json answers.employer_name",
       "confirmed_for_target_year": false
     },
     "employers_periods": {
@@ -115,11 +140,6 @@
       "source": "profile.json answers.gross_salary",
       "confirmed_for_target_year": false
     },
-    "quellensteuer": {
-      "prior_value": false,
-      "source": "profile.json answers.quellensteuer",
-      "confirmed_for_target_year": false
-    },
     "commute": {
       "prior_value": true,
       "source": "profile.json answers.commute",
@@ -135,9 +155,19 @@
       "source": "profile.json answers.work_meals",
       "confirmed_for_target_year": false
     },
+    "home_office": {
+      "prior_value": false,
+      "source": "profile.json answers.home_office",
+      "confirmed_for_target_year": false
+    },
     "education": {
       "prior_value": false,
       "source": "profile.json answers.education",
+      "confirmed_for_target_year": false
+    },
+    "quellensteuer": {
+      "prior_value": false,
+      "source": "profile.json answers.quellensteuer",
       "confirmed_for_target_year": false
     },
     "accounts": {
@@ -176,6 +206,16 @@
     "vehicles": {
       "prior_value": false,
       "source": "profile.json answers.vehicles",
+      "confirmed_for_target_year": false
+    },
+    "health_insurer": {
+      "prior_value": "Synthetic health insurer",
+      "source": "profile.json answers.health_insurer",
+      "confirmed_for_target_year": false
+    },
+    "pension_fund_name": {
+      "prior_value": "Synthetic pension fund",
+      "source": "profile.json answers.pension_fund_name",
       "confirmed_for_target_year": false
     }
   },

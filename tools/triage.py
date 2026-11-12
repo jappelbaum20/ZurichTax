@@ -1,7 +1,7 @@
 """Deterministic triage: at most ten questions sort a case into a group.
 
 The groups are Simple, Standard, Complex and Out of scope. The questions, the
-signals and the plain-language reasons live in ``modules/01-intake/triage.json``;
+signals and the plain-language reasons live in ``modules/01-intake/guidance/triage.json``;
 this file only applies them. The result is a routing aid, not a tax rule. A
 "not sure" answer never lowers the result. Standard library only.
 """
@@ -18,7 +18,7 @@ RESULTS = ("simple", "standard", "complex", "out_of_scope")
 
 
 def load_triage(root: Path = ROOT) -> dict[str, Any]:
-    return json.loads((root / "modules" / "01-intake" / "triage.json").read_text(encoding="utf-8"))
+    return json.loads((root / "modules" / "01-intake" / "guidance" / "triage.json").read_text(encoding="utf-8"))
 
 
 def _asked(question: Mapping[str, Any], answers: Mapping[str, str]) -> bool:
@@ -100,11 +100,11 @@ def triage(answers: Mapping[str, str], definition: Mapping[str, Any] | None = No
 
 
 def seed_answers(answers: Mapping[str, str], triage_def: Mapping[str, Any] | None = None) -> dict[str, bool]:
-    """Yes/no triage answers that the intake would otherwise ask again, keyed by intake question id."""
+    """Intake answers that a triage answer already settles, keyed by intake question id."""
     triage_def = triage_def or load_triage()
     seeded: dict[str, bool] = {}
     for question in triage_def["questions"]:
-        bank_id, value = question.get("bank_id"), answers.get(question["id"])
-        if bank_id and value in ("yes", "no"):
-            seeded[bank_id] = value == "yes"
+        value = answers.get(question["id"])
+        if value in question.get("seeds", {}):
+            seeded.update(question["seeds"][value])
     return seeded

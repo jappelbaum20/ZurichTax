@@ -12,7 +12,8 @@ All sources are invented and refer to Case A and 2025.
 | housing | received | source-docs/facts.md P1-L04 |
 | ownership | received | source-docs/ownership.md P1-L03 and P1-L04 |
 | pension-accounts | received | source-docs/salary.md P1-L06 |
+| pension-fund-certificate | received | source-docs/salary.md P1-L06 |
 | residence | received | source-docs/facts.md P1-L03 |
 | salary | received | source-docs/salary.md P1-L01 |
 
-Coverage: 10 of 10 required items. The separate fictional projection is an optional optimization input; the provisional statement is introduced in simulated reconciliation. No real document was opened.
+Coverage: 11 of 11 required items. The separate fictional projection is an optional optimization input; the provisional statement is introduced in simulated reconciliation. No real document was opened.

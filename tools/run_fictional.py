@@ -21,6 +21,7 @@ from tools.check_case_scope import default_tax_year
 from tools.calculators import (CalculationError, OtherProfessionalExpense, OwnershipEvidence,
     SourceAmount, TaxCredit, TaxLiability, compare_professional_other_expenses, convert_fx, estimate_refund)
 from tools.intake_logic import evaluate
+from tools.triage import triage
 from tools.pipeline_state import PipelineRun, load_pipeline
 from tools.validate_ledger import Validator
 from tools.validate_sources import validate_rule_bundle
@@ -110,6 +111,9 @@ def validate_intake(profile: dict[str, Any], question_bank: dict[str, Any], chec
             raise FixtureError("required fictional document is not received")
     if checklist.get("pending") or profile.get("pending_items"):
         raise FixtureError("fictional intake has unresolved material")
+    sorting = profile.get("triage")
+    if sorting is not None and (not sorting.get("answers") or sorting.get("result") != triage(sorting["answers"])["result"]):
+        raise FixtureError("triage result does not follow from the triage answers")
     approval = profile.get("intake_approval", {})
     if approval.get("status") != "simulated" or approval.get("run_kind") != "synthetic":
         raise FixtureError("fixture approval must be explicitly simulated")
