@@ -35,6 +35,7 @@ TEMPLATE_FILES = (
 )
 PUBLIC_CORE_FILES = (
     'AGENTS.md',
+    *(f'modules/00-setup/{name}' for name in ('GOAL.md', 'INSTRUCTIONS.md', 'USER-TEXTS.md')),
     'orchestration/roles.md', 'orchestration/pipeline.json', 'orchestration/handoff-template.md',
     *(f'modules/{module}/{name}' for module, companion in MODULE_COMPANIONS.items()
       for name in ('GOAL.md', 'INSTRUCTIONS.md', 'CHECKS.md', companion)),

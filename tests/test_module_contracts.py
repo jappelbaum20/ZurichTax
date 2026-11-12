@@ -42,7 +42,7 @@ def predicate_leaves(predicate):
 class ModuleContractTests(unittest.TestCase):
     def test_exact_acceptance_rows_and_check_ids(self):
         rows = load("tests/cases/m2-source-contracts.json")
-        directories = sorted((ROOT / "modules").glob("[0-9][0-9]-*"))
+        directories = sorted(d for d in (ROOT / "modules").glob("[0-9][0-9]-*") if d.name != "00-setup")
         self.assertEqual(len(rows), 10)
         self.assertEqual(len(directories), 10)
         for row, directory in zip(rows, directories):

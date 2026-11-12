@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/zurich-tax-skill/vault.schema.json",
+  "title": "Zurich Tax Skill vault",
+  "description": "Single data schema for the six vault collections. Every property is a flat, plainly named value so it can become one database column in a later backend. Fictional data only in tests.",
+  "type": "object",
+  "required": ["format", "version", "name", "collections"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "zurich-tax-vault"},
+    "version": {"const": 1},
+    "name": {"type": "string", "minLength": 1},
+    "collections": {
+      "type": "object",
+      "required": ["master_data", "tax_years", "answers", "documents", "deductions", "results"],
+      "additionalProperties": false,
+      "properties": {
+        "master_data": {"type": "array", "items": {"$ref": "#/$defs/master_data_item"}},
+        "tax_years": {"type": "array", "items": {"$ref": "#/$defs/tax_year"}},
+        "answers": {"type": "array", "items": {"$ref": "#/$defs/answer"}},
+        "documents": {"type": "array", "items": {"$ref": "#/$defs/document"}},
+        "deductions": {"type": "array", "items": {"$ref": "#/$defs/deduction_choice"}},
+        "results": {"type": "array", "items": {"$ref": "#/$defs/result"}}
+      }
+    }
+  },
+  "$defs": {
+    "year": {"type": "integer", "minimum": 1000, "maximum": 9999},
+    "scalar": {"type": ["string", "number", "boolean", "null"]},
+    "master_data_item": {
+      "description": "One version of a reusable fact. Versions are never overwritten: a change adds a new version that supersedes the old one. Only ended_year and last_confirmed_year may be filled in later on the same version.",
+      "type": "object",
+      "required": ["id", "item_id", "version", "kind", "label", "valid_from_year", "ended_year", "last_confirmed_year", "supersedes"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "item_id": {"type": "string", "minLength": 1},
+        "version": {"type": "integer", "minimum": 1},
+        "kind": {"enum": ["person", "address", "employer", "bank_account", "insurance", "pension", "property", "vehicle", "child"]},
+        "label": {"type": "string", "minLength": 1},
+        "details": {"type": "object", "additionalProperties": {"$ref": "#/$defs/scalar"}},
+        "identifier_name": {"type": ["string", "null"]},
+        "identifier_choice": {"enum": ["store", "masked", "local_only", null]},
+        "identifier_value": {"type": ["string", "null"]},
+        "valid_from_year": {"$ref": "#/$defs/year"},
+        "ended_year": {"type": ["integer", "null"]},
+        "last_confirmed_year": {"type": ["integer", "null"]},
+        "supersedes": {"type": ["string", "null"]}
+      }
+    },
+    "tax_year": {
+      "type": "object",
+      "required": ["id", "tax_year", "status", "current_step", "total_steps", "next_action"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "tax_year": {"$ref": "#/$defs/year"},
+        "status": {"enum": ["not started", "in progress", "waiting for you", "waiting for review", "complete"]},
+        "current_step": {"type": "integer", "minimum": 1},
+        "total_steps": {"type": "integer", "minimum": 1},
+        "current_step_name": {"type": "string"},
+        "next_action": {"type": "string"},
+        "pack_status": {"type": "string"},
+        "key_results": {"type": "string"}
+      }
+    },
+    "answer": {
+      "type": "object",
+      "required": ["id", "tax_year", "question_id", "state", "origin"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "tax_year": {"$ref": "#/$defs/year"},
+        "question_id": {"type": "string", "minLength": 1},
+        "value": {},
+        "state": {"enum": ["answered", "pending", "not applicable"]},
+        "origin": {"enum": ["new", "carried and confirmed", "changed"]},
+        "master_item_id": {"type": ["string", "null"]}
+      }
+    },
+    "document": {
+      "type": "object",
+      "required": ["id", "tax_year", "document_id", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "tax_year": {"$ref": "#/$defs/year"},
+        "document_id": {"type": "string", "minLength": 1},
+        "person": {"type": ["string", "null"]},
+        "status": {"enum": ["received", "not applicable", "pending"]},
+        "owner": {"type": ["string", "null"]},
+        "reason": {"type": ["string", "null"]},
+        "kept_locally_at": {"type": ["string", "null"]}
+      }
+    },
+    "deduction_choice": {
+      "type": "object",
+      "required": ["id", "tax_year", "topic", "options", "choice", "approved"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "tax_year": {"$ref": "#/$defs/year"},
+        "topic": {"type": "string", "minLength": 1},
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["option", "chf"],
+            "additionalProperties": false,
+            "properties": {"option": {"type": "string"}, "chf": {"type": "number"}}
+          }
+        },
+        "choice": {"type": ["string", "null"]},
+        "approved": {"type": "boolean"}
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": ["id", "tax_year", "field", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "tax_year": {"$ref": "#/$defs/year"},
+        "field": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["filed", "estimate", "assessment", "final_bill"]},
+        "amount_chf": {"type": ["number", "null"]},
+        "source": {"type": ["string", "null"]}
+      }
+    }
+  }
+}
