@@ -194,6 +194,27 @@ def claim_files(pack: Pack) -> list[ClaimFile]:
     return out
 
 
+CATALOGUE_PATH = "modules/02-documents/document-catalog.json"
+
+
+def catalogue_reference(root=None) -> dict:
+    """The document catalogue baseline a pack was built with: file and sha256 (line endings normalised)."""
+    path = (Path(root) if root is not None else ROOT) / CATALOGUE_PATH
+    return {"file": CATALOGUE_PATH, "sha256": claim_file_digest(path),
+            "note": "Document catalogue used as the baseline for this tax year's document checklist."}
+
+
+def catalogue_problems(pack: Pack, root=None) -> list[str]:
+    """Empty when the pack references the document catalogue and the hash still matches the file."""
+    ref = pack.manifest.get("document_catalogue")
+    if not isinstance(ref, dict) or not {"file", "sha256"} <= set(ref):
+        return ["the pack names no document catalogue baseline"]
+    now = catalogue_reference(root)
+    if ref["file"] != now["file"] or ref["sha256"] != now["sha256"]:
+        return ["the document catalogue changed since this pack recorded its baseline"]
+    return []
+
+
 def latest_year(root=None) -> int:
     """The newest year that has a pack with figures (the default when a caller names no year)."""
     years = available_years(root)

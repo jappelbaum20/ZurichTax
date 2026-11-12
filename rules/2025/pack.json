@@ -10,9 +10,24 @@
     "review_receipt": "source-review-2025.json"
   },
   "claim_files": [
-    {"id": "extension", "file": "extension-2025.json", "status": "candidate", "review_receipt": null},
-    {"id": "withholding", "file": "withholding-2025.json", "status": "candidate", "review_receipt": null},
-    {"id": "withholding-tariff", "file": "withholding-tariff-2025.json", "status": "candidate", "review_receipt": null}
+    {
+      "id": "extension",
+      "file": "extension-2025.json",
+      "status": "candidate",
+      "review_receipt": null
+    },
+    {
+      "id": "withholding",
+      "file": "withholding-2025.json",
+      "status": "candidate",
+      "review_receipt": null
+    },
+    {
+      "id": "withholding-tariff",
+      "file": "withholding-tariff-2025.json",
+      "status": "candidate",
+      "review_receipt": null
+    }
   ],
   "source_tiers": {
     "1": "the year's official Canton Zürich Wegleitung (main source of truth)",
@@ -33,5 +48,10 @@
     "Q87": 2,
     "FX_AVG": 2,
     "FX_END": 2
+  },
+  "document_catalogue": {
+    "file": "modules/02-documents/document-catalog.json",
+    "sha256": "699fb2559a039ff9794a8ec0aa95f18d068382de6695acb470917216ec36bb85",
+    "note": "Document catalogue used as the baseline for the tax year 2025 document checklist (issuers and arrival times are guidance, not rules)."
   }
 }

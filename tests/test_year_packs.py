@@ -3,6 +3,7 @@
 Everything runs against the fictional fixtures in tests/fixtures/year-packs; no network.
 """
 import json
+import os
 import shutil
 import tempfile
 import unittest
@@ -174,6 +175,33 @@ class OnboardingTests(TempRules):
         for word in ("REMOVED", "NEW document", "Changed or moved"):
             self.assertIn(word, text)
 
+    def test_every_claim_file_the_screen_map_and_the_catalogue_baseline_are_carried(self):
+        base = self.root / "2025"
+        (base / "extra-2025.json").write_text(json.dumps({"schema_version": 1, "tax_year": 2025, "candidate_only": False,
+            "claims": {"x.rate": {"tax_year": 2025, "value": "1", "unit": "rule_flag", "source": {"document_id": "W25"}}},
+            "tables": {}, "documents": {}}), encoding="utf8")
+        (base / "screen-map.json").write_text(json.dumps({"tax_year": 2025, "candidate_only": False,
+            "sources_file": "rules/2025/online-form-sources.json", "field_map_file": "rules/2025/field-map-zh.json",
+            "entry_points": [{"id": "start", "verified": True}], "screens": [{"id": "s", "title_verified": True}],
+            "fields": [{"key": "a", "verified": True, "label_verified": True, "mode_verified": True}]}), encoding="utf8")
+        manifest = json.loads((base / "pack.json").read_text(encoding="utf8"))
+        manifest["claim_files"] = [{"id": "extra", "file": "extra-2025.json", "status": "candidate", "review_receipt": None}]
+        (base / "pack.json").write_text(json.dumps(manifest), encoding="utf8")
+        self.run_onboarding()
+        new = self.root / "2026"
+        entries = json.loads((new / "pack.json").read_text(encoding="utf8"))["claim_files"]
+        self.assertEqual([(e["id"], e["file"], e["status"]) for e in entries], [("extra", "extra-2026.json", "candidate")])
+        carried = json.loads((new / "extra-2026.json").read_text(encoding="utf8"))
+        self.assertTrue(carried["candidate_only"])
+        self.assertEqual(carried["claims"]["x.rate"]["status"], "unverified_candidate")
+        screens = json.loads((new / "screen-map.json").read_text(encoding="utf8"))
+        self.assertEqual(screens["tax_year"], 2026)
+        self.assertEqual(screens["sources_file"], "rules/2026/online-form-sources.json")
+        self.assertNotIn("true", json.dumps(screens).replace('"candidate_only": true', ""))   # nothing is marked verified
+        self.assertEqual(year_pack.catalogue_problems(year_pack.load_pack(2026, self.root)), [])
+        files = year_pack.claim_files(year_pack.load_pack(2026, self.root))
+        self.assertEqual([(f.id, f.status) for f in files], [("extra", "candidate")])
+
     def test_existing_pack_is_not_overwritten(self):
         self.run_onboarding()
         with self.assertRaises(onboard_year.OnboardError):
@@ -190,6 +218,38 @@ class OnboardingTests(TempRules):
                                   "--pdf-dir", str(self.pdf_dir)])
         self.assertEqual(code, 0)
         self.assertTrue((self.root / "2026" / "change-report-vs-2025.md").is_file())
+
+
+class CatalogueAndTextTests(unittest.TestCase):
+    def test_the_real_2025_pack_names_its_document_catalogue_baseline(self):
+        self.assertEqual(year_pack.catalogue_problems(year_pack.load_pack(2025)), [])
+        manifest = {"year": 2025, "status": "candidate", "files": {}, "document_catalogue": {"file": "x", "sha256": "0" * 64}}
+        self.assertTrue(year_pack.catalogue_problems(year_pack.Pack(2025, "candidate", Path("."), manifest)))
+
+    def test_pdf_text_is_read_as_utf8_so_umlauts_survive_on_windows(self):
+        class Done:
+            stdout = "EinkünfteSeite 2"
+        with mock.patch("tools.onboard_year.subprocess.run", return_value=Done()) as run:
+            pages = onboard_year.extract_pages(Path("x.pdf"))
+        self.assertEqual(pages[0], "Einkünfte")
+        command = run.call_args[0][0]
+        self.assertEqual(command[command.index("-enc") + 1], "UTF-8")
+
+    @unittest.skipUnless(os.environ.get("TAX_SKILL_SOURCE_DIR") and shutil.which("pdftotext"),
+                         "needs TAX_SKILL_SOURCE_DIR and pdftotext (Poppler; Windows: scoop install poppler, Linux: apt install poppler-utils)")
+    def test_an_identical_guide_reports_no_changed_claim(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "rules"
+            shutil.copytree(ROOT / "rules" / "2025", root / "2025")
+            pdf_dir = Path(tmp) / "pdf"
+            pdf_dir.mkdir()
+            guide = Path(os.environ["TAX_SKILL_SOURCE_DIR"]) / "zh-wegleitung-2025.pdf"
+            shutil.copy(guide, pdf_dir / "305_Wegleitung_ZH_2026_HA bf DEF.pdf")     # the same bytes as the 2025 guide
+            html = (FIX / "site" / "index-2026-no-guide.html").read_text(encoding="utf8")
+            html += (FIX / "site" / "index-2026.html").read_text(encoding="utf8").split("<ul>")[1].split("</li>")[0] + "</li>"
+            result = onboard_year.onboard(2026, index_html=html, rules_root=root, pdf_dir=pdf_dir, today="2026-01-01")
+            counts = result["counts"]
+            self.assertEqual(counts["claims_changed_or_moved"], 0, counts)
 
 
 if __name__ == "__main__":

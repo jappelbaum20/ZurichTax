@@ -426,7 +426,7 @@ class ClaimTests(unittest.TestCase):
             self.assertIn(f"| {cid} |", queue)
         self.assertIn("Not confirmed by an official source", queue)
 
-    @unittest.skipUnless(CACHE and shutil.which("pdftotext"), "needs TAX_SKILL_SOURCE_DIR and pdftotext")
+    @unittest.skipUnless(CACHE and shutil.which("pdftotext"), "needs TAX_SKILL_SOURCE_DIR and pdftotext (Poppler; Windows: scoop install poppler, Linux: apt install poppler-utils)")
     def test_cached_files_match_hashes_and_quotes_are_on_the_stated_page(self):
         def norm(text):
             text = re.sub("­\\s*", "", unicodedata.normalize("NFC", text)).replace("’", "'")
