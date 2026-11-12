@@ -56,7 +56,8 @@ def _read_public_file(root: Path, relative: str) -> tuple[str, str]:
             raise BundleError(f'Required public source is missing: {relative}')
         if candidate.stat().st_size > MAX_BLOB_BYTES:
             raise BundleError(f'Public source exceeds the privacy size limit: {relative}')
-        raw = candidate.read_bytes()
+        # Normalise CRLF so the bundle and its hashes are identical on every platform.
+        raw = candidate.read_bytes().replace(b'\r\n', b'\n')
         content = raw.decode('utf-8')
     except (OSError, UnicodeError) as exc:
         raise BundleError(f'Cannot read public source as UTF-8: {relative}') from exc
