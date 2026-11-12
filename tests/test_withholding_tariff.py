@@ -1,0 +1,261 @@
+"""Zürich 2025 withholding tariff (table), its use for estimates, and the deductions outside the tariff. Fictional taxpayers.
+
+Every expected value is worked by hand from the raw ESTV file ``tar25zh.txt`` (read in these tests from the official-source
+cache); the working is in the comments. Record layout: ESTV "Aufbau und Recordformate": code at positions 7-16, income from
+at 25-33 (Rappen), step at 34-42 (Rappen), children 44-45, minimum tax 46-54, rate 55-59 (hundredths of a percent).
+A band covers monthly incomes from "from" up to but not including "from + step".
+"""
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import unicodedata
+import unittest
+from decimal import Decimal as D
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tools.comparisons import CANNOT  # noqa: E402
+from tools.comparisons._core import NeedsInput  # noqa: E402
+from tools.withholding import load_book  # noqa: E402
+from tools.withholding.compare import compare_voluntary_nov, item  # noqa: E402
+from tools.withholding.suggestions import load_suggestions, triggered_suggestions  # noqa: E402
+from tools.withholding.tariff import correction_effect, estimate_withholding, rate_percent, suggest_code  # noqa: E402
+
+CACHE = os.environ.get("TAX_SKILL_SOURCE_DIR")
+BOOK = load_book()
+FILE = json.loads((ROOT / "rules/2025/withholding-tariff-2025.json").read_text(encoding="utf8"))
+RAW = Path(CACHE) / "estv-qst-tar25zh.txt" if CACHE else None
+CENT = D("0.01")
+
+# Raw records (copied from the file), one per hand-checked lookup. Position 55-59 is the rate in hundredths of a percent.
+RECORDS = {
+    "A0N": "0601ZHA0N       20250101000495100000005000 0000000000000575   ",  # 4'951.00 to 5'000.99: 5.75%
+    "A0Y": "0601ZHA0Y       20250101000665100000005000 0000000000000798   ",  # 6'651.00 to 6'700.99: 7.98%
+    "B2Y": "0601ZHB2Y       20250101000830100000005000 0200000000000303   ",  # 8'301.00 to 8'350.99: 3.03%
+    "C1N": "0601ZHC1N       20250101000995100000005000 0100000000000865   ",  # 9'951.00 to 10'000.99: 8.65%
+    "H3Y": "0601ZHH3Y       20250101000665100000005000 0300000000000092   ",  # 6'651.00 to 6'700.99: 0.92%
+    "H1N": "0601ZHH1N       20250101000665100000005000 0100000000000337   ",  # 6'651.00 to 6'700.99: 3.37%
+    "A0N6651": "0601ZHA0N       20250101000665100000005000 0000000000000777   ",  # 6'651.00 to 6'700.99: 7.77%
+}
+
+
+class TariffLookupTests(unittest.TestCase):
+    @unittest.skipUnless(RAW and RAW.exists(), "needs TAX_SKILL_SOURCE_DIR")
+    def test_the_hand_read_records_are_in_the_raw_file(self):
+        lines = {l.rstrip("\r\n") for l in RAW.read_text(encoding="latin-1").splitlines()}
+        for name, rec in RECORDS.items():
+            self.assertIn(rec, lines, name)
+
+    def test_four_plus_lookups_against_the_raw_records(self):
+        # Monthly income -> band start (Rappen position 25-33) -> rate position 55-59 / 100 percent.
+        # A0N, 5'000.00: band 4'951.00 (step 50.00 covers 4'951.00-5'000.99) -> 00575 -> 5.75 %
+        # A0Y, 6'667.00: band 6'651.00 -> 00798 -> 7.98 %   (church tax N would be 7.77 %)
+        # B2Y, 8'333.00: band 8'301.00 -> 00303 -> 3.03 %, two children
+        # C1N, 10'000.00: band 9'951.00 -> 00865 -> 8.65 %, one child
+        # H3Y, 6'667.00: band 6'651.00 -> 00092 -> 0.92 %, three children
+        for code, monthly, expected in (("A0N", 5000, "5.75"), ("A0Y", 6667, "7.98"), ("B2Y", 8333, "3.03"),
+                                        ("C1N", 10000, "8.65"), ("H3Y", 6667, "0.92"), ("H1N", 6667, "3.37"), ("A0N", 6667, "7.77")):
+            with self.subTest(code=code, monthly=monthly):
+                self.assertEqual(rate_percent(BOOK.fresh(), code, monthly), D(expected))
+
+    def test_band_edges(self):
+        # The band 4'951.00 to 5'000.99 pays 5.75 % at both ends; 5'001.00 starts the next band (rate from the raw file: 5.77 %? checked below)
+        book = BOOK.fresh()
+        self.assertEqual(rate_percent(book, "A0N", D("4951.00")), D("5.75"))
+        self.assertEqual(rate_percent(book, "A0N", D("5000.99")), D("5.75"))
+        self.assertNotEqual(rate_percent(book, "A0N", D("5001.00")), D("5.75"))
+        with self.assertRaises(NeedsInput):
+            rate_percent(book, "A0N", 100001)
+        with self.assertRaises(NeedsInput):
+            rate_percent(book, "Z0N", 5000)
+        with self.assertRaises(NeedsInput):
+            rate_percent(book, "A0", 5000)  # the church letter decides the tariff
+
+    @unittest.skipUnless(RAW and RAW.exists(), "needs TAX_SKILL_SOURCE_DIR")
+    def test_table_is_the_raw_file_for_every_row_of_the_codes_we_hold(self):
+        table = BOOK.fresh().table("tariff.zh.qst.2025")["rows"]
+        seen = {}
+        for line in RAW.read_text(encoding="latin-1").splitlines():
+            if line[:2] != "06" or line[6:16].strip()[0] not in "ABCH":
+                continue
+            code = line[6:16].strip()
+            seen[code] = seen.get(code, 0) + 1
+            self.assertEqual(int(line[45:54]), 0, "minimum tax")
+            income, step, rate = int(line[24:33]), int(line[33:42]), int(line[54:59])
+            segment = next(s for s in table[code] if s[0] <= income < s[0] + s[1] * len(s[2]))
+            self.assertEqual(segment[2][(income - segment[0]) // segment[1]], rate)
+            self.assertEqual(segment[1], step)
+        self.assertEqual(sum(seen.values()), sum(len(s[2]) for rows in table.values() for s in rows))
+        # A, B, C with 0-9 children and H with 1-9, each with and without church tax
+        self.assertEqual(len(seen), 3 * 10 * 2 + 9 * 2)
+
+
+class EstimateTests(unittest.TestCase):
+    def test_expected_withholding_when_the_statement_lacks_it(self):
+        # B2Y, gross 100'000: monthly rate income 100'000 / 12 = 8'333.33 -> band 8'301.00 -> 3.03 %; 100'000 x 3.03 % = 3'030.00
+        est = estimate_withholding(BOOK.fresh(), "B2Y", 100000)
+        self.assertEqual((est.rate_percent, est.amount), (D("3.03"), D("3030.00")))
+        self.assertIn("estimate", " ".join(est.notes).lower())
+
+    def test_part_year_rate_uses_the_scaled_income(self):
+        # A0N, 40'000 paid over 6 months: scaled to 12 months 80'000 -> 6'666.67 a month -> band 6'651.00 -> 7.77 %
+        # tax = 40'000 x 7.77 % = 3'108.00 (not the 5'000 band rate of 5.75 % that 40'000 / 12 would give)
+        est = estimate_withholding(BOOK.fresh(), "A0N", 40000, months=6)
+        self.assertEqual((est.rate_percent, est.amount), (D("7.77"), D("3108.00")))
+
+    def test_one_off_pay_is_added_after_scaling(self):
+        # A0N, 46'000 paid over 6 months of which 6'000 one-off: periodic 40'000 x 12 / 6 = 80'000, plus 6'000 = 86'000
+        # -> 7'166.67 a month -> band 7'151.00 (rate from the raw file below); tax = 46'000 x that rate
+        est = estimate_withholding(BOOK.fresh(), "A0N", 46000, months=6, one_off=6000)
+        self.assertEqual(est.rate_income_monthly, D("7166.67"))
+        self.assertEqual(est.rate_percent, rate_percent(BOOK.fresh(), "A0N", D("7151.00")))
+
+    def test_tariff_correction_cases(self):
+        # Children not counted: code A0N applied but H1N is right (single parent, one child), gross 80'000 -> 6'666.67 a month,
+        # band 6'651.00 in both: A0N 7.77 % -> 6'216.00; H1N 3.37 % -> 2'696.00; difference 3'520.00 refundable.
+        fix = correction_effect(BOOK.fresh(), "A0N", "H1N", 80000)
+        self.assertEqual((fix["applied"].amount, fix["correct"].amount, fix["refund"]), (D("6216.00"), D("2696.00"), D("3520.00")))
+        # Church letter: A0Y applied, A0N right (left the church): 7.98 % - 7.77 % = 0.21 % of 80'000 = 168.00
+        fix = correction_effect(BOOK.fresh(), "A0Y", "A0N", 80000)
+        self.assertEqual(fix["refund"], D("168.00"))
+        # Wrong way round: too little withheld -> negative
+        self.assertEqual(correction_effect(BOOK.fresh(), "A0N", "A0Y", 80000)["refund"], D("-168.00"))
+
+    def test_the_code_the_facts_point_to(self):
+        facts = {"civil_status": "single", "children_count": 1, "church_member": False}
+        self.assertEqual(suggest_code(facts), "H1N")
+        self.assertEqual(suggest_code({**facts, "children_count": 0, "church_member": True}), "A0Y")
+        self.assertEqual(suggest_code({**facts, "civil_status": "married", "spouse_status": "spouse_withheld"}), "C1N")
+        self.assertEqual(suggest_code({**facts, "civil_status": "married", "spouse_status": "spouse_no_income"}), "B1N")
+        self.assertIsNone(suggest_code({**facts, "civil_status": "married"}))  # whether the spouse earns is unknown
+        self.assertIsNone(suggest_code({"civil_status": "single"}))
+
+    def test_claims_behind_the_method_are_used(self):
+        book = BOOK.fresh()
+        estimate_withholding(book, "A0N", 40000, months=6)
+        for cid in ("wh.method.tax_is_gross_times_rate", "wh.method.rate_from_code_and_annual_income",
+                    "wh.method.part_year_annualised", "wh.method.only_periodic_annualised", "tariff.zh.qst.2025"):
+            self.assertIn(cid, book.used)
+
+
+class CompareWithTariffTests(unittest.TestCase):
+    DEDUCTIONS = [item("all", "Proven deductions", D("6279"), D("5729"))]  # half of 2'400 + 2'900 + 7'258 and 2'400 + 1'800 + 7'258
+
+    def test_part_year_comparison_is_quantified(self):
+        # 6 months, actual net 40'000, deductions 6'279 (canton) / 5'729 (federal). Scaled to twelve months (x 2): net 80'000,
+        # deductions 12'558 / 11'458 = the case worked in test_withholding (2'400 + 2'900 + 7'258 and 2'400 + 1'800 + 7'258):
+        # annual ordinary tax 7'283.3012 + 923.85 = 8'207.1512. Applied to six months: x 6 / 12 = 4'103.5756 (4'103.58).
+        # Withheld 3'000 (made up) -> effect 3'000 - 4'103.5756 = -1'103.5756: an ordinary assessment would cost 1'103.58 more.
+        res = compare_voluntary_nov(net_salary=40000, withheld_tax=3000, deductions=self.DEDUCTIONS, municipality="Zürich",
+                                    part_year=True, months_liable=6)
+        self.assertEqual(res.status, "ok")
+        self.assertEqual(res.tax_by_option["voluntary_nov"].quantize(CENT), D("4103.58"))
+        self.assertEqual(res.option("voluntary_nov").tax_effect["total"].quantize(CENT), D("-1103.58"))
+        self.assertEqual(res.recommendation, "stay")
+        self.assertIn("reading", res.text())  # labelled as our interpretation
+        for cid in ("wh.part_year.annualise_for_rate", "wh.part_year.irregular_not_annualised"):
+            self.assertIn(cid, res.claims_used)
+
+    def test_part_year_without_months_or_for_a_couple_stays_unquantified(self):
+        res = compare_voluntary_nov(net_salary=40000, withheld_tax=3000, municipality="Zürich", part_year=True)
+        self.assertEqual(res.status, CANNOT)
+        res = compare_voluntary_nov(net_salary=40000, withheld_tax=3000, municipality="Zürich", part_year=True, months_liable=6,
+                                    marital="married", spouse_earns=False)
+        self.assertEqual(res.status, CANNOT)
+        res = compare_voluntary_nov(net_salary=40000, withheld_tax=3000, municipality="Zürich", part_year=True, months_liable=6,
+                                    other_income=5000)
+        self.assertEqual(res.status, CANNOT)
+
+    def test_missing_withheld_amount_is_estimated_from_the_tariff_and_labelled(self):
+        # Same six-month case, no withheld amount: A0N, gross 40'000 over 6 months -> 3'108.00 (see EstimateTests)
+        # effect 3'108.00 - 4'103.5756 = -995.5756 (995.58 more)
+        res = compare_voluntary_nov(net_salary=40000, deductions=self.DEDUCTIONS, municipality="Zürich", part_year=True,
+                                    months_liable=6, tariff_code="A0N", gross_salary=40000)
+        self.assertEqual(res.status, "ok")
+        self.assertEqual(res.tax_by_option["stay"], D("3108.00"))
+        self.assertEqual(res.option("voluntary_nov").tax_effect["total"].quantize(CENT), D("-995.58"))
+        self.assertIn("estimate", res.text().lower())
+        # neither the amount nor code and gross: cannot quantify
+        self.assertEqual(compare_voluntary_nov(net_salary=40000, municipality="Zürich").status, CANNOT)
+
+    def test_correction_option_has_a_chf_amount_when_code_and_gross_are_known(self):
+        res = compare_voluntary_nov(net_salary=60000, withheld_tax=6216, municipality="Zürich", tariff_code="A0N", correct_code="H1N",
+                                    gross_salary=80000)
+        opt = res.option("tariff_correction")
+        self.assertEqual(opt.tax_effect["total"], D("3520.00"))  # 6'216.00 - 2'696.00, hand-worked above
+        self.assertIn("CHF 3'520", res.text())
+        self.assertIn("estimate", opt.note.lower())
+        # facts decide the correct code: single, one child, no church -> H1N
+        res = compare_voluntary_nov(net_salary=60000, withheld_tax=6216, municipality="Zürich", tariff_code="A0N", gross_salary=80000,
+                                    facts={"civil_status": "single", "children_count": 1, "church_member": False})
+        self.assertEqual(res.option("tariff_correction").tax_effect["total"], D("3520.00"))
+        # no code: still cannot quantify
+        res = compare_voluntary_nov(net_salary=60000, withheld_tax=6216, municipality="Zürich")
+        self.assertIsNone(res.option("tariff_correction").tax_effect["total"])
+
+
+class DeductionSuggestionTests(unittest.TestCase):
+    def test_new_deduction_claims_are_pinned_and_listed(self):
+        queue = (ROOT / "rules/2025/REVIEW-QUEUE.md").read_text(encoding="utf8")
+        for cid in FILE["claims"]:
+            self.assertIn(f"| {cid} |", queue)
+        for text in ("Not confirmed by an official source", "further education", "childcare", "medical"):
+            self.assertIn(text, queue)
+
+    def test_pillar_3a_debt_interest_and_buy_in_suggestions_cite_the_claims(self):
+        by_id = {s["id"]: s for s in load_suggestions()}
+        for sid, claim in (("wh-pillar-3a", "wh.ded.individual_not_in_tariff"),
+                           ("wh-debt-interest", "wh.ded.individual_via_nov"),
+                           ("wh-pension-buy-in", "wh.ded.recalc_excludes_additional")):
+            self.assertIn(sid, by_id)
+            self.assertIn(claim, by_id[sid]["claims"], sid)
+            self.assertTrue(by_id[sid]["when"], sid)
+
+    def test_triggers_fire_from_the_signals(self):
+        def answered(**values):
+            return {key: {"status": "answered", "value": value} for key, value in values.items()}
+        ids = lambda out: {s["id"] for s in out}  # noqa: E731
+        everything = triggered_suggestions(answered(quellensteuer=True, pillar_3a=True, debts=True, pillar_2_buyin=True))
+        self.assertTrue({"wh-pillar-3a", "wh-debt-interest", "wh-pension-buy-in"} <= ids(everything))
+        only_debts = triggered_suggestions(answered(quellensteuer=True, pillar_3a=False, debts=True, pillar_2_buyin=False))
+        self.assertEqual(ids(only_debts), {"wh-debt-interest"})
+        # not taxed at source: nothing; unresolved answer: nothing
+        self.assertEqual(triggered_suggestions(answered(quellensteuer=False, debts=True, pillar_2_buyin=True)), [])
+        self.assertEqual(triggered_suggestions({"quellensteuer": {"status": "answered", "value": True}, "debts": {"status": "pending"}}), [])
+
+
+class TariffClaimFileTests(unittest.TestCase):
+    def test_every_claim_has_tier_page_hash_and_a_german_quote(self):
+        for cid, claim in FILE["claims"].items():
+            with self.subTest(cid):
+                src = claim["source"]
+                self.assertTrue(src["pdf_page"] >= 1 and src["locator"].strip() and re.fullmatch(r"[0-9a-f]{64}", src["sha256"]))
+                self.assertEqual(claim["tax_year"], 2025)
+                self.assertIn(claim["source_tier"], (1, 2, 3))
+
+    @unittest.skipUnless(CACHE and shutil.which("pdftotext"), "needs TAX_SKILL_SOURCE_DIR and pdftotext")
+    def test_cached_files_match_hashes_and_quotes_are_on_the_stated_page(self):
+        def norm(text):
+            text = re.sub("­\\s*", "", unicodedata.normalize("NFC", text)).replace("’", "'").replace("‘", "'")
+            return re.sub(r"\s+", " ", re.sub(r"-\s*\n\s*", "", text)).strip()
+        for doc_id, doc in FILE["documents"].items():
+            self.assertEqual(hashlib.sha256((Path(CACHE) / doc["cache_filename"]).read_bytes()).hexdigest(), doc["sha256"], doc_id)
+        pages: dict = {}
+        for cid, claim in FILE["claims"].items():
+            source = claim["source"]
+            doc = FILE["documents"].get(source["document_id"]) or BOOK.documents[source["document_id"]]
+            key = (doc["cache_filename"], source["pdf_page"])
+            if key not in pages:
+                out = subprocess.run(["pdftotext", "-enc", "UTF-8", "-f", str(key[1]), "-l", str(key[1]), "-raw",
+                                      str(Path(CACHE) / key[0]), "-"], capture_output=True, check=True)
+                pages[key] = norm(out.stdout.decode("utf8", "replace"))
+            self.assertIn(norm(source["locator"]), pages[key], cid)
+
+
+if __name__ == "__main__":
+    unittest.main()

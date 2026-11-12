@@ -149,7 +149,7 @@
         "pillar_3a",
         "alimony"
       ],
-      "suggestions_note": "Structured suggestions for people taxed at source. Each one is backed by claims in rules/2025/withholding-2025.json (or the main pack), says when it applies, and is shown only when its trigger is true. Ideas that no official source confirms are not here; they are listed in rules/2025/REVIEW-QUEUE.md under 'Not confirmed by an official source'. Triggers use the same predicates as modules/01-intake/questions.json. An unresolved answer does not switch a suggestion on. Run tools/withholding/suggestions.py.",
+      "suggestions_note": "Structured suggestions for people taxed at source. Each one is backed by claims in rules/2025/withholding-2025.json, rules/2025/withholding-tariff-2025.json (or the main pack), says when it applies, and is shown only when its trigger is true. Ideas that no official source confirms are not here; they are listed in rules/2025/REVIEW-QUEUE.md under 'Not confirmed by an official source'. Triggers use the same predicates as modules/01-intake/questions.json. An unresolved answer does not switch a suggestion on. Run tools/withholding/suggestions.py.",
       "suggestions": [
         {
           "id": "wh-pillar-3a",
@@ -168,11 +168,13 @@
               }
             ]
           },
-          "text": "Payments into pillar 3a are one of the deductions that tax at source does not give. An ordinary assessment can give it, up to the yearly maximum. We compare both ways in francs before you decide.",
+          "text": "Payments into pillar 3a are not in the tax-at-source tariff, and the federal tax administration names them as a deduction for a later ordinary assessment. A recalculation of the tax at source cannot add them. An ordinary assessment can give the deduction, up to the yearly maximum. We compare both ways in francs before you decide.",
           "claims": [
             "wh.nov.voluntary.examples_in_guide",
             "wh.nov.voluntary.purpose_deductions",
-            "pillar3a.covered.maximum"
+            "pillar3a.covered.maximum",
+            "wh.ded.individual_not_in_tariff",
+            "wh.ded.recalc_excludes_additional"
           ],
           "action": "compare_voluntary_nov",
           "lever": "voluntary-ordinary-assessment"
@@ -199,6 +201,58 @@
             "wh.nov.voluntary.examples_in_guide",
             "wh.recalc.hardship_alimony",
             "wh.recalc.hardship_review_two_years"
+          ],
+          "action": "compare_voluntary_nov",
+          "lever": "voluntary-ordinary-assessment"
+        },
+        {
+          "id": "wh-debt-interest",
+          "title": "Debt interest is deducted only in an ordinary assessment",
+          "when": {
+            "all": [
+              {
+                "question": "quellensteuer",
+                "op": "equals",
+                "value": true
+              },
+              {
+                "question": "debts",
+                "op": "equals",
+                "value": true
+              }
+            ]
+          },
+          "text": "Interest you pay on debts is not in the tax-at-source tariff. The federal tax administration names it, like pillar 3a, as an individual deduction for a later ordinary assessment. How much counts depends on your case; we include what you prove when we compare both ways in francs, so keep the interest statements ready.",
+          "claims": [
+            "wh.ded.individual_not_in_tariff",
+            "wh.ded.individual_via_nov",
+            "wh.nov.voluntary.purpose_deductions"
+          ],
+          "action": "compare_voluntary_nov",
+          "lever": "voluntary-ordinary-assessment"
+        },
+        {
+          "id": "wh-pension-buy-in",
+          "title": "A pension fund buy-in is deducted only in an ordinary assessment",
+          "when": {
+            "all": [
+              {
+                "question": "quellensteuer",
+                "op": "equals",
+                "value": true
+              },
+              {
+                "question": "pillar_2_buyin",
+                "op": "equals",
+                "value": true
+              }
+            ]
+          },
+          "text": "A buy-in to your pension fund cannot be added when the tax at source is recalculated. Both the federal tax administration and the official circular name it as a deduction that is not claimable there. An ordinary assessment is the way to claim it, if it is allowed in your case. We compare both ways in francs before you decide.",
+          "claims": [
+            "wh.ded.recalc_excludes_additional",
+            "wh.ded.ks45_recalc_excludes_additional",
+            "wh.ded.nov_for_additional_below_limit"
           ],
           "action": "compare_voluntary_nov",
           "lever": "voluntary-ordinary-assessment"
