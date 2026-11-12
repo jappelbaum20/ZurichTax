@@ -220,7 +220,7 @@
               }
             ]
           },
-          "text": "The request for an ordinary assessment is made electronically by 31 March of the year after the tax year, and for a couple both spouses ask. A request cannot be taken back, and the ordinary assessment then continues in the following years. If you ask too late, the tax at source stays final for that year.",
+          "text": "You ask for an ordinary assessment electronically, up to 31 March of the year after the tax year; for a couple, both spouses ask. You cannot take the request back, and the ordinary assessment then continues in the following years. A request that comes too late leaves the withheld tax final for that year.",
           "claims": [
             "wh.nov.voluntary.deadline",
             "wh.nov.voluntary.electronic_both_spouses",

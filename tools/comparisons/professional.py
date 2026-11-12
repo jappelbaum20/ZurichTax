@@ -7,7 +7,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any, Mapping
 
-from ._core import (CANNOT, FED, ZH, ClaimBook, NeedsInput, Option, Result, chf, choose, comparison, dec,
+from ._core import (CANNOT, FED, ZH, ClaimBook, NeedsInput, Option, Result, chf, choose, comparison, dec, pct,
                     tax_effect)
 
 BOTH = (ZH, FED)
@@ -33,7 +33,7 @@ def _decide(options: list[Option], ids=None) -> tuple[str | None, str]:
 def compare_professional_expenses(*, net_salary: Any, actual_other_costs: Any = 0, workroom_cost: Any = None,
                                   workroom_conditions_confirmed: bool = False, tax: Mapping | None = None,
                                   book: ClaimBook) -> Result:
-    """Flat 3% of net salary (min/max) against fully documented actual costs, with an optional private workroom.
+    """The flat share of net salary (with a minimum and maximum) against fully documented actual costs, with an optional private workroom.
 
     Commute and meals are separate categories and are not part of this comparison. The workroom counts as
     an "other professional cost": it can only be claimed together with all other actual costs, never on top
@@ -46,7 +46,7 @@ def compare_professional_expenses(*, net_salary: Any, actual_other_costs: Any = 
     actual = dec(actual_other_costs, "actual other professional costs")
     book.flag("professional.actual.full_proof")
     flat = {j: _flat_other(book, net, j) for j in BOTH}
-    options = [Option("flat", "Flat amount (3% of net salary)", flat[ZH], flat[FED]),
+    options = [Option("flat", f"Flat amount ({pct(book.value('professional.other.rate', ZH))} of net salary)", flat[ZH], flat[FED]),
                Option("actual", "Actual costs (fully documented)", actual, actual,
                       note="Needs a full list of the costs with proof.")]
     blocked: list[str] = []
@@ -79,7 +79,13 @@ def compare_professional_expenses(*, net_salary: Any, actual_other_costs: Any = 
 
 
 # ------------------------------------------------------------------ commute
-def _commute_private(book: ClaimBook, vehicle: str, km: Decimal, days: Decimal, trips: Decimal) -> tuple[Decimal, str]:
+def _commute_private(book: ClaimBook, vehicle: str, km: Decimal, days: Decimal, trips: Decimal,
+                     meals: str | None = None) -> tuple[Decimal, str, bool]:
+    """Kilometre amount for a private vehicle: (amount, note, midday trips counted).
+
+    Two trips a day are the normal commute. Further trips (the return trips in the lunch break) can only be
+    deducted up to the meal amount, and the meal deduction then falls away (W25 p. 13).
+    """
     if vehicle not in ("car", "motorcycle"):
         raise NeedsInput("vehicle must be 'car' or 'motorcycle' (white plate)")
     rate = book.value(f"commute.{vehicle}.rate", ZH)
@@ -88,7 +94,19 @@ def _commute_private(book: ClaimBook, vehicle: str, km: Decimal, days: Decimal, 
     note = ""
     if days > typical:
         note = f" The form counts at most {int(typical)} days as a rule, so {int(typical)} days were used."
-    return km * counted * trips * rate, note
+    regular = min(trips, Decimal(2))
+    amount = km * counted * regular * rate
+    midday = trips > 2
+    if midday:
+        book.flag("commute.midday.meal_cap")
+        if meals is None:
+            raise NeedsInput("whether you eat away from home (meals), because trips home in the lunch break are capped at the meal amount")
+        extra = km * counted * (trips - 2) * rate
+        meal_amount = _meals(book, meals, days)
+        amount += min(extra, meal_amount)
+        note += (f" Trips home in the lunch break count only up to the meal amount ({chf(meal_amount)}), "
+                 "and then no separate meal deduction is allowed.")
+    return amount, note, midday
 
 
 def _cap(book: ClaimBook, amount: Decimal) -> dict[str, Decimal]:
@@ -100,11 +118,14 @@ def compare_commute(*, public_transport_cost: Any, km_one_way: Any = None, work_
                     trips_per_day: Any = 2, vehicle: str = "car", no_public_transport: bool | None = None,
                     time_saving_over_one_hour: bool | None = None, employer_requires_vehicle: bool | None = None,
                     medical_reason: bool | None = None, company_car: bool = False, bicycle: bool = False,
+                    employer_pays_for_commute: bool | None = None, meals: str | None = None,
                     tax: Mapping | None = None, book: ClaimBook) -> Result:
     """Subscription cost against car or motorcycle kilometres, with the official conditions for a private vehicle.
 
-    ``km_one_way`` is the distance of one trip; ``trips_per_day`` is 2 for there and back. The private vehicle
-    is only allowed when one of the four conditions on page 13 of the guide holds.
+    ``km_one_way`` is the distance of one trip; ``trips_per_day`` is 2 for there and back, and 4 if you also drive
+    home and back in the lunch break (then ``meals`` is needed: those extra trips count only up to the meal amount and
+    the meal deduction falls away). The private vehicle is only allowed when one of the four conditions on page 13 of
+    the guide holds; the employer condition needs that the employer pays nothing for the commute trips.
     """
     if company_car is True:
         book.flag("commute.company_car.excluded")
@@ -127,13 +148,18 @@ def compare_commute(*, public_transport_cost: Any, km_one_way: Any = None, work_
         allowed_ids.append("bicycle")
     if km_one_way is not None:
         km, days, trips = dec(km_one_way, "kilometres one way"), dec(work_days, "working days"), dec(trips_per_day, "trips per day")
-        raw, note = _commute_private(book, vehicle, km, days, trips)
+        raw, note, _midday = _commute_private(book, vehicle, km, days, trips, meals)
         book.flag("commute.private_vehicle.exceptional")
+        book.flag("commute.private_vehicle.no_commute_compensation")
+        if employer_requires_vehicle is True:
+            employer_condition = None if employer_pays_for_commute is None else employer_pays_for_commute is False
+        else:
+            employer_condition = employer_requires_vehicle
         for cid in ("commute.public_transport.stop_distance", "commute.private_vehicle.time_saving"):
             book.claim(cid)
         conditions = {"no public transport within 1 km of home or work, or none at the start or end of your shift": no_public_transport,
                       "the car saves more than one hour on the round trip": time_saving_over_one_hour,
-                      "your employer requires you to use your own vehicle during working hours and pays you for it": employer_requires_vehicle,
+                      "your employer requires you to use your own vehicle during working hours, pays you for that, and pays nothing for the trips between home and work": employer_condition,
                       "illness or frailty makes public transport impossible (doctor's certificate)": medical_reason}
         vehicle_cap = _cap(book, raw)
         label = "Car" if vehicle == "car" else "Motorcycle (white plate)"
@@ -212,7 +238,8 @@ def compare_home_office_days(*, work_days: Any, home_office_days: Any, commute_m
                     return None
                 return _cap(book, dec(pt_cost, "public transport cost"))
             book.flag("commute.private_vehicle.exceptional")
-            raw, _ = _commute_private(book, commute_mode, dec(km_one_way, "kilometres one way"), days, dec(trips_per_day, "trips per day"))
+            raw, _, _ = _commute_private(book, commute_mode, dec(km_one_way, "kilometres one way"), days,
+                                         dec(trips_per_day, "trips per day"), meals)
             return _cap(book, raw)
         raise NeedsInput("commute mode must be 'public_transport', 'car' or 'motorcycle'")
 
@@ -230,6 +257,8 @@ def compare_home_office_days(*, work_days: Any, home_office_days: Any, commute_m
     if base_commute is None:
         blocked.append("the public transport cost is needed to compare")
     meal_all, meal_on = _meals(book, meals, total_days), _meals(book, meals, on_site)
+    if commute_mode in ("car", "motorcycle") and private_vehicle_allowed and dec(trips_per_day, "trips per day") > 2:
+        meal_all = meal_on = Decimal(0)     # lunch-break trips are deducted instead of the meal amount (W25 p. 13)
     book.flag("meals.deductions.not_cumulative")
 
     def build(option_id: str, label: str, days_commute: dict | None, meal: Decimal, other: dict | None, note: str = "") -> Option:

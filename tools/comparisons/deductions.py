@@ -7,7 +7,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any, Mapping, Sequence
 
-from ._core import (CANNOT, FED, ZH, ClaimBook, NeedsInput, Option, Result, chf, choose, comparison, dec,
+from ._core import (CANNOT, FED, ZH, ClaimBook, MissingClaim, NeedsInput, Option, Result, chf, choose, comparison, dec, pct,
                     tax_effect)
 
 BOTH = (ZH, FED)
@@ -64,8 +64,13 @@ def compare_pillar_3a(*, contributed: Any, has_pension_fund: bool, earned_income
 @comparison("property_maintenance", "Property upkeep: flat rate or actual costs")
 def compare_property_maintenance(*, gross_yield: Any, actual_costs: Any, gross_yield_federal: Any = None,
                                  actual_costs_federal: Any = None, mainly_business_use: bool = False,
-                                 tax: Mapping | None = None, book: ClaimBook) -> Result:
-    """Flat 20% of the gross yield (rent or imputed rental value) against documented upkeep, per property."""
+                                 building_age_years: Any = None, tax: Mapping | None = None, book: ClaimBook) -> Result:
+    """Flat share of the gross yield (rent or imputed rental value) against documented upkeep, per property.
+
+    The canton has one flat rate. For federal tax the flat rate depends on the age of the building at the start of
+    the tax period (``building_age_years``: up to ten years or older); without the age, or if the federal rate for
+    that age is not in the rule set, the federal flat figure is "cannot quantify yet".
+    """
     book.flag("property.maintenance.choice_per_property")
     yield_c = dec(gross_yield, "gross yield (canton)")
     yield_f = yield_c if gross_yield_federal is None else dec(gross_yield_federal, "gross yield (federal)")
@@ -79,14 +84,29 @@ def compare_property_maintenance(*, gross_yield: Any, actual_costs: Any, gross_y
         pick = "actual"
     else:
         book.flag("property.maintenance.flat_excludes_other")
-        options.insert(0, Option("flat", "Flat rate (20% of gross yield)", yield_c * rate, yield_f * rate,
-                                 note="No other upkeep deductions on top, apart from ground lease interest."))
+        federal_flat = None
+        if building_age_years is None:
+            blocked.append("the federal flat rate depends on whether the building is up to ten years old at the start of the tax "
+                           f"period; tell us its age (federal flat rate {CANNOT})")
+        else:
+            age = dec(building_age_years, "age of the building in years")
+            try:
+                federal_rate = book.value("property.federal.flat_rate_young" if age <= 10 else "property.federal.flat_rate_old", FED)
+                federal_flat = yield_f * federal_rate
+            except MissingClaim:
+                blocked.append(f"the federal flat rate for a building up to ten years old is not in our rule set yet (federal flat rate {CANNOT})")
+        options.insert(0, Option("flat", f"Flat rate ({pct(rate)} of gross yield for canton and municipality; federal rate by building age)",
+                                 yield_c * rate, federal_flat, note="No other upkeep deductions on top, apart from ground lease interest."))
         _effects(book, tax, options)
         pick, _ = choose(options)
     _effects(book, tax, options)
     if mainly_business_use:
         pick = "actual"
         reason = "The flat rate is not allowed for a property that is mainly used for business, so only actual costs can be deducted."
+    elif pick is None and any(o.deduction_federal is None for o in options):
+        flat_c, act_c = options[0].deduction_cantonal, options[1].deduction_cantonal
+        reason = (f"For canton and municipality the {'flat rate' if flat_c >= act_c else 'actual costs'} give more "
+                  f"({chf(max(flat_c, act_c))} against {chf(min(flat_c, act_c))}); the federal comparison cannot be made yet.")
     elif pick is None:
         reason = "Canton and federal tax favour different options, so no single winner can be named."
     else:
@@ -96,51 +116,67 @@ def compare_property_maintenance(*, gross_yield: Any, actual_costs: Any, gross_y
                   f"{chf(other.deduction_cantonal)} for {'actual costs' if pick == 'flat' else 'the flat rate'} (canton and municipality).")
     if yield_f != yield_c:
         reason += " The federal figures use the separate federal yield you gave."
-    return Result("property_maintenance", compare_property_maintenance.title, "partial" if pick is None else "ok",
+    return Result("property_maintenance", compare_property_maintenance.title, "partial" if (pick is None or blocked) else "ok",
                   options, pick, reason, blocked=blocked)
 
 
 # ------------------------------------------------------------------ medical
 @comparison("medical_costs", "Medical costs: do they reach the threshold?")
-def check_medical_threshold(*, net_medical_costs: Any, net_income: Any, tax: Mapping | None = None,
-                            book: ClaimBook) -> Result:
-    """Costs you paid yourself (after insurance) above 5% of the net income on line 21 of the tax return."""
+def check_medical_threshold(*, net_medical_costs: Any, net_income: Any, net_income_federal: Any = None,
+                            tax: Mapping | None = None, book: ClaimBook) -> Result:
+    """Costs you paid yourself (after insurance) above the threshold share of the net income (line 21 of the return).
+
+    The net income can differ between canton and federal tax; give ``net_income_federal`` when it does.
+    """
     costs = dec(net_medical_costs, "medical costs paid by yourself")
-    income = dec(net_income, "net income (line 21 of the return)")
+    income = {ZH: dec(net_income, "net income (line 21 of the return)")}
+    income[FED] = income[ZH] if net_income_federal is None else dec(net_income_federal, "net income for federal tax")
     book.flag("medical.net_of_third_parties")
-    threshold = income * book.value("medical.threshold.rate", ZH)
-    ded = max(ZERO, costs - threshold)
-    options, pick = _claim_or_not(book, tax, "medical", "", f"Claim the costs above the threshold", ded, ded)
-    if ded > 0:
-        reason = f"Your costs ({chf(costs)}) are above the threshold of {chf(threshold)} (5% of your net income), so {chf(ded)} can be deducted."
+    rate = {j: book.value("medical.threshold.rate", j) for j in BOTH}
+    threshold = {j: income[j] * rate[j] for j in BOTH}
+    ded = {j: max(ZERO, costs - threshold[j]) for j in BOTH}
+    options, pick = _claim_or_not(book, tax, "medical", "", "Claim the costs above the threshold", ded[ZH], ded[FED])
+    share = pct(rate[ZH])
+    if ded[ZH] > 0 or ded[FED] > 0:
+        reason = (f"Your costs ({chf(costs)}) are above the threshold of {chf(threshold[ZH])} ({share} of your net income) for canton "
+                  f"and municipality, so {chf(ded[ZH])} can be deducted")
+        reason += (f"; for federal tax the threshold is {chf(threshold[FED])} and {chf(ded[FED])} can be deducted." if income[FED] != income[ZH] else ".")
         pick = "claim"
     else:
-        reason = (f"Your costs ({chf(costs)}) are below the threshold of {chf(threshold)} (5% of your net income); "
-                  f"you would need {chf(threshold - costs)} more before any deduction.")
+        reason = (f"Your costs ({chf(costs)}) are below the threshold of {chf(threshold[ZH])} ({share} of your net income); "
+                  f"you would need {chf(threshold[ZH] - costs)} more before any deduction.")
         pick = "no_claim"
     return Result("medical_costs", check_medical_threshold.title, "ok", options, pick, reason)
 
 
 # ------------------------------------------------------------------ donations
 @comparison("donations", "Donations: minimum and upper limit")
-def check_donation_bounds(*, donations: Any, net_income: Any, tax: Mapping | None = None, book: ClaimBook) -> Result:
-    """Donations to Swiss tax-exempt public-benefit bodies: at least CHF 100 in the year, at most 20% of net income."""
+def check_donation_bounds(*, donations: Any, net_income: Any, net_income_federal: Any = None,
+                          tax: Mapping | None = None, book: ClaimBook) -> Result:
+    """Donations to Swiss tax-exempt public-benefit bodies: a minimum per year and a maximum share of the net income.
+
+    The net income can differ between canton and federal tax; give ``net_income_federal`` when it does.
+    """
     gifts = dec(donations, "donations in the year")
-    income = dec(net_income, "net income (line 21 of the return)")
+    income = {ZH: dec(net_income, "net income (line 21 of the return)")}
+    income[FED] = income[ZH] if net_income_federal is None else dec(net_income_federal, "net income for federal tax")
     book.flag("donations.recipient_switzerland")
     minimum = book.value("donations.minimum", ZH)
-    cap = income * book.value("donations.maximum_rate", ZH)
-    ded = ZERO if gifts < minimum else min(gifts, cap)
-    options, pick = _claim_or_not(book, tax, "donations", "", "Claim the donations", ded, ded)
+    rate = {j: book.value("donations.maximum_rate", j) for j in BOTH}
+    cap = {j: income[j] * rate[j] for j in BOTH}
+    ded = {j: ZERO if gifts < minimum else min(gifts, cap[j]) for j in BOTH}
+    options, pick = _claim_or_not(book, tax, "donations", "", "Claim the donations", ded[ZH], ded[FED])
     if gifts < minimum:
-        reason = f"Your donations ({chf(gifts)}) are below the CHF {int(minimum)} minimum for the year, so nothing can be deducted."
+        reason = f"Your donations ({chf(gifts)}) are below the {chf(minimum)} minimum for the year, so nothing can be deducted."
         pick = "no_claim"
-    elif gifts > cap:
-        reason = (f"The upper limit is {chf(cap)} (20% of your net income); {chf(gifts - cap)} of your donations is above it "
-                  f"and gives no deduction. {chf(ded)} can be deducted.")
+    elif gifts > cap[ZH] or gifts > cap[FED]:
+        reason = (f"The upper limit is {chf(cap[ZH])} ({pct(rate[ZH])} of your net income) for canton and municipality"
+                  + (f" and {chf(cap[FED])} for federal tax" if cap[FED] != cap[ZH] else "")
+                  + f"; the part above it gives no deduction. {chf(ded[ZH])} can be deducted for canton and municipality"
+                  + (f" and {chf(ded[FED])} for federal tax." if ded[FED] != ded[ZH] else "."))
         pick = "claim"
     else:
-        reason = f"All {chf(ded)} can be deducted; you are {chf(cap - gifts)} below the upper limit of {chf(cap)}."
+        reason = f"All {chf(ded[ZH])} can be deducted; you are {chf(cap[ZH] - gifts)} below the upper limit of {chf(cap[ZH])}."
         pick = "claim"
     return Result("donations", check_donation_bounds.title, "ok", options, pick, reason)
 
@@ -149,13 +185,14 @@ def check_donation_bounds(*, donations: Any, net_income: Any, tax: Mapping | Non
 @comparison("asset_management", "Securities fees: flat amount or actual costs")
 def compare_asset_management(*, securities_tax_value: Any, actual_fees: Any, tax: Mapping | None = None,
                              book: ClaimBook) -> Result:
-    """0.3% of the tax value of securities managed by third parties (maximum CHF 6'000) against proven fees."""
+    """The flat share of the tax value of securities managed by third parties (with a maximum) against proven fees."""
     value = dec(securities_tax_value, "tax value of securities managed by third parties")
     fees = dec(actual_fees, "actual management fees")
     book.flag("asset_management.third_party_only")
     flat = min(value * book.value("asset_management.flat_rate", ZH), book.value("asset_management.flat_cap", ZH))
     book.flag("asset_management.actual_full_proof")
-    options = [Option("flat", "Flat amount (0.3% of tax value, at most CHF 6'000)", flat, flat),
+    rate, cap = book.value("asset_management.flat_rate", ZH), book.value("asset_management.flat_cap", ZH)
+    options = [Option("flat", f"Flat amount ({pct(rate)} of tax value, at most {chf(cap)})", flat, flat),
                Option("actual", "Actual fees", fees, fees, note="Payment and deductibility must be proven in full.")]
     _effects(book, tax, options)
     pick, _ = choose(options)
@@ -169,11 +206,11 @@ def compare_asset_management(*, securities_tax_value: Any, actual_fees: Any, tax
 # ------------------------------------------------------------------ childcare
 @comparison("childcare", "Childcare costs")
 def check_childcare(*, children: Sequence[Mapping], tax: Mapping | None = None, book: ClaimBook) -> Result:
-    """Paid childcare for children under 14 living with you, linked to work, training or inability to work.
+    """Paid childcare for children who have not completed their 14th year, living with you, linked to work, training or inability to work.
 
-    Each child: ``cost``, ``age_at_year_end`` (completed years), ``turned_14_during_year`` (optional),
-    ``same_household``, ``linked_to_work`` (both True/False/None) and ``half_share`` (True if the deduction is
-    split with the other parent).
+    Each child: ``cost``, ``age_at_year_end`` (completed years), ``same_household``, ``linked_to_work`` (True/False/None),
+    ``half_share`` (True if the deduction is split with the other parent) and, for a child who turned 14 during the
+    year, ``cost_until_14th_birthday`` (the deduction runs until the 14th birthday).
     """
     if not children:
         raise NeedsInput("at least one child")
@@ -193,12 +230,13 @@ def check_childcare(*, children: Sequence[Mapping], tax: Mapping | None = None, 
             notes.append(f"{name} is too old")
             continue
         if age == age_limit:
-            if child.get("turned_14_during_year") is False:
-                notes.append(f"{name} is too old")
-            else:
-                blocked.append(f"{name} turned 14 during the year (or we do not know when); the guide says the child must not have "
-                               "completed the 14th year but does not name the date it is measured on")
-            continue
+            # Form line 16.6 covers children born 2011-2025 and ZStB 34.1 Rz 43 lets the deduction run until the 14th birthday.
+            book.flag("childcare.birth_years")
+            book.flag("childcare.until_14th_birthday", ZH)
+            if child.get("cost_until_14th_birthday") is None:
+                raise NeedsInput(f"the childcare costs of {name} up to the 14th birthday (the deduction ends on that day)")
+            cost = dec(child.get("cost_until_14th_birthday"), f"childcare cost of {name} up to the 14th birthday")
+            notes.append(f"{name}: only the costs up to the 14th birthday count")
         if child.get("same_household") is not True or child.get("linked_to_work") is not True:
             if child.get("same_household") is None or child.get("linked_to_work") is None:
                 blocked.append(f"we need to know whether {name} lives in your household and whether the costs are linked to work or training")
@@ -216,15 +254,17 @@ def check_childcare(*, children: Sequence[Mapping], tax: Mapping | None = None, 
         pick = "no_claim"
     else:
         reason = (f"The childcare costs allow {chf(total[ZH])} for canton and municipality and {chf(total[FED])} for federal tax, "
-                  "each child capped at the yearly maximum.")
+                  "each child capped at the yearly maximum." + (" " + "; ".join(notes) + "." if notes else ""))
         pick = "claim"
     return Result("childcare", check_childcare.title, status, options, pick, reason, blocked=blocked)
 
 
 # ------------------------------------------------------------------ two earners
-def _remaining(person: Mapping, name: str) -> Decimal:
+def _remaining(person: Mapping, name: str, jurisdiction: str) -> Decimal:
+    """Earned income after professional costs (per tax: commute caps differ), pillar 3a, buy-ins and social insurance."""
+    costs_key = "professional_costs_federal" if jurisdiction == FED and person.get("professional_costs_federal") is not None else "professional_costs"
     return (dec(person.get("earned_income"), f"earned income of {name}")
-            - dec(person.get("professional_costs", 0), f"professional costs of {name}")
+            - dec(person.get(costs_key, 0), f"professional costs of {name}")
             - dec(person.get("pillar_3a", 0), f"pillar 3a of {name}")
             - dec(person.get("pillar_2_buyin", 0), f"pension buy-in of {name}")
             - dec(person.get("ahv_not_in_certificate", 0), f"social insurance contributions of {name} not on the salary certificate"))
@@ -235,7 +275,8 @@ def check_two_earner_deduction(*, spouse_a: Mapping, spouse_b: Mapping, married_
                                joint_business: bool = False, tax: Mapping | None = None, book: ClaimBook) -> Result:
     """Special deduction from the lower remaining earned income (canton: up to a maximum; federal: half, between a minimum and maximum).
 
-    Each spouse: ``earned_income`` plus what reduces it first: ``professional_costs``, ``pillar_3a``,
+    Each spouse: ``earned_income`` plus what reduces it first: ``professional_costs`` (and ``professional_costs_federal``
+    where the federal commute cap makes them differ), ``pillar_3a``,
     ``pillar_2_buyin``, ``ahv_not_in_certificate``. With substantial work in the other spouse's business
     (``joint_business``) the joint remaining income is used.
     """
@@ -244,12 +285,12 @@ def check_two_earner_deduction(*, spouse_a: Mapping, spouse_b: Mapping, married_
         options = [Option("none", "No two-earner deduction", ZERO, ZERO)]
         return Result("two_earner", check_two_earner_deduction.title, "ok", options, "none",
                       "The deduction is only for spouses living in a legally and actually undivided marriage.")
-    a, b = _remaining(spouse_a, "spouse A"), _remaining(spouse_b, "spouse B")
+    a_zh, b_zh = _remaining(spouse_a, "spouse A", ZH), _remaining(spouse_b, "spouse B", ZH)
+    a_fed, b_fed = _remaining(spouse_a, "spouse A", FED), _remaining(spouse_b, "spouse B", FED)
     if joint_business:
-        joint = max(ZERO, a + b)
-        base_zh, base_fed = joint, joint / 2
+        base_zh, base_fed = max(ZERO, a_zh + b_zh), max(ZERO, a_fed + b_fed) / 2
     else:
-        base_zh = base_fed = max(ZERO, min(a, b))
+        base_zh, base_fed = max(ZERO, min(a_zh, b_zh)), max(ZERO, min(a_fed, b_fed))
     cap_zh = book.value("two_earner.zh.maximum", ZH)
     book.flag("two_earner.zh.lower_income_rule", ZH)
     ded_zh = min(base_zh, cap_zh)
@@ -289,6 +330,11 @@ def check_further_education(*, own_costs: Any, third_party_contributions: Any = 
     net = max(ZERO, own - third)
     if has_upper_secondary_diploma is None and age_20_completed is None:
         raise NeedsInput("whether you hold an upper-secondary diploma or have completed your 20th year")
+    if has_upper_secondary_diploma is not True and age_20_completed is not True:
+        if has_upper_secondary_diploma is None:
+            raise NeedsInput("whether you hold an upper-secondary diploma (the age condition is not met or not known)")
+        if age_20_completed is None:
+            raise NeedsInput("whether you have completed your 20th year (you have no upper-secondary diploma)")
     eligible = (has_upper_secondary_diploma is True or age_20_completed is True) and costs_are_first_upper_secondary is not True
     cap_zh, cap_fed = book.value("education.cap.zh", ZH), book.value("education.cap.dbst", FED)
     ded_zh, ded_fed = (min(net, cap_zh), min(net, cap_fed)) if eligible else (ZERO, ZERO)

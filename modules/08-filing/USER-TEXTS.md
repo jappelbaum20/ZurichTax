@@ -76,3 +76,19 @@ screens match, check the whole return and submit it yourself.
 
 We stopped earlier. These screens are already done and checked: [screens].
 I continue with [next screen]. I will not type the finished screens again.
+
+## nov_request_deadline
+
+You are taxed at source and chose to ask for an ordinary assessment. The request is made electronically in the tax office's
+online service, by [deadline]. For a couple, both spouses ask. I prepare what you need; you send the request yourself, and
+I never ask for or type your login. Once you have asked, you cannot take it back.
+
+## nov_filing_after_request
+
+After the request, you file a full tax return with all income, all wealth and the proof for every deduction. The tax already
+taken at source is credited once, without interest.
+
+## nov_mandatory_filing
+
+An ordinary assessment is required in your case, so you file a full tax return with all income and wealth. [Ask for the forms
+by [deadline] through the online service if they do not arrive.] The tax already taken at source is credited once.
