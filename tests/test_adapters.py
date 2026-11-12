@@ -41,7 +41,7 @@ class AdapterTests(unittest.TestCase):
                 text = (ROOT / path).read_text(encoding='utf-8').lower()
                 self.assertTrue('agents.md' in text or 'root readme' in text)
                 self.assertTrue('review' in text)
-        readme = (ROOT / 'README.md').read_text(encoding='utf-8')
+        readme = (ROOT / 'README.md').read_text(encoding='utf-8') + (ROOT / 'docs/SETUP.md').read_text(encoding='utf-8')
         self.assertIn('python3 tools/fetch_official_sources.py --year 2025 --download', readme)
         self.assertIn('python3 tools/validate_sources.py --year 2025 --accept --review-receipt rules/2025/source-review-2025.json', readme)
         self.assertIn('pdfinfo', readme)
