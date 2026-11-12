@@ -17,7 +17,8 @@ FLAGS = dict(civil_status_dec31="married", married_during_year=False, church_mem
              crypto=False, loans_given=False, debts=False, side_income=False, self_employment=False,
              active_business_owner=False, rental_income=False, home_tenure="rent", home_office=False,
              alimony=False, owned_property=False, moved_during_year=False, cross_border_move=False,
-             pillar_2_buyin=False, inheritance_gift=False, education=False)
+             pillar_2_buyin=False, inheritance_gift=False, education=False,
+             date_of_birth="01.01.1980", nationality="Switzerland", residence_permit="swiss_citizen")
 
 
 def item(item_id, kind, label, **extra):
@@ -90,6 +91,8 @@ class BackendCase:
     def test_unchanged_household_is_mostly_prefilled_and_confirmable(self):
         before = yc.prefill_ratio(self.vault, 2026)
         self.assertGreaterEqual(before["ratio"], 0.70, before)
+        self.assertEqual(before["asked_fresh"], ["has_prior_return", "has_carry_forward",
+                                                 "carry_forward_review", "prior_year_changes"])
         sheet = yc.start_year(self.vault, 2026)
         tick_all(sheet)
         self.vault.save_confirmation_sheet(sheet)
