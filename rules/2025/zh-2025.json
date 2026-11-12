@@ -25,7 +25,8 @@
         "printed_page": 14,
         "locator": "3% des Nettolohnes"
       },
-      "basis": "net_salary"
+      "basis": "net_salary",
+      "source_tier": 1
     },
     "professional.other.minimum": {
       "tax_year": 2025,
@@ -46,7 +47,8 @@
         "locator": "mindestens jedoch CHF 2’000"
       },
       "basis": "calendar_year",
-      "currency": "CHF"
+      "currency": "CHF",
+      "source_tier": 1
     },
     "professional.other.maximum": {
       "tax_year": 2025,
@@ -67,7 +69,8 @@
         "locator": "höchstens CHF 4’000"
       },
       "basis": "calendar_year",
-      "currency": "CHF"
+      "currency": "CHF",
+      "source_tier": 1
     },
     "professional.secondary.rate": {
       "tax_year": 2025,
@@ -86,7 +89,8 @@
         "pdf_page": 14,
         "printed_page": 14,
         "locator": "20% der Einkünfte aus allen Nebenbeschäftigungen"
-      }
+      },
+      "source_tier": 1
     },
     "professional.secondary.minimum": {
       "tax_year": 2025,
@@ -105,7 +109,8 @@
         "pdf_page": 14,
         "printed_page": 14,
         "locator": "insgesamt mindestens jedoch CHF 800"
-      }
+      },
+      "source_tier": 1
     },
     "professional.secondary.maximum": {
       "tax_year": 2025,
@@ -124,7 +129,8 @@
         "pdf_page": 14,
         "printed_page": 14,
         "locator": "höchstens CHF 2’400"
-      }
+      },
+      "source_tier": 1
     },
     "commute.bicycle.flat": {
       "tax_year": 2025,
@@ -143,7 +149,8 @@
         "pdf_page": 13,
         "printed_page": 13,
         "locator": "im Jahr CHF 700"
-      }
+      },
+      "source_tier": 1
     },
     "commute.car.rate": {
       "tax_year": 2025,
@@ -162,7 +169,8 @@
         "pdf_page": 13,
         "printed_page": 13,
         "locator": "für Auto 70 Rp. pro Fahrkilometer"
-      }
+      },
+      "source_tier": 1
     },
     "commute.motorcycle.rate": {
       "tax_year": 2025,
@@ -181,7 +189,8 @@
         "pdf_page": 13,
         "printed_page": 13,
         "locator": "40 Rp. pro Fahrkilometer"
-      }
+      },
+      "source_tier": 1
     },
     "commute.private_vehicle.typical_days": {
       "tax_year": 2025,
@@ -200,7 +209,8 @@
         "pdf_page": 1,
         "printed_page": null,
         "locator": "Auto, Motorrad: in der Regel begrenzt auf 240 Tage"
-      }
+      },
+      "source_tier": 2
     },
     "meals.subsidized.daily": {
       "tax_year": 2025,
@@ -219,7 +229,8 @@
         "pdf_page": 13,
         "printed_page": 13,
         "locator": "pro Arbeitstag CHF 7.50"
-      }
+      },
+      "source_tier": 1
     },
     "meals.subsidized.annual_cap": {
       "tax_year": 2025,
@@ -238,7 +249,8 @@
         "pdf_page": 13,
         "printed_page": 13,
         "locator": "im Jahr höchstens CHF 1’600"
-      }
+      },
+      "source_tier": 1
     },
     "meals.unsupported.daily": {
       "tax_year": 2025,
@@ -257,7 +269,8 @@
         "pdf_page": 13,
         "printed_page": 13,
         "locator": "pro Arbeitstag CHF 15"
-      }
+      },
+      "source_tier": 1
     },
     "meals.unsupported.annual_cap": {
       "tax_year": 2025,
@@ -276,7 +289,8 @@
         "pdf_page": 13,
         "printed_page": 13,
         "locator": "im Jahr höchstens CHF 3’200"
-      }
+      },
+      "source_tier": 1
     },
     "meals.shift.minimum_hours": {
       "tax_year": 2025,
@@ -295,7 +309,8 @@
         "pdf_page": 13,
         "printed_page": 13,
         "locator": "mindestens achtstündiger Schicht- oder Nachtarbeit"
-      }
+      },
+      "source_tier": 1
     },
     "meals.shift.daily": {
       "tax_year": 2025,
@@ -314,7 +329,8 @@
         "pdf_page": 13,
         "printed_page": 13,
         "locator": "pro ausgewiesenen Schichttag CHF 15"
-      }
+      },
+      "source_tier": 1
     },
     "meals.shift.annual_cap": {
       "tax_year": 2025,
@@ -333,7 +349,8 @@
         "pdf_page": 13,
         "printed_page": 13,
         "locator": "bei ständiger Schicht- oder Nachtarbeit im Jahr höchstens CHF 3’200"
-      }
+      },
+      "source_tier": 1
     },
     "pillar3a.covered.maximum": {
       "tax_year": 2025,
@@ -352,7 +369,8 @@
         "pdf_page": 15,
         "printed_page": 15,
         "locator": "2. Säule: höchstens CHF 7’258"
-      }
+      },
+      "source_tier": 1
     },
     "pillar3a.uncovered.rate": {
       "tax_year": 2025,
@@ -371,7 +389,8 @@
         "pdf_page": 15,
         "printed_page": 15,
         "locator": "höchstens 20% des Erwerbseinkommens"
-      }
+      },
+      "source_tier": 1
     },
     "pillar3a.uncovered.maximum": {
       "tax_year": 2025,
@@ -390,7 +409,8 @@
         "pdf_page": 15,
         "printed_page": 15,
         "locator": "maximal aber CHF 36’288"
-      }
+      },
+      "source_tier": 1
     },
     "debt_interest.gross_return_extra": {
       "tax_year": 2025,
@@ -409,7 +429,8 @@
         "pdf_page": 14,
         "printed_page": 14,
         "locator": "Bruttoertrag aus beweglichem und unbeweglichem Privatvermögen und weiterer CHF 50’000"
-      }
+      },
+      "source_tier": 1
     },
     "medical.threshold.rate": {
       "tax_year": 2025,
@@ -428,7 +449,8 @@
         "pdf_page": 19,
         "printed_page": 19,
         "locator": "Selbstbehalt von 5% des Nettoeinkommens"
-      }
+      },
+      "source_tier": 1
     },
     "donations.minimum": {
       "tax_year": 2025,
@@ -447,7 +469,8 @@
         "pdf_page": 19,
         "printed_page": 19,
         "locator": "Zuwendungen in der Steuerperiode CHF 100 erreichen"
-      }
+      },
+      "source_tier": 1
     },
     "donations.maximum_rate": {
       "tax_year": 2025,
@@ -466,7 +489,8 @@
         "pdf_page": 19,
         "printed_page": 19,
         "locator": "insgesamt 20% des Nettoeinkommens"
-      }
+      },
+      "source_tier": 1
     },
     "disability.flat.slight": {
       "tax_year": 2025,
@@ -485,7 +509,8 @@
         "pdf_page": 5,
         "printed_page": 5,
         "locator": "Hilflosenentschädigung leichten Grades: Fr. 2500"
-      }
+      },
+      "source_tier": 2
     },
     "disability.flat.moderate": {
       "tax_year": 2025,
@@ -504,7 +529,8 @@
         "pdf_page": 5,
         "printed_page": 5,
         "locator": "Hilflosenentschädigung mittleren Grades: Fr. 5000"
-      }
+      },
+      "source_tier": 2
     },
     "disability.flat.severe": {
       "tax_year": 2025,
@@ -523,7 +549,8 @@
         "pdf_page": 5,
         "printed_page": 5,
         "locator": "Hilflosenentschädigung schweren Grades: Fr. 7500"
-      }
+      },
+      "source_tier": 2
     },
     "disability.flat.deafness_or_dialysis": {
       "tax_year": 2025,
@@ -542,7 +569,8 @@
         "pdf_page": 5,
         "printed_page": 5,
         "locator": "Fr. 2'500; Gehörlose; Nierenkranke, die sich einer Dialyse unterziehen müssen"
-      }
+      },
+      "source_tier": 2
     },
     "childcare.age_limit": {
       "tax_year": 2025,
@@ -561,7 +589,8 @@
         "pdf_page": 18,
         "printed_page": 18,
         "locator": "Kind, welches das 14. Altersjahr noch nicht vollendet hat"
-      }
+      },
+      "source_tier": 1
     },
     "two_earner.federal.rate": {
       "tax_year": 2025,
@@ -579,7 +608,8 @@
         "pdf_page": 18,
         "printed_page": 18,
         "locator": "50 Prozent des niedrigeren Erwerbseinkommens"
-      }
+      },
+      "source_tier": 1
     },
     "two_earner.federal.minimum": {
       "tax_year": 2025,
@@ -597,7 +627,8 @@
         "pdf_page": 18,
         "printed_page": 18,
         "locator": "mind. CHF 8’600"
-      }
+      },
+      "source_tier": 1
     },
     "two_earner.federal.maximum": {
       "tax_year": 2025,
@@ -615,7 +646,8 @@
         "pdf_page": 18,
         "printed_page": 18,
         "locator": "max. CHF 14’100"
-      }
+      },
+      "source_tier": 1
     },
     "two_earner.federal.equality_boundary": {
       "tax_year": 2025,
@@ -633,7 +665,8 @@
         "pdf_page": 3,
         "printed_page": 3,
         "locator": "Direkte Bundessteuer: Betrag von CHF 8'600 nicht übersteigen"
-      }
+      },
+      "source_tier": 2
     },
     "property.maintenance.flat_rate": {
       "tax_year": 2025,
@@ -653,7 +686,8 @@
         "printed_page": 29,
         "locator": "beträgt 20% für jede Liegenschaft"
       },
-      "basis": "gross_property_yield"
+      "basis": "gross_property_yield",
+      "source_tier": 1
     },
     "asset_management.flat_rate": {
       "tax_year": 2025,
@@ -672,7 +706,8 @@
         "pdf_page": 16,
         "printed_page": 16,
         "locator": "3‰ des Steuerwerts"
-      }
+      },
+      "source_tier": 1
     },
     "asset_management.flat_cap": {
       "tax_year": 2025,
@@ -691,7 +726,8 @@
         "pdf_page": 16,
         "printed_page": 16,
         "locator": "maximal jedoch CHF 6’000"
-      }
+      },
+      "source_tier": 1
     },
     "nov.gross_income.threshold": {
       "tax_year": 2025,
@@ -710,7 +746,8 @@
         "pdf_page": 6,
         "printed_page": 6,
         "locator": "Bruttojahreseinkommen aus unselbstständiger Erwerbstätigkeit von mindestens CHF 120’000"
-      }
+      },
+      "source_tier": 1
     },
     "nov.other_income.threshold": {
       "tax_year": 2025,
@@ -728,7 +765,8 @@
         "pdf_page": 6,
         "printed_page": 6,
         "locator": "nicht quellensteuerpflichtigem Einkommen von mindestens CHF 3’000"
-      }
+      },
+      "source_tier": 1
     },
     "nov.wealth.single.threshold": {
       "tax_year": 2025,
@@ -746,7 +784,8 @@
         "pdf_page": 6,
         "printed_page": 6,
         "locator": "steuerpflichtigem Vermögen von mindestens CHF 80’000 für Einzelpersonen"
-      }
+      },
+      "source_tier": 1
     },
     "nov.wealth.joint.threshold": {
       "tax_year": 2025,
@@ -764,7 +803,8 @@
         "pdf_page": 6,
         "printed_page": 6,
         "locator": "mindestens CHF 160’000 für gemeinsam steuerpflichtige Ehegatten"
-      }
+      },
+      "source_tier": 1
     },
     "nov.request.month": {
       "tax_year": 2025,
@@ -783,7 +823,8 @@
         "pdf_page": 4,
         "printed_page": 4,
         "locator": "bis am 31. März des Folgejahres"
-      }
+      },
+      "source_tier": 2
     },
     "nov.request.day": {
       "tax_year": 2025,
@@ -802,7 +843,8 @@
         "pdf_page": 4,
         "printed_page": 4,
         "locator": "bis am 31. März des Folgejahres"
-      }
+      },
+      "source_tier": 2
     },
     "commute.cap.zh": {
       "tax_year": 2025,
@@ -820,7 +862,8 @@
         "pdf_page": 13,
         "printed_page": 13,
         "locator": "Staatssteuer: Fahrkostenabzug auf CHF 5’200 beschränkt"
-      }
+      },
+      "source_tier": 1
     },
     "commute.cap.dbst": {
       "tax_year": 2025,
@@ -838,7 +881,8 @@
         "pdf_page": 13,
         "printed_page": 13,
         "locator": "direkten Bundessteuer: Fahrkostenabzug auf CHF 3’300 beschränkt"
-      }
+      },
+      "source_tier": 1
     },
     "education.cap.zh": {
       "tax_year": 2025,
@@ -856,7 +900,8 @@
         "pdf_page": 16,
         "printed_page": 16,
         "locator": "CHF 12’400 bei der Staatssteuer"
-      }
+      },
+      "source_tier": 1
     },
     "education.cap.dbst": {
       "tax_year": 2025,
@@ -874,7 +919,8 @@
         "pdf_page": 16,
         "printed_page": 16,
         "locator": "CHF 13’000 bei der Bundessteuer"
-      }
+      },
+      "source_tier": 1
     },
     "insurance.married.covered.zh": {
       "tax_year": 2025,
@@ -892,7 +938,8 @@
         "pdf_page": 15,
         "printed_page": 15,
         "locator": "Staatssteuer CHF 5’800 für verheiratete Personen"
-      }
+      },
+      "source_tier": 1
     },
     "insurance.married.covered.dbst": {
       "tax_year": 2025,
@@ -910,7 +957,8 @@
         "pdf_page": 15,
         "printed_page": 15,
         "locator": "Bundessteuer CHF 3’700 für verheiratete Personen"
-      }
+      },
+      "source_tier": 1
     },
     "insurance.married.uncovered.zh": {
       "tax_year": 2025,
@@ -928,7 +976,8 @@
         "pdf_page": 15,
         "printed_page": 15,
         "locator": "Steuerpflichtige höchstens CHF 8’700"
-      }
+      },
+      "source_tier": 1
     },
     "insurance.married.uncovered.dbst": {
       "tax_year": 2025,
@@ -946,7 +995,8 @@
         "pdf_page": 15,
         "printed_page": 15,
         "locator": "Steuerpflichtige höchstens CHF 5’550"
-      }
+      },
+      "source_tier": 1
     },
     "insurance.other.covered.zh": {
       "tax_year": 2025,
@@ -964,7 +1014,8 @@
         "pdf_page": 16,
         "printed_page": 16,
         "locator": "Staatssteuer CHF 2’900 für alle übrigen Steuerpflichtigen"
-      }
+      },
+      "source_tier": 1
     },
     "insurance.other.covered.dbst": {
       "tax_year": 2025,
@@ -982,7 +1033,8 @@
         "pdf_page": 16,
         "printed_page": 16,
         "locator": "Bundessteuer CHF 1’800 für alle übrigen Steuerpflichtigen"
-      }
+      },
+      "source_tier": 1
     },
     "insurance.other.uncovered.zh": {
       "tax_year": 2025,
@@ -1000,7 +1052,8 @@
         "pdf_page": 16,
         "printed_page": 16,
         "locator": "Steuerpflichtige höchstens CHF 4’350"
-      }
+      },
+      "source_tier": 1
     },
     "insurance.other.uncovered.dbst": {
       "tax_year": 2025,
@@ -1018,7 +1071,8 @@
         "pdf_page": 16,
         "printed_page": 16,
         "locator": "Steuerpflichtige höchstens CHF 2’700"
-      }
+      },
+      "source_tier": 1
     },
     "insurance.dependent_increment.zh": {
       "tax_year": 2025,
@@ -1036,7 +1090,8 @@
         "pdf_page": 16,
         "printed_page": 16,
         "locator": "CHF 1’300 für jedes Kind oder jede unterstützungsbedürftige Person"
-      }
+      },
+      "source_tier": 1
     },
     "insurance.dependent_increment.dbst": {
       "tax_year": 2025,
@@ -1054,7 +1109,8 @@
         "pdf_page": 16,
         "printed_page": 16,
         "locator": "CHF 700 für jedes Kind oder jede unterstützungsbedürftige Person"
-      }
+      },
+      "source_tier": 1
     },
     "insurance.half_child_increment.zh": {
       "tax_year": 2025,
@@ -1072,7 +1128,8 @@
         "pdf_page": 16,
         "printed_page": 16,
         "locator": "CHF 650 für jedes Kind"
-      }
+      },
+      "source_tier": 1
     },
     "insurance.half_child_increment.dbst": {
       "tax_year": 2025,
@@ -1090,7 +1147,8 @@
         "pdf_page": 16,
         "printed_page": 16,
         "locator": "CHF 350 für jedes Kind"
-      }
+      },
+      "source_tier": 1
     },
     "two_earner.zh.maximum": {
       "tax_year": 2025,
@@ -1108,7 +1166,8 @@
         "pdf_page": 18,
         "printed_page": 18,
         "locator": "Staatssteuer: Der Abzug beträgt max. CHF 6’100"
-      }
+      },
+      "source_tier": 1
     },
     "childcare.cap.zh": {
       "tax_year": 2025,
@@ -1126,7 +1185,8 @@
         "pdf_page": 18,
         "printed_page": 18,
         "locator": "höchstens CHF 25’000 (Staatssteuer)"
-      }
+      },
+      "source_tier": 1
     },
     "childcare.cap.dbst": {
       "tax_year": 2025,
@@ -1144,7 +1204,8 @@
         "pdf_page": 18,
         "printed_page": 18,
         "locator": "CHF 25’800 (Bundessteuer) pro Kind"
-      }
+      },
+      "source_tier": 1
     },
     "childcare.half_cap.zh": {
       "tax_year": 2025,
@@ -1162,7 +1223,8 @@
         "pdf_page": 18,
         "printed_page": 18,
         "locator": "halbe Abzug beträgt je höchstens CHF 12’500 (Staatssteuer)"
-      }
+      },
+      "source_tier": 1
     },
     "childcare.half_cap.dbst": {
       "tax_year": 2025,
@@ -1180,7 +1242,8 @@
         "pdf_page": 18,
         "printed_page": 18,
         "locator": "CHF 12’900 (Bundessteuer) pro Kind"
-      }
+      },
+      "source_tier": 1
     },
     "child.full.zh": {
       "tax_year": 2025,
@@ -1198,7 +1261,8 @@
         "pdf_page": 20,
         "printed_page": 20,
         "locator": "CHF 9’300 pro Kind"
-      }
+      },
+      "source_tier": 1
     },
     "child.full.dbst": {
       "tax_year": 2025,
@@ -1216,7 +1280,8 @@
         "pdf_page": 20,
         "printed_page": 20,
         "locator": "CHF 6’800 pro Kind"
-      }
+      },
+      "source_tier": 1
     },
     "child.half.zh": {
       "tax_year": 2025,
@@ -1234,7 +1299,8 @@
         "pdf_page": 20,
         "printed_page": 20,
         "locator": "CHF 4’650"
-      }
+      },
+      "source_tier": 1
     },
     "child.half.dbst": {
       "tax_year": 2025,
@@ -1252,7 +1318,8 @@
         "pdf_page": 20,
         "printed_page": 20,
         "locator": "CHF 3’400"
-      }
+      },
+      "source_tier": 1
     },
     "dependent.support.zh": {
       "tax_year": 2025,
@@ -1270,7 +1337,8 @@
         "pdf_page": 21,
         "printed_page": 21,
         "locator": "Unterstützungsabzuges von CHF 2’800"
-      }
+      },
+      "source_tier": 1
     },
     "dependent.support.dbst": {
       "tax_year": 2025,
@@ -1288,7 +1356,8 @@
         "pdf_page": 21,
         "printed_page": 21,
         "locator": "Unterstützungsabzuges von CHF 6’800"
-      }
+      },
+      "source_tier": 1
     },
     "spouse.social.dbst": {
       "tax_year": 2025,
@@ -1306,7 +1375,8 @@
         "pdf_page": 21,
         "printed_page": 21,
         "locator": "Verheiratetenabzug von CHF 2’800"
-      }
+      },
+      "source_tier": 1
     },
     "education.alternative_age": {
       "tax_year": 2025,
@@ -1325,7 +1395,8 @@
         "pdf_page": 16,
         "printed_page": 16,
         "locator": "das 20. Lebensjahr vollendet"
-      }
+      },
+      "source_tier": 1
     },
     "fx.USD.annual_average": {
       "tax_year": 2025,
@@ -1347,7 +1418,8 @@
       },
       "basis": "annual_average",
       "currency": "USD",
-      "per_units": "1"
+      "per_units": "1",
+      "source_tier": 2
     },
     "fx.EUR.annual_average": {
       "tax_year": 2025,
@@ -1369,7 +1441,8 @@
       },
       "basis": "annual_average",
       "currency": "EUR",
-      "per_units": "1"
+      "per_units": "1",
+      "source_tier": 2
     },
     "fx.JPY.annual_average": {
       "tax_year": 2025,
@@ -1391,7 +1464,8 @@
       },
       "basis": "annual_average",
       "currency": "JPY",
-      "per_units": "100"
+      "per_units": "100",
+      "source_tier": 2
     },
     "fx.USD.year_end": {
       "tax_year": 2025,
@@ -1413,7 +1487,8 @@
       },
       "basis": "year_end",
       "currency": "USD",
-      "per_units": "1"
+      "per_units": "1",
+      "source_tier": 2
     },
     "fx.EUR.year_end": {
       "tax_year": 2025,
@@ -1435,7 +1510,8 @@
       },
       "basis": "year_end",
       "currency": "EUR",
-      "per_units": "1"
+      "per_units": "1",
+      "source_tier": 2
     },
     "fx.JPY.year_end": {
       "tax_year": 2025,
@@ -1457,7 +1533,8 @@
       },
       "basis": "year_end",
       "currency": "JPY",
-      "per_units": "100"
+      "per_units": "100",
+      "source_tier": 2
     },
     "commute.public_transport.stop_distance": {
       "tax_year": 2025,
@@ -1476,7 +1553,8 @@
         "pdf_page": 13,
         "printed_page": 13,
         "locator": "Haltestelle mindestens 1 km entfernt"
-      }
+      },
+      "source_tier": 1
     },
     "commute.private_vehicle.time_saving": {
       "tax_year": 2025,
@@ -1495,7 +1573,8 @@
         "pdf_page": 13,
         "printed_page": 13,
         "locator": "Zeitersparnis von über einer Stunde"
-      }
+      },
+      "source_tier": 1
     },
     "pillar2.buyin.withdrawal_window": {
       "tax_year": 2025,
@@ -1514,7 +1593,8 @@
         "pdf_page": 16,
         "printed_page": 16,
         "locator": "innerhalb von drei Jahren ein Kapitalbezug erfolgt"
-      }
+      },
+      "source_tier": 1
     }
   },
   "definitions": {

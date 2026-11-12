@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
@@ -205,6 +206,8 @@ def _candidate(rules_path: Path, fieldmap_path: Path) -> tuple[dict, dict, dict,
             raise SourceValidationError(f"Invalid claim {claim_id}")
         _year(claim.get("tax_year"), claim_id, year)
         _jurisdictions(claim.get("jurisdictions"), claim_id)
+        if type(claim.get("source_tier")) is not int or claim["source_tier"] not in (1, 2, 3):
+            raise SourceValidationError(f"Missing or invalid source tier for {claim_id}")
         _decimal(claim.get("value"), claim_id)
         _nonempty(claim.get("unit"), f"{claim_id} unit")
         _source(claim.get("source"), docs, claim_id, locator=True, year=year)
@@ -248,9 +251,9 @@ def _candidate(rules_path: Path, fieldmap_path: Path) -> tuple[dict, dict, dict,
             raise SourceValidationError(f"Invalid paper field or unverified digital claim: {field_id}")
         _source(field.get("source"), docs, field_id, locator=False, year=year)
     snapshots = {
-        f"rules/zh-{year}.json": _sha(rules_bytes),
-        "rules/field-map-zh.json": _sha(field_bytes),
-        f"rules/source-lock-{year}.json": _sha(lock_bytes),
+        f"rules/{year}/zh-{year}.json": _sha(rules_bytes),
+        f"rules/{year}/field-map-zh.json": _sha(field_bytes),
+        f"rules/{year}/source-lock-{year}.json": _sha(lock_bytes),
     }
     return rules, fields, lock, snapshots, year
 
@@ -258,12 +261,20 @@ def _candidate(rules_path: Path, fieldmap_path: Path) -> tuple[dict, dict, dict,
 def _run(command: list[str], label: str) -> str:
     try:
         result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                text=True, timeout=30, check=False)
+                                text=True, timeout=120, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise SourceValidationError(f"Cannot inspect {label}; pdfinfo and pdftotext are required") from exc
     if result.returncode:
         raise SourceValidationError(f"Cannot inspect {label} with PDF tools")
     return result.stdout
+
+
+def _page_count(path: Path, label: str) -> int | None:
+    """PDF page count from pdfinfo; where only pdftotext exists (some Windows installs), count its page breaks."""
+    if shutil.which("pdfinfo"):
+        match = re.search(r"^Pages:\s*(\d+)\s*$", _run(["pdfinfo", str(path)], label), re.MULTILINE)
+        return int(match.group(1)) if match else None
+    return _run(["pdftotext", "-layout", str(path), "-"], label).count("") or None
 
 
 def _check_sources(documents: dict, source_dir: Path, year: int) -> None:
@@ -275,9 +286,7 @@ def _check_sources(documents: dict, source_dir: Path, year: int) -> None:
             raise SourceValidationError(f"Actual source bytes do not match pin: {doc_id}")
         if not data.startswith(b"%PDF-"):
             raise SourceValidationError(f"Source is not a PDF: {doc_id}")
-        info = _run(["pdfinfo", str(path)], doc_id)
-        match = re.search(r"^Pages:\s*(\d+)\s*$", info, re.MULTILINE)
-        if not match or int(match.group(1)) != doc["pdf_pages"]:
+        if _page_count(path, doc_id) != doc["pdf_pages"]:
             raise SourceValidationError(f"Source PDF page count mismatch: {doc_id}")
         if doc["tax_year_basis"] in bases_on_page_one:
             first_page = _run(["pdftotext", "-f", "1", "-l", "1", "-raw", str(path), "-"], doc_id)
@@ -376,9 +385,9 @@ class RuleBundle:
 
     def require_verified(self) -> None:
         """Recheck sources, review scope, and unchanged snapshot before use."""
-        _, _, lock, snapshots = _candidate(self._rules_path, self._fieldmap_path)
-        _check_sources(lock["documents"], self._source_dir)
-        receipt_hash = _check_receipt(self._receipt_path, snapshots, lock["documents"])
+        _, _, lock, snapshots, _ = _candidate(self._rules_path, self._fieldmap_path)
+        _check_sources(lock["documents"], self._source_dir, self.tax_year)
+        receipt_hash = _check_receipt(self._receipt_path, snapshots, lock["documents"], self.tax_year)
         if (tuple(sorted(snapshots.items())), receipt_hash) != self._snapshot:
             raise SourceValidationError("Validated snapshot or review record has changed")
 
@@ -426,10 +435,10 @@ def validate_rule_bundle(rules_path, fieldmap_path, source_dir, review_receipt=N
 
 
 def _default_rules(year: int | None) -> str:
-    """Pick rules/zh-<year>.json; without a year the only rules file must be unambiguous."""
+    """Pick rules/<year>/zh-<year>.json; without a year the only pack rules file must be unambiguous."""
     if year is not None:
-        return f"rules/zh-{year}.json"
-    found = sorted(Path("rules").glob("zh-[0-9][0-9][0-9][0-9].json"))
+        return f"rules/{year}/zh-{year}.json"
+    found = sorted(Path("rules").glob("[0-9][0-9][0-9][0-9]/zh-[0-9][0-9][0-9][0-9].json"))
     if len(found) != 1:
         raise SourceValidationError("Pass --year or --rules: no single default rules file")
     return found[0].as_posix()
@@ -437,9 +446,9 @@ def _default_rules(year: int | None) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Inspect a candidate rules bundle (its tax year comes from the rules file) or validate an independently reviewed bundle; never downloads sources.")
-    parser.add_argument("--rules", default=None, help="Rules file (default: rules/zh-<year>.json)")
+    parser.add_argument("--rules", default=None, help="Rules file (default: rules/<year>/zh-<year>.json)")
     parser.add_argument("--year", type=int, default=None, help="Tax year used to pick the default rules file; the rules file must declare the same year")
-    parser.add_argument("--fieldmap", default="rules/field-map-zh.json")
+    parser.add_argument("--fieldmap", default=None, help="Field map (default: field-map-zh.json next to the rules file)")
     parser.add_argument("--source-dir", default="documents/official", help="Local directory containing pinned official PDFs")
     parser.add_argument("--structure-only", action="store_true", help="Inspect references without checking source bytes; never authorizes output")
     parser.add_argument("--review-receipt", default=None)
@@ -448,6 +457,8 @@ def main() -> int:
     try:
         if args.rules is None:
             args.rules = _default_rules(args.year)
+        if args.fieldmap is None:
+            args.fieldmap = str(Path(args.rules).parent / "field-map-zh.json")
         if args.accept:
             if args.structure_only:
                 raise SourceValidationError("--accept cannot be combined with --structure-only")

@@ -4,7 +4,7 @@ Every eligible deduction at its correct, defensible amount
 
 ## Definition of done
 
-Each rule in `rules/zh-YYYY.json` evaluated; amount with formula and inputs shown; caps and thresholds from the current Wegleitung with page
+Each rule in `rules/YYYY/zh-YYYY.json` evaluated; amount with formula and inputs shown; caps and thresholds from the current Wegleitung with page
 
 ## Metric
 

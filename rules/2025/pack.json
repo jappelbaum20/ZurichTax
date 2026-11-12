@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "year": 2025,
+  "status": "candidate",
+  "status_reason": "Rules, field map and source lock still carry candidate_only=true. The 2026-11-09 independent receipt passes mechanically (pinned PDFs match, validation passes with the cached PDFs), but zh-2025.json was amended afterwards (source_tier metadata) so the exact current bytes have no independent review. Upgrade to reviewed only after a fresh independent source review and removal of candidate_only.",
+  "files": {
+    "rules": "zh-2025.json",
+    "field_map": "field-map-zh.json",
+    "source_lock": "source-lock-2025.json",
+    "review_receipt": "source-review-2025.json"
+  },
+  "source_tiers": {
+    "1": "the year's official Canton Zürich Wegleitung (main source of truth)",
+    "2": "other official publications (forms, cantonal practice notes, federal tax administration)",
+    "3": "tax law"
+  },
+  "document_tiers": {
+    "W25": 1,
+    "F300": 2,
+    "F340": 2,
+    "F350": 2,
+    "F360": 2,
+    "F365": 2,
+    "F367": 2,
+    "F370": 2,
+    "H32": 2,
+    "SO_DBST": 2,
+    "Q87": 2,
+    "FX_AVG": 2,
+    "FX_END": 2
+  }
+}

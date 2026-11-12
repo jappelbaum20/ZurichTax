@@ -23,9 +23,9 @@ _RULES_DIR = Path(__file__).resolve().parents[1] / "rules"
 
 
 def default_tax_year() -> int:
-    """Newest tax year declared by a rules file shipped in rules/ (no year is hard-coded here)."""
+    """Newest tax year declared by a year pack shipped in rules/<year>/ (no year is hard-coded here)."""
     years = []
-    for path in _RULES_DIR.glob("zh-[0-9][0-9][0-9][0-9].json"):
+    for path in _RULES_DIR.glob("[0-9][0-9][0-9][0-9]/zh-[0-9][0-9][0-9][0-9].json"):
         try:
             year = json.loads(path.read_text(encoding="utf8")).get("tax_year")
         except (OSError, UnicodeError, ValueError):

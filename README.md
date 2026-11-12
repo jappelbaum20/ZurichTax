@@ -73,7 +73,7 @@ ZHprivateTax screen IDs; the taxpayer must verify the actual screen.
    ```sh
    python3 tools/fetch_official_sources.py
    python3 tools/fetch_official_sources.py --download
-   python3 tools/validate_sources.py --accept --review-receipt verification/source-review-2025.json
+   python3 tools/validate_sources.py --accept --review-receipt rules/2025/source-review-2025.json
    ```
 
    The first command is offline; only `--download` makes network requests. The
@@ -153,9 +153,8 @@ For development tests, install `requirements-dev.txt`, then run:
 python3 -m unittest discover -s tests -v
 ```
 
-Some source tests require the local official cache; the direct original-plan
-comparison requires `ZURICH_TAX_BUILD_PLAN` to point to that plan. Without those
-inputs the corresponding tests may skip. The build evidence and remaining
+Some source tests require the local official cache (`TAX_SKILL_SOURCE_DIR`);
+without it those tests skip. The build evidence and remaining
 release steps are in [REVIEW.md](REVIEW.md) and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 ## Tax disclaimer and license

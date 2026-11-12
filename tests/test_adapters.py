@@ -43,7 +43,7 @@ class AdapterTests(unittest.TestCase):
                 self.assertTrue('review' in text)
         readme = (ROOT / 'README.md').read_text(encoding='utf-8')
         self.assertIn('python3 tools/fetch_official_sources.py --download', readme)
-        self.assertIn('python3 tools/validate_sources.py --accept --review-receipt verification/source-review-2025.json', readme)
+        self.assertIn('python3 tools/validate_sources.py --accept --review-receipt rules/2025/source-review-2025.json', readme)
         self.assertIn('pdfinfo', readme)
         self.assertIn('pdftotext', readme)
 

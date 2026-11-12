@@ -38,7 +38,8 @@ PUBLIC_CORE_FILES = (
     'orchestration/roles.md', 'orchestration/pipeline.json', 'orchestration/handoff-template.md',
     *(f'modules/{module}/{name}' for module, companion in MODULE_COMPANIONS.items()
       for name in ('GOAL.md', 'INSTRUCTIONS.md', 'CHECKS.md', companion)),
-    'rules/FORMULAS.md', f'rules/zh-{TAX_YEAR}.json', 'rules/field-map-zh.json', f'rules/source-lock-{TAX_YEAR}.json',
+    'rules/FORMULAS.md', f'rules/{TAX_YEAR}/pack.json', f'rules/{TAX_YEAR}/zh-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/field-map-zh.json',
+    f'rules/{TAX_YEAR}/source-lock-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/source-review-{TAX_YEAR}.json',
     *(f'templates/{name}' for name in TEMPLATE_FILES),
 )
 OUTPUT_NAME = 'zurich-tax-public-core.md'

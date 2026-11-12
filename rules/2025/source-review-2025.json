@@ -6,9 +6,9 @@
   "reviewed_at": "2026-11-09T13:39:59Z",
   "review_evidence": "verification/M3-source-review.md; recorded by manager from reviewer verdict, not authored by rule worker",
   "reviewed_files": {
-    "rules/zh-2025.json": "8be53a00a437a5b99a4581be432cef295926b589a673b6318152ac01a56d9eac",
-    "rules/field-map-zh.json": "fcd00e65db3dfcf78e7398a7c8bec99498d910bef68d38788e6910963554e2c5",
-    "rules/source-lock-2025.json": "e40abec801503e5f5eda8d253554ac1d39331bb68139ca25ea63e87f9021ebd0"
+    "rules/2025/zh-2025.json": "03a527f202b7675b8ae4f356a6b1ce9be4fb35f7a7d51fcfe2f2ba2dfdee0677",
+    "rules/2025/field-map-zh.json": "fcd00e65db3dfcf78e7398a7c8bec99498d910bef68d38788e6910963554e2c5",
+    "rules/2025/source-lock-2025.json": "e40abec801503e5f5eda8d253554ac1d39331bb68139ca25ea63e87f9021ebd0"
   },
   "reviewed_documents": {
     "W25": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
@@ -24,5 +24,11 @@
     "Q87": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
     "FX_AVG": "9e39b3afec145855e1d9877df3fc965e21c5b4b136f816347daa03df14411bd1",
     "FX_END": "4fba11d55945d0ca6b6d56e2cb3b4d1e3fe8a06eb7b6919a6f459275b1c340f1"
-  }
+  },
+  "amendments": [
+    {
+      "date": "2026-11-12",
+      "change": "File paths moved into rules/2025/ and the zh-2025.json hash refreshed after non-numeric source_tier metadata was added to each claim. No value, claim text or field mapping changed. This amendment was not independently re-reviewed."
+    }
+  ]
 }

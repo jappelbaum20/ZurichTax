@@ -23,7 +23,7 @@ all tax law, decide the meaning of a source, calculate tax liability, or check a
 real taxpayer's facts. A user and independent reviewer must establish all
 eligibility, amounts, source applicability and choices.
 
-The formulas below use `claims` from `rules/zh-2025.json`. Each claim contains
+The formulas below use `claims` from `rules/2025/zh-2025.json`. Each claim contains
 the official PDF URL, hash, PDF and printed page, year, jurisdiction, unit and
 locator. Relevant sources include the 2025 Zürich Wegleitung, W25 pp. 15–16,
 18, 20–21 and 29, Zürich forms 300 and 350, and, for the federal two-earner

@@ -13,7 +13,7 @@
 4. Perform the official source-cache and reviewed-receipt validation locally
    as described in the root README. The generated bundle does not itself enable
    that check. To perform it within a capable runtime, provide the exact pinned
-   official PDFs, `verification/source-review-2025.json`, the source validator
+   official PDFs, `rules/2025/source-review-2025.json`, the source validator
    and the reviewed rule, field-map and lock files at their expected relative
    paths; that runtime also needs Poppler's `pdfinfo` and `pdftotext`. Check
    the product's current upload limits and code/file capabilities. If the

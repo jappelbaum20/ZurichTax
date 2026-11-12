@@ -43,7 +43,7 @@ def unique_pairs(pairs):
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="List pinned source PDFs; --download explicitly fetches missing files.")
-    parser.add_argument("--source-lock", default=None, help="Source lock file (default: the only rules/source-lock-<year>.json)")
+    parser.add_argument("--source-lock", default=None, help="Source lock file (default: rules/<year>/source-lock-<year>.json; with no --year, the only pack)")
     parser.add_argument("--year", type=int, default=None, help="Tax year; the lock must declare it (default: the lock's own tax_year)")
     parser.add_argument("--source-dir", default="documents/official")
     parser.add_argument("--download", action="store_true", help="Allow HTTPS downloads for missing source files")
@@ -51,7 +51,7 @@ def main() -> int:
     try:
         lock_path = args.source_lock
         if lock_path is None:
-            found = sorted(Path("rules").glob("source-lock-[0-9][0-9][0-9][0-9].json")) if args.year is None else [Path(f"rules/source-lock-{args.year}.json")]
+            found = sorted(Path("rules").glob("[0-9][0-9][0-9][0-9]/source-lock-[0-9][0-9][0-9][0-9].json")) if args.year is None else [Path(f"rules/{args.year}/source-lock-{args.year}.json")]
             if len(found) != 1:
                 raise ValueError("pass --year or --source-lock: no single default source lock")
             lock_path = found[0]

@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from tools.check_case_scope import default_tax_year
+from tools.year_pack import figure_policy, load_pack
 from tools.calculators import (CalculationError, OtherProfessionalExpense, OwnershipEvidence,
     SourceAmount, TaxCredit, TaxLiability, compare_professional_other_expenses, convert_fx, estimate_refund)
 from tools.intake_logic import evaluate
@@ -258,8 +259,11 @@ def _mechanics_only_pipeline(tax_year: int = TAX_YEAR) -> dict[str, Any]:
 def run_fictional(source_dir: str | Path, tax_year: int = TAX_YEAR) -> dict[str, Any]:
     """Validate fixed synthetic inputs and independently specified expectations."""
     CASE, RECORDS, SOURCES, EXPECTED = fixture_paths(tax_year)
-    bundle = validate_rule_bundle(ROOT / f"rules/zh-{tax_year}.json", ROOT / "rules/field-map-zh.json",
-                                  source_dir, ROOT / f"verification/source-review-{tax_year}.json")
+    policy = figure_policy(tax_year)
+    if not policy.figures_allowed:
+        raise FixtureError(policy.message)
+    pack = load_pack(tax_year)
+    bundle = validate_rule_bundle(pack.file("rules"), pack.file("field_map"), source_dir, pack.file("review_receipt"))
     profile = read_json(CASE / "profile.json")
     bank = read_json(ROOT / "modules/01-intake/questions.json")
     validate_intake(profile, bank, read_json(RECORDS / "documents-checklist.json"), tax_year)
@@ -353,7 +357,7 @@ def run_fictional(source_dir: str | Path, tax_year: int = TAX_YEAR) -> dict[str,
         "joint_chf":amount("CHF-JOINT"), "foreign_chf":amount("USD-BANK"), "wealth_total":wealth,
         "tax_zh":amount("PROV-ZH"), "tax_dbst":amount("PROV-DBST"), "prepayment":amount("PREPAYMENT"),
         "refund":refund, "optimization_saving":saving}
-    rules = read_json(ROOT / f"rules/zh-{tax_year}.json")
+    rules = read_json(pack.file("rules"))
     check_expected(read_json(EXPECTED / "schedule.json"), computed, set(rows), set(rules["claims"]) | set(rules["definitions"]), tax_year)
     evaluations = read_json(RECORDS / "rule-evaluation.json")
     if {item["rule_id"] for item in evaluations} != set(rules["definitions"]) or len(evaluations) != len(rules["definitions"]):
@@ -386,7 +390,7 @@ def run_fictional(source_dir: str | Path, tax_year: int = TAX_YEAR) -> dict[str,
     if (carry["prefill_count"] != len(candidates) or len(candidates) * 2 < len(bank["questions"])
             or any(item["confirmed_for_target_year"] is not False for item in candidates.values())):
         raise FixtureError("carry-forward coverage or confirmation status is inconsistent")
-    return {"case": "fictional-case-A", "tax_year": tax_year, "source_rows": len(ledger),
+    return {"case": "fictional-case-A", "tax_year": tax_year, "figure_label": policy.label, "source_rows": len(ledger),
             "intake_questions": len(bank["questions"]), "rule_definitions": len(evaluations),
             "paper_fields": len(fields), "synthetic_refund_chf": str(refund),
             "pipeline_mechanics": _mechanics_only_pipeline(tax_year),

@@ -108,7 +108,7 @@ class FictionalFixtureTests(unittest.TestCase):
         expected = read_json(EXPECTED / "schedule.json")
         computed = {key: Decimal(value["amount"]) for key,value in expected["figures"].items()}
         ledger_ids = {row["id"] for row in self.ledger}
-        rules = read_json(ROOT / "rules/zh-2025.json")
+        rules = read_json(ROOT / "rules/2025/zh-2025.json")
         rule_ids = set(rules["claims"]) | set(rules["definitions"])
         check_expected(expected, computed, ledger_ids, rule_ids)
         altered = copy.deepcopy(expected)

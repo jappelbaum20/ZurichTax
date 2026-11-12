@@ -11,9 +11,9 @@ from pathlib import Path
 from tools.validate_sources import SourceValidationError, inspect_rule_bundle, validate_rule_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
-RULES = ROOT / "rules" / "zh-2025.json"
-FIELDS = ROOT / "rules" / "field-map-zh.json"
-LOCK = ROOT / "rules" / "source-lock-2025.json"
+RULES = ROOT / "rules" / "2025" / "zh-2025.json"
+FIELDS = ROOT / "rules" / "2025" / "field-map-zh.json"
+LOCK = ROOT / "rules" / "2025" / "source-lock-2025.json"
 SOURCE_DIR = Path(os.environ.get("TAX_SKILL_SOURCE_DIR", ROOT / "documents" / "official"))
 
 
@@ -108,7 +108,7 @@ class CandidateStructureTests(unittest.TestCase):
         before = self.inspect()["reviewed_files"]
         self.rewrite(self.rules, lambda x: x["claims"]["professional.other.rate"].update(value="0.04"))
         after = self.inspect()["reviewed_files"]
-        self.assertNotEqual(before["rules/zh-2025.json"], after["rules/zh-2025.json"])
+        self.assertNotEqual(before["rules/2025/zh-2025.json"], after["rules/2025/zh-2025.json"])
         # This is a candidate integrity check, not proof of which value is legally correct.
         self.assertEqual(self.inspect()["status"], "candidate_not_authorized")
 

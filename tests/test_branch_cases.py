@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BRANCHES = ROOT / "examples" / "fictional-2025" / "branches"
 CASES = BRANCHES / "cases.json"
 SOURCE_DIR = Path(os.environ.get("TAX_SKILL_SOURCE_DIR", ROOT / "documents" / "official"))
-RECEIPT = ROOT / "verification" / "source-review-2025.json"
+RECEIPT = ROOT / "rules" / "2025" / "source-review-2025.json"
 
 
 def D(value):
@@ -135,7 +135,7 @@ class SourcedFictionalBranchTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cases = {x["id"]: x for x in load_cases(CASES)["cases"]}
-        cls.bundle = validate_rule_bundle(ROOT / "rules" / "zh-2025.json", ROOT / "rules" / "field-map-zh.json", SOURCE_DIR, RECEIPT)
+        cls.bundle = validate_rule_bundle(ROOT / "rules" / "2025" / "zh-2025.json", ROOT / "rules" / "2025" / "field-map-zh.json", SOURCE_DIR, RECEIPT)
         ids = {claim for c in cls.cases.values() for item in c["calculations"] for claim in item["claim_ids"]}
         ids.update({"nov.request.month", "nov.request.day"})
         cls.claims = {key: cls.bundle.claim(key) for key in ids}
