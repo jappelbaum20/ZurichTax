@@ -91,7 +91,7 @@ Reused claims (not repeated in the new file): `nov.gross_income.threshold`, `nov
 
 ## Interpretations made in WP6
 
-1. No withholding tariff table is pinned. The comparison therefore uses the tax withheld shown on the employer's statement and never recomputes it; the tariff-correction alternative has no amount ("cannot quantify yet").
+1. Superseded by the follow-up below (interpretations 16 to 20): the Zürich 2025 tariff table is now pinned. The tax withheld on the employer's statement is still preferred; the table is used only for estimates, always labelled as such.
 2. "Deductions the tariff does not include" is taken from the 2025 tariff parameter list (ZH_QS25: professional costs, insurance premiums, BVG, child and married deduction as flat amounts). Only pillar 3a and alimony are named by the Wegleitung (W25 p. 6) as reasons for a voluntary request; everything else is listed under "Not confirmed by an official source" below.
 3. Months derived from arrival or departure dates count the arrival and departure months as full months. The tool says so and asks the taxpayer to correct it.
 4. A permit change to C, Swiss citizenship, marriage to a Swiss citizen or C holder, or a spouse's change, is routed to "ordinary" for the whole year (Q87 Rz 24). Divorce, separation or death, and ordinary-then-withheld, are routed to a mandatory subsequent assessment (Q87 Rz 25). Any other change goes to an advisor.
@@ -101,7 +101,7 @@ Reused claims (not repeated in the new file): `nov.gross_income.threshold`, `nov
 8. Spouse abroad: withholding continues (sourced) and a mandatory trigger still gives the mandatory route, with a note that the spouse's worldwide income is not settled. A voluntary request or deductions with a spouse abroad goes to an advisor.
 9. The 120,000 test uses the taxpayer's own gross income, annualised as (regular pay x 12 / months) + one-off payments for any part year (KS45 p. 64, Q87 Rz 13). Spouses are not added; the spouse's own income counts only if the spouse is also withheld.
 10. Property abroad as the only trigger goes to an advisor, because only the zh.ch web pages (not pinned) say whether it counts towards the limits.
-11. A part-year comparison of tax at source against an ordinary assessment is "cannot quantify yet": KS45 p. 64 names the annualisation for the rate but not the computation of the tax for the months.
+11. Superseded by interpretation 18: the part-year comparison is now quantified as an interpreted estimate. It stays "cannot quantify yet" for a couple, with other income, or without the number of months.
 12. Wealth in an ordinary assessment: only the state share is quantified; the comparison then names no winner.
 13. Credit order (Q87 Rz 22): the credit is the amount on the statements, applied to the federal tax first, then to the canton and municipality. The refund estimate counts it once through `tools/withholding/credit.py`, which calls `estimate_refund` and refuses a duplicate statement.
 14. The deadlines are 31 March of the following year for requests (claims `nov.request.*`) and 31 March 2026 for the ordinary return (W25 p. 7, claim `wh.filing.deadline`); on departure the request ends on the deregistration date (Q87 Rz 15).
@@ -113,8 +113,8 @@ These ideas were found only on non-official pages, on zh.ch HTML pages that are 
 
 - Income from property abroad does not count towards the CHF 3,000 and 120,000 tests (zh.ch Quellensteuer web pages, HTML only, not pinned).
 - The Lohnausweis box 12 shows the tax withheld at source (zh.ch HTML only).
-- The 2025 withholding tariff tables for Zürich (tariff PDFs on zh.ch exist but are not pinned): needed to recompute the tax at source and to quantify a recalculation.
-- Debt interest, work-related training, childcare costs and pension fund buy-ins as reasons for a voluntary request: the tariff parameters suggest they are not built in, but no pinned text says so. The caps themselves are claimed (`debt_interest.gross_return_extra`, `education.cap.*`, `pillar2.buyin.withdrawal_window`), and the comparison accepts them as proven amounts.
+- High medical costs, childcare costs and further education (work-related training) as reasons for a voluntary request: no pinned official text names them as claimable only in an ordinary assessment, nor as built into the tariff. Documents searched for these items, by keyword in the cached text: KS 45 (`estv-ks-45-2019.pdf`), ESTV "Besteuerung an der Quelle" (`estv-besteuerung-an-der-quelle-2025.pdf`), ESTV Berechnungsgrundlagen 2025 (`estv-qst-berechnungsgrundlagen-2025.pdf`), the layout document (`estv-qst-recordformate-loehne-2025.pdf`), the Wegleitung 2025 (`zh-wegleitung-2025.pdf`), Zürcher Steuerbuch Nr. 87.3 (`zh-withholding-zstb-87-3.pdf`) and the zh.ch Quellensteuer basics (`zh-quellensteuer-grundlagen-2025.pdf`). The texts of DBG, StHG and the Zürich Quellensteuerverordnung are not in the pinned cache and were not relied on. The caps themselves are claimed (`education.cap.*`), and the comparison accepts these costs as proven amounts, but the skill does not suggest a request because of them.
+- Debt interest: the sources name it as an individual deduction for an ordinary assessment (claims below), but its limit in an ordinary assessment is not restated in the withholding sources, so the suggestion gives no limit.
 - Timing of a pension buy-in for people who arrived from abroad (limits in the first years) beyond the three-year withdrawal rule.
 - Relief for tax paid abroad beyond the form DA-1 and its CHF 100 minimum (W25 p. 27), for example lump-sum foreign tax credit.
 - Exit from withholding at AHV retirement age or on a full invalidity pension (KS45 p. 68 states the rule; the skill does not model it, so it is not offered).
@@ -226,3 +226,47 @@ These ideas were found only on non-official pages, on zh.ch HTML pages that are 
 | wh.quasi_resident.new_request_each_year | Q87 | 5 | Die steuerpflichtige Person muss für jedes Steuerjahr einen neuen Antrag einreichen. |
 | wh.switch.ordinary_then_withheld | Q87 | 6 | Unterliegt eine Person innerhalb einer Steuerperiode zunächst der ordentlichen Veranlagung |
 | wh.filing.deadline | W25 | 7 | Die Steuererklärung ist bis am 31. März 2026 einzureichen. |
+
+## Follow-up: tariff table, deductions and part year (WP6 round two)
+
+New file `withholding-tariff-2025.json`, listed under `claim_files` as `withholding-tariff` (candidate). Four new official documents, all cached under `01-inputs/official-sources/2025`:
+
+| Id | Document | Cached as | sha256 |
+|---|---|---|---|
+| QS_BQ | ESTV Steuerdokumentation 'Besteuerung an der Quelle' (Stand der Gesetzgebung 1 Jan 2025, June 2025) (https://www.estv2.admin.ch/stp/ds/e-besteuerung-an-der-quelle-de.pdf) | estv-besteuerung-an-der-quelle-2025.pdf | d55059222160ab55699ccfdf3fd8e976dd91af798a48fba812b0e0b7fa802d0b |
+| QS_BG | ESTV Uebersicht ueber die Grundlagen fuer die Berechnung der Quellensteuertarife des Bundes, Steuerjahr 2025 (https://www.estv.admin.ch/dam/de/sd-web/NFVGkpKlJUoh/qst-berechnungsgrundlagen-2025-de.pdf) | estv-qst-berechnungsgrundlagen-2025.pdf | 2f06be4f71761782ba260b864f7ac4acb75b8173c5414eb720590b0e631e002e |
+| QS_RF | ESTV Aufbau und Recordformate der Quellensteuer-Tarife (Loehne), gueltig ab 1 Jan 2025 (https://www.estv.admin.ch/dam/de/sd-web/AvojuyFCZY95/qst-tarife-recordformate-loehne-2025-de.pdf) | estv-qst-recordformate-loehne-2025.pdf | ee52b11d6b8f7a399ff189fd9256058e8b406dca47ec01048779b7028d20978a |
+| QS_ZH | ESTV Quellensteuertarife Kanton Zuerich 2025, text file tar25zh.txt (record layout: QS_RF) (https://www.estv2.admin.ch/qst/archiv/tar2025txt.zip) | estv-qst-tar25zh.txt | c9fb0234ecd20d7da7fc00e5b4efb2a800c0a05558fe4846c6dcdc21733193c5 |
+
+The table `tariff.zh.qst.2025` holds every record of type 06 of `tar25zh.txt` for the codes A, B, C (0 to 9 children) and H (1 to 9 children), each with church tax (Y) and without (N): 78 codes, rows as {from in Rappen, step in Rappen, rates in hundredths of a percent}. The minimum tax is 0 in all of them (checked in the tests, record by record against the raw file). A band covers monthly incomes from "from" up to but not including "from + step"; the file's last record (from CHF 100'001) is not used, and incomes above CHF 100'000 a month give "cannot quantify yet". The other codes of the file are not loaded. A table has no PDF page, so the quote test skips it; the tests compare it with the raw file instead.
+
+### Interpretations made in the follow-up
+
+16. The withholding is estimated with the annual model of KS 45 chapter 7: monthly rate income = rate-determining annual income divided by twelve, looked up in the monthly table; tax = gross pay x rate. Which model Zürich employers apply (monthly or annual model) is NOT pinned, so every figure computed from the table is labelled an estimate. The tax withheld on the statement wins whenever it is available.
+17. Rounding of the monthly deduction (for example to 5 Rappen) is not stated in the sources used; the estimate rounds only the yearly figure to the cent. Pay is looked up by whole monthly francs and Rappen below a band start belong to the lower band.
+18. Part-year comparison (W25 p. 7: regular income scaled to twelve months for the rate, non-regular income not scaled, deductions treated the same way): we scale the net salary and all deductions to twelve months, compute the ordinary tax, and take the part of it that belongs to the months worked (months / 12). This equals "rate of the scaled income applied to the income really earned". The sources describe the principle but not this exact computation, so the result says it is our reading. Deductions with a fixed yearly cap (pillar 3a, insurance) are scaled like the others, which is a simplification. One-off pay, other income and couples in a part year stay "cannot quantify yet". Wealth tax in a part year is scaled by months (W25 p. 7: by the duration of the liability).
+19. Tariff-correction amount: tax at source with the code applied minus tax with the code the facts point to, both from the table on the same gross pay (a refund if positive). The code the facts point to (A single without children, H single with children, B married with one earner, C married with two earners, with the church letter from the facts) follows the descriptions of the tariffs in claims `wh.tariff.*`; where the facts do not settle it, no amount is given.
+20. Deductions outside the tariff: pillar 3a and debt interest are named by the ESTV text as individual deductions for a later ordinary assessment; pillar 3a and pension fund buy-ins are named as not claimable in a recalculation (also in KS 45). Alimony is covered by W25 p. 6 and Q87 (hardship rule), as before. Further education, childcare and high medical costs remain in the "Not confirmed" list.
+
+### Claims in the follow-up file
+
+| Claim id | Document | PDF page | Quoted sentence |
+|---|---|---|---|
+| wh.ded.tariff_includes_flat | QS_BQ | 10 | Ebenfalls inbegriffen sind pauschalierte Abzüge für die obligatorische berufliche Vorsorge, die Nichtberufsunfallversicherung (NBUV), die Versicherungsprämien und die Berufsauslagen |
+| wh.ded.tariff_includes_children | QS_BQ | 10 | Ergänzend werden bei der Tariffestlegung Abzüge für minderjährige oder sich in beruflicher bzw. schulischer Erstausbildung stehende Kinder |
+| wh.ded.individual_not_in_tariff | QS_BQ | 10 | Individuelle Abzüge (z.B. Beiträge an die Säule 3a oder Schuldzinsen) werden bei der Tariffestset |
+| wh.ded.individual_via_nov | QS_BQ | 10 | sind daher Gegenstand einer nachträglichen ordentlichen Veranlagung |
+| wh.ded.recalc_excludes_additional | QS_BQ | 11 | im Rahmen der Neuberechnung können keine zusätzlichen Abzüge (wie z.B. Einkäufe in die Pensionskasse oder Beiträge an die Säule 3a) geltend gemacht werden |
+| wh.ded.nov_for_additional_below_limit | QS_BQ | 11 | kann sie beantragt werden, um zusätzliche Abzüge geltend zu machen, die im Quellensteuertarif nicht oder nur pauschal berücksichtigt sind |
+| wh.ded.ks45_recalc_excludes_additional | KS45 | 67 | Im Rahmen der Neuberechnung der Quellensteuern können keine zusätzlichen Abzüge geltend gemacht werden |
+| wh.ded.bg_flat_professional | QS_BG | 1 | Pauschalabzug Art. 26 Abs. 1 Bst. c DBG 3.00%, min. 2'000 / max. 4'000 |
+| wh.tariff_file.code_parts | QS_RF | 6 | Der Code Tarif setzt sich aus den drei Attributen Tarifcode, Anzahl Kinder und der Konfession zusammen |
+| wh.tariff_file.church_letter | QS_RF | 2 | Y = mit Kirchensteueranteil |
+| wh.tariff_file.monthly_income | QS_RF | 8 | Es handelt sich bei allen Tarifen immer um das monatliche Einkommen. |
+| wh.tariff_file.h_children | QS_RF | 7 | Die Tarifcodes H, P und U werden nur mit 1 – 9 Kindern berechnet |
+| wh.tariff_file.income_range | QS_RF | 8 | Es werden immer alle Einkommensbereiche von Fr. 1.00 bis Fr. 100'000.00 abgedeckt |
+| wh.tariff_file.no_minimum_tax | QS_RF | 8 | Sieht das kantonale Steuerrecht keine Mindeststeuer in Franken vor, so ist die Angabe |
+| wh.method.tax_is_gross_times_rate | KS45 | 36 | Die Höhe des Quellensteuerabzugs wird auf der Grundlage des Bruttoeinkommens des betreffenden Monats durch Multiplikation dieses Einkommens mit dem Steuersatz des anzuwendenden Quellensteuertarifs ermittelt |
+| wh.method.rate_from_code_and_annual_income | KS45 | 37 | Die Bestimmung des Steuersatzes erfolgt anhand des Tarifcodes (Schritt 3) und des satzbestimmenden Jahreseinkommens (Schritt 2) |
+| wh.method.part_year_annualised | KS45 | 43 | Wird die unselbstständige Erwerbstätigkeit während weniger als einem Kalenderjahr ausgeübt, ist der Lohn für die Satzbestimmung auf ein Jahr umzurechnen |
+| wh.method.only_periodic_annualised | KS45 | 44 | Dabei werden nur die periodischen Gehaltsbestandteile auf ein Jahr umgerechnet |
