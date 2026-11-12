@@ -1,13 +1,14 @@
-"""Zürich withholding tariff: look up a rate and estimate the tax at source.
+"""Zürich 2025 withholding tariff: look up a rate and estimate the tax at source.
 
-The table ``tariff.zh.qst.<year>`` comes from the ESTV tariff file (layout: "Aufbau und Recordformate", QS_RF).
+The table ``tariff.zh.qst.2025`` comes from the ESTV file ``tar25zh.txt`` (layout: "Aufbau und Recordformate", QS_RF).
 A row says: from a monthly income of ``from`` Rappen, in steps of ``step`` Rappen, the rates (hundredths of a percent)
-in order. The tax at source is the monthly gross times that rate (KS 45, chapter 7). The rate is looked up with the
-rate-determining income of the year divided by twelve.
+in order. Zürich uses the monthly model (ZStB 87.3 p. 2, KS 45 chapter 6): the month is the tax period, all taxable
+payments of the month are added, the rate is looked up for that month's income and the tax is the month's gross times
+that rate. There is no annual adjustment. In an entry or exit month the regular pay is converted to 30 calendar days for the
+rate only (KS 45 6.6); irregular pay is added to the rate-determining income afterwards.
 
-Everything computed here is an ESTIMATE. Which model Zürich's employers use (monthly or annual) is not pinned, the
-rounding of the monthly deduction is not stated, and an employer may handle one-off payments differently.
-The result says so; callers must keep the word "estimate" next to the figure.
+Everything computed here is an ESTIMATE: the rounding of the monthly deduction is not stated, and an employer may handle
+special cases differently. The result says so; callers must keep the word "estimate" next to the figure.
 """
 from __future__ import annotations
 
@@ -23,10 +24,12 @@ TABLE_PREFIX = "tariff.zh.qst."
 
 def table_id(book: ClaimBook) -> str:
     return f"{TABLE_PREFIX}{book.year}"
+
+
 CENT = Decimal("0.01")
 CODE_RE = re.compile(r"\s*([A-Z])\s*(\d{1,2})\s*([YNyn]?)\s*")
-ESTIMATE_NOTE = ("This is an estimate from the published tariff: we assume the annual model for the rate and a monthly "
-                 "deduction without rounding, and your employer may have applied it slightly differently.")
+ESTIMATE_NOTE = ("This is an estimate from the published tariff, month by month: your employer may have rounded or handled special "
+                 "cases (for example a 13th salary paid in parts) slightly differently.")
 
 
 def parse_code(code: str) -> tuple[str, int, str]:
@@ -51,33 +54,42 @@ def rate_percent(book: ClaimBook, code: str, monthly_income) -> Decimal:
     rappen = int((income * 100).to_integral_value(rounding=ROUND_DOWN))
     if rappen < 100:
         return Decimal(0)
-    if rappen >= 10_000_100:  # the layout covers CHF 1.00 to CHF 100'000.00; the file's last record (from 100'001.00) is not a rate for higher pay
-        raise NeedsInput("a monthly income up to CHF 100'000 (the tariff stops there)")
     for start, step, rates in segments:
         index = (rappen - start) // step
         if start <= rappen and index < len(rates):
             return Decimal(rates[index]) / 100
-    raise NeedsInput("a monthly income up to CHF 100'000 (the tariff stops there)")
+    if rappen >= segments[-1][0]:  # the last record (from CHF 100,001, step 1 Franc) is open-ended
+        return Decimal(segments[-1][2][-1]) / 100
+    raise NeedsInput("a monthly income that the tariff covers")
 
 
 @dataclass
 class Estimate:
     code: str
     gross: Decimal
-    rate_income_monthly: Decimal
-    rate_percent: Decimal
     amount: Decimal
+    lines: list = field(default_factory=list)  # one dict per kind of month: months, gross, rate_income, rate_percent, tax
     notes: list[str] = field(default_factory=list)
 
+    @property
+    def rate_percent(self) -> Decimal:
+        """Rate of the first kind of month (the regular months)."""
+        return self.lines[0]["rate_percent"]
+
     def to_dict(self) -> dict:
-        return {"code": self.code, "gross_chf": str(self.gross), "rate_income_monthly_chf": str(self.rate_income_monthly),
-                "rate_percent": str(self.rate_percent), "estimated_withholding_chf": str(self.amount), "notes": list(self.notes)}
+        return {"code": self.code, "gross_chf": str(self.gross), "estimated_withholding_chf": str(self.amount),
+                "months": [{k: (str(v) if isinstance(v, Decimal) else v) for k, v in line.items()} for line in self.lines],
+                "notes": list(self.notes)}
 
 
-def estimate_withholding(book: ClaimBook, code: str, gross, *, months: int = 12, one_off=0) -> Estimate:
-    """Estimated tax at source for ``gross`` paid over ``months`` months (periodic pay) plus ``one_off`` pay.
+def estimate_withholding(book: ClaimBook, code: str, gross, *, months: int = 12, partial_days: int | None = None,
+                         one_off=0) -> Estimate:
+    """Estimated tax at source for ``gross`` paid over ``months`` months, by the monthly model.
 
-    Rate-determining income: periodic pay scaled to twelve months, one-off pay added afterwards, divided by twelve.
+    Regular pay is split evenly over the months. ``partial_days`` (1 to 29): the first or last month is an entry or exit
+    month with that many days; its regular pay is converted to 30 days for the rate only. ``one_off``: irregular pay
+    (bonus, 13th salary paid once a year, counted in full) that falls in one month with a full month's pay; it is added
+    to that month's rate-determining income and taxed in that month.
     """
     gross = dec(gross, "gross income")
     one_off = dec(one_off, "one-off pay")
@@ -85,34 +97,65 @@ def estimate_withholding(book: ClaimBook, code: str, gross, *, months: int = 12,
         raise NeedsInput("a gross income above zero")
     if not isinstance(months, int) or not 1 <= months <= 12:
         raise NeedsInput("the number of months paid (1 to 12)")
-    if one_off < 0 or one_off > gross:
+    if partial_days is not None and (not isinstance(partial_days, int) or not 1 <= partial_days <= 30):
+        raise NeedsInput("the days worked in the entry or exit month (1 to 30)")
+    if partial_days == 30:
+        partial_days = None
+    if one_off < 0 or one_off >= gross:
         raise NeedsInput("one-off pay between zero and the gross income")
     letter, kids, church = parse_code(code)
-    book.claim("wh.method.tax_is_gross_times_rate")
-    book.claim("wh.method.rate_from_code_and_annual_income")
-    notes = [ESTIMATE_NOTE]
-    periodic = gross - one_off
-    if months < 12:
-        book.claim("wh.method.part_year_annualised")
-        book.claim("wh.method.only_periodic_annualised")
-        annual = periodic * 12 / months + one_off
-        notes.append(f"The rate was set on pay scaled to twelve months ({months} months paid); one-off pay is added afterwards.")
-    else:
-        annual = gross
-    monthly = (annual / 12).quantize(CENT, rounding=ROUND_HALF_UP)
-    rate = rate_percent(book, f"{letter}{kids}{church}", monthly)
+    name = f"{letter}{kids}{church}"
+    for claim_id in ("wh.method.monthly_model", "wh.method.month_is_tax_period", "wh.method.tax_is_gross_times_rate",
+                     "wh.method.rate_from_code_and_monthly_income"):
+        book.claim(claim_id)
     book.table(table_id(book))
-    amount = (gross * rate / 100).quantize(CENT, rounding=ROUND_HALF_UP)
-    return Estimate(f"{letter}{kids}{church}", gross, monthly, rate, amount, notes)
+    notes = [ESTIMATE_NOTE]
+    regular = gross - one_off
+    full_months = months - (1 if partial_days else 0)
+    equivalents = Decimal(full_months) + (Decimal(partial_days) / 30 if partial_days else 0)
+    monthly = regular / equivalents  # the regular pay of a full month
+    lines: list[dict] = []
+
+    def add(count: int, month_gross: Decimal, rate_income: Decimal, label: str) -> None:
+        rate = rate_percent(book, name, rate_income)
+        lines.append({"label": label, "months": count, "gross": month_gross, "rate_income": rate_income.quantize(CENT, ROUND_HALF_UP),
+                      "rate_percent": rate, "tax": month_gross * rate / 100 * count})
+
+    if one_off > 0:
+        for claim_id in ("wh.method.thirteenth_in_payment_month", "wh.method.thirteenth_share_annual", "wh.method.aperiodic_added_after"):
+            book.claim(claim_id)
+        notes.append("One-off pay is taxed in the month it is paid and added to that month's rate-determining income.")
+    if full_months:
+        regular_full = full_months - (1 if one_off > 0 else 0)
+        if regular_full:
+            add(regular_full, monthly, monthly, "regular month")
+        if one_off > 0:
+            add(1, monthly + one_off, monthly + one_off, "month with one-off pay")
+    if partial_days:
+        book.claim("wh.method.entry_exit_month_30_days")
+        book.claim("wh.method.only_periodic_converted")
+        notes.append(f"In the entry or exit month ({partial_days} days) the regular pay was converted to 30 days to find the rate.")
+        actual = monthly * partial_days / 30
+        if one_off > 0 and not full_months:
+            add(1, actual + one_off, monthly + one_off, "entry or exit month with one-off pay")
+        else:
+            add(1, actual, monthly, "entry or exit month")
+    amount = sum((line["tax"] for line in lines), Decimal(0)).quantize(CENT, rounding=ROUND_HALF_UP)
+    for line in lines:
+        line["tax"] = line["tax"].quantize(CENT, rounding=ROUND_HALF_UP)
+        line["gross"] = line["gross"].quantize(CENT, rounding=ROUND_HALF_UP)
+    return Estimate(name, gross, amount, lines, notes)
 
 
-def correction_effect(book: ClaimBook, applied_code: str, correct_code: str, gross, *, months: int = 12, one_off=0) -> dict:
+def correction_effect(book: ClaimBook, applied_code: str, correct_code: str, gross, *, months: int = 12,
+                      partial_days: int | None = None, one_off=0) -> dict:
     """What a corrected tariff code changes: tax at source with the code applied minus tax with the correct code.
 
     Positive: too much was withheld (a recalculation would refund this estimate). Negative: too little was withheld.
     """
-    applied = estimate_withholding(book, applied_code, gross, months=months, one_off=one_off)
-    correct = estimate_withholding(book, correct_code, gross, months=months, one_off=one_off)
+    kwargs = {"months": months, "partial_days": partial_days, "one_off": one_off}
+    applied = estimate_withholding(book, applied_code, gross, **kwargs)
+    correct = estimate_withholding(book, correct_code, gross, **kwargs)
     return {"applied": applied, "correct": correct, "refund": applied.amount - correct.amount}
 
 

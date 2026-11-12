@@ -111,14 +111,14 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
                           municipality: Any = None, church: str = "none", area: int | None = None,
                           children_federal: int = 0, other_income=0, wealth=0, spouse_net_salary=0,
                           spouse_withheld_tax=0, spouse_earns: bool | None = None, part_year: bool = False,
-                          tariff_mismatch: Sequence[str] = (), months_liable: int | None = None,
+                          tariff_mismatch: Sequence[str] = (), months_liable: int | None = None, entry_exit_days: int | None = None, one_off_pay=0,
                           tariff_code: str | None = None, correct_code: str | None = None, gross_salary=None,
                           facts: Mapping[str, Any] | None = None, book: ClaimBook | None = None) -> Result:
     """Options: ``stay`` (tax at source), ``voluntary_nov`` (ordinary assessment), ``tariff_correction`` (fix the code).
 
     ``tariff_code`` and ``gross_salary`` (gross pay in the year, before deductions) let the tool estimate the tax at
     source when ``withheld_tax`` is missing, and the effect of a corrected code (``correct_code``, or the code the
-    ``facts`` point to). ``months_liable`` is needed for a part year."""
+    ``facts`` point to). ``months_liable`` is needed for a part year; ``entry_exit_days`` (days in the entry or exit month) and ``one_off_pay`` refine the tariff estimate (monthly model)."""
     title = "Stay taxed at source or ask for an ordinary assessment?"
     book = (book or load_book()).fresh()
     try:
@@ -128,13 +128,14 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
         if withheld_tax is None:
             if not (tariff_code and gross_salary is not None):
                 raise NeedsInput("the tax withheld from your payslip or wage statement (or your tariff code and gross pay, so we can estimate it)")
-            estimated_withheld = estimate_withholding(book, tariff_code, gross_salary, months=months_liable or 12)
+            estimated_withheld = estimate_withholding(book, tariff_code, gross_salary, months=months_liable or 12,
+                                                       partial_days=entry_exit_days, one_off=one_off_pay)
             withheld_tax = estimated_withheld.amount
         res = _compare(book, title, dec(net_salary, "net salary"), dec(withheld_tax, "withheld tax"), deductions, marital,
                        municipality, church, area, children_federal, dec(other_income, "income outside the salary"),
                        dec(wealth, "wealth"), dec(spouse_net_salary, "spouse net salary"),
                        dec(spouse_withheld_tax, "spouse withheld tax"), spouse_earns, part_year, tariff_mismatch, months_liable,
-                       tariff_code, correct_code, gross_salary, facts, estimated_withheld)
+                       tariff_code, correct_code, gross_salary, facts, estimated_withheld, entry_exit_days, one_off_pay)
     except MissingClaim as exc:
         reason = book.provisional_note if not book.figures_allowed else \
             f"The official rules for this are not in our {book.year} rule set yet (missing: {exc}), so no amount is given."
@@ -150,7 +151,7 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
 
 def _compare(book, title, net, withheld, deductions, marital, municipality, church, area, children_federal, other,
              wealth, spouse_net, spouse_withheld, spouse_earns, part_year, mismatch, months, tariff_code, correct_code, gross,
-             facts, estimated_withheld) -> Result:
+             facts, estimated_withheld, entry_exit_days=None, one_off_pay=0) -> Result:
     if net <= 0:
         raise NeedsInput("net salary must be above zero")
     if withheld < 0:
@@ -221,7 +222,8 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
     target = correct_code or (suggest_code(facts) if facts else None)
     same = bool(tariff_code and target) and target.upper().replace(" ", "") == tariff_code.upper().replace(" ", "")
     if tariff_code and target and gross is not None and not same:
-        fix = correction_effect(book, tariff_code, target, gross, months=months if part_year else 12)
+        fix = correction_effect(book, tariff_code, target, gross, months=months if part_year else 12,
+                                partial_days=entry_exit_days, one_off=one_off_pay)
         corr_total = fix["refund"]
         corr_text = (f"estimated {chf(abs(corr_total))} {'less' if corr_total >= 0 else 'more'} tax at source with code "
                      f"{fix['correct'].code} instead of {fix['applied'].code}")
