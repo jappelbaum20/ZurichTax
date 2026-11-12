@@ -1,6 +1,6 @@
-"""Fail-closed validation for the candidate 2025 Zürich source bundle.
+"""Fail-closed validation for a candidate Zürich source bundle (one tax year).
 
-The JSON-compatible YAML files and review record are editable. Hashes verify
+The JSON rule files and review record are editable. Hashes verify
 that files match the reviewed snapshot, not that a source proves a tax rule or
 that a reviewer is independent. No network requests are made here.
 """
@@ -22,7 +22,6 @@ class SourceValidationError(ValueError):
     """A candidate or its evidence is incomplete, inconsistent, or unreviewed."""
 
 
-YEAR = 2025
 JURISDICTIONS = frozenset({"ZH", "DBST"})
 REQUIRED_CLAIMS = frozenset({
     "professional.other.rate", "professional.other.minimum", "professional.other.maximum",
@@ -36,15 +35,30 @@ REQUIRED_FIELDS = frozenset({
     "deduction.pillar3a.person2", "deduction.insurance", "deduction.two_earner",
     "income.net", "income.taxable.total", "wealth.securities", "wealth.debts",
 })
-YEAR_BASES_WITH_2025_ON_PAGE_ONE = frozenset({
-    "2025_title", "2025_footer", "2025_applicability_on_pdf_pages_1_and_3",
-})
-YEAR_BASES_OTHER = frozenset({
-    "linked_from_2025_official_index_and_W25_page_16",
-    "linked_from_2025_official_index_and_W25_pages_17_19",
-    "official_instruction_effective_2013_through_2026",
-    "instruction_effective_2024",
-})
+
+
+def _year_bases(year: int) -> tuple[frozenset, frozenset]:
+    """Return (bases shown on PDF page one, other recognised bases) for a tax year."""
+    guide = f"W{year % 100}"
+    on_page_one = frozenset({
+        f"{year}_title", f"{year}_footer", f"{year}_applicability_on_pdf_pages_1_and_3",
+    })
+    other = frozenset({
+        f"linked_from_{year}_official_index_and_{guide}_page_16",
+        f"linked_from_{year}_official_index_and_{guide}_pages_17_19",
+        "official_instruction_effective_2013_through_2026",
+        "instruction_effective_2024",
+    })
+    return on_page_one, other
+
+
+def _declared_year(obj: object) -> int:
+    """The tax year a rules file declares for itself."""
+    value = obj.get("tax_year") if isinstance(obj, dict) else None
+    if type(value) is not int or not 2000 <= value <= 2100:
+        raise SourceValidationError("Missing or invalid tax_year in the rules file")
+    return value
+
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -91,8 +105,8 @@ def _positive_int(value: object, label: str) -> int:
     return value
 
 
-def _year(value: object, label: str) -> None:
-    if type(value) is not int or value != YEAR:
+def _year(value: object, label: str, year: int) -> None:
+    if type(value) is not int or value != year:
         raise SourceValidationError(f"Wrong or missing tax year in {label}")
 
 
@@ -118,14 +132,14 @@ def _decimal(value: object, label: str) -> Decimal:
     return out
 
 
-def _source(source: object, documents: dict, label: str, *, locator: bool) -> dict:
+def _source(source: object, documents: dict, label: str, *, locator: bool, year: int) -> dict:
     if not isinstance(source, dict):
         raise SourceValidationError(f"Missing source for {label}")
     doc_id = _nonempty(source.get("document_id"), f"{label} document ID")
     if doc_id not in documents:
         raise SourceValidationError(f"Unknown document {doc_id} for {label}")
     doc = documents[doc_id]
-    _year(source.get("tax_year"), f"{label} source")
+    _year(source.get("tax_year"), f"{label} source", year)
     if source.get("url") != doc["url"] or source.get("sha256") != doc["sha256"]:
         raise SourceValidationError(f"Source identity mismatch for {label}")
     page = _positive_int(source.get("pdf_page"), f"{label} PDF page")
@@ -145,15 +159,17 @@ def _source(source: object, documents: dict, label: str, *, locator: bool) -> di
     return source
 
 
-def _candidate(rules_path: Path, fieldmap_path: Path) -> tuple[dict, dict, dict, dict]:
-    lock_path = rules_path.parent / "source-lock-2025.json"
+def _candidate(rules_path: Path, fieldmap_path: Path) -> tuple[dict, dict, dict, dict, int]:
     rules, rules_bytes = _read_json(rules_path)
+    year = _declared_year(rules)
+    lock_path = rules_path.parent / f"source-lock-{year}.json"
+    bases_on_page_one, bases_other = _year_bases(year)
     fields, field_bytes = _read_json(fieldmap_path)
     lock, lock_bytes = _read_json(lock_path)
     for name, obj in (("rules", rules), ("field map", fields), ("source lock", lock)):
         if type(obj.get("schema_version")) is not int or obj["schema_version"] != 1:
             raise SourceValidationError(f"Unsupported schema version in {name}")
-        _year(obj.get("tax_year"), name)
+        _year(obj.get("tax_year"), name, year)
     docs = lock.get("documents")
     if not isinstance(docs, dict) or not docs:
         raise SourceValidationError("Source lock has no documents")
@@ -162,7 +178,7 @@ def _candidate(rules_path: Path, fieldmap_path: Path) -> tuple[dict, dict, dict,
         _nonempty(doc_id, "document ID")
         if not isinstance(doc, dict):
             raise SourceValidationError(f"Invalid document {doc_id}")
-        _year(doc.get("tax_year"), f"document {doc_id}")
+        _year(doc.get("tax_year"), f"document {doc_id}", year)
         _nonempty(doc.get("title"), f"document {doc_id} title")
         url = _nonempty(doc.get("url"), f"document {doc_id} URL")
         if not (url.startswith("https://www.zh.ch/") or url.startswith("https://www.ictax.admin.ch/") or url.startswith("https://steuerbuch.so.ch/")):
@@ -177,7 +193,7 @@ def _candidate(rules_path: Path, fieldmap_path: Path) -> tuple[dict, dict, dict,
         if Path(name).name != name or name in filenames:
             raise SourceValidationError(f"Invalid or duplicate source filename {name}")
         filenames.add(name)
-        if doc.get("tax_year_basis") not in YEAR_BASES_WITH_2025_ON_PAGE_ONE | YEAR_BASES_OTHER:
+        if doc.get("tax_year_basis") not in bases_on_page_one | bases_other:
             raise SourceValidationError(f"Unrecognized year evidence for {doc_id}")
     _jurisdictions(rules.get("jurisdictions"), "rules")
     claims = rules.get("claims")
@@ -187,11 +203,11 @@ def _candidate(rules_path: Path, fieldmap_path: Path) -> tuple[dict, dict, dict,
         _nonempty(claim_id, "claim ID")
         if not isinstance(claim, dict):
             raise SourceValidationError(f"Invalid claim {claim_id}")
-        _year(claim.get("tax_year"), claim_id)
+        _year(claim.get("tax_year"), claim_id, year)
         _jurisdictions(claim.get("jurisdictions"), claim_id)
         _decimal(claim.get("value"), claim_id)
         _nonempty(claim.get("unit"), f"{claim_id} unit")
-        _source(claim.get("source"), docs, claim_id, locator=True)
+        _source(claim.get("source"), docs, claim_id, locator=True, year=year)
         if claim_id.startswith("fx."):
             pieces = claim_id.split(".")
             if len(pieces) != 3 or claim.get("currency") != pieces[1] or claim.get("basis") != pieces[2]:
@@ -209,8 +225,8 @@ def _candidate(rules_path: Path, fieldmap_path: Path) -> tuple[dict, dict, dict,
     for rule_id, rule in definitions.items():
         if not isinstance(rule, dict):
             raise SourceValidationError(f"Invalid definition {rule_id}")
-        _year(rule.get("tax_year"), rule_id)
-        _source(rule.get("source"), docs, rule_id, locator=False)
+        _year(rule.get("tax_year"), rule_id, year)
+        _source(rule.get("source"), docs, rule_id, locator=False, year=year)
         refs = rule.get("claim_ids")
         if not isinstance(refs, list) or any(not isinstance(x, str) or x not in claims for x in refs):
             raise SourceValidationError(f"Invalid claim references for {rule_id}")
@@ -224,19 +240,19 @@ def _candidate(rules_path: Path, fieldmap_path: Path) -> tuple[dict, dict, dict,
     for field_id, field in field_items.items():
         if not isinstance(field, dict):
             raise SourceValidationError(f"Invalid field {field_id}")
-        _year(field.get("tax_year"), field_id)
+        _year(field.get("tax_year"), field_id, year)
         _jurisdictions(field.get("jurisdictions"), field_id)
         for key in ("paper_id", "form", "person", "german_label", "section"):
             _nonempty(field.get(key), f"{field_id} {key}")
         if not field["paper_id"].isdigit() or field.get("digital_ui_verified") is not False:
             raise SourceValidationError(f"Invalid paper field or unverified digital claim: {field_id}")
-        _source(field.get("source"), docs, field_id, locator=False)
+        _source(field.get("source"), docs, field_id, locator=False, year=year)
     snapshots = {
-        "rules/zh-2025.json": _sha(rules_bytes),
+        f"rules/zh-{year}.json": _sha(rules_bytes),
         "rules/field-map-zh.json": _sha(field_bytes),
-        "rules/source-lock-2025.json": _sha(lock_bytes),
+        f"rules/source-lock-{year}.json": _sha(lock_bytes),
     }
-    return rules, fields, lock, snapshots
+    return rules, fields, lock, snapshots, year
 
 
 def _run(command: list[str], label: str) -> str:
@@ -250,7 +266,8 @@ def _run(command: list[str], label: str) -> str:
     return result.stdout
 
 
-def _check_sources(documents: dict, source_dir: Path) -> None:
+def _check_sources(documents: dict, source_dir: Path, year: int) -> None:
+    bases_on_page_one, bases_other = _year_bases(year)
     for doc_id, doc in documents.items():
         path = source_dir / doc["cache_filename"]
         data = _read_bytes(path)
@@ -262,23 +279,25 @@ def _check_sources(documents: dict, source_dir: Path) -> None:
         match = re.search(r"^Pages:\s*(\d+)\s*$", info, re.MULTILINE)
         if not match or int(match.group(1)) != doc["pdf_pages"]:
             raise SourceValidationError(f"Source PDF page count mismatch: {doc_id}")
-        if doc["tax_year_basis"] in YEAR_BASES_WITH_2025_ON_PAGE_ONE:
+        if doc["tax_year_basis"] in bases_on_page_one:
             first_page = _run(["pdftotext", "-f", "1", "-l", "1", "-raw", str(path), "-"], doc_id)
-            if "2025" not in first_page:
+            if str(year) not in first_page:
                 raise SourceValidationError(f"Source year not supported on first PDF page: {doc_id}")
     # Undated or older forms require this locked year-specific guide as the
     # documented applicability anchor; checking it is not semantic review.
-    if any(d["tax_year_basis"] in YEAR_BASES_OTHER for d in documents.values()) and "W25" not in documents:
+    if any(d["tax_year_basis"] in bases_other for d in documents.values()) and f"W{year % 100}" not in documents:
         raise SourceValidationError("Year-specific guide missing for non-year-specific sources")
 
 
-def _check_receipt(receipt_path: Path | None, snapshots: dict, documents: dict) -> str:
+def _check_receipt(receipt_path: Path | None, snapshots: dict, documents: dict, year: int | None = None) -> str:
     if receipt_path is None:
         raise SourceValidationError("Independent source-review receipt is required for accepted output")
     receipt, raw = _read_json(receipt_path)
     if receipt.get("schema_version") != 1:
         raise SourceValidationError("Unsupported source-review receipt version")
-    _year(receipt.get("tax_year"), "review receipt")
+    if year is None:
+        year = _declared_year(receipt)
+    _year(receipt.get("tax_year"), "review receipt", year)
     if receipt.get("verdict") != "pass":
         raise SourceValidationError("Source-review receipt does not record a pass")
     for key in ("reviewer", "reviewed_at", "review_evidence"):
@@ -297,10 +316,10 @@ def inspect_rule_bundle(rules_path, fieldmap_path, source_dir=None) -> dict:
     If source_dir is supplied, this also checks pinned local bytes and PDF
     metadata. This is still not a semantic source review and performs no network.
     """
-    rules, fields, lock, snapshots = _candidate(Path(rules_path), Path(fieldmap_path))
+    rules, fields, lock, snapshots, year = _candidate(Path(rules_path), Path(fieldmap_path))
     if source_dir is not None:
-        _check_sources(lock["documents"], Path(source_dir))
-    return {"tax_year": YEAR, "status": "candidate_not_authorized",
+        _check_sources(lock["documents"], Path(source_dir), year)
+    return {"tax_year": year, "status": "candidate_not_authorized",
             "claim_count": len(rules["claims"]), "field_count": len(fields["fields"]),
             "document_count": len(lock["documents"]), "local_sources_checked": source_dir is not None,
             "reviewed_files": snapshots,
@@ -385,30 +404,41 @@ def validate_rule_bundle(rules_path, fieldmap_path, source_dir, review_receipt=N
     its editable contents are workflow evidence, not a cryptographic authority.
     """
     rules_path, fieldmap_path, source_dir = Path(rules_path), Path(fieldmap_path), Path(source_dir)
-    rules, fields, lock, snapshots = _candidate(rules_path, fieldmap_path)
-    _check_sources(lock["documents"], source_dir)
+    rules, fields, lock, snapshots, year = _candidate(rules_path, fieldmap_path)
+    _check_sources(lock["documents"], source_dir, year)
     receipt_path = Path(review_receipt) if review_receipt is not None else None
-    receipt_hash = _check_receipt(receipt_path, snapshots, lock["documents"])
+    receipt_hash = _check_receipt(receipt_path, snapshots, lock["documents"], year)
     claim_values = {}
     for identifier, item in rules["claims"].items():
         claim_values[identifier] = Claim(identifier, Decimal(item["value"]), item["unit"],
-            tuple(item["jurisdictions"]), MappingProxyType(dict(item["source"])), YEAR,
+            tuple(item["jurisdictions"]), MappingProxyType(dict(item["source"])), year,
             item.get("basis"), item.get("currency"),
             Decimal(item["per_units"]) if "per_units" in item else None)
     field_values = {}
     for identifier, item in fields["fields"].items():
         field_values[identifier] = PaperField(identifier, item["paper_id"], item["form"], item["person"],
             tuple(item["jurisdictions"]), item["german_label"], item["section"],
-            MappingProxyType(dict(item["source"])), YEAR, item["digital_ui_verified"])
-    return RuleBundle(_token=_ISSUED, tax_year=YEAR, _rules_path=rules_path,
+            MappingProxyType(dict(item["source"])), year, item["digital_ui_verified"])
+    return RuleBundle(_token=_ISSUED, tax_year=year, _rules_path=rules_path,
         _fieldmap_path=fieldmap_path, _source_dir=source_dir, _receipt_path=receipt_path,
         _snapshot=(tuple(sorted(snapshots.items())), receipt_hash),
         _claims=MappingProxyType(claim_values), _fields=MappingProxyType(field_values))
 
 
+def _default_rules(year: int | None) -> str:
+    """Pick rules/zh-<year>.json; without a year the only rules file must be unambiguous."""
+    if year is not None:
+        return f"rules/zh-{year}.json"
+    found = sorted(Path("rules").glob("zh-[0-9][0-9][0-9][0-9].json"))
+    if len(found) != 1:
+        raise SourceValidationError("Pass --year or --rules: no single default rules file")
+    return found[0].as_posix()
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Inspect a 2025 candidate or validate an independently reviewed bundle; never downloads sources.")
-    parser.add_argument("--rules", default="rules/zh-2025.json")
+    parser = argparse.ArgumentParser(description="Inspect a candidate rules bundle (its tax year comes from the rules file) or validate an independently reviewed bundle; never downloads sources.")
+    parser.add_argument("--rules", default=None, help="Rules file (default: rules/zh-<year>.json)")
+    parser.add_argument("--year", type=int, default=None, help="Tax year used to pick the default rules file; the rules file must declare the same year")
     parser.add_argument("--fieldmap", default="rules/field-map-zh.json")
     parser.add_argument("--source-dir", default="documents/official", help="Local directory containing pinned official PDFs")
     parser.add_argument("--structure-only", action="store_true", help="Inspect references without checking source bytes; never authorizes output")
@@ -416,6 +446,8 @@ def main() -> int:
     parser.add_argument("--accept", action="store_true", help="Require sources and a scoped independent review record")
     args = parser.parse_args()
     try:
+        if args.rules is None:
+            args.rules = _default_rules(args.year)
         if args.accept:
             if args.structure_only:
                 raise SourceValidationError("--accept cannot be combined with --structure-only")
