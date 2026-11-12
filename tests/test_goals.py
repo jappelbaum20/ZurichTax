@@ -47,9 +47,7 @@ class G1Tests(unittest.TestCase):
     def test_a_skip_that_needs_pdftotext_says_where_to_get_it(self):
         for path in sorted((ROOT / "tests").glob("test_*.py")):
             text = path.read_text(encoding="utf-8")
-            for match in re.finditer(r"skipUnless\((.*?)
-?\s*\)\s*
-\s*(?:class|def)", text, re.S):
+            for match in re.finditer(r"skipUnless\((.*?)\n?\s*\)\s*\n\s*(?:class|def)", text, re.S):
                 if "pdftotext" in match.group(1):
                     self.assertIn("Poppler", match.group(1), f"{path.name}: the skip message must say how to get pdftotext")
 
