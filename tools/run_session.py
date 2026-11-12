@@ -17,9 +17,12 @@ import json
 from pathlib import Path
 from typing import Any, Mapping
 
+from tools.document_checklist import build_checklist, load_catalog_file
 from tools.intake_logic import evaluate
 from tools.pipeline_state import PipelineError, PipelineRun
+from tools.question_ids import migrate_answers
 from tools.storage.atomic import write_atomic
+from tools.triage import check_answers, load_triage, seed_answers, triage as sort_case
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE_NAME = "run-state.json"
@@ -49,6 +52,18 @@ class SessionError(ValueError):
 def load_bank(root: Path = ROOT) -> list[dict[str, Any]]:
     path = root / "modules" / "01-intake" / "questions.json"
     return json.loads(path.read_text(encoding="utf-8"))["questions"]
+
+
+def load_stages(root: Path = ROOT) -> list[dict[str, Any]]:
+    path = root / "modules" / "01-intake" / "guidance" / "stages.json"
+    return json.loads(path.read_text(encoding="utf-8"))["stages"]
+
+
+def stage_of(module_id: str, stages: list[dict[str, Any]]) -> dict[str, Any]:
+    for stage in stages:
+        if module_id in stage["modules"]:
+            return stage
+    raise SessionError(f"step {module_id} is not part of any stage")
 
 
 def load_catalog(root: Path = ROOT) -> list[dict[str, Any]]:
@@ -82,7 +97,8 @@ class RunSession:
                  questions: list[dict[str, Any]] | None = None,
                  catalog: list[dict[str, Any]] | None = None,
                  storage: Any = None, answers: dict[str, Any] | None = None,
-                 documents: dict[str, Any] | None = None, pack_status: str = ""):
+                 documents: dict[str, Any] | None = None, pack_status: str = "",
+                 triage: dict[str, Any] | None = None):
         self.pipeline = pipeline
         self.run = run
         self.state_dir = Path(state_dir)
@@ -92,6 +108,8 @@ class RunSession:
         self.answers: dict[str, dict[str, Any]] = answers or {}
         self.documents: dict[str, dict[str, Any]] = documents or {}
         self.pack_status = pack_status
+        self.triage = triage
+        self.stages = load_stages()
         self.recovered_from_previous = False
         self._last_digest: str | None = None
 
@@ -120,8 +138,9 @@ class RunSession:
             raise SessionError("the saved state is damaged and no earlier good copy exists")
         try:
             run = PipelineRun.from_state(pipeline, payload["run"])
-            session = cls(pipeline, run, folder, answers=payload["answers"],
-                          documents=payload["documents"], pack_status=payload.get("pack_status", ""), **kwargs)
+            session = cls(pipeline, run, folder, answers=migrate_answers(payload["answers"]),
+                          documents=payload["documents"], pack_status=payload.get("pack_status", ""),
+                          triage=payload.get("triage"), **kwargs)
         except (KeyError, TypeError, PipelineError) as exc:
             raise SessionError(f"saved state cannot be restored: {exc}") from exc
         session.recovered_from_previous = recovered
@@ -132,7 +151,8 @@ class RunSession:
     def snapshot(self) -> dict[str, Any]:
         """The complete saved state as plain data (used for saving and for tests)."""
         return copy.deepcopy({"run": self.run.to_state(), "answers": self.answers,
-                              "documents": self.documents, "pack_status": self.pack_status})
+                              "documents": self.documents, "pack_status": self.pack_status,
+                              "triage": self.triage})
 
     def save(self) -> None:
         try:  # notice changed or missing files first, so the saved state includes the reopen
@@ -226,7 +246,8 @@ class RunSession:
         if status == "answered":
             kind = question["answer_type"]
             ok = {"boolean": isinstance(value, bool), "text": isinstance(value, str),
-                  "integer": isinstance(value, int) and not isinstance(value, bool)}.get(kind, value is not None)
+                  "integer": isinstance(value, int) and not isinstance(value, bool),
+                  "single_choice": value in question.get("options", [])}.get(kind, value is not None)
             if not ok:
                 raise SessionError(f"answer does not fit the question type {kind}")
         self.answers[question_id] = {"status": status, "origin": origin,
@@ -243,10 +264,33 @@ class RunSession:
         skip = question.get("skip_if")
         return bool(skip) and evaluate(skip, self.answers) is True
 
+    def set_triage(self, triage_answers: Mapping[str, str]) -> dict[str, Any]:
+        """Save the triage answers and result, and fill in intake answers they already settle."""
+        check_answers(triage_answers)
+        result = sort_case(triage_answers)
+        self.triage = {"answers": dict(triage_answers), "result": result["result"], "complete": result["complete"]}
+        self.save()
+        if result["complete"] and result["result"] != "out_of_scope":
+            for question_id, value in seed_answers(triage_answers).items():
+                if question_id not in self.answers:
+                    self.answer(question_id, value, origin="new")
+        return result
+
+    def triage_result(self) -> str | None:
+        return self.triage["result"] if self.triage and self.triage.get("complete") else None
+
+    def _applies(self, question: dict[str, Any]) -> bool:
+        group = self.triage_result()
+        if group is None:
+            return True
+        return group != "out_of_scope" and group in question.get("applies_to", ["simple", "standard", "complex"])
+
     def open_questions(self) -> list[dict[str, Any]]:
         """Questions still to answer, in order: new ones first, then ones put off."""
         fresh, later = [], []
         for question in self.questions:
+            if not self._applies(question):
+                continue
             record = self.answers.get(question["id"])
             if record is not None and record["status"] in ("answered", "not applicable"):
                 continue
@@ -258,6 +302,19 @@ class RunSession:
     def next_question(self) -> dict[str, Any] | None:
         pending = self.open_questions()
         return pending[0] if pending else None
+
+    def question_progress(self) -> tuple[int, int]:
+        """(number of the question being asked, number of questions that apply to this case)."""
+        done = sum(1 for q in self.questions if self._applies(q) and self.answers.get(q["id"], {}).get("status") == "answered")
+        total = done + len(self.open_questions())
+        return min(done + 1, total), total
+
+    def checklist(self, people: list[str] | None = None) -> dict[str, Any]:
+        previous: list[dict[str, Any]] = []
+        if self.storage is not None:
+            previous = self.storage.query("documents", tax_year=self.run.tax_year - 1)
+        return build_checklist(self.questions, {"documents": self.catalog, "topics": load_catalog_file()["topics"]}, self.answers, self.documents,
+                               previous=previous, people=people, tax_year=self.run.tax_year)
 
     # ---- documents ----------------------------------------------------------
     @staticmethod
@@ -378,15 +435,47 @@ def resume_card(session: RunSession) -> dict[str, Any]:
         else:
             status = "in progress"
 
+    if session.triage_result() == "out_of_scope":
+        advice = sort_case(session.triage["answers"])
+        missing = [{"what": "A different way to prepare your return: " + advice["reasons"][0], "who": "you"}]
+        next_action = advice["what_to_do"]
+        status = "waiting for you"
+
+    stage = stage_of((current or modules[-1])["id"], session.stages)
     card = {"tax_year": run.tax_year, "step": step, "total_steps": total, "step_name": step_name,
+            "stage": stage["name"], "stage_number": stage["number"], "total_stages": len(session.stages),
+            "progress": _progress(session, stage, current),
             "status": status, "done": done, "missing": missing, "next_action": next_action}
     card["text"] = _card_text(card)
     return card
 
 
+def _progress(session: RunSession, stage: Mapping[str, Any], current: Mapping[str, Any] | None) -> str:
+    """Plain progress inside the stage, for example "About you, question 7 of 34"."""
+    name = stage["name"]
+    if current is None:
+        return f"{name}, all done"
+    if stage["unit"] == "question":
+        number, total = session.question_progress()
+        if session.next_question() is None:
+            return f"{name}, all {total} questions answered"
+        return f"{name}, question {number} of {total}"
+    if stage["unit"] == "document":
+        counts = session.checklist()["counts"]
+        done, total = counts["received"] + counts["not needed"], counts["total"]
+        if total == 0:
+            return f"{name}, no documents needed yet"
+        if done == total:
+            return f"{name}, all {total} documents done"
+        return f"{name}, document {done + 1} of {total}"
+    position = stage["modules"].index(current["id"]) + 1
+    return f"{name}, step {position} of {len(stage['modules'])}"
+
+
 def _card_text(card: Mapping[str, Any]) -> str:
     lines = [f"Where you left off: tax year {card['tax_year']}",
-             f"You are on step {card['step']} of {card['total_steps']}: {card['step_name']}.", ""]
+             f"Stage {card['stage_number']} of {card['total_stages']}: {card['progress']}.",
+             f"This is step {card['step']} of {card['total_steps']}: {card['step_name']}.", ""]
     lines.append("Done so far:")
     lines += [f"- {item}" for item in card["done"]] or ["- Nothing yet."]
     lines += ["", "Still missing:"]
