@@ -29,7 +29,7 @@ source or unverifiable condition fails. Do not edit or repair the worker's work.
 ## Taxpayer
 
 Provide facts and documents, resolve questions, approve gates 01, 06 and 08,
-and personally enter and submit the return. A real case requires explicit
+log in to the online return and personally press final submit; after approval of the final entry sheet the skill may enter the approved figures in the taxpayer's own logged-in browser session. A real case requires explicit
 approval from its taxpayer; a simulated or fictional approval is not authority
 for a real person. The taxpayer remains responsible and may consult the
 Steueramt or an advisor.

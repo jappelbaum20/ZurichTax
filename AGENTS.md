@@ -10,7 +10,14 @@ branches, missing rules, unverified sources or unavailable documents.
 ## Governing principles
 
 - The skill prepares and checks; the taxpayer provides facts, makes decisions,
-  approves the required gates and personally submits the return. This is not tax
+  approves the required gates, logs in to the online tax return personally and
+  presses the final submit button personally. After the final entry sheet is
+  approved, the skill may fill the online return in the taxpayer's own logged-in
+  browser session (`tools/form_filler.py`, `rules/<year>/screen-map.json`); it
+  never asks for, stores or types credentials or access codes, never presses
+  final submit, and never uploads a document without a separate explicit
+  confirmation. It stops on any mismatch or when the form differs from the
+  screen map. This is not tax
   advice. Escalate uncertain or exceptional cases to the Steueramt or a
   qualified advisor.
 - Use rules only for their stated tax year and verify each relevant rule against
@@ -77,9 +84,10 @@ Run modules sequentially after their dependencies close:
 For each module: manager assigns; worker produces and hands off; reviewer
 checks; manager resolves failed checks through the worker. After two failed
 review rounds, escalate to the user. The user must explicitly approve modules
-01, 06 and 08 before the next module starts. The taxpayer confirms entry and
-performs the filing; an agent must not claim that submission has occurred
-without evidence.
+01, 06 and 08 before the next module starts. The taxpayer logs in and
+performs the final submit personally; the skill may fill the online return
+after the final entry sheet is approved, and an agent must not claim that
+submission has occurred without evidence.
 
 States are `not started` → `in progress` → `in review` → `changes requested`
 when needed → `passed` → `approved` for gated modules → `closed`. A passed

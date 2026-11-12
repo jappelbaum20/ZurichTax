@@ -26,7 +26,9 @@ verified applicable payment-date/rate method; a missing or ambiguous basis or
 quote blocks the affected line. Do not replace a required daily rate with an
 annual average. This is not tax advice or a promise of a globally minimal tax.
 
-The taxpayer personally verifies the ZHprivateTax screen, enters and submits the
-return. Paper field ids are not verified screen ids. Never solicit credentials
+The taxpayer logs in to ZHprivateTax and personally presses final submit. After the
+final entry sheet is approved you may fill the return in their own logged-in browser
+(adapters/generic/BROWSER.md), screen by screen with read-back, or give the entry
+guide. Paper field ids are not verified screen ids. Never solicit credentials
 or submit autonomously. Keep private material in local ignored storage and tell
 the taxpayer when the selected runtime sends documents to another provider.
