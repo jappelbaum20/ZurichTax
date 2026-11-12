@@ -1,0 +1,476 @@
+{
+ "version": 1,
+ "purpose": "Ten questions sort a case into Simple, Standard, Complex or Out of scope. This is a routing aid only; it is not a tax rule. A 'not sure' answer never lowers the result.",
+ "rules": {
+  "out_of_scope": "Any out-of-scope signal.",
+  "complex": "Any complex signal, or three or more soft signals.",
+  "standard": "One or two soft signals.",
+  "simple": "No signal."
+ },
+ "soft_signals_for_complex": 3,
+ "questions": [
+  {
+   "id": "t_canton",
+   "text": "Did you live in the canton of Zurich on 31 December of the tax year? (Wohnsitz im Kanton Zürich am 31. Dezember)",
+   "example": "If your home on 31 December was in Winterthur, answer Yes. If it was in Bern, answer No.",
+   "why": "This assistant only prepares returns for the canton of Zurich.",
+   "choices": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    }
+   ],
+   "signals": {
+    "no": {
+     "level": "out_of_scope",
+     "id": "other_canton",
+     "reason": "You did not live in the canton of Zurich on 31 December, and this assistant only covers Zurich returns."
+    }
+   },
+   "unsure_signal": {
+    "level": "complex",
+    "id": "check_canton",
+    "reason": "You are not sure where you lived on 31 December; please confirm it before relying on the result."
+   },
+   "ask_if": null,
+   "seeds": {},
+   "unsure": {
+    "label": "Not sure",
+    "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
+   }
+  },
+  {
+   "id": "t_self_employed",
+   "text": "Did you run your own business or work as a freelancer or sole trader during the year? (Selbständige Erwerbstätigkeit)",
+   "example": "A freelance designer who invoices clients, or a shop owner, answers Yes. An employee with a normal salary answers No.",
+   "why": "Business accounts need a bookkeeping method that this assistant does not cover.",
+   "choices": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    }
+   ],
+   "signals": {
+    "yes": {
+     "level": "out_of_scope",
+     "id": "self_employment",
+     "reason": "You earned income from your own business or freelance work, which needs business accounts that this assistant does not prepare."
+    }
+   },
+   "unsure_signal": {
+    "level": "complex",
+    "id": "check_self_employment",
+    "reason": "You are not sure whether your work counts as self-employment; please clarify it with the tax office or an advisor."
+   },
+   "ask_if": null,
+   "seeds": {
+    "yes": {
+     "self_employment": true
+    },
+    "no": {
+     "self_employment": false
+    }
+   },
+   "unsure": {
+    "label": "Not sure",
+    "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
+   }
+  },
+  {
+   "id": "t_household",
+   "text": "Who is in your household on 31 December? (Haushalt und Zivilstand)",
+   "example": "Choose the spouse or partner options if you are married or in a registered partnership.",
+   "why": "A shared household or children means more people and more documents to cover.",
+   "choices": [
+    {
+     "value": "alone",
+     "label": "Just me"
+    },
+    {
+     "value": "couple",
+     "label": "Me and my spouse or registered partner"
+    },
+    {
+     "value": "alone_children",
+     "label": "Me and one or more children"
+    },
+    {
+     "value": "couple_children",
+     "label": "Me, my spouse or partner and one or more children"
+    }
+   ],
+   "signals": {
+    "couple": {
+     "level": "soft",
+     "id": "family",
+     "reason": "You share your household with a spouse or partner."
+    },
+    "alone_children": {
+     "level": "soft",
+     "id": "family",
+     "reason": "Children live in your household."
+    },
+    "couple_children": {
+     "level": "soft",
+     "id": "family",
+     "reason": "You share your household with a spouse or partner and children."
+    }
+   },
+   "unsure_signal": {
+    "level": "soft",
+    "id": "family",
+    "reason": "You are not sure who counts as part of your household."
+   },
+   "ask_if": null,
+   "seeds": {},
+   "unsure": {
+    "label": "Not sure",
+    "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
+   }
+  },
+  {
+   "id": "t_property",
+   "text": "Do you own a home or other property? (Liegenschaft)",
+   "example": "An owned flat, house or holiday home counts. A rented flat does not.",
+   "why": "Owned property adds its own values, costs and documents.",
+   "choices": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    }
+   ],
+   "signals": {
+    "yes": {
+     "level": "soft",
+     "id": "property_owner",
+     "reason": "You own property."
+    }
+   },
+   "unsure_signal": {
+    "level": "soft",
+    "id": "property_owner",
+    "reason": "You are not sure whether you own property."
+   },
+   "ask_if": null,
+   "seeds": {
+    "yes": {
+     "owned_property": true
+    },
+    "no": {
+     "owned_property": false
+    }
+   },
+   "unsure": {
+    "label": "Not sure",
+    "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
+   }
+  },
+  {
+   "id": "t_securities_abroad",
+   "text": "Do you hold shares, funds or other securities, or any bank account outside Switzerland? (Wertschriften, Konten im Ausland)",
+   "example": "A custody account with a broker, or a savings account at a bank in Germany.",
+   "why": "Securities and foreign accounts need statements and extra checks.",
+   "choices": [
+    {
+     "value": "none",
+     "label": "Neither"
+    },
+    {
+     "value": "securities",
+     "label": "Securities in Switzerland"
+    },
+    {
+     "value": "abroad",
+     "label": "An account abroad"
+    },
+    {
+     "value": "both",
+     "label": "Both"
+    }
+   ],
+   "signals": {
+    "securities": {
+     "level": "soft",
+     "id": "securities",
+     "reason": "You hold securities."
+    },
+    "abroad": {
+     "level": "complex",
+     "id": "foreign_accounts",
+     "reason": "You have an account outside Switzerland."
+    },
+    "both": {
+     "level": "complex",
+     "id": "foreign_accounts",
+     "reason": "You have securities and an account outside Switzerland."
+    }
+   },
+   "unsure_signal": {
+    "level": "soft",
+    "id": "securities",
+    "reason": "You are not sure whether you hold securities or foreign accounts."
+   },
+   "ask_if": null,
+   "seeds": {
+    "none": {
+     "foreign_accounts": false
+    },
+    "securities": {
+     "foreign_accounts": false
+    },
+    "abroad": {
+     "foreign_accounts": true
+    },
+    "both": {
+     "foreign_accounts": true
+    }
+   },
+   "unsure": {
+    "label": "Not sure",
+    "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
+   }
+  },
+  {
+   "id": "t_home_office_commute",
+   "text": "Do you work from home and also travel to a workplace? (Home-Office und Arbeitsweg)",
+   "example": "Two days at the office by train and three days at home would be 'Both'.",
+   "why": "Mixing home work and commuting needs a careful split of days and costs.",
+   "choices": [
+    {
+     "value": "none",
+     "label": "Neither"
+    },
+    {
+     "value": "commute",
+     "label": "I only travel to work"
+    },
+    {
+     "value": "home_office",
+     "label": "I only work from home"
+    },
+    {
+     "value": "both",
+     "label": "Both"
+    }
+   ],
+   "signals": {
+    "both": {
+     "level": "soft",
+     "id": "home_office_and_commute",
+     "reason": "You both work from home and commute."
+    }
+   },
+   "unsure_signal": {
+    "level": "soft",
+    "id": "home_office_and_commute",
+    "reason": "You are not sure how you split home work and commuting."
+   },
+   "ask_if": null,
+   "seeds": {},
+   "unsure": {
+    "label": "Not sure",
+    "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
+   }
+  },
+  {
+   "id": "t_withheld",
+   "text": "Is tax taken directly from your salary by your employer? (Quellensteuer, Steuerabzug an der Quelle)",
+   "example": "Your salary statement or payslip shows a line such as 'Quellensteuer'.",
+   "why": "Tax taken at source follows a different process and needs extra checks.",
+   "choices": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    }
+   ],
+   "signals": {
+    "yes": {
+     "level": "complex",
+     "id": "withholding",
+     "reason": "Tax is taken from your salary at source (Quellensteuer)."
+    }
+   },
+   "unsure_signal": {
+    "level": "complex",
+    "id": "withholding",
+    "reason": "You are not sure whether tax is taken from your salary at source."
+   },
+   "ask_if": null,
+   "seeds": {
+    "yes": {
+     "quellensteuer": true
+    },
+    "no": {
+     "quellensteuer": false
+    }
+   },
+   "unsure": {
+    "label": "Not sure",
+    "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
+   }
+  },
+  {
+   "id": "t_permit",
+   "text": "What is your nationality or residence permit situation? (Staatsangehörigkeit, Aufenthaltsbewilligung)",
+   "example": "Swiss citizens choose the first option. A foreign national with a settlement permit (permit C) chooses the second.",
+   "why": "Foreign nationals can have extra steps, depending on the permit.",
+   "choices": [
+    {
+     "value": "swiss",
+     "label": "Swiss citizen"
+    },
+    {
+     "value": "foreign_c",
+     "label": "Foreign national with permit C"
+    },
+    {
+     "value": "foreign_other",
+     "label": "Foreign national with another permit"
+    }
+   ],
+   "signals": {
+    "foreign_c": {
+     "level": "complex",
+     "id": "foreign_national",
+     "reason": "You are a foreign national."
+    },
+    "foreign_other": {
+     "level": "complex",
+     "id": "foreign_national",
+     "reason": "You are a foreign national with a permit other than C."
+    }
+   },
+   "unsure_signal": {
+    "level": "complex",
+    "id": "foreign_national",
+    "reason": "You are not sure about your nationality or permit."
+   },
+   "ask_if": null,
+   "seeds": {},
+   "unsure": {
+    "label": "Not sure",
+    "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
+   }
+  },
+  {
+   "id": "t_gross_over",
+   "text": "Was your gross income for the year (before any deductions) above CHF 120,000? (Bruttoeinkommen)",
+   "example": "Use the gross amount on your salary statement. Add your spouse's gross income if you file together.",
+   "why": "With tax taken at source, higher income may need a different process, which the later checks confirm.",
+   "choices": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    }
+   ],
+   "signals": {
+    "yes": {
+     "level": "complex",
+     "id": "high_income_with_withholding",
+     "reason": "Your gross income is above CHF 120,000 while tax is taken at source."
+    }
+   },
+   "unsure_signal": {
+    "level": "complex",
+    "id": "high_income_with_withholding",
+    "reason": "You are not sure whether your gross income is above CHF 120,000 while tax is taken at source."
+   },
+   "ask_if": {
+    "question": "t_withheld",
+    "in": [
+     "yes",
+     "unsure"
+    ]
+   },
+   "seeds": {},
+   "unsure": {
+    "label": "Not sure",
+    "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
+   }
+  },
+  {
+   "id": "t_arrival_departure",
+   "text": "Did you arrive in Switzerland or leave Switzerland during the year? (Zuzug oder Wegzug)",
+   "example": "Starting a job in Zurich after living abroad, or moving abroad in October.",
+   "why": "Part-year residence needs dates and special treatment.",
+   "choices": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    }
+   ],
+   "signals": {
+    "yes": {
+     "level": "complex",
+     "id": "arrival_or_departure",
+     "reason": "You arrived in or left Switzerland during the year."
+    }
+   },
+   "unsure_signal": {
+    "level": "complex",
+    "id": "arrival_or_departure",
+    "reason": "You are not sure whether you arrived or left during the year."
+   },
+   "ask_if": null,
+   "seeds": {
+    "yes": {
+     "cross_border_move": true
+    },
+    "no": {
+     "cross_border_move": false
+    }
+   },
+   "unsure": {
+    "label": "Not sure",
+    "effect": "We treat this as if it could apply, so your case is sorted into a more careful group. You can change the answer later and the sorting is redone."
+   }
+  }
+ ],
+ "results": {
+  "simple": {
+   "label": "Simple",
+   "plain": "Your return looks straightforward. We ask only the essential questions and the documents most people need."
+  },
+  "standard": {
+   "label": "Standard",
+   "plain": "A few topics apply to you, so we add questions about them and the documents they need."
+  },
+  "complex": {
+   "label": "Complex",
+   "plain": "Several topics apply to you, so we ask the full set of questions, list more documents and flag points that may need an advisor."
+  },
+  "out_of_scope": {
+   "label": "Out of scope",
+   "plain": "This assistant cannot prepare your return.",
+   "what_to_do": "Please ask a qualified tax advisor or fiduciary (Treuhänder), or the tax office of the right canton, to prepare it. You can keep your documents ready for them.",
+   "what_to_do_by_signal": {
+    "other_canton": "Please use the tax office and guidance of the canton where you lived on 31 December, or a local advisor.",
+    "self_employment": "Please ask a tax advisor or fiduciary (Treuhänder) who prepares returns with business accounts. You can still keep your private documents ready for them."
+   }
+  }
+ }
+}

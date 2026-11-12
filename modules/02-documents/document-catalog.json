@@ -1,291 +1,779 @@
 {
-  "version": 1,
-  "purpose": "A trigger starts a document assessment. Determine actual requirement, person, year and scope using the approved facts and verified rules.",
-  "statuses": [
-    "received",
-    "not applicable",
-    "[PENDING]"
-  ],
-  "pending_requires": [
-    "owner",
-    "reason"
-  ],
-  "not_applicable_requires": [
-    "reason"
-  ],
-  "coverage": "received required items / all required items; exclude only documented not-applicable items; handle an empty denominator explicitly.",
-  "source_rule": "A missing year-specific rule or source blocks a final checklist. The list is not a substitute for applicable law.",
-  "documents": [
-    {
-      "id": "prior-return",
-      "description": "Prior-year return, when provided",
-      "trigger_question_ids": [
-        "has_prior_return"
-      ]
-    },
-    {
-      "id": "carry-forward",
-      "description": "Prior-year carry-forward, when provided",
-      "trigger_question_ids": [
-        "has_carry_forward"
-      ]
-    },
-    {
-      "id": "civil-status",
-      "description": "Evidence of household or civil-status change",
-      "trigger_question_ids": [
-        "household_members",
-        "civil_status_dec31",
-        "married_during_year"
-      ]
-    },
-    {
-      "id": "children",
-      "description": "Evidence relating to children and custody",
-      "trigger_question_ids": [
-        "children",
-        "children_details"
-      ]
-    },
-    {
-      "id": "childcare",
-      "description": "Childcare invoices and payment evidence",
-      "trigger_question_ids": [
-        "childcare"
-      ]
-    },
-    {
-      "id": "supported-person",
-      "description": "Evidence of support and recipient",
-      "trigger_question_ids": [
-        "supported_persons"
-      ]
-    },
-    {
-      "id": "church",
-      "description": "Evidence of church membership where relevant",
-      "trigger_question_ids": [
-        "church_membership"
-      ]
-    },
-    {
-      "id": "residence",
-      "description": "Residence and municipality documentation",
-      "trigger_question_ids": [
-        "resident_canton",
-        "municipality_dec31",
-        "residence_address"
-      ]
-    },
-    {
-      "id": "move",
-      "description": "Move dates and residence or arrival/departure evidence",
-      "trigger_question_ids": [
-        "moved_during_year",
-        "move_details",
-        "cross_border_move",
-        "cross_border_dates"
-      ]
-    },
-    {
-      "id": "housing",
-      "description": "Rental or owner housing documentation",
-      "trigger_question_ids": [
-        "home_tenure",
-        "rooms"
-      ]
-    },
-    {
-      "id": "home-office",
-      "description": "Home-office space and work-pattern evidence",
-      "trigger_question_ids": [
-        "home_office",
-        "home_office_details"
-      ]
-    },
-    {
-      "id": "salary",
-      "description": "Lohnausweis and employment-period records",
-      "trigger_question_ids": [
-        "employed",
-        "employers_periods",
-        "gross_salary"
-      ]
-    },
-    {
-      "id": "withholding",
-      "description": "Quellensteuer and other withholding statements",
-      "trigger_question_ids": [
-        "quellensteuer"
-      ]
-    },
-    {
-      "id": "commute",
-      "description": "Commuting records and supported expenses",
-      "trigger_question_ids": [
-        "commute",
-        "commute_details"
-      ]
-    },
-    {
-      "id": "meals",
-      "description": "Work-related meal expense evidence",
-      "trigger_question_ids": [
-        "work_meals"
-      ]
-    },
-    {
-      "id": "education",
-      "description": "Privately paid further-education evidence",
-      "trigger_question_ids": [
-        "education"
-      ]
-    },
-    {
-      "id": "accounts",
-      "description": "Year-end account and income statements",
-      "trigger_question_ids": [
-        "accounts",
-        "account_details"
-      ]
-    },
-    {
-      "id": "ownership",
-      "description": "Account title and other evidence of beneficial ownership shares",
-      "trigger_question_ids": [
-        "joint_or_coowned"
-      ]
-    },
-    {
-      "id": "foreign-accounts",
-      "description": "Foreign account, broker and related income statements",
-      "trigger_question_ids": [
-        "foreign_accounts"
-      ]
-    },
-    {
-      "id": "crypto",
-      "description": "Crypto holdings and transaction records",
-      "trigger_question_ids": [
-        "crypto"
-      ]
-    },
-    {
-      "id": "pension-accounts",
-      "description": "Pension account and year-end statements",
-      "trigger_question_ids": [
-        "pension_accounts"
-      ]
-    },
-    {
-      "id": "vehicle",
-      "description": "Vehicle ownership and value evidence",
-      "trigger_question_ids": [
-        "vehicles"
-      ]
-    },
-    {
-      "id": "property",
-      "description": "Domestic property, income, expense and valuation documents",
-      "trigger_question_ids": [
-        "owned_property",
-        "property_location",
-        "foreign_property"
-      ]
-    },
-    {
-      "id": "receivables",
-      "description": "Loans given and income or outstanding balance evidence",
-      "trigger_question_ids": [
-        "loans_given"
-      ]
-    },
-    {
-      "id": "debt",
-      "description": "Debt balances, creditor statements and interest records",
-      "trigger_question_ids": [
-        "debts",
-        "debt_details"
-      ]
-    },
-    {
-      "id": "health-premiums",
-      "description": "Health insurance premium statements",
-      "trigger_question_ids": [
-        "health_premiums"
-      ]
-    },
-    {
-      "id": "medical",
-      "description": "Out-of-pocket medical and dental payment evidence",
-      "trigger_question_ids": [
-        "medical_costs"
-      ]
-    },
-    {
-      "id": "premium-reduction",
-      "description": "Health premium reduction documentation",
-      "trigger_question_ids": [
-        "premium_reductions"
-      ]
-    },
-    {
-      "id": "pillar-3a",
-      "description": "Pillar 3a contribution certificate",
-      "trigger_question_ids": [
-        "pillar_3a"
-      ]
-    },
-    {
-      "id": "pillar-2-buyin",
-      "description": "Pillar 2 buy-in certificate and pension fund information",
-      "trigger_question_ids": [
-        "pillar_2_buyin"
-      ]
-    },
-    {
-      "id": "pension-withdrawal",
-      "description": "Pension withdrawal records",
-      "trigger_question_ids": [
-        "pension_withdrawal"
-      ]
-    },
-    {
-      "id": "donations",
-      "description": "Donation receipts",
-      "trigger_question_ids": [
-        "donations"
-      ]
-    },
-    {
-      "id": "alimony",
-      "description": "Alimony agreement and payment evidence",
-      "trigger_question_ids": [
-        "alimony"
-      ]
-    },
-    {
-      "id": "side-income",
-      "description": "Side-income records and scope assessment",
-      "trigger_question_ids": [
-        "side_income",
-        "self_employment",
-        "active_business_owner"
-      ]
-    },
-    {
-      "id": "rental-income",
-      "description": "Rental income and supported expenses",
-      "trigger_question_ids": [
-        "rental_income"
-      ]
-    },
-    {
-      "id": "inheritance-gift",
-      "description": "Inheritance or gift documentation and scope assessment",
-      "trigger_question_ids": [
-        "inheritance_gift"
-      ]
-    }
-  ]
+ "version": 2,
+ "purpose": "A trigger starts a document assessment. Determine actual requirement, person, year and scope using the approved facts and verified rules.",
+ "statuses": [
+  "received",
+  "not applicable",
+  "[PENDING]"
+ ],
+ "pending_requires": [
+  "owner",
+  "reason"
+ ],
+ "not_applicable_requires": [
+  "reason"
+ ],
+ "coverage": "received required items / all required items; exclude only documented not-applicable items; handle an empty denominator explicitly.",
+ "source_rule": "A missing year-specific rule or source blocks a final checklist. The list is not a substitute for applicable law.",
+ "statuses_plain": {
+  "received": "Received",
+  "not applicable": "Not needed",
+  "pending": "Still missing",
+  "to check": "To check"
+ },
+ "topics": [
+  "Last year",
+  "Household",
+  "Personal details",
+  "Where you live",
+  "Your work",
+  "Tax taken at source",
+  "Savings and investments",
+  "Property",
+  "Debts",
+  "Insurance and health",
+  "Pension and pillar 3a",
+  "Other income and changes"
+ ],
+ "documents": [
+  {
+   "id": "prior-return",
+   "name_de": "Steuererklärung des Vorjahres",
+   "name_en": "Last year's tax return",
+   "description": "Last year's tax return",
+   "issuer": "You, or the tax office",
+   "how_to_get": "Use your saved copy or the one in your online tax account. The tax office can also send a copy.",
+   "usually_arrives": "Already with you.",
+   "requirement": "optional",
+   "scope": "household",
+   "topic": "Last year",
+   "why_needed": "It lets us see what changed and reuse details for you to confirm.",
+   "if_missing": "Carry on without it. We ask a few more questions instead.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "has_prior_return"
+   ]
+  },
+  {
+   "id": "carry-forward",
+   "name_de": "Notizen und Übertragslisten des Vorjahres",
+   "name_en": "Carry-over notes from last year",
+   "description": "Carry-over notes from last year",
+   "issuer": "You, or whoever prepared last year's return",
+   "how_to_get": "Look for the notes saved with last year's return.",
+   "usually_arrives": "Already with you.",
+   "requirement": "optional",
+   "scope": "household",
+   "topic": "Last year",
+   "why_needed": "It saves retyping repeat items; you confirm each one.",
+   "if_missing": "Carry on without it. We ask the questions again.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "has_carry_forward"
+   ]
+  },
+  {
+   "id": "civil-status",
+   "name_de": "Zivilstandsnachweis",
+   "name_en": "Proof of civil status or household change",
+   "description": "Proof of civil status or household change",
+   "issuer": "Civil registry office (Zivilstandsamt) or your municipality's residents' office (Einwohnerkontrolle)",
+   "how_to_get": "Ask by phone, email or online form, or at the counter.",
+   "usually_arrives": "Usually a few days to a few weeks after you ask.",
+   "requirement": "optional",
+   "scope": "person",
+   "topic": "Household",
+   "why_needed": "It backs up a change such as a marriage, divorce or death.",
+   "if_missing": "Tell us the date and what happened. We mark it 'to check'.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "household_members",
+    "civil_status_dec31",
+    "married_during_year"
+   ]
+  },
+  {
+   "id": "children",
+   "name_de": "Geburtsurkunde, Kinderausweis oder Sorgerechtsentscheid",
+   "name_en": "Proof for your children, such as a birth certificate or custody decision",
+   "description": "Proof for your children, such as a birth certificate or custody decision",
+   "issuer": "Civil registry office, or the court or child protection authority (KESB)",
+   "how_to_get": "Look in your family papers; otherwise ask the issuing office.",
+   "usually_arrives": "Usually a few days to a few weeks after you ask.",
+   "requirement": "optional",
+   "scope": "household",
+   "topic": "Household",
+   "why_needed": "It shows who the children are and who looks after them.",
+   "if_missing": "Tell us each child's birth date and who has custody. We mark it 'to check'.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "children",
+    "children_details"
+   ]
+  },
+  {
+   "id": "childcare",
+   "name_de": "Rechnungen der Kinderbetreuung",
+   "name_en": "Childcare invoices and payment proof",
+   "description": "Childcare invoices and payment proof",
+   "issuer": "The nursery, childminder or after-school service",
+   "how_to_get": "Ask for a yearly summary, or collect the invoices and the matching bank entries.",
+   "usually_arrives": "Often early in the new year.",
+   "requirement": "required",
+   "scope": "household",
+   "topic": "Household",
+   "why_needed": "It shows what you paid for childcare.",
+   "if_missing": "Ask the provider for a yearly summary. Until then we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "childcare"
+   ]
+  },
+  {
+   "id": "supported-person",
+   "name_de": "Nachweis der Unterstützung",
+   "name_en": "Proof that you support another person",
+   "description": "Proof that you support another person",
+   "issuer": "You (bank payment records) and the person you support",
+   "how_to_get": "Collect bank entries or payment slips for the year, and a short note from the person.",
+   "usually_arrives": "Already with you.",
+   "requirement": "required",
+   "scope": "household",
+   "topic": "Household",
+   "why_needed": "It shows who you support and how much you paid.",
+   "if_missing": "Collect the bank entries yourself. Until then we show it as still missing.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "supported_persons"
+   ]
+  },
+  {
+   "id": "church",
+   "name_de": "Nachweis der Kirchenzugehörigkeit",
+   "name_en": "Proof of church membership",
+   "description": "Proof of church membership",
+   "issuer": "Your church or religious community, or your municipality",
+   "how_to_get": "Ask the parish or community office for a short letter.",
+   "usually_arrives": "Usually a few days after you ask.",
+   "requirement": "optional",
+   "scope": "person",
+   "topic": "Personal details",
+   "why_needed": "It confirms your membership if anything is unclear.",
+   "if_missing": "Carry on. Tell us your church and we mark it 'to check'.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "church_membership"
+   ]
+  },
+  {
+   "id": "residence",
+   "name_de": "Wohnsitzbestätigung",
+   "name_en": "Confirmation of where you live",
+   "description": "Confirmation of where you live",
+   "issuer": "Your municipality's residents' office (Einwohnerkontrolle)",
+   "how_to_get": "Order it online or at the counter.",
+   "usually_arrives": "Usually within days.",
+   "requirement": "optional",
+   "scope": "person",
+   "topic": "Where you live",
+   "why_needed": "It confirms your address and municipality.",
+   "if_missing": "Carry on. We use the address you gave and mark it 'to check'.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "resident_canton",
+    "municipality_dec31",
+    "residence_address"
+   ]
+  },
+  {
+   "id": "move",
+   "name_de": "Umzugs-, Zuzugs- und Wegzugsbestätigungen",
+   "name_en": "Proof of move dates and of arrival or departure",
+   "description": "Proof of move dates and of arrival or departure",
+   "issuer": "The residents' office of the old and new municipality, or your landlord",
+   "how_to_get": "Ask each office for a confirmation of the dates.",
+   "usually_arrives": "Usually within days to a few weeks.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Where you live",
+   "why_needed": "It shows when you lived where.",
+   "if_missing": "Give us the dates yourself. We mark them 'to check'.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "moved_during_year",
+    "move_details",
+    "cross_border_move",
+    "cross_border_dates"
+   ]
+  },
+  {
+   "id": "housing",
+   "name_de": "Mietvertrag oder Eigentumsnachweis",
+   "name_en": "Rental contract or proof of ownership",
+   "description": "Rental contract or proof of ownership",
+   "issuer": "Your landlord or property manager, or the land registry office (Grundbuchamt) for owners",
+   "how_to_get": "Use your contract. Owners can order an extract from the land registry.",
+   "usually_arrives": "Already with you, or a few days after you ask.",
+   "requirement": "required",
+   "scope": "household",
+   "topic": "Where you live",
+   "why_needed": "It shows the rent or the home you own.",
+   "if_missing": "Ask the landlord for a copy. Until then we show it as still missing.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "home_tenure",
+    "rooms"
+   ]
+  },
+  {
+   "id": "home-office",
+   "name_de": "Nachweis zum Home-Office",
+   "name_en": "Proof of your home-office days and arrangement",
+   "description": "Proof of your home-office days and arrangement",
+   "issuer": "Your employer",
+   "how_to_get": "Ask HR for a short note about the agreement and your usual office days.",
+   "usually_arrives": "Typically a few days after you ask.",
+   "requirement": "optional",
+   "scope": "person",
+   "topic": "Your work",
+   "why_needed": "It shows how often you work from home and whether your employer contributes.",
+   "if_missing": "Describe your usual week. We mark it 'to check'.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "home_office",
+    "home_office_details"
+   ]
+  },
+  {
+   "id": "salary",
+   "name_de": "Lohnausweis",
+   "name_en": "Salary statement",
+   "description": "Salary statement",
+   "issuer": "Your employer",
+   "how_to_get": "Your employer usually sends it by post or in the staff portal. With more than one employer, ask each one.",
+   "usually_arrives": "Typically in January or February after the tax year.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Your work",
+   "why_needed": "It is the main source for your income.",
+   "if_missing": "Ask your employer or HR for a copy. Until it arrives we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "employed",
+    "employers_periods",
+    "gross_salary"
+   ]
+  },
+  {
+   "id": "withholding",
+   "name_de": "Quellensteuerabrechnung",
+   "name_en": "Statement of tax taken at source",
+   "description": "Statement of tax taken at source",
+   "issuer": "Your employer",
+   "how_to_get": "Ask your employer for the statement of tax withheld, and check your salary statement too.",
+   "usually_arrives": "Typically in January or February after the tax year.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Tax taken at source",
+   "why_needed": "It shows the tax already taken from your salary.",
+   "if_missing": "Ask your employer or HR. Until it arrives we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "quellensteuer"
+   ]
+  },
+  {
+   "id": "commute",
+   "name_de": "Belege zum Arbeitsweg",
+   "name_en": "Commuting records",
+   "description": "Commuting records",
+   "issuer": "You (a season ticket or your route notes)",
+   "how_to_get": "Keep your season ticket, or note your route and working days.",
+   "usually_arrives": "Already with you.",
+   "requirement": "optional",
+   "scope": "person",
+   "topic": "Your work",
+   "why_needed": "It shows how you travel to work.",
+   "if_missing": "Describe your route and days. We mark it 'to check'.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "commute",
+    "commute_details"
+   ]
+  },
+  {
+   "id": "meals",
+   "name_de": "Belege zur Verpflegung am Arbeitsort",
+   "name_en": "Records of meals eaten away from home because of work",
+   "description": "Records of meals eaten away from home because of work",
+   "issuer": "Your employer (canteen)",
+   "how_to_get": "Ask whether your employer subsidises meals, and keep canteen receipts.",
+   "usually_arrives": "Typically a few days after you ask.",
+   "requirement": "optional",
+   "scope": "person",
+   "topic": "Your work",
+   "why_needed": "It shows what you spent on meals at work.",
+   "if_missing": "Describe your usual workdays. We mark it 'to check'.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "work_meals"
+   ]
+  },
+  {
+   "id": "education",
+   "name_de": "Belege zur Weiterbildung",
+   "name_en": "Invoices for further education",
+   "description": "Invoices for further education",
+   "issuer": "The school or course provider",
+   "how_to_get": "Look for the invoice and payment confirmation, or ask the provider for a copy.",
+   "usually_arrives": "Often when you pay.",
+   "requirement": "optional",
+   "scope": "person",
+   "topic": "Your work",
+   "why_needed": "It shows what you paid for training yourself.",
+   "if_missing": "Ask the provider for a copy. Until then we show it as still missing.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "education"
+   ]
+  },
+  {
+   "id": "accounts",
+   "name_de": "Kontoauszüge per 31. Dezember",
+   "name_en": "Year-end account statements",
+   "description": "Year-end account statements",
+   "issuer": "Your bank or PostFinance",
+   "how_to_get": "Download them from e-banking or ask your bank for a statement for tax purposes.",
+   "usually_arrives": "Typically in January or February.",
+   "requirement": "required",
+   "scope": "household",
+   "topic": "Savings and investments",
+   "why_needed": "They show balances at year end and interest earned.",
+   "if_missing": "Ask your bank. Until it arrives we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "accounts",
+    "account_details"
+   ]
+  },
+  {
+   "id": "ownership",
+   "name_de": "Nachweis über Kontoinhaber und Anteile",
+   "name_en": "Proof of who owns a shared account or asset",
+   "description": "Proof of who owns a shared account or asset",
+   "issuer": "Your bank, or you and the co-owner",
+   "how_to_get": "Ask the bank for the account holders and shares, or write down what you both agree.",
+   "usually_arrives": "A few days after you ask.",
+   "requirement": "optional",
+   "scope": "household",
+   "topic": "Savings and investments",
+   "why_needed": "It shows who owns which share.",
+   "if_missing": "Tell us the shares you and the co-owner agree on. We mark it 'to check'.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "joint_or_coowned"
+   ]
+  },
+  {
+   "id": "foreign-accounts",
+   "name_de": "Auszüge von Konten und Depots im Ausland",
+   "name_en": "Statements for accounts and securities abroad",
+   "description": "Statements for accounts and securities abroad",
+   "issuer": "The foreign bank or broker",
+   "how_to_get": "Download them from the foreign bank's online service, or ask the bank.",
+   "usually_arrives": "Dates vary by country and bank.",
+   "requirement": "required",
+   "scope": "household",
+   "topic": "Savings and investments",
+   "why_needed": "They show balances and income abroad.",
+   "if_missing": "Ask the bank. Until it arrives we show it as still missing. Foreign accounts may need an advisor.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "foreign_accounts"
+   ]
+  },
+  {
+   "id": "crypto",
+   "name_de": "Krypto-Bestände und Transaktionen",
+   "name_en": "Cryptocurrency balances and transactions",
+   "description": "Cryptocurrency balances and transactions",
+   "issuer": "The exchange or wallet provider",
+   "how_to_get": "Export a year-end balance and a transaction report from the platform.",
+   "usually_arrives": "Usually available straight away; some platforms need a few days.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Savings and investments",
+   "why_needed": "They show what you hold and what you did with it.",
+   "if_missing": "Export it again or contact the platform. Until then we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "crypto"
+   ]
+  },
+  {
+   "id": "pension-accounts",
+   "name_de": "Auszüge der Vorsorgekonten",
+   "name_en": "Statements for pension and retirement savings accounts",
+   "description": "Statements for pension and retirement savings accounts",
+   "issuer": "The bank, insurer or vested benefits foundation",
+   "how_to_get": "Download them online or ask the provider.",
+   "usually_arrives": "Typically in January or February.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Pension and pillar 3a",
+   "why_needed": "They show balances at year end.",
+   "if_missing": "Ask the provider. Until it arrives we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "pension_accounts"
+   ]
+  },
+  {
+   "id": "vehicle",
+   "name_de": "Fahrzeugausweis",
+   "name_en": "Vehicle registration",
+   "description": "Vehicle registration",
+   "issuer": "The road traffic office (Strassenverkehrsamt)",
+   "how_to_get": "Use the registration paper; the office can issue a copy.",
+   "usually_arrives": "Already with you.",
+   "requirement": "optional",
+   "scope": "household",
+   "topic": "Savings and investments",
+   "why_needed": "It shows that the vehicle is yours.",
+   "if_missing": "Tell us the make and year. We mark it 'to check'.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "vehicles"
+   ]
+  },
+  {
+   "id": "property",
+   "name_de": "Liegenschaftsunterlagen",
+   "name_en": "Property documents, such as notices, mortgage statements and cost invoices",
+   "description": "Property documents, such as notices, mortgage statements and cost invoices",
+   "issuer": "The land registry, your municipality, your bank and your tradespeople",
+   "how_to_get": "Collect the notices and invoices for the year, and ask each office for any that are missing.",
+   "usually_arrives": "Spread over the year; some arrive early in the new year.",
+   "requirement": "required",
+   "scope": "household",
+   "topic": "Property",
+   "why_needed": "They show the value, income and costs of your property.",
+   "if_missing": "Ask the issuing office. Until it arrives we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "owned_property",
+    "property_location",
+    "foreign_property"
+   ]
+  },
+  {
+   "id": "receivables",
+   "name_de": "Darlehensvertrag und Saldobestätigung",
+   "name_en": "Loan agreement and balance confirmation for money you lent",
+   "description": "Loan agreement and balance confirmation for money you lent",
+   "issuer": "You and the borrower",
+   "how_to_get": "Use the agreement and ask the borrower to confirm the open amount at year end.",
+   "usually_arrives": "Within days after you ask.",
+   "requirement": "required",
+   "scope": "household",
+   "topic": "Savings and investments",
+   "why_needed": "They show what is still owed to you.",
+   "if_missing": "Ask the borrower. Until it arrives we show it as still missing.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "loans_given"
+   ]
+  },
+  {
+   "id": "debt",
+   "name_de": "Schuldenausweis",
+   "name_en": "Debt statement showing balance and interest",
+   "description": "Debt statement showing balance and interest",
+   "issuer": "The lender or bank",
+   "how_to_get": "Ask for a year-end statement; many banks provide it online.",
+   "usually_arrives": "Typically in January or February.",
+   "requirement": "required",
+   "scope": "household",
+   "topic": "Debts",
+   "why_needed": "It shows what you owe and the interest you paid.",
+   "if_missing": "Ask the lender. Until it arrives we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "debts",
+    "debt_details"
+   ]
+  },
+  {
+   "id": "health-premiums",
+   "name_de": "Prämienrechnung der Krankenkasse",
+   "name_en": "Health insurance premium statement",
+   "description": "Health insurance premium statement",
+   "issuer": "Your health insurer",
+   "how_to_get": "Download it from the insurer's online portal or ask for a statement.",
+   "usually_arrives": "Typically in January.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Insurance and health",
+   "why_needed": "It shows what you paid in premiums.",
+   "if_missing": "Ask your insurer. Until it arrives we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "health_premiums"
+   ]
+  },
+  {
+   "id": "medical",
+   "name_de": "Arzt-, Zahnarzt- und Spitalrechnungen",
+   "name_en": "Medical and dental invoices and refund statements",
+   "description": "Medical and dental invoices and refund statements",
+   "issuer": "The doctor, dentist or hospital, and your insurer",
+   "how_to_get": "Collect the bills and your insurer's refund statements.",
+   "usually_arrives": "Throughout the year.",
+   "requirement": "optional",
+   "scope": "person",
+   "topic": "Insurance and health",
+   "why_needed": "They show what you paid yourself.",
+   "if_missing": "Ask the provider or insurer for copies. We mark it 'to check'.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "medical_costs"
+   ]
+  },
+  {
+   "id": "premium-reduction",
+   "name_de": "Mitteilung zur Prämienverbilligung",
+   "name_en": "Notice of health premium reduction",
+   "description": "Notice of health premium reduction",
+   "issuer": "The cantonal social insurance office",
+   "how_to_get": "Look in your post or online account; the office can send a copy.",
+   "usually_arrives": "Typically sent during the year.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Insurance and health",
+   "why_needed": "It shows the amount paid towards your premiums.",
+   "if_missing": "Ask the office for a copy. Until it arrives we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "premium_reductions"
+   ]
+  },
+  {
+   "id": "pillar-3a",
+   "name_de": "Bescheinigung Säule 3a",
+   "name_en": "Pillar 3a certificate",
+   "description": "Pillar 3a certificate",
+   "issuer": "The bank or insurer that holds your 3a account",
+   "how_to_get": "Download it online or ask the provider.",
+   "usually_arrives": "Typically in January.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Pension and pillar 3a",
+   "why_needed": "It shows what you paid into the account.",
+   "if_missing": "Ask the provider. Until it arrives we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "pillar_3a"
+   ]
+  },
+  {
+   "id": "pillar-2-buyin",
+   "name_de": "Einkaufsbestätigung der Pensionskasse",
+   "name_en": "Pension fund confirmation of an extra payment",
+   "description": "Pension fund confirmation of an extra payment",
+   "issuer": "Your pension fund",
+   "how_to_get": "Ask your fund for the confirmation of the payment.",
+   "usually_arrives": "Typically a few weeks after the payment, or in January.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Pension and pillar 3a",
+   "why_needed": "It shows the extra amount you paid in.",
+   "if_missing": "Ask your fund. Until it arrives we show it as still missing.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "pillar_2_buyin"
+   ]
+  },
+  {
+   "id": "pension-withdrawal",
+   "name_de": "Auszahlungsbeleg der Vorsorge",
+   "name_en": "Statement of a pension or pillar 3a payout",
+   "description": "Statement of a pension or pillar 3a payout",
+   "issuer": "The pension fund, bank or insurer that paid out",
+   "how_to_get": "Ask the provider for the payout statement.",
+   "usually_arrives": "Typically a few weeks after the payout.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Pension and pillar 3a",
+   "why_needed": "It shows what was paid out and when.",
+   "if_missing": "Ask the provider. Until it arrives we show it as still missing.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "pension_withdrawal"
+   ]
+  },
+  {
+   "id": "donations",
+   "name_de": "Spendenbescheinigungen",
+   "name_en": "Donation receipts",
+   "description": "Donation receipts",
+   "issuer": "The charities you gave to",
+   "how_to_get": "Collect the receipts, or ask each charity for a yearly summary.",
+   "usually_arrives": "Often early in the year.",
+   "requirement": "required",
+   "scope": "household",
+   "topic": "Other income and changes",
+   "why_needed": "They show what you gave.",
+   "if_missing": "Ask each charity for a copy. Until then we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "donations"
+   ]
+  },
+  {
+   "id": "alimony",
+   "name_de": "Unterhaltsvereinbarung und Zahlungsbelege",
+   "name_en": "Support agreement and proof of payments",
+   "description": "Support agreement and proof of payments",
+   "issuer": "The court or your agreement, plus your bank",
+   "how_to_get": "Use the agreement or court decision and your bank entries.",
+   "usually_arrives": "Already with you.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Other income and changes",
+   "why_needed": "They show who pays whom and how much.",
+   "if_missing": "Collect them yourself. Until then we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "alimony"
+   ]
+  },
+  {
+   "id": "side-income",
+   "name_de": "Belege zu Nebeneinkünften",
+   "name_en": "Records of side income",
+   "description": "Records of side income",
+   "issuer": "The people or firms that paid you",
+   "how_to_get": "Collect invoices, payment confirmations and any statements.",
+   "usually_arrives": "Often through the year.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Other income and changes",
+   "why_needed": "They show what you earned besides your main job.",
+   "if_missing": "Ask the payers for confirmation. Until then we show it as still missing.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "side_income",
+    "self_employment",
+    "active_business_owner"
+   ]
+  },
+  {
+   "id": "rental-income",
+   "name_de": "Mietzinsabrechnung",
+   "name_en": "Statement of rent received and costs",
+   "description": "Statement of rent received and costs",
+   "issuer": "You, or your property manager",
+   "how_to_get": "Use your rent receipts, or ask the manager for a yearly summary.",
+   "usually_arrives": "Typically in January.",
+   "requirement": "required",
+   "scope": "household",
+   "topic": "Other income and changes",
+   "why_needed": "It shows the rent you received and the related costs.",
+   "if_missing": "Collect the receipts yourself. Until then we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "rental_income"
+   ]
+  },
+  {
+   "id": "inheritance-gift",
+   "name_de": "Erbschafts- oder Schenkungsunterlagen",
+   "name_en": "Inheritance or gift papers",
+   "description": "Inheritance or gift papers",
+   "issuer": "The notary, the estate administrator or the giver",
+   "how_to_get": "Ask for the inheritance statement or gift agreement.",
+   "usually_arrives": "Weeks to months.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Other income and changes",
+   "why_needed": "They show what you received and when.",
+   "if_missing": "Ask the notary or estate office. Until then we show it as still missing.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "inheritance_gift"
+   ]
+  },
+  {
+   "id": "residence-permit",
+   "name_de": "Aufenthaltsbewilligung (Ausländerausweis)",
+   "name_en": "Residence permit card",
+   "description": "Residence permit card",
+   "issuer": "The migration office (Migrationsamt) of your canton",
+   "how_to_get": "Use your card. A copy of both sides is enough.",
+   "usually_arrives": "Already with you.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Personal details",
+   "why_needed": "It shows your permit type, which decides the follow-up questions.",
+   "if_missing": "Ask the migration office for a replacement. Until then we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "residence_permit"
+   ]
+  },
+  {
+   "id": "untaxed-income-evidence",
+   "name_de": "Nachweise zu Einkünften und Vermögen ohne Quellensteuer",
+   "name_en": "Statements for income and assets not taxed at source",
+   "description": "Statements for income and assets not taxed at source",
+   "issuer": "Your bank, broker, landlord or whoever pays the income",
+   "how_to_get": "Download year-end statements, or ask each source.",
+   "usually_arrives": "Typically in January or February.",
+   "requirement": "required",
+   "scope": "household",
+   "topic": "Tax taken at source",
+   "why_needed": "They show income and assets outside your salary.",
+   "if_missing": "Ask each source. Until it arrives we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "wt_untaxed"
+   ]
+  },
+  {
+   "id": "spouse-income-evidence",
+   "name_de": "Einkommensnachweis des Ehegatten oder Partners",
+   "name_en": "Income statement for your spouse or partner",
+   "description": "Income statement for your spouse or partner",
+   "issuer": "Your spouse's or partner's employer or tax office",
+   "how_to_get": "Ask your spouse or partner for their salary statement or tax papers.",
+   "usually_arrives": "Typically in January or February.",
+   "requirement": "required",
+   "scope": "household",
+   "topic": "Tax taken at source",
+   "why_needed": "It shows the household's other income.",
+   "if_missing": "Ask your spouse or partner. Until it arrives we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "wt_spouse_status"
+   ]
+  },
+  {
+   "id": "pension-fund-certificate",
+   "name_de": "Vorsorgeausweis",
+   "name_en": "Pension fund certificate",
+   "description": "Pension fund certificate",
+   "issuer": "Your pension fund",
+   "how_to_get": "Ask your fund, or find it in the fund's online portal.",
+   "usually_arrives": "Typically early in the year.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Pension and pillar 3a",
+   "why_needed": "It shows your pension fund details and balance.",
+   "if_missing": "Ask your fund. Until it arrives we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "pension_fund_name"
+   ]
+  }
+ ]
 }

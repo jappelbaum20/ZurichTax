@@ -1,0 +1,107 @@
+"""No internal terms in anything the taxpayer reads. Fictional data only."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tools.pipeline_state import load_pipeline  # noqa: E402
+from tools.run_session import STEP_NAMES, RunSession, load_stages, resume_card  # noqa: E402
+
+INTERNAL = re.compile(r"module|ledger|predicate|\[PENDING\]|handoff|worker|reviewer", re.I)
+PIPELINE = load_pipeline(ROOT / "orchestration/pipeline.json")
+
+
+def load(path):
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from strings(item)
+
+
+def pick(item, keys):
+    return {k: item[k] for k in keys if k in item}
+
+
+class UserTextTests(unittest.TestCase):
+    def assert_clean(self, label, text):
+        found = INTERNAL.search(text)
+        self.assertIsNone(found, f"{label}: internal term {found and found.group()!r} in {text!r}")
+
+    def test_question_texts(self):
+        bank = load("modules/01-intake/questions.json")
+        for q in bank["questions"]:
+            shown = pick(q, ("text", "term_de", "example", "why_it_matters", "choices", "unsure", "input_hint"))
+            if "master_data" in q:
+                shown["identifier_name"] = q["master_data"].get("identifier_name")
+            for text in strings(shown):
+                self.assert_clean(q["id"], text)
+        for section in bank["sections"]:
+            for text in strings(pick(section, ("label", "intro"))):
+                self.assert_clean(section["id"], text)
+
+    def test_triage_texts(self):
+        triage = load("modules/01-intake/guidance/triage.json")
+        shown = {"questions": [{k: v for k, v in q.items() if k not in ("signals", "ask_if", "seeds", "id", "unsure_signal")}
+                               for q in triage["questions"]],
+                 "signals": [s["reason"] for q in triage["questions"] for s in [*q["signals"].values(), q["unsure_signal"]]],
+                 "results": triage["results"]}
+        for text in strings(shown):
+            self.assert_clean("triage", text)
+
+    def test_stage_texts_and_step_names(self):
+        for stage in load_stages():
+            for text in strings(pick(stage, ("name", "summary"))):
+                self.assert_clean(stage["id"], text)
+        for name in STEP_NAMES.values():
+            self.assert_clean("step name", name)
+
+    def test_catalogue_texts(self):
+        catalog = load("modules/02-documents/document-catalog.json")
+        for doc in catalog["documents"]:
+            shown = pick(doc, ("name_de", "name_en", "description", "issuer", "how_to_get", "usually_arrives",
+                               "topic", "why_needed", "if_missing"))
+            for text in strings(shown):
+                self.assert_clean(doc["id"], text)
+        for text in strings([catalog["topics"], catalog["statuses_plain"]]):
+            self.assert_clean("catalogue", text)
+
+    def test_resume_cards_and_checklist(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            session = RunSession.start(PIPELINE, Path(tmp) / "s", tax_year=2025, run_kind="synthetic", taxpayer_id="t-1")
+            texts = []
+            for step in (lambda s: None, lambda s: s.begin("01-intake", worker_id="w-1"),
+                         lambda s: s.answer("employed", True), lambda s: s.answer("quellensteuer", status="pending"),
+                         lambda s: s.set_document("salary", "pending", owner="Alex (fictional)", reason="not received")):
+                step(session)
+                card = resume_card(session)
+                texts += [card["text"], card["progress"], card["stage"], card["next_action"],
+                          *(m["what"] for m in card["missing"]), *card["done"]]
+                texts.append(session.checklist()["text"])
+            other = RunSession.start(PIPELINE, Path(tmp) / "o", tax_year=2025, run_kind="synthetic", taxpayer_id="t-1")
+            other.set_triage({"t_canton": "no"})
+            texts.append(resume_card(other)["text"])
+        for text in texts:
+            self.assert_clean("card", text)
+
+    def test_the_check_catches_internal_terms(self):
+        for bad in ("the module list", "see the Ledger", "a predicate", "[PENDING] item", "handoff", "worker", "reviewer"):
+            with self.assertRaises(AssertionError):
+                self.assert_clean("self-test", bad)
+
+
+if __name__ == "__main__":
+    unittest.main()

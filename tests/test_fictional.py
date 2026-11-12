@@ -43,8 +43,8 @@ class FictionalFixtureTests(unittest.TestCase):
 
     def test_intake_is_complete_with_real_skip_reasons_and_all_triggers(self):
         validate_intake(self.profile, self.questions, self.checklist)
-        self.assertEqual(len(self.profile["answers"]), 58)
-        self.assertEqual(len(self.checklist["items"]), 10)
+        self.assertEqual(len(self.profile["answers"]), 73)
+        self.assertEqual(len(self.checklist["items"]), 11)
         self.assertEqual(self.profile["intake_approval"]["status"], "simulated")
         self.assertEqual(self.profile["intake_approval"]["run_kind"], "synthetic")
         self.assertTrue(self.profile["scope_flags"]["foreign_accounts"])
@@ -122,7 +122,7 @@ class FictionalFixtureTests(unittest.TestCase):
 
     def test_carry_forward_is_more_than_half_but_unconfirmed(self):
         carry = read_json(RECORDS / "carry-forward.json")
-        self.assertEqual(carry["prefill_count"], 32)
+        self.assertEqual(carry["prefill_count"], 40)
         self.assertGreaterEqual(carry["prefill_count"] * 2, len(self.questions["questions"]))
         self.assertTrue(all(item["confirmed_for_target_year"] is False for item in carry["candidates"].values()))
 
@@ -132,7 +132,7 @@ class ReviewedSourcesReplayTests(unittest.TestCase):
     def test_full_synthetic_replay_with_actual_source_bytes_and_review_record(self):
         result = run_fictional(os.environ["TAX_SKILL_SOURCE_DIR"])
         self.assertEqual(result["synthetic_refund_chf"], "500.00")
-        self.assertEqual(result["intake_questions"], 58)
+        self.assertEqual(result["intake_questions"], 73)
         self.assertEqual(result["source_rows"], 17)
         self.assertEqual(result["rule_definitions"], 19)
         self.assertEqual(result["paper_fields"], 25)
