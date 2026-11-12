@@ -10,7 +10,8 @@
     "review_receipt": "source-review-2025.json"
   },
   "claim_files": [
-    {"id": "extension", "file": "extension-2025.json", "status": "candidate", "review_receipt": null}
+    {"id": "extension", "file": "extension-2025.json", "status": "candidate", "review_receipt": null},
+    {"id": "withholding", "file": "withholding-2025.json", "status": "candidate", "review_receipt": null}
   ],
   "source_tiers": {
     "1": "the year's official Canton Zürich Wegleitung (main source of truth)",

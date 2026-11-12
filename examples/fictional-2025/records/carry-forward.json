@@ -1,8 +1,8 @@
 {
   "fixture_status": "synthetic carry-forward candidates; not confirmed 2026 facts",
   "target_year": 2026,
-  "total_current_question_count": 73,
-  "prefill_count": 40,
+  "total_current_question_count": 91,
+  "prefill_count": 46,
   "requires_fresh_confirmation": true,
   "candidates": {
     "has_prior_return": {
@@ -216,6 +216,36 @@
     "pension_fund_name": {
       "prior_value": "Synthetic pension fund",
       "source": "profile.json answers.pension_fund_name",
+      "confirmed_for_target_year": false
+    },
+    "wt_tariff_code": {
+      "prior_value": null,
+      "source": "profile.json answers.wt_tariff_code (not applicable in the synthetic case: no tax at source)",
+      "confirmed_for_target_year": false
+    },
+    "wt_spouse_status": {
+      "prior_value": null,
+      "source": "profile.json answers.wt_spouse_status (not applicable in the synthetic case: no tax at source)",
+      "confirmed_for_target_year": false
+    },
+    "wt_residence_type": {
+      "prior_value": null,
+      "source": "profile.json answers.wt_residence_type (not applicable in the synthetic case: no tax at source)",
+      "confirmed_for_target_year": false
+    },
+    "wt_previous_nov": {
+      "prior_value": null,
+      "source": "profile.json answers.wt_previous_nov (not applicable in the synthetic case: no tax at source)",
+      "confirmed_for_target_year": false
+    },
+    "wt_spouse_swiss_c": {
+      "prior_value": null,
+      "source": "profile.json answers.wt_spouse_swiss_c (not applicable in the synthetic case: no tax at source)",
+      "confirmed_for_target_year": false
+    },
+    "wt_untaxed": {
+      "prior_value": null,
+      "source": "profile.json answers.wt_untaxed (not applicable in the synthetic case: no tax at source)",
       "confirmed_for_target_year": false
     }
   },

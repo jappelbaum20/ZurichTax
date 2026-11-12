@@ -46,7 +46,7 @@ PUBLIC_CORE_FILES = (
     'orchestration/roles.md', 'orchestration/pipeline.json', 'orchestration/handoff-template.md',
     *(f'modules/{module}/{name}' for module, companion in MODULE_COMPANIONS.items()
       for name in ('GOAL.md', 'INSTRUCTIONS.md', 'CHECKS.md', companion)),
-    'modules/08-filing/USER-TEXTS.md',
+    'modules/08-filing/USER-TEXTS.md', 'modules/01-intake/USER-TEXTS.md', 'modules/06-optimization/USER-TEXTS.md',
     'modules/01-intake/guidance/triage.json', 'modules/01-intake/guidance/stages.json',
     'rules/FORMULAS.md', f'rules/{TAX_YEAR}/pack.json', f'rules/{TAX_YEAR}/zh-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/field-map-zh.json', f'rules/{TAX_YEAR}/screen-map.json', f'rules/{TAX_YEAR}/online-form-sources.json',
     *_claim_file_paths(), f'rules/{TAX_YEAR}/REVIEW-QUEUE.md', f'rules/{TAX_YEAR}/source-lock-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/source-review-{TAX_YEAR}.json',

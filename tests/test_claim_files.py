@@ -45,7 +45,7 @@ class ClaimFileTests(unittest.TestCase):
     def test_the_real_pack_lists_the_extension_as_a_candidate(self):
         pack = year_pack.load_pack(2025)
         files = year_pack.claim_files(pack)
-        self.assertEqual([(f.id, f.status) for f in files], [("extension", "candidate")])
+        self.assertEqual([(f.id, f.status) for f in files], [("extension", "candidate"), ("withholding", "candidate")])
 
     def test_figure_from_a_candidate_file_is_provisional_even_if_the_pack_is_reviewed(self):
         self.make_reviewed(receipt=None)
