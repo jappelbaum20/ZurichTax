@@ -14,3 +14,5 @@ pages, update a page, create a view and query rows. If it has none of these, cho
 The operations the assistant must carry out are listed in `docs/STORAGE.md`.
 
 If the taxpayer has no Notion, skip this note: the local `profile/` folder holds the same records. To resume in a new session, connect again and say "continue my tax return"; the assistant reads the vault and shows the "Where you left off" card.
+
+For the assistant: how requests reach Notion is in `NOTION-BRIDGE.md` in this folder.

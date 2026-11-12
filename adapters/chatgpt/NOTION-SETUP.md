@@ -15,3 +15,5 @@ database, create pages, update page, create view, query) to build and read the
 "Zurich Tax" page. See `docs/STORAGE.md` for the operations.
 
 If the taxpayer has no Notion, skip this note: the local `profile/` folder holds the same records. To resume in a new session, connect again and say "continue my tax return"; the assistant reads the vault and shows the "Where you left off" card.
+
+For the assistant: how requests reach Notion is in `NOTION-BRIDGE.md` in this folder.
