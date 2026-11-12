@@ -49,6 +49,11 @@ def money(value: Decimal) -> Decimal:
     return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
+def pct(fraction: Decimal) -> str:
+    """A fraction as a percentage text: 0.2 -> 20%, 0.003 -> 0.3%."""
+    return f"{(fraction * 100).normalize():f}%"
+
+
 def chf(value: Decimal | None) -> str:
     """CHF text for people: 1'234 or 1'234.50, never a float."""
     if value is None:

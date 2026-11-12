@@ -40,6 +40,18 @@
    "cache_filename": "zh-zstb-34-1-valid-to-2025.pdf",
    "source_tier": 2
   },
+  "FED_LKV": {
+   "title": "Liegenschaftskostenverordnung (LKV, SR 642.116), Bundesrat, version in force from 1 Jan 2020 (fedlex)",
+   "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2018/212/20200101/de/pdf-a/fedlex-data-admin-ch-eli-cc-2018-212-20200101-de-pdf-a-1.pdf",
+   "sha256": "49132e435b9affc1577a16586c3f284a9d0c393a0a31f0426e4f0a446f8cea64",
+   "size_bytes": 201750,
+   "tax_year": 2025,
+   "tax_year_basis": "ordinance_in_force_from_2020_no_later_change_found",
+   "pdf_pages": 4,
+   "printed_page_numbering": "unverified",
+   "cache_filename": "fedlex-lkv-2018-212-20200101.pdf",
+   "source_tier": 3
+  },
   "ZH_QS25": {
    "title": "Zürich Quellensteuertarife 2025: Grundlagen und Berechnungsparameter (states the 2025 Staatssteuerfuss)",
    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/quellensteuer/quellensteuertarif/grundlagen_und_berechnungsparameter_2025.pdf",
@@ -526,6 +538,103 @@
     "locator": "abzüglich Total der Vergütungen Dritter"
    },
    "source_tier": 1
+  },
+  "commute.private_vehicle.no_commute_compensation": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 13,
+    "printed_page": 13,
+    "locator": "keine Entschädigung erhält"
+   },
+   "source_tier": 1
+  },
+  "childcare.birth_years": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH",
+    "DBST"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "Form line 16.6 covers children born 2011-2025: a child born 2011 turns 14 in 2025 and is still included",
+   "source": {
+    "document_id": "W25",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+    "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+    "tax_year": 2025,
+    "pdf_page": 18,
+    "printed_page": 18,
+    "locator": "Jahrg. 2011-2025"
+   },
+   "source_tier": 1
+  },
+  "childcare.until_14th_birthday": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH"
+   ],
+   "value": "1",
+   "unit": "rule_flag",
+   "description": "ZStB 34.1 Rz 43: the deduction can be claimed until the child completes its 14th year",
+   "source": {
+    "document_id": "ZH_ZSTB341",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-34-1/zstb-nr-34-1_gueltig-bis-31_12_2025.pdf",
+    "sha256": "b7212ce95a9fcba9276c920f6851c3eb83d93293d39a3a042d96579351aeca2b",
+    "tax_year": 2025,
+    "pdf_page": 8,
+    "printed_page": null,
+    "locator": "Zeitpunkt der Vollendung des 14. Altersjahres des Kindes beansprucht"
+   },
+   "source_tier": 2
+  },
+  "property.federal.flat_rate_young": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "DBST"
+   ],
+   "value": "0.10",
+   "unit": "fraction_of_gross_yield",
+   "description": "LKV Art. 5 Abs. 2 lit. a: building up to ten years old at the start of the tax period",
+   "source": {
+    "document_id": "FED_LKV",
+    "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2018/212/20200101/de/pdf-a/fedlex-data-admin-ch-eli-cc-2018-212-20200101-de-pdf-a-1.pdf",
+    "sha256": "49132e435b9affc1577a16586c3f284a9d0c393a0a31f0426e4f0a446f8cea64",
+    "tax_year": 2025,
+    "pdf_page": 3,
+    "printed_page": null,
+    "locator": "bis zehn Jahre alt ist: 10 Prozent des Brutto-Mietertrags"
+   },
+   "source_tier": 3
+  },
+  "property.federal.flat_rate_old": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "DBST"
+   ],
+   "value": "0.20",
+   "unit": "fraction_of_gross_yield",
+   "description": "LKV Art. 5 Abs. 2 lit. b: building more than ten years old at the start of the tax period",
+   "source": {
+    "document_id": "FED_LKV",
+    "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2018/212/20200101/de/pdf-a/fedlex-data-admin-ch-eli-cc-2018-212-20200101-de-pdf-a-1.pdf",
+    "sha256": "49132e435b9affc1577a16586c3f284a9d0c393a0a31f0426e4f0a446f8cea64",
+    "tax_year": 2025,
+    "pdf_page": 3,
+    "printed_page": null,
+    "locator": "mehr als zehn Jahre alt ist: 20 Prozent des Brutto-Mietertrags"
+   },
+   "source_tier": 3
   },
   "tax.zh.state_multiplier": {
    "tax_year": 2025,
