@@ -41,6 +41,7 @@ what was run, on which platform, with what result, and what is still open. Goal 
 | 12 November 2026 | Windows 11, Python 3.12.10, `core.autocrlf=true`, `TAX_SKILL_SOURCE_DIR` set to the pinned PDF cache | `python -m pytest -q -p no:cacheprovider` before this work package | 549 passed, 0 failed, 0 skipped (581 s) |
 | 12 November 2026 | same | same, at the end of this work package | 581 passed, 0 failed, 0 xfail, 0 skipped, 1173 subtests passed (625 s) at commit 0608c5b |
 
+| 12 November 2026 | Windows 11, Python 3.12.10, PDF cache set | `python -m pytest -q -p no:cacheprovider`, after the coordinator review fixes (commit dbf9080) | 628 passed, 0 failed, 0 skipped, 1189 subtests passed (965 s) |
 | 12 November 2026 | Linux: WSL Ubuntu, Python 3.14.4, standard `unittest` (no pytest installed, nothing installed), no Poppler, no PDF cache, copy of commit 822c511 under the WSL home | `python3 -m unittest discover -s tests` | 628 tests OK, 18 skipped (the source-byte tests), 124 s |
 | 12 November 2026 | same copy | privacy hook installed with `tools/install-hooks.sh`; staged a fictional Swiss AHV number and ran a real commit | commit blocked with "AHV number"; a clean staged file passed |
 
