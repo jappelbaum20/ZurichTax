@@ -552,20 +552,22 @@ def resume_card(session: RunSession) -> dict[str, Any]:
         state = record["state"]
         intake = current["id"].startswith("01-")
         waiting_for_review = False
+        asking = False
         if record["escalation_required"]:
             missing.append({"what": "Your decision on how to proceed, because two checks found problems",
                             "who": "you"})
             next_action = "Please tell us how you want to proceed with this step."
+        elif intake and state in ("not started", "in progress") and session.next_question() is not None:
+            open_n = len(session.open_questions())          # while questions are open, the next action is the next question
+            if state == "in progress" or session.answers:
+                missing.append({"what": f"{open_n} answer{'s' if open_n != 1 else ''} to your intake questions",
+                                "who": "you"})
+            next_action = f"Please answer: {session.next_question()['text']}"
+            asking = True
         elif state == "not started":
             next_action = "Your assistant starts this step."
         elif state == "in progress":
-            if intake and session.next_question() is not None:
-                open_n = len(session.open_questions())
-                missing.append({"what": f"{open_n} answer{'s' if open_n != 1 else ''} to your intake questions",
-                                "who": "you"})
-                next_action = f"Please answer: {session.next_question()['text']}"
-            else:
-                next_action = "Your assistant continues with this step."
+            next_action = "Your assistant continues with this step."
         elif state == "in review":
             waiting_for_review = True
             missing.append({"what": "An independent check of this step", "who": "a separate checker"})
@@ -582,7 +584,7 @@ def resume_card(session: RunSession) -> dict[str, Any]:
             if doc["status"] == "pending":
                 who = _who(doc.get("owner"))
                 missing.append({"what": doc["description"], "who": who})
-                if who == "you" and next_action.startswith("Your assistant"):
+                if who == "you" and next_action.startswith("Your assistant") and not asking:
                     next_action = f"Please provide: {doc['description']}."
         if any(item["who"] == "you" for item in missing):
             status = "waiting for you"
