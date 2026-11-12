@@ -127,6 +127,66 @@ class UserTextTests(unittest.TestCase):
         for message in messages:
             self.assert_clean("journey message", message)
 
+    def test_every_message_the_journey_can_show_is_plain(self):
+        """Every JourneyError, gate and blocked text, and every message of the saved run, in a taxpayer's words."""
+        import ast
+        from tools.journey import PLAIN_ERRORS, PLAIN_FALLBACK, plain_error
+        strict = re.compile(r"module|ledger|predicate|PENDING|handoff|worker|reviewer|artifact|downstream|dependenc|"
+                            r"reopen|escalat|gated|pipeline|hash|\b\d\d-[a-z]|_[a-z]+\(|\w+_\w+|mark_|sha256|json", re.I)
+
+        def check(label, text):
+            found = strict.search(text)
+            self.assertIsNone(found, f"{label}: internal term {found and found.group()!r} in {text!r}")
+
+        tree = ast.parse((ROOT / "tools" / "journey.py").read_text(encoding="utf-8"))
+        texts = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and getattr(node.func, "id", "") in ("JourneyError", "FilingBlocked", "PackNotReady"):
+                for part in ast.walk(node):
+                    if isinstance(part, ast.Constant) and isinstance(part.value, str):
+                        texts.append(part.value)
+        self.assertGreater(len(texts), 12)
+        for text in texts:
+            check("journey error", text)
+        # every message the saved run can raise maps to its own plain text (or the plain fallback), never to itself
+        run_tree = ast.parse((ROOT / "tools" / "pipeline_state.py").read_text(encoding="utf-8"))
+        raised = [part.value for node in ast.walk(run_tree) if isinstance(node, ast.Call)
+                  and getattr(node.func, "id", "") == "PipelineError"
+                  for part in ast.walk(node) if isinstance(part, ast.Constant) and isinstance(part.value, str)]
+        self.assertGreater(len(raised), 30)
+        mapped = 0
+        for message in raised:
+            plain = plain_error(ValueError(message))
+            check("saved run message", plain)
+            mapped += plain != PLAIN_FALLBACK
+        self.assertGreaterEqual(mapped, 14)
+        for _, plain in PLAIN_ERRORS:
+            check("plain error", plain)
+        check("fallback", PLAIN_FALLBACK)
+
+    def test_the_paths_that_used_to_show_saved_run_messages_now_show_plain_ones(self):
+        import sys as _sys
+        _sys.path.insert(0, str(ROOT / "tests"))
+        from test_end_to_end import JourneyCase, consent
+        from tools.journey import JourneyError
+
+        class Case(JourneyCase):
+            def runTest(self):
+                pass
+        case = Case()
+        case.setUp()
+        j = case.open(2025, consent=consent())
+        seen = []
+        for call in (lambda: j.approve("06-optimization", taxpayer_said_yes=True),
+                     lambda: j.approve("01-intake", taxpayer_said_yes=True),
+                     lambda: j.approve("08-filing", taxpayer_said_yes=True)):
+            with self.assertRaises(JourneyError) as caught:
+                call()
+            seen.append(str(caught.exception))
+            self.assert_clean("journey path", seen[-1])
+            self.assertNotRegex(seen[-1], r"\d\d-[a-z]|artifact|dependenc")
+        self.assertEqual(len(seen), 3)
+
     def test_the_check_catches_internal_terms(self):
         for bad in ("the module list", "see the Ledger", "a predicate", "[PENDING] item", "handoff", "worker", "reviewer"):
             with self.assertRaises(AssertionError):
