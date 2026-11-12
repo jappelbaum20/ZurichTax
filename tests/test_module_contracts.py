@@ -16,7 +16,7 @@ from intake_logic import evaluate
 
 
 def load(path: str):
-    # These YAML files deliberately use the JSON subset of YAML 1.2.
+    # These contract files are plain JSON.
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
@@ -60,7 +60,7 @@ class ModuleContractTests(unittest.TestCase):
                 self.assertEqual(len(list(directory.glob("*.json"))), 1)
                 json.loads(next(directory.glob("*.json")).read_text(encoding="utf-8"))
 
-    @unittest.skipUnless(os.environ.get("ZURICH_TAX_BUILD_PLAN"), "original build plan path not supplied")
+    @unittest.skipUnless(os.environ.get("ZURICH_TAX_BUILD_PLAN"), "optional external check: set ZURICH_TAX_BUILD_PLAN to the original build plan file")
     def test_fixture_against_original_acceptance_table(self):
         source = Path(os.environ["ZURICH_TAX_BUILD_PLAN"]).read_text(encoding="utf-8").splitlines()
         start = next(i for i, line in enumerate(source) if line.startswith("| # | Goal | Definition of done"))

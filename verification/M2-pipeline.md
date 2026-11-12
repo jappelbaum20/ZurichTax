@@ -1,7 +1,7 @@
 # M2 pipeline implementation evidence
 
-`orchestration/pipeline.json` uses the JSON subset of YAML, so the standard
-library can load the same file without a YAML dependency. The published
+`orchestration/pipeline.json` is plain JSON, so the standard
+library can load the same file without a third-party dependency. The published
 `schemas/pipeline.schema.json` is a Draft 2020-12 JSON Schema: it fixes the ten
 module IDs and their sequence, immediate dependencies, review check IDs,
 approval gates and workflow policies. Install the development dependency from

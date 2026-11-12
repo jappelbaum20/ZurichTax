@@ -83,7 +83,7 @@ def _read_json(path: Path) -> tuple[dict, bytes]:
     try:
         obj = json.loads(raw, object_pairs_hook=_unique_pairs)
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise SourceValidationError(f"Not JSON-compatible YAML: {path}") from exc
+        raise SourceValidationError(f"Not valid JSON: {path}") from exc
     if not isinstance(obj, dict):
         raise SourceValidationError(f"Expected an object in {path}")
     return obj, raw

@@ -1,4 +1,4 @@
-"""Optional in-memory enforcement for the JSON-compatible YAML pipeline.
+"""Optional in-memory enforcement for the JSON pipeline.
 
 This module uses only the Python standard library. It is a state validator, not
 an identity provider, storage service, or tax preparation implementation. The
@@ -81,7 +81,7 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def load_pipeline(path: str | Path) -> dict[str, Any]:
-    """Load the JSON subset of YAML and fail closed on a malformed contract."""
+    """Load the JSON file and fail closed on a malformed contract."""
     try:
         with Path(path).open(encoding="utf-8") as stream:
             pipeline = json.load(stream, object_pairs_hook=_unique_object)

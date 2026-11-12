@@ -23,7 +23,29 @@ affected line. The final review included changes made after M3 acceptance.
 | M4: fictional example and adapters | Implemented, tested and independently reviewed locally; platform acceptance pending |
 | M5: private benchmark and release | Not started; blocked by M4 acceptance |
 
-The final independent suite passed 140 tests with no skips; 55 independent
-actual-commit probes and a clean full-source commit also passed. See `REVIEW.md`
-for scope and limits. The license remains pending. No private benchmark or
-release has occurred.
+## Test runs actually performed
+
+| Date | Platform | Command | Result |
+| --- | --- | --- | --- |
+| 9 November 2026 | Independent reviewer, pinned official PDFs and the original build plan supplied | full suite | 140 passed, 0 skipped (reviewer's report; see `REVIEW.md`) |
+| 12 November 2026 | Windows 11, Python 3.12.10, default `core.autocrlf=true`, no PDF cache | `python -m pytest -q -p no:cacheprovider` | 127 passed, 13 skipped, 0 failed (628 subtests passed) |
+
+Before the clean-base package the same Windows checkout had 106 to 107 failures
+(privacy hook executed directly, CRLF knowledge bundle); those are fixed.
+The 13 Windows skips are:
+
+- 12 tests that need the pinned official PDF cache. Set `TAX_SKILL_SOURCE_DIR`
+  to the directory holding the pinned PDFs; each skip message names it. They
+  cover source-byte checks, the sourced branch cases, the sourced calculator
+  checks and the fictional replay. With the cache present they do not skip.
+- 1 optional external check that compares the module goals with the original
+  build plan; set `ZURICH_TAX_BUILD_PLAN` to that file.
+
+Because those tests were skipped, the fictional replay (`tools/run_fictional.py`)
+and the source-byte validation were not exercised on this Windows run after the
+tax-year parameter and `.json` rename changes. A Linux run and a run with the PDF
+cache are still to be done and recorded here. The independent source-review
+receipt names the renamed rule files; its pinned file hashes are unchanged
+because the file bytes are unchanged, but the receipt was not re-issued by a
+reviewer. The license remains pending. No private benchmark or release has
+occurred.

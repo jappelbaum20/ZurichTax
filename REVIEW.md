@@ -14,7 +14,16 @@ documented supported local implementation** on 9 November 2026. The reviewer
 did not fix artifacts or write this manager-recorded report.
 
 The final suite passed **140 tests, no skips**, with actual pinned official
-sources and the original build plan supplied. The reviewer independently
+sources and the original build plan supplied (reviewer's run, on the platform and
+commit the reviewer used; not repeated since).
+
+Later Windows run (12 November 2026, Python 3.12.10, no PDF cache, no build plan):
+**127 passed, 13 skipped, 0 failed**. The skips need the official PDF cache
+(`TAX_SKILL_SOURCE_DIR`) or the optional build plan (`ZURICH_TAX_BUILD_PLAN`). That
+run followed renaming the JSON-bearing `.yaml` files to `.json`, which changed the
+file names recorded in `verification/source-review-2025.json`; the pinned hash
+values are unchanged but the reviewer did not re-issue the receipt, and the
+skipped source-byte tests did not run against it. No Linux or CI run is recorded. The reviewer independently
 verified **55 actual Git commit probes**, a clean complete source commit,
 OCR-email rejection by knowledge packaging, source receipt validation, replay,
 source/field evidence, primary and bounded branch arithmetic, and workflow
