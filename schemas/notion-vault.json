@@ -1,0 +1,804 @@
+{
+  "format": "zurich-tax-notion-vault",
+  "version": 1,
+  "description": "How the six vault collections in vault.schema.json map to Notion. Every collection becomes one database under one page; every field becomes one column. Columns are plain words a person can read. 'Record ID' and the other ID columns hold the exact keys the skill uses; the relation columns only make it easy to click through.",
+  "parent_page": {
+    "title": "Zurich Tax",
+    "name_line_prefix": "Vault name: ",
+    "intro": "Your Zurich tax vault. Each table below belongs to this page. Original documents are never stored here."
+  },
+  "connection_test": {
+    "title": "Zurich Tax connection test"
+  },
+  "blank_fields_column": "Blank fields",
+  "databases": {
+    "master_data": {
+      "title": "Master data",
+      "title_column": "Name",
+      "title_template": "{label}",
+      "purpose": "Facts that are reused every year: people, addresses, employers, accounts, insurance, pension, property, vehicles, children.",
+      "fields": {
+        "id": {
+          "column": "Record ID",
+          "type": "text"
+        },
+        "item_id": {
+          "column": "Item ID",
+          "type": "text"
+        },
+        "version": {
+          "column": "Version",
+          "type": "number",
+          "number_kind": "int"
+        },
+        "kind": {
+          "column": "Kind",
+          "type": "select",
+          "options": {
+            "person": "Person",
+            "address": "Address",
+            "employer": "Employer",
+            "bank_account": "Bank account",
+            "insurance": "Insurance",
+            "pension": "Pension",
+            "property": "Property",
+            "vehicle": "Vehicle",
+            "child": "Child"
+          }
+        },
+        "label": {
+          "column": "Name",
+          "type": "title"
+        },
+        "details": {
+          "column": "Details",
+          "type": "text",
+          "json": true
+        },
+        "identifier_name": {
+          "column": "Identifier name",
+          "type": "text"
+        },
+        "identifier_choice": {
+          "column": "Identifier choice",
+          "type": "select",
+          "options": {
+            "store": "Stored in Notion",
+            "masked": "Stored hidden (last 4 only)",
+            "local_only": "Kept on this computer"
+          }
+        },
+        "identifier_value": {
+          "column": "Identifier value",
+          "type": "text"
+        },
+        "valid_from_year": {
+          "column": "Valid from year",
+          "type": "number",
+          "number_kind": "int"
+        },
+        "ended_year": {
+          "column": "Ended year",
+          "type": "number",
+          "number_kind": "int"
+        },
+        "last_confirmed_year": {
+          "column": "Last confirmed year",
+          "type": "number",
+          "number_kind": "int"
+        },
+        "supersedes": {
+          "column": "Replaces (record ID)",
+          "type": "text"
+        }
+      },
+      "derived": {
+        "Current version": {
+          "type": "checkbox",
+          "note": "Ticked on the newest version of an item; cleared when a newer version is added."
+        },
+        "Valid from": {
+          "type": "date",
+          "from": "valid_from_year",
+          "note": "1 January of the year the version starts."
+        }
+      },
+      "confirmation_columns": {
+        "Confirm year": {
+          "type": "number"
+        },
+        "Current value": {
+          "type": "text"
+        },
+        "Still correct": {
+          "type": "checkbox"
+        },
+        "Changed value": {
+          "type": "text"
+        },
+        "Ended": {
+          "type": "checkbox"
+        }
+      },
+      "relations": [
+        {
+          "column": "Earlier version",
+          "target": "master_data",
+          "from_field": "supersedes",
+          "match_field": "id"
+        }
+      ],
+      "views": [
+        {
+          "name": "Current items",
+          "plain_description": "Everything that is still valid, one row per item.",
+          "filter": [
+            {
+              "column": "Current version",
+              "op": "is_checked"
+            },
+            {
+              "column": "Ended year",
+              "op": "is_empty"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Kind",
+              "direction": "ascending"
+            }
+          ],
+          "columns": [
+            "Name",
+            "Kind",
+            "Valid from year",
+            "Last confirmed year"
+          ]
+        },
+        {
+          "name": "Ended items",
+          "plain_description": "Closed accounts, former employers and other items that have ended.",
+          "filter": [
+            {
+              "column": "Ended year",
+              "op": "is_not_empty"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Ended year",
+              "direction": "descending"
+            }
+          ],
+          "columns": [
+            "Name",
+            "Kind",
+            "Ended year"
+          ]
+        },
+        {
+          "name": "History",
+          "plain_description": "Every version of every item, so you can see what changed and when.",
+          "filter": [],
+          "sort": [
+            {
+              "column": "Item ID",
+              "direction": "ascending"
+            },
+            {
+              "column": "Version",
+              "direction": "ascending"
+            }
+          ],
+          "columns": [
+            "Name",
+            "Kind",
+            "Version",
+            "Valid from year",
+            "Replaces (record ID)"
+          ]
+        },
+        {
+          "name": "Confirm for {year}",
+          "plain_description": "Last year's items. Tick 'Still correct', or write the new value under 'Changed value', or tick 'Ended'.",
+          "filter": [
+            {
+              "column": "Confirm year",
+              "op": "equals",
+              "value": "{year}"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Kind",
+              "direction": "ascending"
+            }
+          ],
+          "columns": [
+            "Name",
+            "Kind",
+            "Current value",
+            "Still correct",
+            "Changed value",
+            "Ended"
+          ],
+          "per_year": true
+        }
+      ]
+    },
+    "tax_years": {
+      "title": "Tax years",
+      "title_column": "Name",
+      "title_template": "Tax year {tax_year}",
+      "purpose": "One row per tax year: where you are, what happens next, and the key results.",
+      "fields": {
+        "id": {
+          "column": "Record ID",
+          "type": "text"
+        },
+        "tax_year": {
+          "column": "Tax year",
+          "type": "number",
+          "number_kind": "int"
+        },
+        "status": {
+          "column": "Status",
+          "type": "select",
+          "options": {
+            "not started": "Not started",
+            "in progress": "In progress",
+            "waiting for you": "Waiting for you",
+            "waiting for review": "Waiting for review",
+            "complete": "Complete"
+          }
+        },
+        "current_step": {
+          "column": "Current step",
+          "type": "number",
+          "number_kind": "int"
+        },
+        "total_steps": {
+          "column": "Total steps",
+          "type": "number",
+          "number_kind": "int"
+        },
+        "current_step_name": {
+          "column": "Current step name",
+          "type": "text"
+        },
+        "next_action": {
+          "column": "Next action",
+          "type": "text"
+        },
+        "pack_status": {
+          "column": "Pack status",
+          "type": "text"
+        },
+        "key_results": {
+          "column": "Key results",
+          "type": "text"
+        }
+      },
+      "derived": {
+        "Year starts": {
+          "type": "date",
+          "from": "tax_year",
+          "note": "1 January of the tax year."
+        }
+      },
+      "relations": [],
+      "views": [
+        {
+          "name": "All years",
+          "plain_description": "Every tax year, newest first.",
+          "filter": [],
+          "sort": [
+            {
+              "column": "Tax year",
+              "direction": "descending"
+            }
+          ],
+          "columns": [
+            "Name",
+            "Status",
+            "Next action",
+            "Key results"
+          ]
+        },
+        {
+          "name": "Needs attention",
+          "plain_description": "Years that are not finished yet.",
+          "filter": [
+            {
+              "column": "Status",
+              "op": "does_not_equal",
+              "value": "Complete"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Tax year",
+              "direction": "descending"
+            }
+          ],
+          "columns": [
+            "Name",
+            "Status",
+            "Current step",
+            "Next action"
+          ]
+        }
+      ]
+    },
+    "answers": {
+      "title": "Answers",
+      "title_column": "Name",
+      "title_template": "{question_id} ({tax_year})",
+      "purpose": "One answer to one question for one year, and whether it is new, carried over or changed.",
+      "fields": {
+        "id": {
+          "column": "Record ID",
+          "type": "text"
+        },
+        "tax_year": {
+          "column": "Tax year",
+          "type": "number",
+          "number_kind": "int"
+        },
+        "question_id": {
+          "column": "Question",
+          "type": "text"
+        },
+        "value": {
+          "column": "Answer",
+          "type": "text",
+          "json": true
+        },
+        "state": {
+          "column": "State",
+          "type": "select",
+          "options": {
+            "answered": "Answered",
+            "pending": "Still to answer",
+            "not applicable": "Does not apply"
+          }
+        },
+        "origin": {
+          "column": "Origin",
+          "type": "select",
+          "options": {
+            "new": "New",
+            "carried and confirmed": "Carried over and confirmed",
+            "changed": "Changed"
+          }
+        },
+        "master_item_id": {
+          "column": "Master data item ID",
+          "type": "text"
+        }
+      },
+      "derived": {},
+      "relations": [
+        {
+          "column": "Tax year row",
+          "target": "tax_years",
+          "from_field": "tax_year",
+          "match_field": "tax_year"
+        },
+        {
+          "column": "Master data row",
+          "target": "master_data",
+          "from_field": "master_item_id",
+          "match_field": "item_id"
+        }
+      ],
+      "views": [
+        {
+          "name": "This year",
+          "plain_description": "Answers for {year}.",
+          "filter": [
+            {
+              "column": "Tax year",
+              "op": "equals",
+              "value": "{year}"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Question",
+              "direction": "ascending"
+            }
+          ],
+          "columns": [
+            "Question",
+            "Answer",
+            "State",
+            "Origin"
+          ],
+          "per_year": true
+        },
+        {
+          "name": "Still to answer",
+          "plain_description": "Questions that are not answered yet.",
+          "filter": [
+            {
+              "column": "State",
+              "op": "equals",
+              "value": "Still to answer"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Tax year",
+              "direction": "descending"
+            }
+          ],
+          "columns": [
+            "Question",
+            "Tax year",
+            "State"
+          ]
+        },
+        {
+          "name": "Carried over or changed",
+          "plain_description": "Answers that came from an earlier year.",
+          "filter": [
+            {
+              "column": "Origin",
+              "op": "does_not_equal",
+              "value": "New"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Tax year",
+              "direction": "descending"
+            }
+          ],
+          "columns": [
+            "Question",
+            "Tax year",
+            "Answer",
+            "Origin"
+          ]
+        }
+      ]
+    },
+    "documents": {
+      "title": "Documents",
+      "title_column": "Name",
+      "title_template": "{document_id} {person}",
+      "purpose": "One row per document the return needs. The documents themselves stay on your computer; Notion only tracks them.",
+      "fields": {
+        "id": {
+          "column": "Record ID",
+          "type": "text"
+        },
+        "tax_year": {
+          "column": "Tax year",
+          "type": "number",
+          "number_kind": "int"
+        },
+        "document_id": {
+          "column": "Document",
+          "type": "text"
+        },
+        "person": {
+          "column": "Person",
+          "type": "text"
+        },
+        "status": {
+          "column": "Status",
+          "type": "select",
+          "options": {
+            "received": "Received",
+            "not applicable": "Not needed",
+            "pending": "Still missing"
+          }
+        },
+        "owner": {
+          "column": "Who provides it",
+          "type": "text"
+        },
+        "reason": {
+          "column": "Reason",
+          "type": "text"
+        },
+        "kept_locally_at": {
+          "column": "Kept on this computer at",
+          "type": "text"
+        }
+      },
+      "derived": {},
+      "relations": [
+        {
+          "column": "Tax year row",
+          "target": "tax_years",
+          "from_field": "tax_year",
+          "match_field": "tax_year"
+        }
+      ],
+      "views": [
+        {
+          "name": "Missing documents",
+          "plain_description": "Documents we are still waiting for, and who provides them.",
+          "filter": [
+            {
+              "column": "Status",
+              "op": "equals",
+              "value": "Still missing"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Tax year",
+              "direction": "descending"
+            }
+          ],
+          "columns": [
+            "Name",
+            "Tax year",
+            "Person",
+            "Who provides it"
+          ]
+        },
+        {
+          "name": "Received documents",
+          "plain_description": "Documents that are in.",
+          "filter": [
+            {
+              "column": "Status",
+              "op": "equals",
+              "value": "Received"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Tax year",
+              "direction": "descending"
+            }
+          ],
+          "columns": [
+            "Name",
+            "Tax year",
+            "Person",
+            "Kept on this computer at"
+          ]
+        },
+        {
+          "name": "This year",
+          "plain_description": "Documents for {year}.",
+          "filter": [
+            {
+              "column": "Tax year",
+              "op": "equals",
+              "value": "{year}"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Status",
+              "direction": "ascending"
+            }
+          ],
+          "columns": [
+            "Name",
+            "Status",
+            "Person",
+            "Who provides it"
+          ],
+          "per_year": true
+        }
+      ]
+    },
+    "deductions": {
+      "title": "Deductions and choices",
+      "title_column": "Name",
+      "title_template": "{topic} ({tax_year})",
+      "purpose": "Where there are options, what each option is worth in CHF, which one you chose and whether you approved it.",
+      "fields": {
+        "id": {
+          "column": "Record ID",
+          "type": "text"
+        },
+        "tax_year": {
+          "column": "Tax year",
+          "type": "number",
+          "number_kind": "int"
+        },
+        "topic": {
+          "column": "Topic",
+          "type": "text"
+        },
+        "options": {
+          "column": "Options and CHF",
+          "type": "text",
+          "json": true
+        },
+        "choice": {
+          "column": "Choice",
+          "type": "text"
+        },
+        "approved": {
+          "column": "Approved",
+          "type": "checkbox"
+        }
+      },
+      "derived": {},
+      "relations": [
+        {
+          "column": "Tax year row",
+          "target": "tax_years",
+          "from_field": "tax_year",
+          "match_field": "tax_year"
+        }
+      ],
+      "views": [
+        {
+          "name": "To decide",
+          "plain_description": "Choices you have not approved yet.",
+          "filter": [
+            {
+              "column": "Approved",
+              "op": "is_unchecked"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Tax year",
+              "direction": "descending"
+            }
+          ],
+          "columns": [
+            "Topic",
+            "Tax year",
+            "Options and CHF",
+            "Choice"
+          ]
+        },
+        {
+          "name": "Approved choices",
+          "plain_description": "Choices you approved.",
+          "filter": [
+            {
+              "column": "Approved",
+              "op": "is_checked"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Tax year",
+              "direction": "descending"
+            }
+          ],
+          "columns": [
+            "Topic",
+            "Tax year",
+            "Choice"
+          ]
+        },
+        {
+          "name": "This year",
+          "plain_description": "Choices for {year}.",
+          "filter": [
+            {
+              "column": "Tax year",
+              "op": "equals",
+              "value": "{year}"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Topic",
+              "direction": "ascending"
+            }
+          ],
+          "columns": [
+            "Topic",
+            "Options and CHF",
+            "Choice",
+            "Approved"
+          ],
+          "per_year": true
+        }
+      ]
+    },
+    "results": {
+      "title": "Results",
+      "title_column": "Name",
+      "title_template": "{field} ({tax_year})",
+      "purpose": "Figures for each year: what was filed, estimates, the assessment and the final bill.",
+      "fields": {
+        "id": {
+          "column": "Record ID",
+          "type": "text"
+        },
+        "tax_year": {
+          "column": "Tax year",
+          "type": "number",
+          "number_kind": "int"
+        },
+        "field": {
+          "column": "Figure",
+          "type": "text"
+        },
+        "kind": {
+          "column": "Type",
+          "type": "select",
+          "options": {
+            "filed": "Filed figure",
+            "estimate": "Estimate",
+            "assessment": "Assessment",
+            "final_bill": "Final bill"
+          }
+        },
+        "amount_chf": {
+          "column": "Amount CHF",
+          "type": "number",
+          "number_kind": "float"
+        },
+        "source": {
+          "column": "Source",
+          "type": "text"
+        }
+      },
+      "derived": {},
+      "relations": [
+        {
+          "column": "Tax year row",
+          "target": "tax_years",
+          "from_field": "tax_year",
+          "match_field": "tax_year"
+        }
+      ],
+      "views": [
+        {
+          "name": "This year",
+          "plain_description": "Figures for {year}.",
+          "filter": [
+            {
+              "column": "Tax year",
+              "op": "equals",
+              "value": "{year}"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Type",
+              "direction": "ascending"
+            }
+          ],
+          "columns": [
+            "Figure",
+            "Type",
+            "Amount CHF",
+            "Source"
+          ],
+          "per_year": true
+        },
+        {
+          "name": "Filed figures",
+          "plain_description": "What was filed, every year.",
+          "filter": [
+            {
+              "column": "Type",
+              "op": "equals",
+              "value": "Filed figure"
+            }
+          ],
+          "sort": [
+            {
+              "column": "Tax year",
+              "direction": "descending"
+            }
+          ],
+          "columns": [
+            "Figure",
+            "Tax year",
+            "Amount CHF"
+          ]
+        }
+      ]
+    }
+  }
+}

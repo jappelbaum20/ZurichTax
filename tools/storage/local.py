@@ -55,6 +55,13 @@ class LocalBackend(VaultStorage):
         return list(self._read(f"{collection}.json", {}).values())
 
 
+    def save_confirmation_sheet(self, sheet: dict[str, Any]) -> None:
+        self._write(f"confirm-{sheet['year']}.json", sheet)
+
+    def load_confirmation_sheet(self, year: int) -> dict[str, Any] | None:
+        return self._read(f"confirm-{year}.json", None)
+
+
 class LocalOnlyStore:
     """Values the taxpayer chose to keep local. Never part of the vault or an export."""
 

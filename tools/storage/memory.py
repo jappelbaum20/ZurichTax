@@ -17,6 +17,7 @@ class MemoryBackend(VaultStorage):
     def __init__(self) -> None:
         self._vault_name: str | None = None
         self._data: dict[str, dict[str, dict[str, Any]]] = {c: {} for c in COLLECTIONS}
+        self._sheets: dict[int, dict[str, Any]] = {}
 
     def _init(self, name: str) -> None:
         if self._vault_name is None:
@@ -33,3 +34,9 @@ class MemoryBackend(VaultStorage):
 
     def _list(self, collection: str) -> list[dict[str, Any]]:
         return copy.deepcopy(list(self._data[collection].values()))
+
+    def save_confirmation_sheet(self, sheet: dict[str, Any]) -> None:
+        self._sheets[sheet["year"]] = copy.deepcopy(sheet)
+
+    def load_confirmation_sheet(self, year: int) -> dict[str, Any] | None:
+        return copy.deepcopy(self._sheets.get(year))
