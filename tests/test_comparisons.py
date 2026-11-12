@@ -21,6 +21,7 @@ from tools.comparisons import (CANNOT, REGISTRY, ClaimBook, check_childcare, che
                                compare_asset_management, compare_commute, compare_home_office_days,
                                compare_pillar_3a, compare_professional_expenses, compare_property_maintenance,
                                intake_question_ids, run_comparison, triggered_comparisons)
+from tools.comparisons._core import MissingClaim  # noqa: E402
 from tools.calculators import CalculationError, home_office_deduction  # noqa: E402
 from tools.tax_estimate import estimate_income_tax  # noqa: E402
 
@@ -199,6 +200,38 @@ class DeductionTests(unittest.TestCase):
         self.assertEqual(old.recommendation, "no_claim")
         border = check_childcare(children=[{**CHILD, "age_at_year_end": 14, "cost_until_14th_birthday": 4000}], book=BOOK)
         self.assertEqual(ded(border, "claim"), (D(4000), D(4000)))   # ZStB 34.1 Rz 43: until the 14th birthday
+
+    def test_two_earner_limits_apply_each_to_its_own_tax(self):
+        # Canton (Wegleitung p. 18): the lower income up to CHF 6'100; below 6'100 only that lower amount.
+        # Federal: half of the lower income, at least 8'600 (and the lower income itself if it is below 8'600), at most 14'100.
+        # lower income -> (canton, federal); the other spouse earns 90'000
+        cases = {
+            6000: (6000, 6000),     # canton: below 6'100 -> 6'000; federal: below 8'600 -> 6'000
+            6100: (6100, 6100),     # canton: exactly 6'100; federal: below 8'600 -> 6'100
+            6101: (6100, 6101),     # canton: capped at 6'100; federal: below 8'600 -> 6'101
+            8000: (6100, 8000),     # federal: below 8'600 -> 8'000
+            8600: (6100, 8600),     # federal: exactly 8'600
+            8601: (6100, 8600),     # federal: half 4'300.50 < minimum 8'600 -> 8'600
+            17200: (6100, 8600),    # federal: half 8'600
+            17202: (6100, 8601),    # federal: half 8'601
+            28200: (6100, 14100),   # federal: half 14'100 = maximum
+            30000: (6100, 14100),   # federal: half 15'000 -> capped at 14'100
+        }
+        for lower, expected in cases.items():
+            with self.subTest(lower=lower):
+                result = check_two_earner_deduction(spouse_a={"earned_income": 90000}, spouse_b={"earned_income": lower}, book=BOOK.fresh())
+                self.assertEqual(ded(result, "claim"), (D(expected[0]), D(expected[1])))
+
+    def test_two_earner_rule_claims_belong_to_one_tax_each(self):
+        book = BOOK.fresh()
+        self.assertTrue(book.flag("two_earner.zh.lower_income_rule", "ZH"))
+        self.assertTrue(book.flag("two_earner.federal.below_minimum_rule", "DBST"))
+        for claim_id, wrong in (("two_earner.zh.lower_income_rule", "DBST"), ("two_earner.federal.below_minimum_rule", "ZH")):
+            with self.assertRaises(MissingClaim):
+                BOOK.fresh().flag(claim_id, wrong)
+        result = check_two_earner_deduction(spouse_a={"earned_income": 90000}, spouse_b={"earned_income": 5000}, book=BOOK.fresh())
+        for claim_id in ("two_earner.zh.lower_income_rule", "two_earner.federal.below_minimum_rule"):
+            self.assertIn(claim_id, result.claims_used)
 
     def test_two_earner(self):
         # canton: lower remaining income 40000, maximum 6100 (two_earner.zh.maximum);

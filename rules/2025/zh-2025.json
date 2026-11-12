@@ -208,7 +208,7 @@
         "tax_year": 2025,
         "pdf_page": 1,
         "printed_page": null,
-        "locator": "Auto, Motorrad: in der Regel begrenzt auf 240 Tage"
+        "locator": "Auto, Motorrad (weisses Kontrollschild) in der Regel begrenzt auf 240 Tage"
       },
       "source_tier": 2
     },
@@ -368,7 +368,7 @@
         "tax_year": 2025,
         "pdf_page": 15,
         "printed_page": 15,
-        "locator": "2. Säule: höchstens CHF 7’258"
+        "locator": "für Steuerpflichtige, die einer Einrichtung der beruflichen Vorsorge (2. Säule) angehören, höchstens CHF 7’258"
       },
       "source_tier": 1
     },
@@ -428,7 +428,7 @@
         "tax_year": 2025,
         "pdf_page": 14,
         "printed_page": 14,
-        "locator": "Bruttoertrag aus beweglichem und unbeweglichem Privatvermögen und weiterer CHF 50’000"
+        "locator": "den Bruttoertrag aus beweglichem und unbeweglichem Privatvermögen (inkl. Eigenmietwert) und weiterer CHF 50’000 nicht übersteigen"
       },
       "source_tier": 1
     },
@@ -560,7 +560,7 @@
       ],
       "value": "2500",
       "unit": "CHF_per_year",
-      "description": "",
+      "description": "Annual flat deduction of CHF 2,500 for deaf people and people on dialysis (the listed persons follow in the source).",
       "source": {
         "document_id": "H32",
         "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-32-1/zstb-nr-32-1.pdf",
@@ -568,7 +568,7 @@
         "tax_year": 2025,
         "pdf_page": 5,
         "printed_page": 5,
-        "locator": "Fr. 2'500; Gehörlose; Nierenkranke, die sich einer Dialyse unterziehen müssen"
+        "locator": "Einen jährlichen Pauschalabzug von Fr. 2'500.- können im Weiteren unabhängig vom Bezug einer Hilflosenentschädigung folgende behinderte Personen geltend machen:"
       },
       "source_tier": 2
     },
@@ -664,19 +664,18 @@
         "tax_year": 2025,
         "pdf_page": 3,
         "printed_page": 3,
-        "locator": "Direkte Bundessteuer: Betrag von CHF 8'600 nicht übersteigen"
+        "locator": "Sollte das niedrigere Erwerbseinkommen nach Berücksichtigung der abzugsfähigen Positionen den Betrag von CHF 8'6003 nicht übersteigen, kann der Betrag vollumfänglich abgezogen werden."
       },
       "source_tier": 2
     },
     "property.maintenance.flat_rate": {
       "tax_year": 2025,
       "jurisdictions": [
-        "ZH",
-        "DBST"
+        "ZH"
       ],
       "value": "0.20",
       "unit": "fraction_of_eligible_gross_property_yield",
-      "description": "",
+      "description": "Cantonal and municipal tax only: 20% of the gross yield per property (Wegleitung 2025 p. 29). The direct federal tax follows the building-age rule of the LKV (claims property.federal.flat_rate_young and property.federal.flat_rate_old in extension-2025.json).",
       "source": {
         "document_id": "W25",
         "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
@@ -764,7 +763,7 @@
         "tax_year": 2025,
         "pdf_page": 6,
         "printed_page": 6,
-        "locator": "nicht quellensteuerpflichtigem Einkommen von mindestens CHF 3’000"
+        "locator": "von mindestens CHF 3’000 oder bei steuerpflichtigem Vermögen von mindestens CHF 80’000 für Einzelpersonen"
       },
       "source_tier": 1
     },
@@ -861,7 +860,7 @@
         "tax_year": 2025,
         "pdf_page": 13,
         "printed_page": 13,
-        "locator": "Staatssteuer: Fahrkostenabzug auf CHF 5’200 beschränkt"
+        "locator": "Bei der Staatssteuer ist der Fahrkostenabzug auf CHF 5’200 beschränkt."
       },
       "source_tier": 1
     },
@@ -880,7 +879,7 @@
         "tax_year": 2025,
         "pdf_page": 13,
         "printed_page": 13,
-        "locator": "direkten Bundessteuer: Fahrkostenabzug auf CHF 3’300 beschränkt"
+        "locator": "Bei der direkten Bundessteuer ist der Fahrkostenabzug auf CHF 3’300 beschränkt."
       },
       "source_tier": 1
     },
@@ -1414,7 +1413,7 @@
         "tax_year": 2025,
         "pdf_page": 1,
         "printed_page": null,
-        "locator": "Ecuador / USD / Einheit 1 / 0.83065179"
+        "locator": "Ecuador Dollar USD 1 0.83065179"
       },
       "basis": "annual_average",
       "currency": "USD",
@@ -1437,7 +1436,7 @@
         "tax_year": 2025,
         "pdf_page": 1,
         "printed_page": null,
-        "locator": "Andorra / EUR / Einheit 1 / 0.9370347"
+        "locator": "Andorra EURO EUR 1 0.9370347"
       },
       "basis": "annual_average",
       "currency": "EUR",
@@ -1460,7 +1459,7 @@
         "tax_year": 2025,
         "pdf_page": 2,
         "printed_page": null,
-        "locator": "Japan / JPY / Einheit 100 / 0.55531948"
+        "locator": "Japan Yen JPY 100 0.55531948"
       },
       "basis": "annual_average",
       "currency": "JPY",
@@ -1483,7 +1482,7 @@
         "tax_year": 2025,
         "pdf_page": 3,
         "printed_page": null,
-        "locator": "USA / USD / Einheit 1 / Freie Devise 0.792250"
+        "locator": "USA USD Dollar 1 2 951 145 0.792250"
       },
       "basis": "year_end",
       "currency": "USD",
@@ -1506,7 +1505,7 @@
         "tax_year": 2025,
         "pdf_page": 1,
         "printed_page": null,
-        "locator": "Europäische Währungsunion / EUR / Einheit 1 / Freie Devise 0.930500"
+        "locator": "Europäische Währungsunion EUR Euro 1 2 951 012 0.930500"
       },
       "basis": "year_end",
       "currency": "EUR",
@@ -1529,7 +1528,7 @@
         "tax_year": 2025,
         "pdf_page": 1,
         "printed_page": null,
-        "locator": "Japan / JPY / Einheit 100 / Freie Devise 0.505400"
+        "locator": "Japan JPY Yen 100 2 951 035 0.505400"
       },
       "basis": "year_end",
       "currency": "JPY",

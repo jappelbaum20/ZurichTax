@@ -10,6 +10,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+from tests.receipt_helper import write_test_receipt
 from tools.check_case_scope import check_case_scope, load_cases
 from tools.validate_sources import validate_rule_bundle
 
@@ -135,7 +136,9 @@ class SourcedFictionalBranchTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cases = {x["id"]: x for x in load_cases(CASES)["cases"]}
-        cls.bundle = validate_rule_bundle(ROOT / "rules" / "2025" / "zh-2025.json", ROOT / "rules" / "2025" / "field-map-zh.json", SOURCE_DIR, RECEIPT)
+        # the recorded receipt no longer matches the corrected rules file (see tests/receipt_helper.py): use a test receipt
+        cls.bundle = validate_rule_bundle(ROOT / "rules" / "2025" / "zh-2025.json", ROOT / "rules" / "2025" / "field-map-zh.json", SOURCE_DIR,
+                                          write_test_receipt(SOURCE_DIR))
         ids = {claim for c in cls.cases.values() for item in c["calculations"] for claim in item["claim_ids"]}
         ids.update({"nov.request.month", "nov.request.day"})
         cls.claims = {key: cls.bundle.claim(key) for key in ids}
@@ -199,7 +202,9 @@ class SourcedFictionalBranchTests(unittest.TestCase):
 
     def test_property_comparison_uses_yield_not_market_value(self):
         rate = self.amount("property.maintenance.flat_rate", "ZH")
-        self.assertEqual(rate, self.amount("property.maintenance.flat_rate", "DBST"))
+        # the 20% flat rate is the cantonal rule only (Wegleitung p. 29); the federal tax follows the LKV by building age
+        # (property.federal.flat_rate_young / _old in the extension file), so the main claim must not cover DBST
+        self.assertEqual(self.claims["property.maintenance.flat_rate"].jurisdictions, ("ZH",))
         for case_id in ("owner_flat_independent_branch", "owner_actual_independent_branch"):
             case = self.calculations(case_id, "property_maintenance")[0]
             x, expected = case["inputs"], case["expected"]

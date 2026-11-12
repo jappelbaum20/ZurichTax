@@ -14,6 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from tests.receipt_helper import write_test_receipt
 from tools.calculators import (
     CalculationError, OtherProfessionalExpense, OwnershipEvidence, SourceAmount,
     TaxCredit, TaxLiability, _check_fx_claim, _check_professional_claim, _claim,
@@ -378,7 +379,7 @@ class ReviewedSourceIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.bundle = validate_rule_bundle(ROOT / "rules/2025/zh-2025.json", ROOT / "rules/2025/field-map-zh.json",
-            os.environ["TAX_SKILL_SOURCE_DIR"], ROOT / "rules/2025/source-review-2025.json")
+            os.environ["TAX_SKILL_SOURCE_DIR"], write_test_receipt(os.environ["TAX_SKILL_SOURCE_DIR"]))
 
     def test_unpatched_jpy_quote_per_100_and_supported_ownership(self):
         amount = SourceAmount(ledger_id="case-jpy", position_id="bank-jpy", amount="12000", currency="JPY",

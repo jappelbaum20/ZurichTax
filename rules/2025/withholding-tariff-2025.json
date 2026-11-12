@@ -48,14 +48,35 @@
    "tax_year": 2025,
    "tax_year_basis": "2025_title",
    "pdf_pages": 0,
-   "printed_page_numbering": "same_as_pdf",
+   "printed_page_numbering": "not_a_pdf",
    "cache_filename": "estv-qst-tar25zh.txt",
-   "source_tier": {
-    "printed_page_numbering": "not_a_pdf",
-    "container_member": "tar25zh.txt",
-    "container_sha256": "89e1edac469749e954a6902c150e3558eb60edc3cc62591bf7560e87072ffaf4",
-    "published": "2025-04-11 (archive of the 2025 tariffs); file header created 2024-11-06"
-   }
+   "source_tier": 2,
+   "container_member": "tar25zh.txt",
+   "container_sha256": "89e1edac469749e954a6902c150e3558eb60edc3cc62591bf7560e87072ffaf4",
+   "published": "2025-04-11 (archive of the 2025 tariffs); file header created 2024-11-06"
+  },
+  "KS45": {
+   "title": "ESTV Kreisschreiben Nr. 45 (12 June 2019): Quellenbesteuerung des Erwerbseinkommens von Arbeitnehmern (in force since 1 Jan 2021)",
+   "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+   "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+   "size_bytes": 1102000,
+   "tax_year": 2025,
+   "tax_year_basis": "in_force_from_2021_until_replaced",
+   "pdf_pages": 69,
+   "printed_page_numbering": "same_as_pdf",
+   "cache_filename": "estv-ks-45-2019.pdf",
+   "source_tier": 2
+  },
+  "Q87": {
+   "title": "Zürich employee withholding guidance",
+   "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+   "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+   "size_bytes": 147279,
+   "tax_year": 2025,
+   "tax_year_basis": "instruction_effective_2024",
+   "pdf_pages": 12,
+   "printed_page_numbering": "same_as_pdf",
+   "cache_filename": "zh-withholding-zstb-87-3.pdf"
   }
  },
  "claims": {
@@ -325,6 +346,44 @@
    },
    "source_tier": 2
   },
+  "wh.method.monthly_model": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH"
+   ],
+   "value": 1,
+   "unit": "rule_flag",
+   "description": "Zürich calculates the tax at source on the monthly gross income; there is no annual adjustment (monthly model).",
+   "source": {
+    "document_id": "Q87",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+    "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+    "tax_year": 2025,
+    "pdf_page": 2,
+    "printed_page": 2,
+    "locator": "Die Quellensteuer wird von den monatlichen Bruttoeinkünften nach § 4 QVO I (ZStB Nr. 87.1) berechnet. Ein Jahresausgleich wird nicht vorgenommen."
+   },
+   "source_tier": 2
+  },
+  "wh.method.month_is_tax_period": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH"
+   ],
+   "value": 1,
+   "unit": "rule_flag",
+   "description": "In the monthly model the month is the tax period.",
+   "source": {
+    "document_id": "KS45",
+    "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+    "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+    "tax_year": 2025,
+    "pdf_page": 21,
+    "printed_page": 21,
+    "locator": "Bei der Berechnung der Quellensteuer nach dem Monatsmodell gilt der Monat als Steuerperiode."
+   },
+   "source_tier": 2
+  },
   "wh.method.tax_is_gross_times_rate": {
    "tax_year": 2025,
    "jurisdictions": [
@@ -332,72 +391,129 @@
    ],
    "value": 1,
    "unit": "rule_flag",
-   "description": "The monthly withholding is the monthly gross income times the rate of the applicable tariff.",
+   "description": "The monthly withholding is the month's gross income times the rate of the applicable tariff (KS 45 6.2, monthly model).",
    "source": {
     "document_id": "KS45",
     "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
     "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
     "tax_year": 2025,
-    "pdf_page": 36,
-    "printed_page": 36,
-    "locator": "Die Höhe des Quellensteuerabzugs wird auf der Grundlage des Bruttoeinkommens des betreffenden Monats durch Multiplikation dieses Einkommens mit dem Steuersatz des anzuwendenden Quellensteuertarifs ermittelt"
+    "pdf_page": 21,
+    "printed_page": 21,
+    "locator": "Im Normalfall wird die geschuldete Quellensteuer aufgrund der Bruttoeinkünfte eines Monats durch Multiplikation der Bruttoeinkünfte mit dem Steuersatz gemäss anwendbarem Quellensteuertarif ermittelt."
    },
    "source_tier": 2
   },
-  "wh.method.rate_from_code_and_annual_income": {
+  "wh.method.rate_from_code_and_monthly_income": {
    "tax_year": 2025,
    "jurisdictions": [
     "ZH"
    ],
    "value": 1,
    "unit": "rule_flag",
-   "description": "The rate comes from the tariff code and the rate-determining annual income (annual model, KS 45 chapter 7).",
+   "description": "All taxable payments of the month are added and taxed as a whole; the rate follows from the tariff code and that month's income.",
    "source": {
     "document_id": "KS45",
     "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
     "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
     "tax_year": 2025,
-    "pdf_page": 37,
-    "printed_page": 37,
-    "locator": "Die Bestimmung des Steuersatzes erfolgt anhand des Tarifcodes (Schritt 3) und des satzbestimmenden Jahreseinkommens (Schritt 2)"
+    "pdf_page": 21,
+    "printed_page": 21,
+    "locator": "Für die Berechnung des Steuerabzugs sind die monatlichen Bruttoeinkünfte massgebend, d.h. sämtliche steuerpflichtigen Leistungen, die im entsprechenden Monat an den quellensteuerpflichtigen Arbeitnehmer ausgerichtet werden, sind in der Regel zusammenzuzählen und als Ganzes der Quellenbesteuerung zu unterwerfen."
    },
    "source_tier": 2
   },
-  "wh.method.part_year_annualised": {
+  "wh.method.thirteenth_in_payment_month": {
    "tax_year": 2025,
    "jurisdictions": [
     "ZH"
    ],
    "value": 1,
    "unit": "rule_flag",
-   "description": "For less than a calendar year the wage is converted to a full year to determine the rate.",
+   "description": "A 13th monthly salary is taxed in the month it is paid.",
    "source": {
     "document_id": "KS45",
     "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
     "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
     "tax_year": 2025,
-    "pdf_page": 43,
-    "printed_page": 43,
-    "locator": "Wird die unselbstständige Erwerbstätigkeit während weniger als einem Kalenderjahr ausgeübt, ist der Lohn für die Satzbestimmung auf ein Jahr umzurechnen"
+    "pdf_page": 21,
+    "printed_page": 21,
+    "locator": "Der 13. Monatslohn ist grundsätzlich im Monat der Auszahlung an der Quelle zu besteuern."
    },
    "source_tier": 2
   },
-  "wh.method.only_periodic_annualised": {
+  "wh.method.thirteenth_share_annual": {
    "tax_year": 2025,
    "jurisdictions": [
     "ZH"
    ],
    "value": 1,
    "unit": "rule_flag",
-   "description": "Only periodic pay is annualised; one-off pay is added afterwards.",
+   "description": "A 13th salary paid once a year counts in full towards the rate-determining income of the payment month.",
    "source": {
     "document_id": "KS45",
     "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
     "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
     "tax_year": 2025,
-    "pdf_page": 44,
-    "printed_page": 44,
-    "locator": "Dabei werden nur die periodischen Gehaltsbestandteile auf ein Jahr umgerechnet"
+    "pdf_page": 21,
+    "printed_page": 21,
+    "locator": "jährliche Auszahlung: 100 Prozent eines vollen 13. Monatslohns"
+   },
+   "source_tier": 2
+  },
+  "wh.method.entry_exit_month_30_days": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH"
+   ],
+   "value": 1,
+   "unit": "rule_flag",
+   "description": "In an entry or exit month the gross income is converted to 30 calendar days to find the rate-determining income (monthly model).",
+   "source": {
+    "document_id": "KS45",
+    "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+    "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+    "tax_year": 2025,
+    "pdf_page": 27,
+    "printed_page": 27,
+    "locator": "Beginnt oder endet das Arbeitsverhältnis im Verlaufe eines Monats, sind die im Ein- oder Austrittsmonat erzielten Bruttoeinkünfte für die Ermittlung des satzbestimmenden Einkommens auf 30 Kalendertage umzurechnen."
+   },
+   "source_tier": 2
+  },
+  "wh.method.only_periodic_converted": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH"
+   ],
+   "value": 1,
+   "unit": "rule_flag",
+   "description": "Only periodic pay is converted to 30 days, not irregular pay.",
+   "source": {
+    "document_id": "KS45",
+    "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+    "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+    "tax_year": 2025,
+    "pdf_page": 27,
+    "printed_page": 27,
+    "locator": "Dabei werden nur die regelmässigen bzw. periodischen Lohnbestandteile umgerechnet, nicht jedoch die unregelmässigen bzw. aperiodischen Lohnbestandteile"
+   },
+   "source_tier": 2
+  },
+  "wh.method.aperiodic_added_after": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "ZH"
+   ],
+   "value": 1,
+   "unit": "rule_flag",
+   "description": "Irregular pay is added after the periodic pay has been converted.",
+   "source": {
+    "document_id": "KS45",
+    "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+    "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+    "tax_year": 2025,
+    "pdf_page": 27,
+    "printed_page": 27,
+    "locator": "Aperiodische Lohnbestandteile sind erst nach der Umrechnung der periodischen Lohnbestandteile hinzuzurechnen."
    },
    "source_tier": 2
   }
@@ -410,7 +526,7 @@
    ],
    "source_tier": 2,
    "kind": "qst_tariff_monthly",
-   "unit": "rows[code] = [[income_from_rappen, step_rappen, [rate_hundredths_of_percent per step]]]; the monthly gross income in the band [from + i*step, from + (i+1)*step) pays rate/100 percent",
+   "unit": "rows[code] = [[income_from_rappen, step_rappen, [rate_hundredths_of_percent per step]]]; the monthly gross income in the band [from + i*step, from + (i+1)*step) pays rate/100 percent. The last record of every code (from CHF 100,001.00 a month, step 1 Franc) is open-ended: its rate applies to every higher monthly income.",
    "description": "Zürich 2025 withholding tariff, codes A, B, C (0-9 children) and H (1-9 children), with (Y) and without (N) church tax, from the ESTV file tar25zh.txt (record type 06; layout in QS_RF). The minimum tax is 0 in every record.",
    "source": {
     "document_id": "QS_ZH",

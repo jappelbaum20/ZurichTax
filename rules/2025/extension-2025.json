@@ -287,7 +287,7 @@
    ],
    "value": "1",
    "unit": "rule_flag",
-   "description": "",
+   "description": "With the flat deduction no further deductions can be claimed, except building-right interest (Baurechtszinsen).",
    "source": {
     "document_id": "W25",
     "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
@@ -362,12 +362,11 @@
   "two_earner.zh.lower_income_rule": {
    "tax_year": 2025,
    "jurisdictions": [
-    "ZH",
-    "DBST"
+    "ZH"
    ],
    "value": "1",
    "unit": "rule_flag",
-   "description": "",
+   "description": "Cantonal (Staatssteuer) only: if the lower earned income is below CHF 6,100, only that lower amount can be deducted.",
    "source": {
     "document_id": "W25",
     "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
@@ -382,12 +381,11 @@
   "two_earner.federal.below_minimum_rule": {
    "tax_year": 2025,
    "jurisdictions": [
-    "ZH",
     "DBST"
    ],
    "value": "1",
    "unit": "rule_flag",
-   "description": "",
+   "description": "Federal tax only: if the lower remaining earned income is below CHF 8,600, a deduction equal to that lower income can be claimed.",
    "source": {
     "document_id": "W25",
     "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
