@@ -119,6 +119,7 @@ class RunSession:
         self.triage = triage
         self.pending_writes: list[dict[str, Any]] = pending_writes or []   # changes not yet in the vault
         self.refused_writes: list[dict[str, Any]] = []                       # changes the vault refused for good
+        self._kept_row: dict[str, Any] | None = None                         # last tax years row read from the vault
         self._mirrored = mirrored                                            # last tax years row queued
         self.stages = load_stages()
         self.recovered_from_previous = False
@@ -197,7 +198,12 @@ class RunSession:
             return
         card = resume_card(self)
         year = self.run.tax_year
-        kept = self.storage.get("tax_years", str(year)) or {}
+        try:
+            kept = self.storage.get("tax_years", str(year)) or {}
+        except (ConnectorError, OSError):
+            if self._kept_row is None:
+                return                      # vault out of reach and nothing known yet: try at the next save
+            kept = self._kept_row
         row = {"id": str(year), "tax_year": year, "status": card["status"],
                "current_step": card["step"], "total_steps": card["total_steps"],
                "current_step_name": card["step_name"], "next_action": card["next_action"],
@@ -205,6 +211,7 @@ class RunSession:
         for name in ("filed_on", "assessment_on", "final_bill_on", "lessons", "reminders"):
             if kept.get(name):
                 row[name] = kept[name]            # written by the archive step; never lost by a later save
+        self._kept_row = {name: kept[name] for name in kept}
         if row != self._mirrored:
             self._mirrored = row
             self._queue("tax_years", row)

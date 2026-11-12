@@ -30,6 +30,8 @@ CREDENTIAL_WORDS = re.compile(
 
 
 def _latest_year() -> int:
+    if str(ROOT) not in sys.path:  # direct execution: python tools/screen_map.py
+        sys.path.insert(0, str(ROOT))
     from tools import year_pack
     return year_pack.latest_year()
 
