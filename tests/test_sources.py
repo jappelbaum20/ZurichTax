@@ -127,7 +127,7 @@ class CandidateStructureTests(unittest.TestCase):
 
 
 @unittest.skipUnless((SOURCE_DIR / "zh-wegleitung-2025.pdf").is_file(),
-                     "Official source cache absent; source-byte integration tests not run")
+                     "Official source cache absent; set TAX_SKILL_SOURCE_DIR to the pinned official PDF cache")
 class OfficialCacheTests(unittest.TestCase):
     def test_original_bytes_and_metadata_are_inspectable_without_review(self):
         report = inspect_rule_bundle(RULES, FIELDS, SOURCE_DIR)

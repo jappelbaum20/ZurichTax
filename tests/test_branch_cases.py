@@ -130,7 +130,7 @@ class FictionalScopeTests(unittest.TestCase):
 
 
 @unittest.skipUnless((SOURCE_DIR / "zh-wegleitung-2025.pdf").is_file() and RECEIPT.is_file(),
-                     "Official source cache or independently recorded receipt absent; sourced branch tests not run")
+                     "Official source cache or independently recorded receipt absent; set TAX_SKILL_SOURCE_DIR to the pinned official PDF cache")
 class SourcedFictionalBranchTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
