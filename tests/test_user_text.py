@@ -98,7 +98,8 @@ class UserTextTests(unittest.TestCase):
             self.assert_clean("card", text)
 
     def test_withholding_texts_and_route_output(self):
-        for path in ("modules/01-intake/USER-TEXTS.md", "modules/06-optimization/USER-TEXTS.md", "modules/08-filing/USER-TEXTS.md"):
+        for path in ("modules/01-intake/USER-TEXTS.md", "modules/06-optimization/USER-TEXTS.md", "modules/08-filing/USER-TEXTS.md",
+                     "modules/10-archive/USER-TEXTS.md", "modules/00-setup/USER-TEXTS.md"):
             self.assert_clean(path, (ROOT / path).read_text(encoding="utf-8"))
         from decimal import Decimal as D
         from tools.withholding import decide_route
@@ -111,6 +112,20 @@ class UserTextTests(unittest.TestCase):
         for item in load("modules/06-optimization/lever-catalog.json")["levers"]:
             for suggestion in item.get("suggestions", []):
                 self.assert_clean(suggestion["id"], suggestion["title"] + " " + suggestion["text"])
+
+    def test_archive_and_journey_texts(self):
+        import re as _re
+        from decimal import Decimal as D
+        from tools import archive
+        rows = [{"field": "total_tax", "filed": D(9000), "estimate": D(9000), "assessment": D(9100), "final_bill": D(9120),
+                 "assessment_vs_filed": D(100), "final_vs_estimate": D(120), "final_vs_assessment": D(20)}]
+        self.assert_clean("variance", archive.variance_text(2025, rows))
+        self.assert_clean("variance empty", archive.variance_text(2025, []))
+        source = (ROOT / "tools" / "journey.py").read_text(encoding="utf-8")
+        messages = _re.findall(r'(?:JourneyError|FilingBlocked|PackNotReady)\(\s*f?"([^"]+)"', source)
+        self.assertGreater(len(messages), 8)
+        for message in messages:
+            self.assert_clean("journey message", message)
 
     def test_the_check_catches_internal_terms(self):
         for bad in ("the module list", "see the Ledger", "a predicate", "[PENDING] item", "handoff", "worker", "reviewer"):
