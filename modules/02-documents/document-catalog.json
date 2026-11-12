@@ -740,6 +740,78 @@
    ]
   },
   {
+   "id": "wage-statement-withheld",
+   "name_de": "Lohnausweis mit Quellensteuerabzug",
+   "name_en": "Salary statement showing tax taken at source",
+   "description": "Salary statement showing tax taken at source",
+   "issuer": "Your employer",
+   "how_to_get": "Ask your employer or HR for the salary statement of the year; it shows the gross and net salary and the tax taken at source.",
+   "usually_arrives": "Typically in January or February after the tax year.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Tax taken at source",
+   "why_needed": "It shows your gross and net salary and the tax already taken, which is credited once.",
+   "if_missing": "Ask your employer or HR. Until it arrives we show it as still missing.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "wt_withheld_total"
+   ]
+  },
+  {
+   "id": "prior-nov-decision",
+   "name_de": "Frühere Veranlagungsverfügung (nachträgliche ordentliche Veranlagung)",
+   "name_en": "Earlier assessment decision while taxed at source",
+   "description": "Earlier assessment decision while taxed at source",
+   "issuer": "The cantonal tax office",
+   "how_to_get": "Find the decision in your files, or ask the tax office through ZHServices or by phone.",
+   "usually_arrives": "You should already have it from an earlier year.",
+   "requirement": "required",
+   "scope": "person",
+   "topic": "Tax taken at source",
+   "why_needed": "It shows that you were already assessed in the ordinary way, which usually continues in later years.",
+   "if_missing": "Ask the tax office for a copy. Until it arrives we show it as still missing.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "wt_previous_nov"
+   ]
+  },
+  {
+   "id": "nov-request-form",
+   "name_de": "Gesuch um nachträgliche ordentliche Veranlagung",
+   "name_en": "Request for an ordinary assessment",
+   "description": "Request for an ordinary assessment",
+   "issuer": "The cantonal tax office (online service ZHServices)",
+   "how_to_get": "The request is made electronically in the tax office's online service, not on paper. We help you prepare it; you submit it yourself.",
+   "usually_arrives": "It is usually prepared only when you decide to ask.",
+   "requirement": "optional",
+   "scope": "household",
+   "topic": "Tax taken at source",
+   "why_needed": "It is the way to ask for an ordinary assessment; a request cannot be taken back.",
+   "if_missing": "We will not prepare the request until you confirm that you want to ask.",
+   "recurring": false,
+   "trigger_question_ids": [
+    "wt_wants_nov"
+   ]
+  },
+  {
+   "id": "foreign-tax-certificate",
+   "name_de": "Bescheinigung über im Ausland bezahlte Steuern",
+   "name_en": "Certificate of tax paid abroad",
+   "description": "Certificate of tax paid abroad",
+   "issuer": "The foreign bank, payer or tax authority",
+   "how_to_get": "Ask the foreign bank or payer for a year-end tax statement; for dividends the bank statement usually shows it.",
+   "usually_arrives": "Dates vary by country and bank.",
+   "requirement": "required",
+   "scope": "household",
+   "topic": "Tax taken at source",
+   "why_needed": "It proves the tax paid abroad, which you need for any relief.",
+   "if_missing": "Ask the foreign bank or payer. Until it arrives we show it as still missing. Relief from foreign tax may need an advisor.",
+   "recurring": true,
+   "trigger_question_ids": [
+    "wt_foreign_tax_paid"
+   ]
+  },
+  {
    "id": "spouse-income-evidence",
    "name_de": "Einkommensnachweis des Ehegatten oder Partners",
    "name_en": "Income statement for your spouse or partner",
