@@ -1,4 +1,13 @@
 #!/bin/sh
 set -eu
 repo_root=$(git rev-parse --show-toplevel)
-exec python3 "$repo_root/tools/privacy_scan.py"
+# Windows (Git Bash) often has no working python3; fall back to python or py.
+if python3 -c "" >/dev/null 2>&1; then
+    py=python3
+elif python -c "" >/dev/null 2>&1; then
+    py=python
+else
+    py="py -3"
+fi
+# shellcheck disable=SC2086
+exec $py "$repo_root/tools/privacy_scan.py"

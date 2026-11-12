@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -66,17 +67,26 @@ class Sandbox:
         return result
 
     def install(self) -> None:
-        result = self.run("./tools/install-hooks.sh")
+        result = self.run("sh", "./tools/install-hooks.sh")
         if result.returncode:
             raise AssertionError(f"Hook installation failed: {result.stderr}")
 
     def stage(self, relative: str, content: str | bytes) -> None:
+        data = content if isinstance(content, bytes) else content.encode("utf-8")
         target = self.root / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if isinstance(content, bytes):
-            target.write_bytes(content)
-        else:
-            target.write_text(content, encoding="utf-8")
+        try:
+            if os.name == "nt" and any(ch in '<>:"|?*' or ord(ch) < 32 for ch in relative):
+                raise OSError("name not representable on this platform")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        except OSError:
+            # Some platforms (Windows) cannot hold names with control
+            # characters; index the entry directly so the hook still sees it.
+            blob = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=self.root,
+                                  env=self.env, input=data, stdout=subprocess.PIPE,
+                                  check=True).stdout.decode().strip()
+            self.git("-c", "core.protectNTFS=false", "update-index", "--add", "--cacheinfo", f"100644,{blob},{relative}")
+            return
         self.git("add", "-f", "--", relative)
 
     def commit(self) -> subprocess.CompletedProcess[str]:
@@ -360,7 +370,7 @@ class RealCommitTests(unittest.TestCase):
             repo.install()
             repo.stage("outside.txt", synthetic_ahv())
             (repo.root / "subdir").mkdir()
-            result = repo.run("python3", "../tools/privacy_scan.py", cwd=repo.root / "subdir")
+            result = repo.run(sys.executable, "../tools/privacy_scan.py", cwd=repo.root / "subdir")
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("AHV number", result.stderr)
 
@@ -369,13 +379,13 @@ class RealCommitTests(unittest.TestCase):
             existing = repo.root / ".git" / "hooks" / "pre-commit"
             existing.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             existing.chmod(0o755)
-            result = repo.run("./tools/install-hooks.sh")
+            result = repo.run("sh", "./tools/install-hooks.sh")
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("existing", result.stderr)
             self.assertNotEqual(repo.run("git", "config", "--local", "--get", "core.hooksPath").returncode, 0)
         with sandbox() as repo:
             repo.git("config", "--local", "core.hooksPath", "custom-hooks")
-            result = repo.run("./tools/install-hooks.sh")
+            result = repo.run("sh", "./tools/install-hooks.sh")
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(repo.git("config", "--local", "--get", "core.hooksPath").stdout.strip(), "custom-hooks")
 
