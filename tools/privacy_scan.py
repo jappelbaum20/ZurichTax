@@ -68,6 +68,7 @@ def make_iban_patterns() -> list[re.Pattern[str]]:
 
 
 IBAN_PATTERNS = make_iban_patterns()
+SHA256_PATTERN = re.compile(r"(?<![0-9A-Za-z])[0-9a-f]{64}(?![0-9A-Za-z])")
 AHV_PATTERN = re.compile(
     r"(?<!\d)7" + AHV_SEPARATOR + r"5" + AHV_SEPARATOR + r"6"
     + (AHV_SEPARATOR + r"\d") * 10 + r"(?!\d)"
@@ -144,12 +145,14 @@ def identifier_kinds(text: str) -> set[str]:
     kinds = set()
     if AHV_PATTERN.search(text):
         kinds.add("AHV number")
+    # A SHA-256 digest (64 hex digits) can start like an IBAN by chance (for example "ee52..."); it is not an identifier.
+    iban_text = SHA256_PATTERN.sub(" ", text)
     for pattern in IBAN_PATTERNS:
-        for match in pattern.finditer(text):
+        for match in pattern.finditer(iban_text):
             compact = re.sub(r"[ \t\n-]", "", match.group()).upper()
             # One intentionally invalid synthetic Swiss placeholder only;
             # reject a placeholder-shaped prefix followed by more account data.
-            tail_continues = re.match(r"(?:[^\W_]|[ _-]+[^\W_]|[ _-]*(?:\n[ _-]*){1,2}[^\W_])", text[match.end():])
+            tail_continues = re.match(r"(?:[^\W_]|[ _-]+[^\W_]|[ _-]*(?:\n[ _-]*){1,2}[^\W_])", iban_text[match.end():])
             if compact != "CH00" + "0" * 17 or tail_continues:
                 kinds.add("IBAN")
                 break

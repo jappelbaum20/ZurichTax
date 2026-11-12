@@ -99,6 +99,16 @@ def sandbox():
         yield Sandbox(Path(directory))
 
 
+class DigestTests(unittest.TestCase):
+    def test_a_sha256_digest_is_not_an_iban_but_a_real_iban_beside_it_is(self):
+        sys.path.insert(0, str(SOURCE / "tools"))
+        from privacy_scan import identifier_kinds
+        digest = "ee52" + "b11d6b8f7a399ff189fd9256058e8b406dca47ec01048779b7028d20" + "abcd"  # 64 hex digits, starts like an IBAN
+        self.assertEqual(len(digest), 64)
+        self.assertNotIn("IBAN", identifier_kinds('"sha256": "' + digest + '"'))
+        self.assertIn("IBAN", identifier_kinds('"sha256": "' + digest + '" ' + synthetic_iban()))
+
+
 class RealCommitTests(unittest.TestCase):
     def test_real_commits_block_every_identifier_even_in_examples(self):
         examples = (
