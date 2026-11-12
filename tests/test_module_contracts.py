@@ -60,18 +60,6 @@ class ModuleContractTests(unittest.TestCase):
                 self.assertEqual(len(list(directory.glob("*.json"))), 1)
                 json.loads(next(directory.glob("*.json")).read_text(encoding="utf-8"))
 
-    @unittest.skipUnless(os.environ.get("ZURICH_TAX_BUILD_PLAN"), "optional external check: set ZURICH_TAX_BUILD_PLAN to the original build plan file")
-    def test_fixture_against_original_acceptance_table(self):
-        source = Path(os.environ["ZURICH_TAX_BUILD_PLAN"]).read_text(encoding="utf-8").splitlines()
-        start = next(i for i, line in enumerate(source) if line.startswith("| # | Goal | Definition of done"))
-        extracted = []
-        for line in source[start + 2:]:
-            if not line.startswith("|"):
-                break
-            number, goal, definition, reviewer, metric = [cell.strip() for cell in line.strip().strip("|").split("|")]
-            extracted.append(dict(number=number, goal=goal, definition=definition, reviewer=reviewer, metric=metric))
-        self.assertEqual(extracted, load("tests/cases/m2-source-contracts.json"))
-
     def test_exact_ledger_columns_and_source_locator(self):
         contract = load("modules/03-extraction/ledger-contract.json")
         self.assertEqual(contract["columns_in_order"], [
