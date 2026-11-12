@@ -1,6 +1,6 @@
-"""Zürich 2025 withholding tariff: look up a rate and estimate the tax at source.
+"""Zürich withholding tariff: look up a rate and estimate the tax at source.
 
-The table ``tariff.zh.qst.2025`` comes from the ESTV file ``tar25zh.txt`` (layout: "Aufbau und Recordformate", QS_RF).
+The table ``tariff.zh.qst.<year>`` comes from the ESTV file ``tar25zh.txt`` (layout: "Aufbau und Recordformate", QS_RF).
 A row says: from a monthly income of ``from`` Rappen, in steps of ``step`` Rappen, the rates (hundredths of a percent)
 in order. Zürich uses the monthly model (ZStB 87.3 p. 2, KS 45 chapter 6): the month is the tax period, all taxable
 payments of the month are added, the rate is looked up for that month's income and the tax is the month's gross times
