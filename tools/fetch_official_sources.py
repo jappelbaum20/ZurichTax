@@ -43,13 +43,21 @@ def unique_pairs(pairs):
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="List pinned source PDFs; --download explicitly fetches missing files.")
-    parser.add_argument("--source-lock", default="rules/source-lock-2025.json")
+    parser.add_argument("--source-lock", default=None, help="Source lock file (default: the only rules/source-lock-<year>.json)")
+    parser.add_argument("--year", type=int, default=None, help="Tax year; the lock must declare it (default: the lock's own tax_year)")
     parser.add_argument("--source-dir", default="documents/official")
     parser.add_argument("--download", action="store_true", help="Allow HTTPS downloads for missing source files")
     args = parser.parse_args()
     try:
-        lock = json.loads(Path(args.source_lock).read_text(encoding="utf8"), object_pairs_hook=unique_pairs)
-        if lock.get("tax_year") != 2025 or not isinstance(lock.get("documents"), dict):
+        lock_path = args.source_lock
+        if lock_path is None:
+            found = sorted(Path("rules").glob("source-lock-[0-9][0-9][0-9][0-9].json")) if args.year is None else [Path(f"rules/source-lock-{args.year}.json")]
+            if len(found) != 1:
+                raise ValueError("pass --year or --source-lock: no single default source lock")
+            lock_path = found[0]
+        lock = json.loads(Path(lock_path).read_text(encoding="utf8"), object_pairs_hook=unique_pairs)
+        lock_year = lock.get("tax_year")
+        if type(lock_year) is not int or (args.year is not None and lock_year != args.year) or not isinstance(lock.get("documents"), dict):
             raise ValueError("invalid source lock or year")
         documents = lock["documents"]
         dest = Path(args.source_dir)

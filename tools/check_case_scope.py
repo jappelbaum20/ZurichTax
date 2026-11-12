@@ -19,6 +19,24 @@ class CaseFormatError(ValueError):
     """The fictional fixture cannot be parsed without ambiguity."""
 
 
+_RULES_DIR = Path(__file__).resolve().parents[1] / "rules"
+
+
+def default_tax_year() -> int:
+    """Newest tax year declared by a rules file shipped in rules/ (no year is hard-coded here)."""
+    years = []
+    for path in _RULES_DIR.glob("zh-[0-9][0-9][0-9][0-9].json"):
+        try:
+            year = json.loads(path.read_text(encoding="utf8")).get("tax_year")
+        except (OSError, UnicodeError, ValueError):
+            continue
+        if type(year) is int:
+            years.append(year)
+    if not years:
+        raise CaseFormatError("no rules file declares a tax year; pass the tax year explicitly")
+    return max(years)
+
+
 _LOCATOR = re.compile(r"^L([1-9][0-9]*)(?:-L([1-9][0-9]*))?$")
 _REQUIRED = {
     "insurance": ("health_premiums", "accident_premiums", "savings_interest", "premium_reduction", "qualifying_children", "pillar_contributions", "marital_status"),
@@ -43,14 +61,15 @@ def _unique_pairs(pairs):
     return out
 
 
-def load_cases(path: Path) -> dict:
+def load_cases(path: Path, tax_year: int | None = None) -> dict:
+    year = default_tax_year() if tax_year is None else tax_year
     try:
         data = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=_unique_pairs)
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise CaseFormatError(f"cannot read fictional fixture: {exc}") from exc
     if (not isinstance(data, dict) or type(data.get("schema_version")) is not int
             or data["schema_version"] != 1 or type(data.get("tax_year")) is not int
-            or data["tax_year"] != 2025):
+            or data["tax_year"] != year):
         raise CaseFormatError("invalid fixture schema or tax year")
     cases = data.get("cases")
     if not isinstance(cases, list) or any(not isinstance(x, dict) for x in cases):
@@ -99,8 +118,9 @@ def _positive_number(value: Any) -> bool:
     return _number(value) and Decimal(value) > 0
 
 
-def check_case_scope(case: Any, fixture_root: Path) -> dict:
+def check_case_scope(case: Any, fixture_root: Path, tax_year: int | None = None) -> dict:
     """Return blocked or candidate-for-manual-review; never an eligibility pass."""
+    year = default_tax_year() if tax_year is None else tax_year
     reasons: list[str] = []
     warnings = ["source references are labels, not authenticated proof",
                 "no tax liability or filing result is calculated"]
@@ -111,7 +131,7 @@ def check_case_scope(case: Any, fixture_root: Path) -> dict:
 
     if not isinstance(case, dict):
         return {"status": "blocked", "reasons": ["INVALID_CASE"], "warnings": warnings}
-    if type(case.get("tax_year")) is not int or case["tax_year"] != 2025:
+    if type(case.get("tax_year")) is not int or case["tax_year"] != year:
         block("UNSUPPORTED_TAX_YEAR")
     try:
         date.fromisoformat(case.get("as_of", ""))
@@ -171,21 +191,21 @@ def check_case_scope(case: Any, fixture_root: Path) -> dict:
                 price_date = None
             price_currency = position.get("security_price_currency")
             if (not _reference_present(position.get("official_security_price_source"), fixture_root)
-                    or position.get("price_tax_year") != 2025
+                    or position.get("price_tax_year") != year
                     or not isinstance(position.get("valuation_basis"), str)
                     or not position["valuation_basis"].strip()
                     or not _positive_number(position.get("security_price"))
                     or not _positive_number(position.get("security_price_per_units"))
                     or not isinstance(price_currency, str)
                     or not re.fullmatch(r"[A-Z]{3}", price_currency)
-                    or price_date is None or price_date.year != 2025):
+                    or price_date is None or price_date.year != year):
                 block("MISSING_SECURITY_PRICE_OR_VALUATION_BASIS")
             else:
                 warnings.append("manual security valuation still requires an independent source review; automatic pricing is unsupported")
                 if price_currency != "CHF" and (not _reference_present(position.get("security_price_fx_source"), fixture_root)
                         or not _positive_number(position.get("security_price_fx_quote"))
                         or not _positive_number(position.get("security_price_fx_per_units"))
-                        or position.get("security_price_fx_date") != "2025-12-31"):
+                        or position.get("security_price_fx_date") != f"{year}-12-31"):
                     block("MISSING_SECURITY_PRICE_FX")
             income_status = position.get("income_status")
             if income_status not in ("yes", "no") or not _reference_present(position.get("income_source"), fixture_root):
@@ -199,11 +219,11 @@ def check_case_scope(case: Any, fixture_root: Path) -> dict:
                 if (not isinstance(position.get("income_ledger_id"), str) or not position["income_ledger_id"].strip()
                         or not _number(position.get("gross_income")) or not isinstance(currency, str)
                         or not re.fullmatch(r"[A-Z]{3}", currency) or income_date is None
-                        or income_date.year != 2025):
+                        or income_date.year != year):
                     block("MISSING_SECURITY_GROSS_INCOME_OR_DATE")
                 if currency != "CHF" and (not _reference_present(position.get("daily_income_fx_source"), fixture_root)
                         or position.get("daily_income_fx_date") != position.get("income_date")
-                        or position.get("daily_income_fx_tax_year") != 2025
+                        or position.get("daily_income_fx_tax_year") != year
                         or position.get("daily_income_fx_quote_currency") != "CHF"
                         or not _positive_number(position.get("daily_income_fx_quote"))
                         or not _positive_number(position.get("daily_income_fx_per_units"))
@@ -224,7 +244,7 @@ def check_case_scope(case: Any, fixture_root: Path) -> dict:
                 if (not isinstance(position.get("income_ledger_id"), str) or not position["income_ledger_id"].strip()
                         or not _number(position.get("gross_income")) or not isinstance(currency, str)
                         or not re.fullmatch(r"[A-Z]{3}", currency) or income_date is None
-                        or income_date.year != 2025):
+                        or income_date.year != year):
                     block("MISSING_BANK_GROSS_INCOME_OR_DATE")
                 if currency != "CHF":
                     if (not _reference_present(position.get("income_fx_method_source"), fixture_root)
@@ -232,7 +252,7 @@ def check_case_scope(case: Any, fixture_root: Path) -> dict:
                             or not _reference_present(position.get("income_fx_basis_review"), fixture_root)
                             or not _positive_number(position.get("income_fx_quote"))
                             or not _positive_number(position.get("income_fx_per_units"))
-                            or position.get("income_fx_tax_year") != 2025
+                            or position.get("income_fx_tax_year") != year
                             or not isinstance(position.get("income_fx_basis"), str)
                             or not position["income_fx_basis"].strip()):
                         block("BANK_INCOME_FX_BASIS_UNRESOLVED")
@@ -290,16 +310,17 @@ def check_case_scope(case: Any, fixture_root: Path) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Check a fictional 2025 branch fixture; never authenticate facts or perform a filing.")
+    parser = argparse.ArgumentParser(description="Check a fictional branch fixture; never authenticate facts or perform a filing.")
     parser.add_argument("file", type=Path)
     parser.add_argument("--case", required=True, help="Fictional case ID")
+    parser.add_argument("--year", type=int, default=None, help="Tax year the fixture must declare (default: year of the shipped rules)")
     args = parser.parse_args()
     try:
-        data = load_cases(args.file)
+        data = load_cases(args.file, args.year)
         matches = [item for item in data["cases"] if item["id"] == args.case]
         if len(matches) != 1:
             raise CaseFormatError("unknown case ID")
-        result = check_case_scope(matches[0], args.file.parent)
+        result = check_case_scope(matches[0], args.file.parent, args.year)
     except CaseFormatError as exc:
         parser.exit(2, f"Fictional scope check blocked: {exc}\n")
     print(json.dumps(result, ensure_ascii=False, indent=2))
