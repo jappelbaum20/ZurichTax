@@ -1,7 +1,7 @@
 """Shared pieces for the deduction comparisons: claim lookup, result shape, tax effect.
 
 Standard library only. Every number a comparison uses comes from a claim in the year
-pack (``rules/<year>/zh-<year>.json`` plus ``extension-<year>.json``). A claim that is
+pack (``rules/<year>/zh-<year>.json`` plus the claim files listed in ``pack.json``). A claim that is
 missing makes the comparison answer "cannot quantify yet"; nothing is guessed.
 """
 from __future__ import annotations
@@ -49,6 +49,11 @@ def money(value: Decimal) -> Decimal:
     return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
+def pct(fraction: Decimal) -> str:
+    """A fraction as a percentage text: 0.2 -> 20%, 0.003 -> 0.3%."""
+    return f"{(fraction * 100).normalize():f}%"
+
+
 def chf(value: Decimal | None) -> str:
     """CHF text for people: 1'234 or 1'234.50, never a float."""
     if value is None:
@@ -70,18 +75,32 @@ class ClaimBook:
 
     def __init__(self, year: int, claims: Mapping[str, Mapping], tables: Mapping[str, Mapping],
                  documents: Mapping[str, Mapping], *, status: str, label: str, figures_allowed: bool,
-                 provisional_note: str, verified: bool | None = None, problems: Sequence[str] = ()):
+                 provisional_note: str, verified: bool | None = None, problems: Sequence[str] = (),
+                 origin: Mapping[str, str] | None = None, file_status: Mapping[str, str] | None = None):
         self.year = year
         self._claims = dict(claims)
         self._tables = dict(tables)
         self.documents = dict(documents)
         self.status = status
-        self.label = label
+        self._label = label
         self.figures_allowed = figures_allowed
         self.provisional_note = provisional_note
         self.verified = verified
         self.problems = tuple(problems)
+        self._origin = dict(origin or {})            # claim or table id -> claim file id ("rules" = main rules file)
+        self._file_status = dict(file_status or {})  # claim file id -> "reviewed" | "candidate"
         self.used: list[str] = []
+
+    @property
+    def label(self) -> str:
+        """Provisional when the pack is a candidate or ANY claim file a used figure came from is a candidate."""
+        if not self.figures_allowed or "provisional" in self._label.lower():
+            return self._label
+        candidates = sorted({self._origin.get(i, "rules") for i in self.used
+                             if self._file_status.get(self._origin.get(i, "rules"), "reviewed") != "reviewed"})
+        if candidates:
+            return f"PROVISIONAL: rules for tax year {self.year} from {', '.join(candidates)} are candidates"
+        return self._label
 
     # -- loading
     @classmethod
@@ -96,17 +115,28 @@ class ClaimBook:
         claims = dict(rules["claims"])
         tables: dict = {}
         documents = dict(lock["documents"])
-        files = pack.manifest.get("files", {})
-        if "extension" in files:
-            extension = _read(pack.directory / files["extension"])
-            claims.update(extension.get("claims", {}))
-            tables.update(extension.get("tables", {}))
-            documents.update(extension.get("documents", {}))
+        origin = {cid: "rules" for cid in claims}
+        file_status = {"rules": policy.status}
+        for cf in year_pack.claim_files(pack):
+            data = _read(cf.path)
+            file_status[cf.id] = cf.status
+            for cid, item in data.get("claims", {}).items():
+                claims[cid] = item
+                origin[cid] = cf.id
+            for tid, item in data.get("tables", {}).items():
+                tables[tid] = item
+                origin[tid] = cf.id
+            documents.update(data.get("documents", {}))
         book = cls(year, claims, tables, documents, status=policy.status, label=policy.label,
-                   figures_allowed=True, provisional_note=policy.message)
+                   figures_allowed=True, provisional_note=policy.message, origin=origin, file_status=file_status)
         directory = source_dir or os.environ.get("TAX_SKILL_SOURCE_DIR")
         if directory:
             book.verified, book.problems = book.verify_sources(directory)
+            mismatches = [p for p in book.problems if "does not match" in p]
+            if mismatches:   # a changed official file stops every figure from this pack
+                return cls(year, {}, {}, {}, status=policy.status, label=policy.label, figures_allowed=False,
+                           provisional_note=f"Figures for tax year {year} are stopped: " + "; ".join(mismatches),
+                           verified=False, problems=book.problems)
         return book
 
     def verify_sources(self, source_dir) -> tuple[bool, tuple[str, ...]]:
@@ -125,9 +155,10 @@ class ClaimBook:
 
     def fresh(self) -> "ClaimBook":
         """A copy with an empty usage record (one per comparison call)."""
-        other = ClaimBook(self.year, self._claims, self._tables, self.documents, status=self.status, label=self.label,
+        other = ClaimBook(self.year, self._claims, self._tables, self.documents, status=self.status, label=self._label,
                           figures_allowed=self.figures_allowed, provisional_note=self.provisional_note,
-                          verified=self.verified, problems=self.problems)
+                          verified=self.verified, problems=self.problems, origin=self._origin,
+                          file_status=self._file_status)
         return other
 
     # -- lookup

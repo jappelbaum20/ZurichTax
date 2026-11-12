@@ -171,7 +171,10 @@ def estimate_income_tax(*, taxable_income_cantonal: Any, taxable_income_federal:
         fed, slope = federal_tax(income_f, tariff, book)
         if children_federal and tariff == "married":
             credit = book.value("tariff.dbst.child_credit", "DBST") * children_federal
-            fed = max(Decimal(0), fed - credit)
+            reduced = fed - credit
+            fed = max(Decimal(0), reduced)
+            if reduced < 0:
+                slope = Decimal(0)    # the child credit has wiped out the tax: one more franc of income costs nothing yet
         out["federal_tax"] = fed
         out["marginal_rate_federal"] = slope
     except NeedsInput as exc:
@@ -181,6 +184,7 @@ def estimate_income_tax(*, taxable_income_cantonal: Any, taxable_income_federal:
         out["marginal_rate_total"] = out["marginal_rate_cantonal_municipal"] + out["marginal_rate_federal"]
     out["status"] = "ok" if not out["blocked"] else ("partial" if out["federal_tax"] is not None or out["cantonal_municipal_tax"] is not None else CANNOT)
     out["claims_used"] = list(book.used)
+    out["label"] = book.label      # after use: provisional if any claim file used is a candidate
     return out
 
 

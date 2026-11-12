@@ -15,6 +15,7 @@ No network access happens here.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from dataclasses import dataclass
@@ -89,6 +90,62 @@ def load_pack(year: int, root=None) -> Pack:
         if not isinstance(files, dict) or not set(FILE_KINDS) <= set(files):
             raise YearPackError(f"Pack {year} must list {', '.join(FILE_KINDS)}")
     return Pack(year, manifest["status"], directory, manifest)
+
+
+@dataclass(frozen=True)
+class ClaimFile:
+    """An additional claim file listed in ``pack.json`` under ``claim_files`` (see docs/YEAR-PACKS.md)."""
+    id: str
+    path: Path
+    status: str          # "reviewed" or "candidate": what a figure from this file may be called
+    problems: tuple[str, ...] = ()
+
+
+def claim_file_digest(path: Path) -> str:
+    """sha256 of the file with line endings normalised to LF, so the receipt holds on every platform."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def claim_files(pack: Pack) -> list[ClaimFile]:
+    """The additional claim files of a pack, each with its own status.
+
+    A file counts as ``reviewed`` only if the manifest says so, its own ``candidate_only`` flag is off and its
+    review receipt (``reviewer``, ``date``, ``sha256`` of the file bytes) matches the bytes on disk. Anything else
+    is ``candidate`` and the reason is kept in ``problems``.
+    """
+    entries = pack.manifest.get("claim_files", []) if pack.status != "missing" else []
+    if not isinstance(entries, list):
+        raise YearPackError(f"claim_files of pack {pack.year} must be a list")
+    out, seen = [], set()
+    for entry in entries:
+        if not isinstance(entry, dict) or not {"id", "file", "status"} <= set(entry):
+            raise YearPackError(f"Each claim file of pack {pack.year} needs id, file and status")
+        name = entry["file"]
+        if entry["id"] in seen or not isinstance(name, str) or Path(name).name != name:
+            raise YearPackError(f"Invalid or repeated claim file in pack {pack.year}: {entry.get('id')}")
+        if entry["status"] not in ("reviewed", "candidate"):
+            raise YearPackError(f"Claim file {entry['id']} must be reviewed or candidate")
+        seen.add(entry["id"])
+        path = pack.directory / name
+        if not path.is_file():
+            raise YearPackError(f"Claim file {name} of pack {pack.year} is missing")
+        status, problems = entry["status"], []
+        if status == "reviewed":
+            receipt = entry.get("review_receipt")
+            try:
+                data = json.loads(path.read_text(encoding="utf8"))
+            except (OSError, ValueError) as exc:
+                raise YearPackError(f"Cannot read claim file {name}") from exc
+            if data.get("candidate_only") is not False:
+                problems.append("the file still says candidate_only")
+            if not isinstance(receipt, dict) or not {"reviewer", "date", "sha256"} <= set(receipt):
+                problems.append("no review receipt entry")
+            elif receipt["sha256"] != claim_file_digest(path):
+                problems.append("the file changed after its review receipt")
+            if problems:
+                status = "candidate"
+        out.append(ClaimFile(entry["id"], path, status, tuple(problems)))
+    return out
 
 
 def pack_status(year: int, root=None) -> str:
