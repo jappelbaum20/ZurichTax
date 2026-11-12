@@ -2,11 +2,13 @@
 
 1. In your assistant's settings, look for connectors, integrations or tools,
    and add Notion. It must let you sign in on Notion's own page.
-2. Allow access to your workspace. Never type a Notion password or key into
-   the chat, and never paste one into the assistant's instructions.
+2. If it lets you choose, allow access to one page only (for example an empty
+   page called "Zurich Tax"), not your whole workspace. Never type a Notion
+   password or key into the chat, and never paste one into the assistant's
+   instructions.
 3. Tell the assistant "Notion is connected".
 
 The assistant needs tools that can search, fetch, create a database, create
 pages, update a page, create a view and query rows. If it has none of these, choose
-"only on this computer"; the vault works the same and can move to Notion later.
+"only on this computer"; your records work the same and can move to Notion later.
 The operations the assistant must carry out are listed in `docs/STORAGE.md`.

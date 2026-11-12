@@ -2,8 +2,9 @@
 
 1. Open ChatGPT's settings and find "Apps" or "Connectors" (the name can differ by plan and version).
 2. Choose Notion and press "Connect". Notion's own page opens in your browser.
-3. Sign in there and allow access to your workspace. Do not type any Notion
-   password or key into the chat.
+3. Sign in there. If Notion lets you choose, give access to one page only (for
+   example an empty page called "Zurich Tax"), not your whole workspace. Do not
+   type any Notion password or key into the chat.
 4. Come back to the chat, start a new message and say "Notion is connected".
 
 Some plans do not offer connectors. In that case choose "only on this

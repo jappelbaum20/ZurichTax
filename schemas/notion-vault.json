@@ -4,13 +4,13 @@
   "description": "How the vault collections in vault.schema.json map to Notion. Every collection becomes one database under one page; every field becomes one column. Columns are plain words a person can read. 'Record ID' and the other ID columns hold the exact keys the skill uses; the relation columns only make it easy to click through. A value the skill needs as data (a list, a yes/no, a set of details) is shown in a readable column and also kept, exactly, in a hidden '(data)' column; the skill reads the hidden one.",
   "parent_page": {
     "title": "Zurich Tax",
-    "name_line_prefix": "Vault name: ",
-    "intro": "Your Zurich tax vault. Each table below belongs to this page. Original documents are never stored here."
+    "name_line_prefix": "Name of these records: ",
+    "intro": "Your Zurich tax records. Each table below belongs to this page. Original documents are never stored here."
   },
   "connection_test": {
     "title": "Zurich Tax connection test"
   },
-  "blank_fields_column": "Blank fields",
+  "blank_fields_column": "Empty values (technical)",
   "databases": {
     "master_data": {
       "title": "Master data",
