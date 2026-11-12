@@ -157,7 +157,7 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
                              "self_employment": get("self_employment"), "vst_refund": get("wt_vst_refund"),
                              "foreign_property": get("foreign_property"), "event": get("wt_permit_change"),
                              "event_date": get("wt_permit_change_date"), "arrival_date": get("wt_arrival_date"),
-                             "departure_date": get("wt_departure_date"), "deregistered_date": get("wt_deregistered_date")}
+                             "departure_date": get("wt_departure_date"), "deregistered_date": get("wt_departure_date")}
     if get("children") is False:
         facts["children_count"] = 0
     canton = get("resident_canton")
