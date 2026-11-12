@@ -44,6 +44,32 @@ class G1Tests(unittest.TestCase):
             for match in re.finditer(r"skipUnless\((.*?)\n?\s*\)\s*\n\s*(?:class|def)", text, re.S):
                 self.assertIn("TAX_SKILL_SOURCE_DIR", match.group(1), f"{path.name}: skip message must name the variable")
 
+    def test_gitattributes_pins_lf(self):
+        text = (ROOT / ".gitattributes").read_text(encoding="utf-8")
+        self.assertIn("* text=auto eol=lf", text)
+
+    def test_no_yaml_file_holds_json(self):
+        skip = {".git", "profile", "documents", "output", "__pycache__", "node_modules"}
+        bad = []
+        for path in ROOT.rglob("*"):
+            if path.suffix.lower() in (".yaml", ".yml") and path.is_file()                     and not skip & set(path.relative_to(ROOT).parts):
+                try:
+                    json.loads(path.read_text(encoding="utf-8"))
+                    bad.append(path.relative_to(ROOT).as_posix())
+                except ValueError:
+                    pass
+        self.assertEqual(bad, [])
+
+    def test_one_lean_ci_workflow(self):
+        files = sorted((ROOT / ".github" / "workflows").glob("*.y*ml"))
+        self.assertEqual([f.name for f in files], ["tests.yml"])
+        text = files[0].read_text(encoding="utf-8")
+        self.assertIn("cancel-in-progress: true", text)
+        self.assertIn("pull_request.draft == false", text)
+        self.assertIn("branches: [main]", text)
+        self.assertEqual(text.count("paths-ignore:"), 2)
+        self.assertEqual(len(re.findall(r"^  [a-z0-9_-]+:\s*$", text.split("jobs:")[1], re.M)), 1)
+
 
 class G7Tests(unittest.TestCase):
     def test_master_data_questions_exist(self):
@@ -90,3 +116,25 @@ class G11Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GoalEvidenceTests(unittest.TestCase):
+    def test_every_test_id_exists(self):
+        text = (ROOT / "docs" / "GOAL-EVIDENCE.md").read_text(encoding="utf-8")
+        ids = set(re.findall(r"`(tests/[\w./]+::\w+::\w+)`", text))
+        self.assertGreater(len(ids), 40)
+        missing = []
+        for item in sorted(ids):
+            path, cls, name = item.split("::")
+            source = (ROOT / path).read_text(encoding="utf-8") if (ROOT / path).is_file() else ""
+            if not (re.search(rf"^class {cls}\b", source, re.M) and re.search(rf"def {name}\(", source)):
+                missing.append(item)
+        self.assertEqual(missing, [])
+
+    def test_every_goal_has_rows(self):
+        text = (ROOT / "docs" / "GOAL-EVIDENCE.md").read_text(encoding="utf-8")
+        for n in range(1, 15):
+            self.assertIn(f"| G{n} |", text)
+        for row in text.splitlines():
+            if re.match(r"\| G\d+ \|", row):
+                self.assertRegex(row, r"\| (met|partly|not met) \|")

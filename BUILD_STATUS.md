@@ -1,59 +1,47 @@
 # Build status
 
-This repository is under construction. M1–M3 have been locally accepted after
-independent review. M4 implementation and automated checks cover the supported
-fictional main case, branch cases and adapter packaging. A separate fresh final
-reviewer passed the supported local implementation; fresh Claude and ChatGPT
-acceptance runs remain unperformed. A combined
-arrival-from-abroad, foreign-broker and home-office case is not a completed
-supported run. The private benchmark and release have not occurred. Source
-review does not establish taxpayer-specific eligibility or authorize filing.
-See `verification/M3-source-review.md` and `REVIEW.md`.
+Version 2 (guided, multi-year, Canton Zürich) is built on branch `wp8/proof` and has not been pushed. This file says
+what was run, on which platform, with what result, and what is still open. Goal by goal evidence is in
+[docs/GOAL-EVIDENCE.md](docs/GOAL-EVIDENCE.md); the goals are in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
-The optional Python helper does not choose an income FX basis. The manual core
-can process directly documented CHF income or an independently verified
-applicable payment-date/rate method; missing or ambiguous evidence blocks the
-affected line. The final review included changes made after M3 acceptance.
+## What works
 
-| Milestone | Status |
-| --- | --- |
-| M1: skeleton and guardrails | Locally accepted |
-| M2: module contracts | Locally accepted |
-| M3: rules, field map and templates | Locally accepted after fresh independent source/build review |
-| M4: fictional example and adapters | Implemented, tested and independently reviewed locally; platform acceptance pending |
-| M5: private benchmark and release | Not started; blocked by M4 acceptance |
+- A journey runner (`tools/journey.py`, see `docs/JOURNEY.md`) for five stages: About you, Documents, Numbers, Choices,
+  File and archive. It resumes at every point, enforces three approvals, runs silent checks and never submits, logs
+  in, types a credential or uploads a document.
+- Year packs in `rules/<year>/` with status `reviewed`, `candidate` or `missing`, and behaviour to match.
+- A vault on a local folder or on Notion (tested with a fake connector), with consent and a choice per identifier.
+- Yearly confirmation, document checklist, deduction comparisons, tax estimate, withholding route, form filler with a
+  local mock, and a read-only yearly archive with a checksum manifest.
+
+## Known limits
+
+- The 2025 pack and every added claim file are status `candidate`: the independent source review was not repeated
+  after the claims were added. Figures are provisional and the filing gate is blocked until a review is recorded.
+- All 123 online screen-map fields are unverified; the form filler has only run against the local mock.
+- The real-Notion walk-through (`docs/NOTION-WALKTHROUGH.md`) has not been run. Notion is tested against a fake
+  connector only.
+- Linux was not run locally. The CI workflow has never run because nothing has been pushed.
+- Fresh-platform runs of the Claude, ChatGPT and generic adapters have not been done.
+- Open interpretations of the sources are listed in `rules/2025/REVIEW-QUEUE.md`.
+- The license is undecided. No private benchmark or release has taken place.
 
 ## Test runs actually performed
 
 | Date | Platform | Command | Result |
 | --- | --- | --- | --- |
-| 9 November 2026 | Independent reviewer, pinned official PDFs and the original build plan supplied | full suite | 140 passed, 0 skipped (reviewer's report; see `REVIEW.md`) |
-| 12 November 2026 | Windows 11, Python 3.12.10, default `core.autocrlf=true`, no PDF cache | `python -m pytest -q -p no:cacheprovider` | 127 passed, 13 skipped, 0 failed (628 subtests passed) |
+| 9 November 2026 | Independent reviewer (older build, v1) | full suite | 140 passed, 0 skipped (reviewer's report) |
+| 12 November 2026 | Windows 11, Python 3.12.10, `core.autocrlf=true`, `TAX_SKILL_SOURCE_DIR` set to the pinned PDF cache | `python -m pytest -q -p no:cacheprovider` before this work package | 549 passed, 0 failed, 0 skipped (581 s) |
+| 12 November 2026 | same | same, at the end of this work package | FINAL_RUN_PLACEHOLDER |
 
-Before the clean-base package the same Windows checkout had 106 to 107 failures
-(privacy hook executed directly, CRLF knowledge bundle); those are fixed.
-The 13 Windows skips are:
+Without the PDF cache the tests that need the official bytes skip, and each skip message names `TAX_SKILL_SOURCE_DIR`.
 
-- 12 tests that need the pinned official PDF cache. Set `TAX_SKILL_SOURCE_DIR`
-  to the directory holding the pinned PDFs; each skip message names it. They
-  cover source-byte checks, the sourced branch cases, the sourced calculator
-  checks and the fictional replay. With the cache present they do not skip.
-- The optional build-plan comparison test was removed (12 November 2026); the
-  plan is not part of the repository.
+## Milestones
 
-Because those tests were skipped, the fictional replay (`tools/run_fictional.py`)
-and the source-byte validation were not exercised on this Windows run after the
-tax-year parameter and `.json` rename changes. A Linux run and a run with the PDF
-cache are still to be done and recorded here. The independent source-review
-receipt names the renamed rule files; its pinned file hashes are unchanged
-because the file bytes are unchanged, but the receipt was not re-issued by a
-reviewer.
-
-Year packs (12 November 2026): all year-specific files now live in `rules/<year>/`
-with a `pack.json` manifest (status `reviewed`, `candidate` or `missing`) and are
-read through `tools/year_pack.py`. The 2025 pack is `candidate`: `zh-2025.json`
-was amended after the 9 November review (a non-numeric `source_tier` field on each
-claim), the receipt hashes were refreshed mechanically (see its `amendments`
-entry) and a fresh independent source review is needed to upgrade it. A new year
-is taken on with `python -m tools.onboard_year --year N`. The license remains pending. No private benchmark or release has
-occurred.
+| Milestone | Status |
+| --- | --- |
+| M1 to M3 (skeleton, module contracts, rules and templates) | Locally accepted in v1 after independent review |
+| v2 build (packs, storage, intake, comparisons, withholding, form filler, journey, archive) | Implemented and tested locally; not independently reviewed |
+| Independent source review of the 2025 pack | Not done; required before filing is unblocked |
+| Real-Notion walk-through | Not run |
+| Private benchmark and release | Not started |
