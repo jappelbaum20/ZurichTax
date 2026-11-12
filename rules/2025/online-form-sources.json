@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "tax_year": 2025,
+  "accessed": "2026-11-12",
+  "scope": "Official Canton Zürich (zh.ch) material about the online tax return for private persons. Nothing here is a login or a view of the live return.",
+  "name": {
+    "official_name_de": "Online-Steuererklärung für Privatpersonen",
+    "application": "ZHprivateTax",
+    "source_ids": ["S1", "S2"]
+  },
+  "start": {
+    "start_url": "https://zhp.services.zh.ch/app/ZHprivateTax/",
+    "start_button_de": "Starten",
+    "source_ids": ["S1"]
+  },
+  "login": {
+    "method": "AGOV (federal login service) with two-factor authentication (authenticator app or security key). The older ZHservices login is also offered.",
+    "taxpayer_needs": ["personal access code (letter from the municipal tax office or page 1 of the main form)", "13-digit AHV number", "smartphone for AGOV"],
+    "steps_de": [
+      "Vereinfachter Zugang mit AGOV wählen und «Anwendung starten» klicken",
+      "Mit dem AGOV-Konto anmelden",
+      "Unter «Neue Steuererklärung» auf der Kachel «ZHprivateTax» «Anwendung starten» klicken",
+      "Die verlangten Daten eingeben und «Eröffnen» klicken"
+    ],
+    "skill_rule": "The taxpayer performs every login step personally. The skill never asks for, stores or types the access code, AHV number, AGOV data or any password.",
+    "source_ids": ["S2", "S3", "S5"]
+  },
+  "known_screens_and_functions": [
+    {"name_de": "Übersichtsseite mit Funktion «Daten importieren»", "what": "After opening the return, an overview page offers import of last year's saved file.", "source_ids": ["S2"], "verified_in_official_source": true},
+    {"name_de": "Belege hochladen", "what": "Mandatory receipts (marked in red) must be uploaded before submitting; PDF upload or photo by smartphone.", "source_ids": ["S1"], "verified_in_official_source": true},
+    {"name_de": "Einreichen", "what": "The return becomes visible to the tax office only after it is submitted and a 5-day waiting period; corrections by submitting again until the assessment is final.", "source_ids": ["S1"], "verified_in_official_source": true}
+  ],
+  "not_found": "No official public page seen shows individual input screens, menu names or field labels of ZHprivateTax. Every screen title and field label in screen-map.json is therefore unverified until seen on the live return (see docs/SCREEN-MAP-VERIFICATION.md).",
+  "sources": [
+    {"id": "S1", "title": "Steuererklärung Privatpersonen", "url": "https://www.zh.ch/de/steuern-finanzen/steuern/steuern-natuerliche-personen/steuererklaerung-natuerliche-personen.html", "used_for": "official name, start link, access code, receipts upload, submission rules, demo and what's-new links"},
+    {"id": "S2", "title": "Auf die Online-Steuererklärung umsteigen", "url": "https://www.zh.ch/de/steuern-finanzen/steuern/steuern-natuerliche-personen/steuererklaerung-natuerliche-personen/auf-online-steuererklaerung-umsteigen.html", "used_for": "AGOV login steps, access code and AHV number, overview page, import, two videos (AGOV registration, opening the return)"},
+    {"id": "S3", "title": "ZHprivateTax: Vereinfachter Zugang", "url": "https://www.zh.ch/de/steuern-finanzen/steuern/steuern-natuerliche-personen/steuererklaerung-natuerliche-personen/agov---zugang-zur-steuererklaerung.html", "used_for": "AGOV registration and two-factor login, support contact"},
+    {"id": "S4", "title": "Digitale Steuererklärung: Kanton Zürich setzt auf den Online-Kanal ZHprivateTax (media release, 06.01.2026)", "url": "https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2026/01/digitale-steuererklaerung-kanton-zuerich-setzt-auf-den-online-kanal-zhprivatetax.html", "used_for": "browser based, offline software discontinued, support offers"},
+    {"id": "S5", "title": "Support zur Online Steuererklärung für Privatpersonen erhalten", "url": "https://www.zh.ch/de/steuern-finanzen/steuern/technischer-support-steuererklaerung-beantragen.html", "used_for": "ordering a new access code, technical support (seen in search result and linked from S1)"},
+    {"id": "S6", "title": "Changes in the current tax year (what's new)", "url": "https://zhp.services.zh.ch/app/ZHprivateTax/whatsnew", "used_for": "opened; text not readable by the research tool, so nothing taken from it"},
+    {"id": "S7", "title": "Demo of the online return (2024 version)", "url": "https://zhp.services.zh.ch/app/ZHprivateTax2024/#/demo/home", "used_for": "linked from S1; an interactive page that the research tool could not read, so no screen names taken from it. A person may open it to verify screens"}
+  ]
+}
