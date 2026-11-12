@@ -191,6 +191,51 @@ class PipelineRun:
         self._records = {module_id: _ModuleState() for module_id in self._modules}
         self._events: list[dict[str, Any]] = []
 
+    def to_state(self) -> dict[str, Any]:
+        """Return the complete run state as plain JSON data (for saving)."""
+        return copy.deepcopy({
+            "run_id": self._run_id, "tax_year": self._tax_year, "run_kind": self._run_kind,
+            "taxpayer_id": self._taxpayer_id, "events": self._events,
+            "modules": {
+                module_id: {
+                    "state": r.state, "worker_id": r.worker_id,
+                    "artifacts": {name: str(path) for name, path in r.artifacts.items()},
+                    "artifact_hash": r.artifact_hash, "review": r.review, "approval": r.approval,
+                    "failed_rounds": r.failed_rounds, "total_failed_rounds": r.total_failed_rounds,
+                    "escalation_required": r.escalation_required,
+                } for module_id, r in self._records.items()
+            },
+        })
+
+    @classmethod
+    def from_state(cls, pipeline: Mapping[str, Any], state: Mapping[str, Any]) -> "PipelineRun":
+        """Rebuild a run from ``to_state`` data. Fails closed on anything malformed."""
+        try:
+            run = cls(pipeline, tax_year=state["tax_year"], run_kind=state["run_kind"],
+                      taxpayer_id=state["taxpayer_id"])
+            if not isinstance(state["run_id"], str) or not state["run_id"]:
+                raise PipelineError("invalid run id")
+            run._run_id = state["run_id"]
+            saved = state["modules"]
+            if set(saved) != set(run._records):
+                raise PipelineError("saved modules do not match the pipeline")
+            for module_id, item in saved.items():
+                if item["state"] not in _STATES:
+                    raise PipelineError("invalid saved module state")
+                run._records[module_id] = _ModuleState(
+                    state=item["state"], worker_id=item["worker_id"],
+                    artifacts={name: Path(path) for name, path in item["artifacts"].items()},
+                    artifact_hash=item["artifact_hash"], review=copy.deepcopy(item["review"]),
+                    approval=copy.deepcopy(item["approval"]), failed_rounds=item["failed_rounds"],
+                    total_failed_rounds=item["total_failed_rounds"],
+                    escalation_required=item["escalation_required"])
+            if not isinstance(state["events"], list):
+                raise PipelineError("invalid saved events")
+            run._events = copy.deepcopy(state["events"])
+        except (KeyError, TypeError, AttributeError) as exc:
+            raise PipelineError(f"cannot restore run state: {exc}") from exc
+        return run
+
     @property
     def tax_year(self) -> int:
         return self._tax_year
