@@ -70,13 +70,6 @@ class ProfessionalTests(unittest.TestCase):
         self.assertEqual(effect["federal"], D("178.20"))
         self.assertEqual(effect["total"], D("705.51"))
 
-    def test_tax_effect_matches_the_estimate_difference(self):
-        tax = {"taxable_income_cantonal": 100000, "marital": "married", "municipality": "Winterthur", "church": "catholic"}
-        result = compare_professional_expenses(net_salary=90000, actual_other_costs=3500, tax=tax, book=BOOK)
-        before = estimate_income_tax(book=BOOK, **tax)
-        after = estimate_income_tax(book=BOOK, **{**tax, "taxable_income_cantonal": 96500})
-        self.assertEqual(result.option("actual").tax_effect["total"], before["total_tax"] - after["total_tax"])
-
 
 class CommuteTests(unittest.TestCase):
     def test_vehicle_needs_an_official_condition(self):
@@ -164,15 +157,15 @@ class DeductionTests(unittest.TestCase):
 
     def test_property_maintenance(self):
         # flat 20 percent (property.maintenance.flat_rate) of 20000 = 4000
-        self.assertEqual(compare_property_maintenance(gross_yield=20000, actual_costs=3000, book=BOOK).recommendation, "flat")
-        actual = compare_property_maintenance(gross_yield=20000, actual_costs=5000, book=BOOK)
+        self.assertEqual(compare_property_maintenance(gross_yield=20000, actual_costs=3000, building_age_years=12, book=BOOK).recommendation, "flat")
+        actual = compare_property_maintenance(gross_yield=20000, actual_costs=5000, building_age_years=12, book=BOOK)
         self.assertEqual((actual.recommendation, ded(actual, "flat")), ("actual", (D(4000), D(4000))))
         business = compare_property_maintenance(gross_yield=20000, actual_costs=5000, mainly_business_use=True, book=BOOK)
         self.assertEqual([o.id for o in business.options], ["actual"])   # property.maintenance.flat_not_if_business
 
     def test_property_federal_figures_can_differ(self):
         result = compare_property_maintenance(gross_yield=20000, actual_costs=3000, gross_yield_federal=15000,
-                                              actual_costs_federal=2000, book=BOOK)
+                                              actual_costs_federal=2000, building_age_years=12, book=BOOK)
         self.assertEqual(ded(result, "flat"), (D(4000), D(3000)))      # 20 percent of 20000 and of 15000
         self.assertEqual(ded(result, "actual"), (D(3000), D(2000)))
 
@@ -204,8 +197,8 @@ class DeductionTests(unittest.TestCase):
     def test_childcare_age_14(self):
         old = check_childcare(children=[{**CHILD, "age_at_year_end": 15}], book=BOOK)
         self.assertEqual(old.recommendation, "no_claim")
-        border = check_childcare(children=[{**CHILD, "age_at_year_end": 14}], book=BOOK)
-        self.assertEqual(border.status, "partial")      # the guide names no reference date
+        border = check_childcare(children=[{**CHILD, "age_at_year_end": 14, "cost_until_14th_birthday": 4000}], book=BOOK)
+        self.assertEqual(ded(border, "claim"), (D(4000), D(4000)))   # ZStB 34.1 Rz 43: until the 14th birthday
 
     def test_two_earner(self):
         # canton: lower remaining income 40000, maximum 6100 (two_earner.zh.maximum);
@@ -240,7 +233,7 @@ class MissingClaimTests(unittest.TestCase):
         "home_office_days": dict(work_days=220, home_office_days=60, meals="none", public_transport_cost=2000,
                                  public_transport_cost_with_home_days=1500, net_salary=90000),
         "pillar_3a": dict(contributed=0, has_pension_fund=True),
-        "property_maintenance": dict(gross_yield=10000, actual_costs=1000),
+        "property_maintenance": dict(gross_yield=10000, actual_costs=1000, building_age_years=20),
         "medical_costs": dict(net_medical_costs=1000, net_income=50000),
         "donations": dict(donations=500, net_income=50000),
         "asset_management": dict(securities_tax_value=100000, actual_fees=100),

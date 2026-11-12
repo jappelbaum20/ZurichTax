@@ -47,8 +47,8 @@ REGISTRY: dict[str, dict[str, Any]] = {
     "two_earner": {"function": check_two_earner_deduction, "lever": "two-earner",
                    "when": {"all": [{"any": [{"question": "civil_status_dec31", "op": "equals", "value": "married"},
                                              {"question": "civil_status_dec31", "op": "equals", "value": "registered_partnership"}]},
-                                    _yes("employed")]},
-                   "why": "You are married or in a registered partnership and work, so we check the deduction for two earners."},
+                                    {"any": [_yes("employed"), _yes("self_employment")]}]},
+                   "why": "You are married or in a registered partnership and work (as an employee or for yourself), so we check the deduction for two earners."},
     "further_education": {"function": check_further_education, "lever": "further-education", "when": _yes("education"),
                           "why": "You paid for training yourself, so we check the conditions and the yearly maximum."},
 }
