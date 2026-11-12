@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "tax_year": 2025,
+  "fictional": true,
+  "documents": {
+    "W25": {
+      "tax_year": 2025,
+      "title": "FICTIONAL Wegleitung 2025",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+      "sha256": "06e2ef248a1a010a63dba58c896bf91f3e7709402cfbba99ae2d8f949d76ab0a",
+      "size_bytes": 28,
+      "pdf_pages": 2,
+      "printed_page_numbering": "same_as_pdf",
+      "cache_filename": "fictional-guide-2025.pdf",
+      "tax_year_basis": "2025_title"
+    },
+    "F360": {
+      "tax_year": 2025,
+      "title": "FICTIONAL form 360 2025",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+      "sha256": "a193c14e17759111dd9f84482db96ae03ec0471763ad70930fb8e5c66c83678d",
+      "size_bytes": 29,
+      "pdf_pages": 2,
+      "printed_page_numbering": "same_as_pdf",
+      "cache_filename": "fictional-form-360-2025.pdf",
+      "tax_year_basis": "2025_title"
+    },
+    "F365": {
+      "tax_year": 2025,
+      "title": "FICTIONAL form 365 2025",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+      "sha256": "1909e5e24e41fda9d297f9c1954626ba93284df6051a45cf7ea6e9a7fe700e1d",
+      "size_bytes": 29,
+      "pdf_pages": 2,
+      "printed_page_numbering": "same_as_pdf",
+      "cache_filename": "fictional-form-365-2025.pdf",
+      "tax_year_basis": "2025_title"
+    },
+    "FX_AVG": {
+      "tax_year": 2025,
+      "title": "FICTIONAL FX annual average 2025",
+      "url": "https://www.ictax.admin.ch/extern/api/download/2025/FICTIONAL/Jahresmittelkurse%202025.pdf",
+      "sha256": "1009ba6ce816528facbcb9a8e23df16b881162c62771811904073e9e3d358f2a",
+      "size_bytes": 31,
+      "pdf_pages": 2,
+      "printed_page_numbering": "same_as_pdf",
+      "cache_filename": "fictional-fx-2025.pdf",
+      "tax_year_basis": "2025_title"
+    },
+    "Z87": {
+      "tax_year": 2025,
+      "title": "FICTIONAL practice note 87.3",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+      "sha256": "a2838766914d9b0bdebe619623888a7db0b2abb5095317da4564173d32689c79",
+      "size_bytes": 28,
+      "pdf_pages": 2,
+      "printed_page_numbering": "same_as_pdf",
+      "cache_filename": "fictional-zstb-87-3.pdf",
+      "tax_year_basis": "2025_title"
+    }
+  }
+}

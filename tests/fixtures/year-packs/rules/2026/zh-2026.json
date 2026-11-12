@@ -1,0 +1,278 @@
+{
+  "schema_version": 1,
+  "tax_year": 2026,
+  "jurisdictions": [
+    "ZH",
+    "DBST"
+  ],
+  "fictional": true,
+  "candidate_only": false,
+  "claims": {
+    "professional.other.rate": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.04",
+      "unit": "fraction_of_net_salary",
+      "description": "FICTIONAL",
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "FIKTIV Pauschale Nettolohn"
+      },
+      "source_tier": 1,
+      "basis": "net_salary"
+    },
+    "professional.other.minimum": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "2000",
+      "unit": "CHF",
+      "description": "FICTIONAL",
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "FIKTIV Mindestbetrag"
+      },
+      "source_tier": 1
+    },
+    "professional.other.maximum": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "4100",
+      "unit": "CHF",
+      "description": "FICTIONAL",
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "FIKTIV Hoechstbetrag"
+      },
+      "source_tier": 1
+    },
+    "property.maintenance.flat_rate": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.20",
+      "unit": "fraction",
+      "description": "FICTIONAL",
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-formulare/360%20Berufsauslagen%20ZH%202026%20HA%20DEF.pdf",
+        "sha256": "5c69797e39c3d27fd0121f05fecf5e2867d32ce7a71722079dc46c59a2aa8f99",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "FIKTIV Unterhaltspauschale"
+      },
+      "source_tier": 2
+    },
+    "nov.gross_income.threshold": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1000",
+      "unit": "CHF",
+      "description": "FICTIONAL",
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "FIKTIV Schwelle Bruttoeinkommen"
+      },
+      "source_tier": 1
+    },
+    "fx.USD.annual_average": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.9",
+      "unit": "CHF_per_1_USD",
+      "description": "FICTIONAL",
+      "source": {
+        "document_id": "FX_AVG",
+        "url": "https://www.ictax.admin.ch/extern/api/download/2026/FICTIONAL/Jahresmittelkurse%202026.pdf",
+        "sha256": "b15c38436ea1f9ce4f7934f77fb9a1ac81b437aaf7aaf3c73c763d7429ef4d91",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "FIKTIV Wechselkurs"
+      },
+      "source_tier": 2,
+      "currency": "USD",
+      "basis": "annual_average",
+      "per_units": "1"
+    },
+    "fx.USD.year_end": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.9",
+      "unit": "CHF_per_1_USD",
+      "description": "FICTIONAL",
+      "source": {
+        "document_id": "FX_AVG",
+        "url": "https://www.ictax.admin.ch/extern/api/download/2026/FICTIONAL/Jahresmittelkurse%202026.pdf",
+        "sha256": "b15c38436ea1f9ce4f7934f77fb9a1ac81b437aaf7aaf3c73c763d7429ef4d91",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "FIKTIV Wechselkurs"
+      },
+      "source_tier": 2,
+      "currency": "USD",
+      "basis": "year_end",
+      "per_units": "1"
+    },
+    "fx.EUR.annual_average": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.9",
+      "unit": "CHF_per_1_EUR",
+      "description": "FICTIONAL",
+      "source": {
+        "document_id": "FX_AVG",
+        "url": "https://www.ictax.admin.ch/extern/api/download/2026/FICTIONAL/Jahresmittelkurse%202026.pdf",
+        "sha256": "b15c38436ea1f9ce4f7934f77fb9a1ac81b437aaf7aaf3c73c763d7429ef4d91",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "FIKTIV Wechselkurs"
+      },
+      "source_tier": 2,
+      "currency": "EUR",
+      "basis": "annual_average",
+      "per_units": "1"
+    },
+    "fx.EUR.year_end": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.9",
+      "unit": "CHF_per_1_EUR",
+      "description": "FICTIONAL",
+      "source": {
+        "document_id": "FX_AVG",
+        "url": "https://www.ictax.admin.ch/extern/api/download/2026/FICTIONAL/Jahresmittelkurse%202026.pdf",
+        "sha256": "b15c38436ea1f9ce4f7934f77fb9a1ac81b437aaf7aaf3c73c763d7429ef4d91",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "FIKTIV Wechselkurs"
+      },
+      "source_tier": 2,
+      "currency": "EUR",
+      "basis": "year_end",
+      "per_units": "1"
+    },
+    "fx.JPY.annual_average": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.60",
+      "unit": "CHF_per_100_JPY",
+      "description": "FICTIONAL",
+      "source": {
+        "document_id": "FX_AVG",
+        "url": "https://www.ictax.admin.ch/extern/api/download/2026/FICTIONAL/Jahresmittelkurse%202026.pdf",
+        "sha256": "b15c38436ea1f9ce4f7934f77fb9a1ac81b437aaf7aaf3c73c763d7429ef4d91",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "FIKTIV Wechselkurs"
+      },
+      "source_tier": 2,
+      "currency": "JPY",
+      "basis": "annual_average",
+      "per_units": "100"
+    },
+    "fx.JPY.year_end": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.60",
+      "unit": "CHF_per_100_JPY",
+      "description": "FICTIONAL",
+      "source": {
+        "document_id": "FX_AVG",
+        "url": "https://www.ictax.admin.ch/extern/api/download/2026/FICTIONAL/Jahresmittelkurse%202026.pdf",
+        "sha256": "b15c38436ea1f9ce4f7934f77fb9a1ac81b437aaf7aaf3c73c763d7429ef4d91",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "FIKTIV Wechselkurs"
+      },
+      "source_tier": 2,
+      "currency": "JPY",
+      "basis": "year_end",
+      "per_units": "100"
+    }
+  },
+  "definitions": {
+    "professional_other": {
+      "tax_year": 2026,
+      "claim_ids": [
+        "professional.other.rate",
+        "professional.other.minimum",
+        "professional.other.maximum"
+      ],
+      "conditions": [
+        "FICTIONAL condition"
+      ],
+      "blocked_without": [
+        "FICTIONAL guard"
+      ],
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1
+      }
+    }
+  },
+  "unsupported_contexts": [
+    "FICTIONAL"
+  ]
+}
