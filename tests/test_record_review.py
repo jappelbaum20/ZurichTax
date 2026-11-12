@@ -1,0 +1,134 @@
+"""G2: a pack is reviewed only with a receipt that matches the bytes; the tool that records a review refuses open findings."""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pack_helpers import review_pack  # noqa: E402
+from vault_helpers import consent  # noqa: E402
+from tools import year_pack  # noqa: E402
+from tools.journey import Journey  # noqa: E402
+from tools.record_review import ReviewRefused, record_review  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def jread(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.root = self.tmp / "rules"
+        shutil.copytree(ROOT / "rules" / "2025", self.root / "2025")
+        self.pack = self.root / "2025"
+
+    def edit_pack(self, **changes):
+        manifest = jread(self.pack / "pack.json")
+        manifest.update(changes)
+        (self.pack / "pack.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="\n")
+
+    def findings(self, files, **changes):
+        data = {"reviewer": "A. Reviewer (fictional)", "date": "2026-12-01", "scope": "rules and field map vs. the guide",
+                "verdict": "pass", "evidence": "notes kept by the reviewer", "files": files, "open_findings": []}
+        data.update(changes)
+        path = self.tmp / "findings.json"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return path
+
+    def unflag(self, *names):
+        for name in names:
+            data = jread(self.pack / name)
+            data["candidate_only"] = False
+            (self.pack / name).write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
+class EditedStatusTests(Base):
+    def test_an_edited_status_line_alone_does_not_make_a_pack_reviewed(self):
+        self.edit_pack(status="reviewed")
+        policy = year_pack.figure_policy(2025, self.root)
+        self.assertEqual(policy.status, "candidate")
+        self.assertTrue(policy.filing_blocked)
+        self.assertIn("candidate_only", policy.message)
+
+    def test_the_filing_gate_stays_closed_for_an_edited_status_line(self):
+        self.edit_pack(status="reviewed")
+        journey = Journey.open(self.tmp / "profile", 2025, consent=consent("local"), rules_root=self.root, run_kind="synthetic")
+        self.assertFalse(journey.filing_gate()[0])
+
+    def test_the_main_receipt_is_checked_not_only_the_claim_files(self):
+        self.unflag("zh-2025.json", "field-map-zh.json", "source-lock-2025.json")
+        self.edit_pack(status="reviewed")
+        policy = year_pack.figure_policy(2025, self.root)       # flags are off but the receipt has no scope and old hashes
+        self.assertEqual(policy.status, "candidate")
+        self.assertTrue(any(w in policy.message for w in ("scope", "changed after", "no entry")))
+
+    def test_a_file_changed_after_its_review_demotes_the_pack(self):
+        review_pack(self.root, 2025)
+        self.assertEqual(year_pack.figure_policy(2025, self.root).status, "reviewed")
+        data = jread(self.pack / "zh-2025.json")
+        data["definitions"] = {"x": "changed after the review"}
+        (self.pack / "zh-2025.json").write_text(json.dumps(data, indent=1), encoding="utf-8", newline="\n")
+        policy = year_pack.figure_policy(2025, self.root)
+        self.assertEqual((policy.status, policy.filing_blocked), ("candidate", True))
+        self.assertIn("changed after its review", policy.message)
+
+
+class RecordReviewTests(Base):
+    def test_open_findings_are_refused_and_nothing_is_written(self):
+        before = (self.pack / "pack.json").read_bytes()
+        self.unflag("zh-2025.json")
+        with self.assertRaises(ReviewRefused):
+            record_review(2025, self.findings(["zh-2025.json"], open_findings=["page 12 unclear"]), self.root)
+        self.assertEqual((self.pack / "pack.json").read_bytes(), before)
+
+    def test_a_file_that_still_says_candidate_only_is_refused(self):
+        with self.assertRaises(ReviewRefused):
+            record_review(2025, self.findings(["zh-2025.json"]), self.root)
+
+    def test_missing_reviewer_failed_verdict_and_foreign_file_are_refused(self):
+        self.unflag("zh-2025.json")
+        for changes in ({"reviewer": ""}, {"verdict": "fail"}, {"files": ["other.json"]}, {"date": "12.11.2026"}):
+            with self.subTest(changes=changes), self.assertRaises(ReviewRefused):
+                record_review(2025, self.findings(changes.get("files", ["zh-2025.json"]), **{k: v for k, v in changes.items() if k != "files"}), self.root)
+
+    def test_a_full_review_in_one_command_makes_the_pack_reviewed(self):
+        names = ["zh-2025.json", "field-map-zh.json", "source-lock-2025.json", "extension-2025.json",
+                 "withholding-2025.json", "withholding-tariff-2025.json"]
+        self.unflag(*names)
+        result = record_review(2025, self.findings(names), self.root)
+        self.assertEqual(result["status"], "reviewed")
+        self.assertEqual(result["still_open"], [])
+        policy = year_pack.figure_policy(2025, self.root)
+        self.assertEqual((policy.status, policy.filing_blocked), ("reviewed", False))
+        receipt = jread(self.pack / "source-review-2025.json")
+        self.assertEqual((receipt["reviewer"], receipt["reviewed_at"]), ("A. Reviewer (fictional)", "2026-12-01"))
+        self.assertTrue(receipt["scope"])
+        self.assertEqual({f.status for f in year_pack.claim_files(year_pack.load_pack(2025, self.root))}, {"reviewed"})
+
+    def test_a_partial_review_leaves_the_rest_open(self):
+        self.unflag("zh-2025.json")
+        result = record_review(2025, self.findings(["zh-2025.json"]), self.root)
+        self.assertEqual(result["status"], "candidate")
+        self.assertTrue(result["still_open"])
+
+    def test_command_line_refuses_with_open_findings(self):
+        self.unflag("zh-2025.json")
+        path = self.findings(["zh-2025.json"], open_findings=["x"])
+        run = subprocess.run([sys.executable, str(ROOT / "tools" / "record_review.py"), "--year", "2025", "--findings",
+                              str(path), "--rules-root", str(self.root)], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 1)
+        self.assertIn("open", run.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -73,6 +73,15 @@ class AdapterTests(unittest.TestCase):
         tail = text.lower().split('## disclaimer')[1]
         self.assertLessEqual(len(tail.split()), 60)
 
+    def test_the_checks_are_described_as_what_they_are(self):
+        agents = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')
+        self.assertIn('Deterministic code checks', agents)
+        self.assertIn('not an independent review', agents)
+        self.assertIn('second reviewer pass', agents)
+        journey = (ROOT / 'docs/JOURNEY.md').read_text(encoding='utf-8')
+        self.assertIn('not an independent review', journey)
+        self.assertNotIn('genuinely independent reviewer can pass', journey)
+
     def test_public_core_allowlist_covers_method_files_once(self):
         allowed_suffixes = {'.md', '.yaml', '.json', '.csv'}
         expected = {'AGENTS.md'}

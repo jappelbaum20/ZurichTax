@@ -232,3 +232,16 @@ newer change replaces an older queued write for the same row.
 `resume_card(session)` returns the structured "where you left off" (tax year,
 step n of N, done, missing and who supplies it, one next action, status and a
 plain-language `text`); `where_you_left_off(session)` returns the text only.
+
+## Reaching Notion: the bridge
+
+`tools/storage/notion_bridge.py` is the connector the Notion backend uses in a real session. Each operation becomes a
+JSON request in a queue folder (`next`), the assistant performs it with its own Notion tools and answers (`result`),
+and the task is run again; answered requests are replayed from `requests.json`, so an interrupted session continues.
+`status` and `reset` complete the commands. The consent check and the AHV/IBAN guard run before a request is written.
+The mapping of each operation to the Claude Notion connector tools, and generic instructions for other hosts, are in
+`adapters/*/NOTION-BRIDGE.md`. It suits tasks that can be run again from the start (creating the vault, moving a local
+vault to Notion); day-to-day work stays on the local vault. Tested with a scripted assistant over the fake connector
+(`tests/test_notion_bridge.py`: the setup and round-trip tests run through the queue); not yet run against real Notion
+(`docs/NOTION-WALKTHROUGH.md`, status "not yet run").
+

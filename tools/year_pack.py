@@ -43,6 +43,7 @@ class Pack:
     status: str
     directory: Path
     manifest: Mapping[str, object]
+    problems: tuple[str, ...] = ()   # why a pack whose manifest says "reviewed" is treated as a candidate
 
     def file(self, kind: str) -> Path:
         """Path of one pack file; raises if the manifest does not list it."""
@@ -89,7 +90,52 @@ def load_pack(year: int, root=None) -> Pack:
         files = manifest.get("files")
         if not isinstance(files, dict) or not set(FILE_KINDS) <= set(files):
             raise YearPackError(f"Pack {year} must list {', '.join(FILE_KINDS)}")
-    return Pack(year, manifest["status"], directory, manifest)
+    pack = Pack(year, manifest["status"], directory, manifest)
+    if pack.status == "reviewed":
+        problems = review_problems(pack)
+        if problems:      # an edited status line alone never makes a pack reviewed
+            return Pack(year, "candidate", directory, manifest, tuple(problems))
+    return pack
+
+
+def _json_file(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf8"))
+    except (OSError, UnicodeError, ValueError):
+        return None
+
+
+def review_problems(pack: Pack) -> list[str]:
+    """Why the pack is not reviewed, though its manifest says so. Empty list: every check passes.
+
+    Reviewed needs, for the rules, the field map and the source lock: ``candidate_only`` off in the file, and a
+    receipt naming reviewer, date and scope whose sha256 matches the bytes on disk. Each additional claim file is
+    held to the same test on its own (see :func:`claim_files`), so a figure from an unreviewed claim file stays
+    provisional even in a reviewed pack.
+    """
+    problems: list[str] = []
+    receipt_path = pack.file("review_receipt")
+    receipt = _json_file(receipt_path)
+    if not isinstance(receipt, dict):
+        return ["the review receipt is missing or unreadable"]
+    for key, label in (("reviewer", "reviewer"), ("reviewed_at", "date"), ("scope", "scope")):
+        if not isinstance(receipt.get(key), str) or not receipt[key].strip():
+            problems.append(f"the review receipt names no {label}")
+    if receipt.get("verdict") != "pass":
+        problems.append("the review receipt does not say pass")
+    recorded = receipt.get("reviewed_files")
+    recorded = recorded if isinstance(recorded, dict) else {}
+    for kind in ("rules", "field_map", "source_lock"):
+        path = pack.file(kind)
+        data = _json_file(path)
+        if not isinstance(data, dict) or data.get("candidate_only") is not False:
+            problems.append(f"{path.name} still says candidate_only")
+        sha = recorded.get(f"rules/{pack.year}/{path.name}", recorded.get(path.name))
+        if sha is None:
+            problems.append(f"{path.name} has no entry in the review receipt")
+        elif sha != claim_file_digest(path):
+            problems.append(f"{path.name} changed after its review")
+    return problems
 
 
 @dataclass(frozen=True)
@@ -148,6 +194,27 @@ def claim_files(pack: Pack) -> list[ClaimFile]:
     return out
 
 
+CATALOGUE_PATH = "modules/02-documents/document-catalog.json"
+
+
+def catalogue_reference(root=None) -> dict:
+    """The document catalogue baseline a pack was built with: file and sha256 (line endings normalised)."""
+    path = (Path(root) if root is not None else ROOT) / CATALOGUE_PATH
+    return {"file": CATALOGUE_PATH, "sha256": claim_file_digest(path),
+            "note": "Document catalogue used as the baseline for this tax year's document checklist."}
+
+
+def catalogue_problems(pack: Pack, root=None) -> list[str]:
+    """Empty when the pack references the document catalogue and the hash still matches the file."""
+    ref = pack.manifest.get("document_catalogue")
+    if not isinstance(ref, dict) or not {"file", "sha256"} <= set(ref):
+        return ["the pack names no document catalogue baseline"]
+    now = catalogue_reference(root)
+    if ref["file"] != now["file"] or ref["sha256"] != now["sha256"]:
+        return ["the document catalogue changed since this pack recorded its baseline"]
+    return []
+
+
 def latest_year(root=None) -> int:
     """The newest year that has a pack with figures (the default when a caller names no year)."""
     years = available_years(root)
@@ -183,8 +250,9 @@ def figure_policy(year: int, root=None) -> FigurePolicy:
         return FigurePolicy(year, "reviewed", True, f"Rules for tax year {year}: reviewed", False,
                             f"Figures may be produced for tax year {year}.")
     if pack.status == "candidate":
+        why = f" (marked reviewed, but: {'; '.join(pack.problems)})" if pack.problems else ""
         return FigurePolicy(year, "candidate", True, f"PROVISIONAL: rules for tax year {year} are candidates", True,
-            f"Figures for tax year {year} are provisional; the filing gate stays blocked until an independent source review passes.")
+            f"Figures for tax year {year} are provisional{why}; the filing gate stays blocked until an independent source review passes.")
     return FigurePolicy(year, "missing", False, "", True,
         f"The official guide for tax year {year} is not available yet. Documents are collected and master data confirmed only; "
         f"no figures are produced. Return when the Canton Zürich Wegleitung for {year} is published.")

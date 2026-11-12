@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from pack_helpers import review_pack  # noqa: E402
 from tools import year_pack  # noqa: E402
 from tools.comparisons import ClaimBook, compare_pillar_3a, compare_professional_expenses  # noqa: E402
 from tools.tax_estimate import estimate_income_tax  # noqa: E402
@@ -31,6 +32,7 @@ class ClaimFileTests(unittest.TestCase):
 
     def make_reviewed(self, receipt="match"):
         """Pack and main rules reviewed; the extension file listed with the given receipt."""
+        review_pack(self.root, 2025, claim_files=False)
         path = self.root / "2025" / "extension-2025.json"
         data = json.loads(path.read_text(encoding="utf8"))
         data["candidate_only"] = False

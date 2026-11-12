@@ -13,12 +13,17 @@ No independent review of the v2 build has taken place. What exists is the work p
 
 - `docs/GOAL-EVIDENCE.md` gives one row per bullet of the acceptance goals with the file, the test id and an honest
   status. A test checks that every listed test id exists.
-- The silent step checks in the journey runner use a separate automatic reviewer id. They are a check by code, not a
-  second model, and are not an independent review. A host with a real second reviewer can pass one.
+- The silent step checks in the journey runner are deterministic code checks plus an optional second reviewer pass
+  that a host can supply. They are not an independent review and the documents do not claim one.
+- `reviewed` now needs a recorded review: `candidate_only` false, plus a receipt naming reviewer, date and scope whose
+  hashes match the file bytes. `tools/record_review.py` writes it and refuses while findings are open. It records a
+  review; it does not perform one.
 - The 2025 pack and every claim file added in v2 are status `candidate`. The earlier review receipt
   (`rules/2025/source-review-2025.json`) predates those additions, and its file names and hashes were refreshed
   mechanically without a reviewer re-issuing it. A fresh independent source review is required before any figure is
   treated as reviewed and before the filing gate opens.
+- A coordinator review of this branch found 12 code-fixable items; they were fixed with tests (see `BUILD_STATUS.md`
+  and `docs/GOAL-EVIDENCE.md`). That is still the work package's own checking, not an independent review.
 - Open interpretations are in `rules/2025/REVIEW-QUEUE.md`.
 
 The paper field numbers are not verified screen identifiers of the online return; all 123 screen-map entries are

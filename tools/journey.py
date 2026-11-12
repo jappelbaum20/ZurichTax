@@ -19,6 +19,7 @@ Standard library only. Every year comes from the run or the year pack.
 """
 from __future__ import annotations
 
+import functools
 import json
 import re
 from dataclasses import dataclass, field
@@ -31,7 +32,7 @@ from tools import form_filler as ff
 from tools import screen_map as smap
 from tools import setup_flow, tax_estimate, year_pack
 from tools import yearly_confirmation as yc
-from tools.comparisons import ClaimBook, MissingClaim, triggers
+from tools.comparisons import CANNOT, ClaimBook, MissingClaim, triggers
 from tools.document_checklist import checklist_text
 from tools.pipeline_state import PipelineError, load_pipeline
 from tools.run_session import STATE_NAME, RunSession, SessionError, resume_card
@@ -61,6 +62,38 @@ class PackNotReady(JourneyError):
 
 class FilingBlocked(JourneyError):
     """The filing gate is closed (the rules are candidates until a source review passes)."""
+
+
+# What the saved run says when a step is out of order, in words a taxpayer can act on. Every message the
+# pipeline can raise has an entry (tests/test_user_text.py checks this against pipeline_state.py).
+PLAIN_ERRORS = (
+    ("artifact changed", "A file changed after it was checked, so this step has to be checked again. Nothing is lost: send the step again."),
+    ("dependencies must be closed", "An earlier step is not finished yet. Finish it first."),
+    ("only a not started module may begin", "This step has already been started."),
+    ("only work in progress may be submitted", "This step is not ready to be checked yet."),
+    ("module is not in review", "This step is not being checked right now."),
+    ("reviewer role", "The check has to be done by someone other than the person who prepared the step."),
+    ("changes have not been requested", "Nothing has to be changed in this step."),
+    ("failed review rounds", "The checks failed twice. Please look at this step yourself and decide how to go on."),
+    ("no escalation is pending", "There is nothing waiting for your decision."),
+    ("explicit taxpayer resolution", "This needs your decision, in your own words."),
+    ("approval requires a passed", "This step has to pass its checks before you can approve it."),
+    ("approval must be explicit", "Your approval does not match the files as they are now. Read the summary again and say yes once more."),
+    ("must precede closure", "This step cannot be finished until its checks have passed and you have approved it."),
+    ("taxpayer approval is missing", "This step cannot be finished before you have approved it."),
+    ("only a closed module may be reopened", "This step is not finished, so it cannot be opened again."),
+    ("unknown module", "That step does not exist."),
+)
+PLAIN_FALLBACK = "The saved progress of this step could not be used. Your answers are safe; try the step again."
+
+
+def plain_error(exc: Exception) -> str:
+    """The plain-language text for an error of the saved run."""
+    text = str(exc).lower()
+    for needle, plain in PLAIN_ERRORS:
+        if needle in text:
+            return plain
+    return PLAIN_FALLBACK
 
 
 @dataclass
@@ -471,8 +504,17 @@ class Journey:
         """Cantonal, municipal and federal income tax from the pinned tariffs; kept as the year's estimate."""
         book = self.book()
         basis = self.tax_basis(taxable_income_cantonal)
-        out = tax_estimate.estimate_income_tax(**basis, taxable_income_federal=taxable_income_federal,
-                                               children_federal=children_federal, book=book)
+        try:
+            out = tax_estimate.estimate_income_tax(**basis, taxable_income_federal=taxable_income_federal,
+                                                   children_federal=children_federal, book=book)
+        except MissingClaim:
+            self.data["estimate"] = {"status": CANNOT, "total_tax": None, "label": book.label, "blocked": True,
+                                     "reason": f"The official figures for this estimate are not in the rules for tax year "
+                                               f"{self.year} yet. Nothing is guessed; the estimate is left out."}
+            self._save()
+            return self.data["estimate"]
+        except tax_estimate.NeedsInput as exc:
+            return {"status": "needs input", "total_tax": None, "message": str(exc)}
         self._use(out["claims_used"])
         figures = {k: out[k] for k in ("cantonal_municipal_tax", "federal_tax", "total_tax") if out.get(k) is not None}
         if figures:
@@ -502,10 +544,14 @@ class Journey:
         return self._advance("07-schedule", {"schedule.txt": self._write("schedule.txt", text)})
 
     def entry_sheet_text(self) -> str:
+        """The sheet the taxpayer reads: the German field label and the form code. Internal keys stay in the JSON file."""
+        fields = {f["key"]: f for f in smap.load(year=self.year)["fields"]}
         lines = [f"Final entry sheet, tax year {self.year}" + (f" ({self.label()})" if self.label() else ""), "",
-                 "Nr | Field | Form field | Figure (CHF)"]
+                 "Nr | Field on the form | Form code | Figure (CHF) | Where it comes from"]
         for n, (key, fig) in enumerate(sorted(self.data["figures"].items()), 1):
-            lines.append(f"{n} | {key} | {fig['source']} | {fig['chf']}")
+            field = fields.get(key, {})
+            code = f"Form {field['form']}, no. {field['paper_id']}" if field.get("form") else "see the form"
+            lines.append(f"{n} | {field.get('label') or 'unnamed field'} | {code} | {fig['chf']} | {fig['source']}")
         return "\n".join(lines) + "\n"
 
     def submit_entry_sheet(self) -> StepResult:
@@ -563,7 +609,7 @@ class Journey:
     def archive_year(self, lessons: list[str] = (), reminders: list[str] = ()) -> StepResult:
         """Save lessons and reminders, write the read-only pack of the year and close the year."""
         if not self.data.get("filed_on"):
-            raise JourneyError("Record the filing date first (mark_filed).")
+            raise JourneyError("Record the filing date first.")
         archive.record_lessons(self.vault, self.year, lessons, reminders)
         sheet = self.out_dir / "entry-sheet.json"
         if not self.pack_dir.exists() or not any(self.pack_dir.iterdir()):
@@ -649,12 +695,12 @@ class Journey:
                 session.submit_for_review(module_id, artifacts=files)
                 state = "in review"
         except PipelineError as exc:
-            raise JourneyError(f"This step cannot start yet: {exc}") from exc
+            raise JourneyError(plain_error(exc)) from exc
         if state == "in review":
             checks = self.reviewer(module_id, files, self)
             passed = session.review(module_id, reviewer_id=CHECKER, reviewer_role="reviewer", checks=checks)
             if not passed:
-                problems = [f"{cid}: {c['evidence']}" for cid, c in checks.items() if c.get("verdict") != "pass"]
+                problems = [str(c["evidence"]) for c in checks.values() if c.get("verdict") != "pass"]
                 return StepResult(False, module_id, problems=problems, files={k: str(v) for k, v in files.items()})
             state = "passed"
         module = next(m for m in session.pipeline["modules"] if m["id"] == module_id)
@@ -715,3 +761,18 @@ class Journey:
             if "DOES NOT MATCH" in Path(files["reconciliation.txt"]).read_text(encoding="utf-8"):
                 problems.append("a filed figure differs from the figure in the entry sheet")
         return problems
+
+
+def _plain_pipeline_errors(function):
+    @functools.wraps(function)
+    def wrapper(*args, **kwargs):
+        try:
+            return function(*args, **kwargs)
+        except PipelineError as exc:
+            raise JourneyError(plain_error(exc)) from exc
+    return wrapper
+
+
+for _name, _function in list(vars(Journey).items()):      # a taxpayer never sees a message of the saved run as it is
+    if callable(_function) and not _name.startswith("_") and not isinstance(_function, (classmethod, staticmethod)):
+        setattr(Journey, _name, _plain_pipeline_errors(_function))

@@ -24,6 +24,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 from urllib.error import URLError
 from urllib.parse import unquote, urljoin, urlparse
@@ -67,7 +68,7 @@ def _open(url: str, limit: int) -> bytes:
 def extract_pages(path: Path) -> list[str]:
     """Text of each PDF page via pdftotext (Poppler); tests replace this function."""
     try:
-        out = subprocess.run(["pdftotext", "-layout", str(path), "-"], stdout=subprocess.PIPE,
+        out = subprocess.run(["pdftotext", "-enc", "UTF-8", "-raw", str(path), "-"], stdout=subprocess.PIPE,
                              stderr=subprocess.PIPE, text=True, encoding="utf8", errors="replace",
                              timeout=120, check=True).stdout
     except (OSError, subprocess.SubprocessError) as exc:
@@ -147,6 +148,9 @@ def _fetch_pdf(url: str, name: str, pdf_dir: Path | None, cache: Path) -> tuple[
 
 
 def _norm(text: str) -> str:
+    """Comparable text: composed umlauts, no soft hyphens or line-break hyphens, one kind of apostrophe, one space."""
+    text = unicodedata.normalize("NFC", text).replace(chr(0xAD), "").replace(chr(0x2019), "'")
+    text = re.sub(r"-\s*\n\s*", "", text)
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
@@ -177,10 +181,12 @@ def onboard(year: int, *, index_html: str, index_url: str = INDEX_URL, rules_roo
     manifest0 = prev.manifest
     with tempfile.TemporaryDirectory() as tmp:
         cache = source_dir if source_dir is not None else Path(tmp)
-        return _draft(year, prev_year, found, rules0, fields0, lock0, manifest0, out_dir, pdf_dir, cache, today)
+        return _draft(year, prev_year, found, rules0, fields0, lock0, manifest0, out_dir, pdf_dir, cache, today,
+                      prev.directory)
 
 
-def _draft(year, prev_year, found, rules0, fields0, lock0, manifest0, out_dir, pdf_dir, cache, today) -> dict:
+def _draft(year, prev_year, found, rules0, fields0, lock0, manifest0, out_dir, pdf_dir, cache, today,
+           prev_dir=None) -> dict:
     # 1. match each N-1 document to a year N counterpart and pin its hash
     docs, report_docs, texts, id_map = {}, [], {}, {}
     for doc_id, doc in lock0["documents"].items():
@@ -233,7 +239,11 @@ def _draft(year, prev_year, found, rules0, fields0, lock0, manifest0, out_dir, p
         needle = _norm(src.get("locator", ""))
         if not needle:
             return "no_locator"
-        return "found" if any(needle in page for page in texts[new_id]) else "not_found"
+        if any(needle in page for page in texts[new_id]):
+            return "found"
+        if docs[new_id]["sha256"] == src["sha256"]:
+            return "unchanged_document"      # identical bytes: nothing can have changed or moved
+        return "not_found"
 
     rules = copy.deepcopy(rules0)
     rules["tax_year"], rules["candidate_only"] = year, True
@@ -270,14 +280,21 @@ def _draft(year, prev_year, found, rules0, fields0, lock0, manifest0, out_dir, p
             "files": {"rules": f"zh-{year}.json", "field_map": "field-map-zh.json", "source_lock": f"source-lock-{year}.json",
                       "review_receipt": f"source-review-{year}.json"},
             "source_tiers": manifest0.get("source_tiers", year_pack.SOURCE_TIERS), "document_tiers": tiers}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    extras = _carry_extras(year, prev_year, prev_dir, manifest0, out_dir)
+    if extras["claim_files"]:
+        pack["claim_files"] = extras["claim_files"]
+    pack["document_catalogue"] = year_pack.catalogue_reference()
     counts = {"claims_total": len(claim_rows),
               "claims_locator_found": sum(r["locator_check"] == "found" for r in claim_rows),
               "claims_changed_or_moved": sum(r["locator_check"] in {"not_found", "no_locator"} for r in claim_rows),
+              "claims_unchanged_document": sum(r["locator_check"] == "unchanged_document" for r in claim_rows),
               "claims_removed_source_unavailable": sum(r["locator_check"] == "source_unavailable" for r in claim_rows),
               "claims_unverified": len(claim_rows)}
     report = {"year": year, "compared_with": prev_year, "generated": today, "documents": report_docs,
               "new_documents_without_claims": new_docs, "counts": counts, "claims": claim_rows,
-              "definitions": def_rows, "notes": found["notes"],
+              "definitions": def_rows, "notes": found["notes"] + extras["notes"],
+              "carried_files": extras["carried"],
               "limits": "Values are copied from the previous year and were not checked against the new guide. "
                         "'Found' only means the cited German phrase still occurs in the new document; "
                         "new claims are never created by this tool."}
@@ -289,6 +306,64 @@ def _draft(year, prev_year, found, rules0, fields0, lock0, manifest0, out_dir, p
     (out_dir / f"change-report-vs-{prev_year}.md").write_text(render_report(report), encoding="utf8", newline="\n")
     _write(out_dir / "pack.json", pack)
     return {"year": year, "status": "candidate", "counts": counts, "documents": report_docs, "new_documents": new_docs}
+
+
+_FLAGS = ("verified", "label_verified", "title_verified", "mode_verified")
+
+
+def _unverify(node) -> None:
+    """Set every verification flag below ``node`` to False (a carried screen map was not seen on the new form)."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key in _FLAGS:
+                node[key] = False
+            else:
+                _unverify(value)
+    elif isinstance(node, list):
+        for item in node:
+            _unverify(item)
+
+
+def _carry_extras(year: int, prev_year: int, prev_dir, manifest0: dict, out_dir: Path) -> dict:
+    """Carry the additional claim files and the screen map into the draft, as candidate and unverified."""
+    out = {"claim_files": [], "carried": [], "notes": []}
+    if prev_dir is None:
+        return out
+    for entry in manifest0.get("claim_files", []):
+        data = _read(prev_dir / entry["file"])
+        name = entry["file"].replace(str(prev_year), str(year))
+        data["tax_year"], data["candidate_only"] = year, True
+        data["note"] = (f"Carried from tax year {prev_year} on {year} onboarding: every claim and table is an unverified "
+                        f"candidate and needs an independent source review. {data.get('note', '')}").strip()
+        for kind in ("claims", "tables"):
+            for item in data.get(kind, {}).values():
+                item["tax_year"] = year
+                item["status"], item["carried_from_tax_year"] = "unverified_candidate", prev_year
+        for doc in data.get("documents", {}).values():
+            doc["carried_from_tax_year"] = prev_year
+        _write(out_dir / name, data)
+        out["claim_files"].append({"id": entry["id"], "file": name, "status": "candidate", "review_receipt": None})
+        out["carried"].append(name)
+    for name in ("online-form-sources.json", "screen-map.json"):
+        source = prev_dir / name
+        if not source.is_file():
+            continue
+        data = _read(source)
+        data["tax_year"] = year
+        if name == "screen-map.json":
+            data["candidate_only"] = True
+            data["sources_file"] = f"rules/{year}/online-form-sources.json"
+            data["field_map_file"] = f"rules/{year}/field-map-zh.json"
+            data["description"] = (f"Carried from tax year {prev_year}: every screen and field is unverified until seen "
+                                   f"on the live {year} return. {data.get('description', '')}").strip()
+            _unverify(data)
+        else:
+            data["carried_from_tax_year"] = prev_year
+        _write(out_dir / name, data)
+        out["carried"].append(name)
+    if "screen-map.json" in out["carried"]:
+        out["notes"].append("the screen map was carried over with every field marked unverified")
+    return out
 
 
 def render_report(r: dict) -> str:
@@ -305,12 +380,15 @@ def render_report(r: dict) -> str:
               f"- total copied as unverified candidates: {c['claims_total']}",
               f"- cited phrase found in the new document (value still to verify): {c['claims_locator_found']}",
               f"- changed or moved (cited phrase not found): {c['claims_changed_or_moved']}",
+              f"- document is byte-identical, so nothing changed (cited phrase is not a verbatim quote): {c.get('claims_unchanged_document', 0)}",
               f"- removed (source document not available): {c['claims_removed_source_unavailable']}",
               "- new claims: none created; new documents above need review", ""]
     for label, keys in (("Changed or moved", {"not_found", "no_locator"}), ("Removed", {"source_unavailable"})):
         rows = [x["id"] for x in r["claims"] if x["locator_check"] in keys]
         if rows:
             lines += [f"### {label}", ""] + [f"- {i}" for i in rows] + [""]
+    if r.get("carried_files"):
+        lines += ["## Carried over as candidate and unverified", ""] + [f"- {n}" for n in r["carried_files"]] + [""]
     lines += [f"Note: {n}" for n in r["notes"]]
     return "\n".join(lines) + "\n"
 

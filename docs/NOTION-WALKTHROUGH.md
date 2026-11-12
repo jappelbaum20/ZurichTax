@@ -36,6 +36,21 @@ For every step, save either a screenshot or the exported page text (Notion: page
 | 16 | Tick everything; change the address; mark the old savings account "Ended". | The address gets a new version and the old one stays; the account is marked ended, not deleted. | Export of Master data |
 | 17 | Answer the "What happened in 2026?" checklist with nothing ticked. | All event questions are recorded as "no". 2025 results stay readable. | Chat text; export of Results |
 
+## How steps 2, 4, 7 and 15 reach Notion
+
+The assistant does not hold a Notion key. Steps that write to or read from Notion run as tasks through the request
+queue (`tools/storage/notion_bridge.py`, see `adapters/<assistant>/NOTION-BRIDGE.md`): the skill writes a request, the
+assistant performs it with its own Notion tools and gives the answer back with `result`, and the task is run again
+until it finishes. For this walk-through also check:
+
+- B1. During step 4 `status --dir profile/notion-queue` shows requests `done` and none `pending` at the end; keep the
+  output as evidence.
+- B2. Interrupt the assistant during step 4 (close the chat). Open a new chat, say "continue my tax return": the task
+  continues from the file `requests.json` and does not create a second "Zurich Tax" page.
+- B3. No request in `requests.json` contains the AHV number, the full IBAN or any document content.
+
+Record B1 to B3 in the notes column of steps 4 and 7.
+
 ## Results table (fill in when run)
 
 | # | Done (yes/no) | Matches expected (yes/no) | Evidence file | Notes |

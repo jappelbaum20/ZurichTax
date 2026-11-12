@@ -300,6 +300,19 @@ class CardTests(Base):
         with self.assertRaises(SessionError):
             session.set_document("civil-status", "pending")
 
+    def test_mid_intake_the_next_action_is_the_next_question_not_a_document(self):
+        session = self.start()
+        session.answer("household_members", ["Alex (fictional)"])
+        session.set_document("civil-status", "pending", owner="you", reason="not received yet")
+        card = resume_card(session)
+        self.assertIsNotNone(session.next_question())
+        self.assertTrue(card["next_action"].startswith("Please answer:"), card["next_action"])
+        self.assertIn(session.next_question()["text"], card["next_action"])
+        session.begin("01-intake", worker_id="worker-1")             # started: still the question, not the document
+        card = resume_card(session)
+        self.assertTrue(card["next_action"].startswith("Please answer:"), card["next_action"])
+        self.assertTrue(any("question" in m["what"] or "answer" in m["what"] for m in card["missing"]))
+
 
 if __name__ == "__main__":
     unittest.main()

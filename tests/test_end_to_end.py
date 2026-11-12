@@ -79,20 +79,14 @@ def consent(backend="local", **choices):
     return c
 
 
+from pack_helpers import review_pack  # noqa: E402
+
+
 def reviewed_rules_root(folder: Path) -> Path:
     """A copy of the 2025 pack as it would look once an independent source review is recorded (a test double)."""
     target = folder / "rules" / "2025"
     shutil.copytree(ROOT / "rules" / "2025", target)
-    manifest = json.loads((target / "pack.json").read_text(encoding="utf-8"))
-    manifest["status"] = "reviewed"
-    for entry in manifest["claim_files"]:
-        path = target / entry["file"]
-        data = json.loads(path.read_text(encoding="utf-8"))
-        data["candidate_only"] = False
-        path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-        entry["status"] = "reviewed"
-        entry["review_receipt"] = {"reviewer": "test double", "date": "2026-11-12", "sha256": year_pack.claim_file_digest(path)}
-    (target / "pack.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+    review_pack(folder / "rules", 2025)
     return folder / "rules"
 
 
@@ -211,6 +205,12 @@ class JourneyCase(unittest.TestCase):
         self.assertTrue(j.submit_schedule().ok)
         r = j.submit_entry_sheet()
         self.assertTrue(r.ok and r.awaiting_approval, r.problems)
+        sheet_text = Path(r.files["entry-sheet.txt"]).read_text(encoding="utf-8")
+        self.assertIn("Haupterwerb Person 1", sheet_text)                # the German label and the form code are shown
+        self.assertIn("Form 300, no. 100", sheet_text)
+        for key in ENTRIES:
+            self.assertNotIn(key, sheet_text)                            # internal keys stay in the machine-readable file
+        self.assertIn("income.employment.person1", Path(r.files["entry-sheet.json"]).read_text(encoding="utf-8"))
         with self.assertRaises(JourneyError):                    # gate 3: no plan before the approval
             j.approved_plan()
         j.approve("08-filing", taxpayer_said_yes=True)
@@ -467,3 +467,19 @@ class CarriedWithholdingAnswersTests(JourneyCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MissingTariffTests(JourneyCase):
+    def test_a_missing_tariff_gives_cannot_quantify_yet_not_an_error(self):
+        path = self.rules / "2025" / "extension-2025.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        del data["tables"]["tariff.dbst.income.2025"]
+        path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        j = self.open(2025, consent=consent())
+        j.triage(TRIAGE)
+        answer_all(j)
+        out = j.estimate(80000, children_federal=1)
+        self.assertEqual(out["status"], "cannot quantify yet")
+        self.assertIsNone(out["total_tax"])
+        self.assertIn("not in the rules", out["reason"])
+        self.assertNotIn("tariff.", out["reason"])

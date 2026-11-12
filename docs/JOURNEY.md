@@ -30,9 +30,10 @@ Later: `record_assessment`, `record_final_bill`.
   (missing: documents and master data only; figure steps raise `PackNotReady`; the card says when to return).
 - **Approvals** are the pipeline gates. A later step cannot begin before the earlier one is closed, an approval is
   bound to the exact files, and a changed file cancels it. `approve` needs the literal `True`.
-- **Silent checks.** Each step is checked by `automatic_checks` (reviewer id `automatic-check`, distinct from the
-  worker). A step returns a `StepResult`; show `problems` only when `ok` is false. A host with a genuinely
-  independent reviewer can pass its own `reviewer=` function to `Journey`.
+- **Silent checks.** Each step is checked by `automatic_checks` (reviewer id `automatic-check`): deterministic code
+  checks, not an independent review. A step returns a `StepResult`; show `problems` only when `ok` is false. Where the
+  host can start a separate reviewer, pass its `reviewer=` function to `Journey`; only that pass is independent.
+  The independent source review of a year pack is separate again (`tools/record_review.py`).
 - **Never** submits, logs in, types a credential or uploads a document. `mark_filed` records only the taxpayer's own
   statement that they pressed submit.
 - A skipped question's carried answer is dropped (for example tax-at-source details after "tax at source" is
