@@ -564,7 +564,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "children",
+    "category": "child",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "children_details",
@@ -1001,7 +1008,13 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "church_membership",
+    "category": "person",
+    "sensitive": false
+   }
   },
   {
    "id": "confession",
@@ -1158,7 +1171,13 @@
    ],
    "skip_if": null,
    "input_hint": "Write the canton's name.",
-   "free_text_reason": "Only one answer is expected, and the triage questions already checked for Zurich."
+   "free_text_reason": "Only one answer is expected, and the triage questions already checked for Zurich.",
+   "master_data": {
+    "reusable": true,
+    "item": "resident_canton",
+    "category": "address",
+    "sensitive": false
+   }
   },
   {
    "id": "municipality_dec31",
@@ -1507,7 +1526,13 @@
     "rented",
     "owned",
     "other"
-   ]
+   ],
+   "master_data": {
+    "reusable": true,
+    "item": "home_tenure",
+    "category": "address",
+    "sensitive": false
+   }
   },
   {
    "id": "rooms",
@@ -1548,7 +1573,13 @@
    ],
    "skip_if": null,
    "input_hint": "Enter a whole number.",
-   "free_text_reason": "A number is entered, so no list of choices is needed."
+   "free_text_reason": "A number is entered, so no list of choices is needed.",
+   "master_data": {
+    "reusable": true,
+    "item": "rooms",
+    "category": "address",
+    "sensitive": false
+   }
   },
   {
    "id": "employed",
@@ -1598,7 +1629,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "employed",
+    "category": "employer",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "employer_name",
@@ -2461,7 +2499,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "accounts",
+    "category": "bank_account",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "account_details",
@@ -2739,7 +2784,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "pension_accounts",
+    "category": "pension",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "vehicles",
@@ -2789,7 +2841,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "vehicles",
+    "category": "vehicle",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "owned_property",
@@ -2855,7 +2914,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "owned_property",
+    "category": "property",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "property_location",
@@ -3161,7 +3227,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "health_premiums",
+    "category": "insurance",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "health_insurer",
@@ -3387,7 +3460,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "pillar_3a",
+    "category": "pension",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "pillar_3a_provider",
@@ -3979,5 +4059,6 @@
    "input_hint": "Write a few words, or 'nothing'.",
    "free_text_reason": "Anything else cannot be listed in advance."
   }
- ]
+ ],
+ "master_data_note": "master_data marks what may be carried into the next year. reusable=true: a stable fact (it is offered as 'same as last year?' and confirmed one line at a time). derived=true: a yes/no whose answer follows from an item on file (for example an active pillar 3a account). Questions without the marker are about the year itself (moved, married, bought, inherited, paid) and are always asked fresh. sensitive=true with an identifier_name follows the taxpayer's choice (store, masked, local_only) wherever the value is saved."
 }
