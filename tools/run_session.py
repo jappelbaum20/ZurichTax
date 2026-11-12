@@ -7,6 +7,11 @@ step in the pipeline. The saved file carries a checksum and the previous good
 copy is kept, so a damaged or half-written file never loses the last good
 state. The tax years row of the vault (if a vault is given) mirrors status,
 current step and next action. Standard library only.
+
+Writes to the vault never get lost. Each one is first put in a queue that is saved
+with the state, then sent; if the vault (Notion) cannot be reached, the change stays
+queued, is tried again at the next save and when the session is resumed, and the
+"where you left off" card says how many changes are not yet in Notion.
 """
 
 from __future__ import annotations
@@ -22,6 +27,8 @@ from tools.intake_logic import evaluate
 from tools.pipeline_state import PipelineError, PipelineRun
 from tools.question_ids import migrate_answers
 from tools.storage.atomic import write_atomic
+from tools.storage.consent import ConsentRequired, PLACEHOLDER, looks_masked
+from tools.storage.notion_backend import ConnectorError, SensitiveValueError
 from tools.triage import check_answers, load_triage, seed_answers, triage as sort_case
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,7 +105,8 @@ class RunSession:
                  catalog: list[dict[str, Any]] | None = None,
                  storage: Any = None, answers: dict[str, Any] | None = None,
                  documents: dict[str, Any] | None = None, pack_status: str = "",
-                 triage: dict[str, Any] | None = None):
+                 triage: dict[str, Any] | None = None, pending_writes: list[dict[str, Any]] | None = None,
+                 mirrored: dict[str, Any] | None = None):
         self.pipeline = pipeline
         self.run = run
         self.state_dir = Path(state_dir)
@@ -109,6 +117,9 @@ class RunSession:
         self.documents: dict[str, dict[str, Any]] = documents or {}
         self.pack_status = pack_status
         self.triage = triage
+        self.pending_writes: list[dict[str, Any]] = pending_writes or []   # changes not yet in the vault
+        self.refused_writes: list[dict[str, Any]] = []                       # changes the vault refused for good
+        self._mirrored = mirrored                                            # last tax years row queued
         self.stages = load_stages()
         self.recovered_from_previous = False
         self._last_digest: str | None = None
@@ -120,6 +131,8 @@ class RunSession:
         run = PipelineRun(pipeline, tax_year=tax_year, run_kind=run_kind, taxpayer_id=taxpayer_id)
         session = cls(pipeline, run, state_dir, **kwargs)
         session.save()
+        if session.storage is not None:
+            session.load_confirmed_answers()
         return session
 
     @classmethod
@@ -140,11 +153,13 @@ class RunSession:
             run = PipelineRun.from_state(pipeline, payload["run"])
             session = cls(pipeline, run, folder, answers=migrate_answers(payload["answers"]),
                           documents=payload["documents"], pack_status=payload.get("pack_status", ""),
-                          triage=payload.get("triage"), **kwargs)
+                          triage=payload.get("triage"), pending_writes=payload.get("pending_writes", []),
+                          mirrored=payload.get("mirrored"), **kwargs)
         except (KeyError, TypeError, PipelineError) as exc:
             raise SessionError(f"saved state cannot be restored: {exc}") from exc
         session.recovered_from_previous = recovered
         session._last_digest = None if recovered else _digest(payload)
+        session.flush_pending()
         return session
 
     # ---- saving -------------------------------------------------------------
@@ -152,9 +167,16 @@ class RunSession:
         """The complete saved state as plain data (used for saving and for tests)."""
         return copy.deepcopy({"run": self.run.to_state(), "answers": self.answers,
                               "documents": self.documents, "pack_status": self.pack_status,
-                              "triage": self.triage})
+                              "triage": self.triage, "pending_writes": self.pending_writes,
+                              "mirrored": self._mirrored})
 
     def save(self) -> None:
+        """Save the state, queue the tax years row if it changed, and send what is queued."""
+        self._persist()
+        self._mirror()
+        self.flush_pending()
+
+    def _persist(self) -> None:
         try:  # notice changed or missing files first, so the saved state includes the reopen
             self.run.status(self.pipeline["modules"][0]["id"])
         except PipelineError:
@@ -168,18 +190,63 @@ class RunSession:
             envelope = {"format": FORMAT, "version": 1, "sha256": digest, "payload": payload}
             write_atomic(current, json.dumps(envelope, indent=1, sort_keys=True))
             self._last_digest = digest
-        self._mirror()
 
     def _mirror(self) -> None:
+        """Queue the tax years row, but only when it differs from the one queued last."""
         if self.storage is None:
             return
         card = resume_card(self)
         year = self.run.tax_year
-        self.storage.upsert("tax_years", {
-            "id": str(year), "tax_year": year, "status": card["status"],
-            "current_step": card["step"], "total_steps": card["total_steps"],
-            "current_step_name": card["step_name"], "next_action": card["next_action"],
-            "pack_status": self.pack_status, "key_results": ""})
+        row = {"id": str(year), "tax_year": year, "status": card["status"],
+               "current_step": card["step"], "total_steps": card["total_steps"],
+               "current_step_name": card["step_name"], "next_action": card["next_action"],
+               "pack_status": self.pack_status, "key_results": ""}
+        if row != self._mirrored:
+            self._mirrored = row
+            self._queue("tax_years", row)
+            self._persist()
+
+    # ---- the queue of changes for the vault --------------------------------
+    def _queue(self, collection: str, record: dict[str, Any]) -> None:
+        """Put a change in the queue (a newer change to the same row replaces the older one)."""
+        key = (collection, record["id"])
+        self.pending_writes = [w for w in self.pending_writes if (w["collection"], w["record"]["id"]) != key]
+        self.pending_writes.append({"collection": collection, "record": copy.deepcopy(record)})
+
+    def flush_pending(self) -> int:
+        """Send queued changes in order; stop at the first one the vault cannot take yet.
+
+        Returns how many are still waiting. A change the vault refuses for good (for
+        example text that looks like an AHV number when the taxpayer chose not to store
+        it) is dropped from the queue and listed in ``refused_writes``.
+        """
+        if self.storage is None or not self.pending_writes:
+            return len(self.pending_writes)
+        before = len(self.pending_writes)
+        while self.pending_writes:
+            write = self.pending_writes[0]
+            try:
+                self._send(write["collection"], write["record"])
+            except (ConnectorError, ConsentRequired, OSError):
+                break                        # try again at the next save or when the session resumes
+            except Exception as exc:         # refused for good: keep going with the rest
+                self.refused_writes.append({"collection": write["collection"], "id": write["record"]["id"],
+                                            "reason": str(exc)})
+            self.pending_writes.pop(0)
+        if len(self.pending_writes) != before:
+            self._persist()
+        return len(self.pending_writes)
+
+    def _send(self, collection: str, record: dict[str, Any]) -> None:
+        try:
+            self.storage.upsert(collection, record)
+        except SensitiveValueError:
+            if collection != "answers" or self.storage.policy is None:
+                raise
+            # free text that looks like an AHV number or IBAN: keep it on this computer only
+            value = record.get("value")
+            self.storage.policy.keep(f"answer:{record['id']}", value if isinstance(value, str) else json.dumps(value))
+            self.storage.upsert(collection, {**record, "value": PLACEHOLDER})
 
     # ---- pipeline actions (each one saves, even when it is refused) ---------
     def _act(self, name: str, *args: Any, **kwargs: Any) -> Any:
@@ -233,7 +300,8 @@ class RunSession:
         raise SessionError("unknown question")
 
     def answer(self, question_id: str, value: Any = None, *, status: str = "answered",
-               origin: str = "new", change: bool = False) -> None:
+               origin: str = "new", change: bool = False, source_item: str | None = None,
+               sync_vault: bool = True) -> None:
         """Record an answer and save at once. An answered question is only changed on request."""
         question = self._question(question_id)
         if status not in ("answered", "pending", "not applicable"):
@@ -252,13 +320,62 @@ class RunSession:
                 raise SessionError(f"answer does not fit the question type {kind}")
         self.answers[question_id] = {"status": status, "origin": origin,
                                      **({"value": copy.deepcopy(value)} if status == "answered" else {})}
-        self.save()
-        if self.storage is not None:
+        if self.storage is not None and sync_vault:
             row = {"id": f"{self.run.tax_year}:{question_id}", "tax_year": self.run.tax_year,
                    "question_id": question_id, "state": status, "origin": origin}
+            if source_item:
+                row["master_item_id"] = source_item
             if status == "answered":
                 row["value"] = value
-            self.storage.upsert("answers", row)
+            self._queue("answers", row)
+        self.save()
+
+    def load_confirmed_answers(self) -> list[str]:
+        """Bring the answers the taxpayer confirmed in "Confirm for N" into this run.
+
+        Each confirmed or changed answer of this year in the vault becomes an answer of the
+        run with its origin ("carried and confirmed" or "changed"), so intake does not ask
+        it again. An identifier (AHV number, IBAN) is filled in from this computer; if it
+        cannot be found there the question stays open. Returns the question ids loaded.
+        """
+        if self.storage is None:
+            return []
+        loaded = []
+        policy = self.storage.policy
+        for rec in self.storage.query("answers", tax_year=self.run.tax_year):
+            qid = rec["question_id"]
+            if rec["state"] != "answered" or rec["origin"] not in ("carried and confirmed", "changed"):
+                continue
+            if qid in self.answers and self.answers[qid]["status"] == "answered":
+                continue
+            if not any(q["id"] == qid for q in self.questions):
+                continue
+            value = rec.get("value")
+            if isinstance(value, str) and (looks_masked(value) or value.startswith("on file")):
+                value = self._local_identifier(rec, policy)
+                if value is None:
+                    continue
+            try:
+                self.answer(qid, value, origin=rec["origin"], source_item=rec.get("master_item_id"), sync_vault=False)
+            except SessionError:
+                continue
+            loaded.append(qid)
+        return loaded
+
+    def _local_identifier(self, rec: dict[str, Any], policy: Any) -> Any:
+        """The full value of a sensitive answer, from the local-only store (answer or master data version)."""
+        if policy is None or policy.local_only is None:
+            return None
+        kept = policy.local_only.get(f"answer:{rec['id']}")
+        if kept is not None:
+            return kept
+        item = rec.get("master_item_id")
+        if item:
+            versions = self.storage.master_versions(item)
+            if versions:
+                return policy.local_only.get(versions[-1]["id"]) or (
+                    versions[-1].get("identifier_value") if not looks_masked(versions[-1].get("identifier_value")) else None)
+        return None
 
     def _skipped(self, question: dict[str, Any]) -> bool:
         skip = question.get("skip_if")
@@ -322,7 +439,8 @@ class RunSession:
         return f"{document_id}:{person}" if person else document_id
 
     def set_document(self, document_id: str, status: str, *, person: str | None = None,
-                     owner: str | None = None, reason: str | None = None) -> None:
+                     owner: str | None = None, reason: str | None = None,
+                     kept_locally_at: str | None = None) -> None:
         if status not in DOC_STATUSES:
             raise SessionError("invalid document status")
         if document_id not in {d["id"] for d in self.catalog}:
@@ -333,13 +451,14 @@ class RunSession:
             raise SessionError("a document that does not apply needs a reason")
         key = self._doc_key(document_id, person)
         self.documents[key] = {"document_id": document_id, "person": person, "status": status,
-                               "owner": owner, "reason": reason}
-        self.save()
+                               "owner": owner, "reason": reason,
+                               **({"kept_locally_at": kept_locally_at} if kept_locally_at else {})}
         if self.storage is not None:
-            self.storage.upsert("documents", {
+            self._queue("documents", {
                 "id": f"{self.run.tax_year}:{key}", "tax_year": self.run.tax_year,
                 "document_id": document_id, "person": person, "status": status,
-                "owner": owner, "reason": reason})
+                "owner": owner, "reason": reason, "kept_locally_at": kept_locally_at})
+        self.save()
 
     def required_documents(self) -> list[dict[str, Any]]:
         """Documents the answers call for, with their current status."""
@@ -441,11 +560,17 @@ def resume_card(session: RunSession) -> dict[str, Any]:
         next_action = advice["what_to_do"]
         status = "waiting for you"
 
+    waiting = len(session.pending_writes)
+    if waiting:
+        missing.append({"what": f"{waiting} change{'s' if waiting != 1 else ''} not yet in Notion "
+                                "(they are saved here and will be sent again)", "who": "your assistant"})
+
     stage = stage_of((current or modules[-1])["id"], session.stages)
     card = {"tax_year": run.tax_year, "step": step, "total_steps": total, "step_name": step_name,
             "stage": stage["name"], "stage_number": stage["number"], "total_stages": len(session.stages),
             "progress": _progress(session, stage, current),
-            "status": status, "done": done, "missing": missing, "next_action": next_action}
+            "status": status, "done": done, "missing": missing, "next_action": next_action,
+            "changes_not_in_notion": waiting}
     card["text"] = _card_text(card)
     return card
 

@@ -5,31 +5,49 @@ A backend implements five small primitives (``_init``, ``_name``, ``_put``,
 data, identifier choices, export, import) is written once here so every
 backend behaves the same. Nothing in this module assumes files, paths or a
 local machine.
+
+When a ``StoragePolicy`` is set, the consent the taxpayer gave is enforced
+here, for every write: the consent must be complete, identifiers follow the
+choice made for them (also when they appear in an answer), and the full value
+of a masked or local-only identifier goes to the local-only store under the id
+of the version or answer it belongs to.
 """
 
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 from abc import ABC, abstractmethod
 from typing import Any
 
+from .consent import PLACEHOLDER, StorageError, StoragePolicy, looks_masked
 from .schema import COLLECTIONS, ValidationError, validate_export, validate_record
 
 FORMAT = "zurich-tax-vault"
 VERSION = 1
+# Master data fields that may change on an existing version without making a new one.
+MUTABLE_FIELDS = ("ended_year", "last_confirmed_year")
+
+__all__ = ["FORMAT", "VERSION", "StorageError", "VaultStorage", "content_hash", "mask_identifier", "migrate"]
 
 
-class StorageError(RuntimeError):
-    """A storage operation could not be done."""
+def content_hash(record: dict[str, Any]) -> str:
+    """Fingerprint of one master data version, ignoring the fields that may change in place."""
+    body = {k: v for k, v in record.items() if k not in MUTABLE_FIELDS}
+    text = json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
 def mask_identifier(value: str) -> str:
     """Hide all letters and digits except the last four; keep separators.
 
-    Masking an already masked value gives the same value.
+    A value of fewer than eight characters is hidden completely, because four
+    visible characters would be too much of it. Masking an already masked value
+    gives the same value.
     """
-    keep, out = 4, []
+    significant = sum(1 for ch in value if ch.isalnum() or ch == "*")
+    keep, out = (4 if significant >= 8 else 0), []
     for ch in reversed(value):
         if ch.isalnum():
             out.append(ch if keep > 0 else "*")
@@ -40,7 +58,7 @@ def mask_identifier(value: str) -> str:
 
 
 def _normalise_identifier(record: dict[str, Any]) -> None:
-    """Apply the taxpayer's choice: store as is, store masked, or keep local."""
+    """Without a policy: apply the choice the record itself carries."""
     choice = record.get("identifier_choice")
     value = record.get("identifier_value")
     if choice == "local_only":
@@ -57,7 +75,9 @@ def validate_collection(collection: str) -> None:
 
 
 class VaultStorage(ABC):
-    """Abstract vault: six collections of plain JSON-compatible records."""
+    """Abstract vault: collections of plain JSON-compatible records."""
+
+    policy: StoragePolicy | None = None
 
     # ---- primitives a backend must provide ------------------------------
     @abstractmethod
@@ -80,6 +100,13 @@ class VaultStorage(ABC):
     def _list(self, collection: str) -> list[dict[str, Any]]:
         """Return every record of the collection."""
 
+    def _list_filtered(self, collection: str, filters: dict[str, Any]) -> list[dict[str, Any]]:
+        """Records matching the filters. A backend may hand the filter to its service."""
+        return [r for r in self._list(collection) if all(r.get(k) == v for k, v in filters.items())]
+
+    def _check_outgoing(self, collection: str, record: dict[str, Any]) -> None:
+        """Hook: a backend that sends data off this computer refuses what it must not send."""
+
     # ---- public interface -----------------------------------------------
     def create_vault(self, name: str) -> None:
         if not isinstance(name, str) or not name.strip():
@@ -90,21 +117,76 @@ class VaultStorage(ABC):
         if self._name() is None:
             raise StorageError("vault not created")
 
+    def set_policy(self, policy: StoragePolicy | None) -> None:
+        self.policy = policy
+
     def upsert(self, collection: str, record: dict[str, Any]) -> dict[str, Any]:
         self._require()
         validate_collection(collection)
         rec = json.loads(json.dumps(record))  # plain JSON copy; rejects non-JSON values
+        if self.policy is not None:
+            self.policy.require_complete()
+        keep: list[tuple[str, str]] = []
         if collection == "master_data":
-            _normalise_identifier(rec)
+            keep = self._apply_identifier_policy(rec)
+        elif collection == "answers":
+            keep = self._apply_answer_policy(rec)
         validate_record(collection, rec)
         if collection == "master_data":
             old = self._fetch(collection, rec["id"])
             if old is not None:
                 for key, value in old.items():
-                    if key not in ("ended_year", "last_confirmed_year") and rec.get(key) != value:
+                    if key not in MUTABLE_FIELDS and rec.get(key) != value:
                         raise StorageError("master data versions are never overwritten; add a new version")
+        self._check_outgoing(collection, rec)
+        for key, value in keep:           # the local copy comes first, so a value is never lost
+            self.policy.keep(key, value)  # type: ignore[union-attr]
         self._put(collection, rec)
         return copy.deepcopy(rec)
+
+    def rewrite(self, collection: str, record: dict[str, Any]) -> dict[str, Any]:
+        """Replace one record as it is: used to change how an identifier is kept and to repair
+        a row. The consent choice is not applied again; the outgoing guard still is."""
+        self._require()
+        validate_collection(collection)
+        rec = json.loads(json.dumps(record))
+        validate_record(collection, rec)
+        self._check_outgoing(collection, rec)
+        self._put(collection, rec)
+        return copy.deepcopy(rec)
+
+    def _apply_identifier_policy(self, rec: dict[str, Any]) -> list[tuple[str, str]]:
+        policy = self.policy
+        if policy is None:
+            _normalise_identifier(rec)
+            return []
+        value = rec.get("identifier_value")
+        if value is None and rec.get("identifier_choice") is None:
+            return []
+        choice = policy.choice(rec.get("identifier_name"), rec.get("identifier_choice"))
+        rec["identifier_choice"] = choice
+        keep: list[tuple[str, str]] = []
+        if value is not None:
+            if not looks_masked(value) and choice != "store":
+                keep.append((rec["id"], value))        # the full value stays on this computer
+            if choice == "local_only":
+                rec["identifier_value"] = None
+            elif choice == "masked":
+                rec["identifier_value"] = mask_identifier(value)
+        return keep
+
+    def _apply_answer_policy(self, rec: dict[str, Any]) -> list[tuple[str, str]]:
+        policy = self.policy
+        name = policy.sensitive_questions.get(rec.get("question_id")) if policy is not None else None
+        value = rec.get("value")
+        if (name is None or rec.get("state") != "answered" or not isinstance(value, str)
+                or not value or looks_masked(value)):
+            return []
+        choice = policy.choice(name)  # type: ignore[union-attr]
+        if choice == "store":
+            return []
+        rec["value"] = mask_identifier(value) if choice == "masked" else PLACEHOLDER
+        return [(f"answer:{rec['id']}", value)]
 
     def get(self, collection: str, record_id: str) -> dict[str, Any] | None:
         self._require()
@@ -114,8 +196,7 @@ class VaultStorage(ABC):
     def query(self, collection: str, **filters: Any) -> list[dict[str, Any]]:
         self._require()
         validate_collection(collection)
-        rows = [r for r in self._list(collection)
-                if all(r.get(k) == v for k, v in filters.items())]
+        rows = self._list_filtered(collection, filters)
         return copy.deepcopy(sorted(rows, key=lambda r: r["id"]))
 
     # ---- master data versions -------------------------------------------
@@ -123,7 +204,12 @@ class VaultStorage(ABC):
         return sorted(self.query("master_data", item_id=item_id), key=lambda r: r["version"])
 
     def new_master_version(self, item_id: str, changes: dict[str, Any], valid_from_year: int) -> dict[str, Any]:
-        """Add a version that supersedes the latest one; the old one stays as it was."""
+        """Add a version that supersedes the latest one; the old one stays as it was.
+
+        The new version goes through the same path as any other write, so a
+        masked or local-only identifier keeps its full value (under the new
+        version's id) and the old version keeps its own.
+        """
         versions = self.master_versions(item_id)
         if not versions:
             raise StorageError("unknown master data item")
@@ -135,6 +221,8 @@ class VaultStorage(ABC):
         if {"id", "item_id", "version", "supersedes", "valid_from_year", "ended_year"} & set(changes):
             raise StorageError("these properties are set by the vault")
         new = {**latest, **changes}
+        if latest.get("identifier_name") and "identifier_value" not in changes and self.policy is not None:
+            new["identifier_value"] = self.policy.full_value(latest["id"], latest.get("identifier_value"))
         number = latest["version"] + 1
         new.update(version=number, id=f"{item_id}@v{number}", supersedes=latest["id"],
                    valid_from_year=valid_from_year, last_confirmed_year=valid_from_year, ended_year=None)
@@ -167,6 +255,46 @@ class VaultStorage(ABC):
                     best[rec["item_id"]] = rec
         return [best[key] for key in sorted(best)]
 
+    # ---- the yearly "Confirm for N" list ----------------------------------
+    def save_confirmation_sheet(self, sheet: dict[str, Any]) -> None:
+        """Save one record per row of the list (``confirmations``), so every year keeps its own."""
+        year = sheet["year"]
+        for row in sheet["rows"]:
+            changed = row.get("changed")
+            if isinstance(changed, dict):
+                changed = json.dumps(changed, sort_keys=True, ensure_ascii=False)
+            key = f"item:{row['item_id']}" if row["row_type"] == "item" else f"answer:{row['question_id']}"
+            self.upsert("confirmations", {
+                "id": f"{year}:{key}", "tax_year": year, "row_type": row["row_type"],
+                "item_id": row.get("item_id"), "question_id": row.get("question_id"),
+                "record_id": row.get("record_id"), "label": row["label"], "current": row["current"],
+                "machine_value": row.get("machine_value"), "still_correct": bool(row.get("still_correct")),
+                "changed": changed or None, "ended": bool(row.get("ended"))})
+
+    def load_confirmation_sheet(self, year: int) -> dict[str, Any] | None:
+        rows = []
+        for rec in self.query("confirmations", tax_year=year):
+            changed = rec.get("changed")
+            if isinstance(changed, str):
+                changed = changed.strip() or None
+                if changed and changed.startswith("{"):
+                    try:
+                        changed = json.loads(changed)
+                    except ValueError:
+                        pass
+            rows.append({"row_type": rec["row_type"], "item_id": rec.get("item_id"),
+                         "question_id": rec.get("question_id"), "record_id": rec.get("record_id"),
+                         "label": rec["label"], "current": rec.get("current") or "",
+                         "machine_value": rec.get("machine_value"), "still_correct": rec["still_correct"],
+                         "changed": changed, "ended": rec["ended"]})
+        if not rows:
+            return None
+        return {"year": year, "rows": rows}
+
+    def direct_edits(self) -> list[dict[str, Any]]:
+        """Master data rows edited outside the skill. Only a backend that can tell reports any."""
+        return []
+
     # ---- export / import -------------------------------------------------
     def export(self) -> dict[str, Any]:
         self._require()
@@ -179,7 +307,7 @@ class VaultStorage(ABC):
         if self._name() is None:
             self._init(data["name"])
         for collection in COLLECTIONS:
-            for rec in data["collections"][collection]:
+            for rec in data["collections"].get(collection, []):
                 self.upsert(collection, rec)
 
 

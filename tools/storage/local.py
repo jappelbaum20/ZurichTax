@@ -9,6 +9,7 @@ from typing import Any
 
 from .atomic import write_atomic
 from .base import StorageError, VaultStorage
+from .consent import LocalOnlyStore  # noqa: F401  (kept importable from here)
 from .schema import COLLECTIONS
 
 
@@ -54,27 +55,3 @@ class LocalBackend(VaultStorage):
     def _list(self, collection: str) -> list[dict[str, Any]]:
         return list(self._read(f"{collection}.json", {}).values())
 
-
-    def save_confirmation_sheet(self, sheet: dict[str, Any]) -> None:
-        self._write(f"confirm-{sheet['year']}.json", sheet)
-
-    def load_confirmation_sheet(self, year: int) -> dict[str, Any] | None:
-        return self._read(f"confirm-{year}.json", None)
-
-
-class LocalOnlyStore:
-    """Values the taxpayer chose to keep local. Never part of the vault or an export."""
-
-    def __init__(self, folder: str | Path) -> None:
-        self.path = Path(folder) / "local-only.json"
-
-    def _all(self) -> dict[str, str]:
-        return json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else {}
-
-    def put(self, item_id: str, value: str) -> None:
-        data = self._all()
-        data[item_id] = value
-        write_atomic(self.path, json.dumps(data, indent=2, sort_keys=True))
-
-    def get(self, item_id: str) -> str | None:
-        return self._all().get(item_id)

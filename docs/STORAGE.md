@@ -3,7 +3,7 @@
 ## Schema
 
 `schemas/vault.schema.json` is the single data schema. One export is
-`{format, version, name, collections}` with six collections (G5):
+`{format, version, name, collections}` with seven collections (G5):
 
 | Collection | One record is | Key properties |
 | --- | --- | --- |
@@ -13,6 +13,7 @@
 | `documents` | one required document for one year | `document_id`, `person`, `status`, `owner`, `kept_locally_at` |
 | `deductions` | one comparison for one year | `topic`, `options`, `choice`, `approved` |
 | `results` | one figure for one year | `field`, `kind`, `amount_chf` |
+| `confirmations` | one line of a yearly list (an item or an answer) | `year`, `kind`, `ref_id`, `still_correct`, `changed`, `ended` |
 
 Property names are lowercase words with underscores so each can become one
 database column later. Master data is never overwritten: a change adds a
@@ -23,11 +24,28 @@ A sensitive identifier carries `identifier_choice`: `store` (kept as given),
 `local_only` (value is dropped; the skill keeps it in `LocalOnlyStore`, which is
 never part of the vault or an export).
 
+The identifier choice is enforced in the storage layer, not by the caller.
+`StoragePolicy(consent, local_only, sensitive_questions)` is applied in
+`VaultStorage.upsert`: no write happens before `Consent.complete()`, a master
+data record takes the stricter of the consent choice and its own choice, and an
+answer to a question the bank marks sensitive (AHV number, IBAN, policy number)
+follows the same choice. The full value is kept in `LocalOnlyStore`, keyed by
+the version id (`alex@v2`) or `answer:<id>`; `masked` keeps the full value there
+too. `mask_identifier` hides short values completely (fewer than 8 significant
+characters). A text guard, `SensitiveValueError`, refuses an AHV-like or
+IBAN-like string in any free-text field on the way to Notion when the choice is
+not `store`; the run session then writes the placeholder "(kept on this
+computer)" and keeps the text locally. Later changes of mind go through
+`change_identifier_choice` in `tools/setup_flow.py`: it copies the full value to
+the local store, rewrites every earlier version and every answer holding the
+number (`rewrite`, which does not re-apply versioning) and sets the new choice.
+Notion keeps its own page history; the taxpayer text says how to delete it.
+
 ## Interface
 
 `tools/storage/base.py` defines `VaultStorage`. Public methods: `create_vault`,
 `upsert`, `get`, `query` (equality filters), `new_master_version`, `end_item`,
-`confirm_item`, `master_data_for_year`, `export`, `import_data`, plus
+`confirm_item`, `master_data_for_year`, `export`, `import_data`, `rewrite`, `set_policy`, `save_confirmation_sheet`, `load_confirmation_sheet`, `direct_edits`, plus
 `migrate(source, target)`. Validation, versioning, identifier choices, export
 and import are written once in the base class.
 
@@ -50,21 +68,30 @@ reads and writes Notion with its own connector tools. So the Notion backend is
 four things:
 
 1. **A mapping**, `schemas/notion-vault.json`: one parent page "Zurich Tax",
-   six databases (Master data, Tax years, Answers, Documents, Deductions and
-   choices, Results), each field as one plainly named column (text, number,
-   select, checkbox; nested values as JSON text), relations that make it easy
-   to click through (earlier version, tax year, master data item) and at least
-   one readable saved view per database ("Current items", "All years",
-   "Still to answer", "Missing documents", "To decide", "Filed figures",
-   and per year "This year" and "Confirm for <year>"). The ID columns hold the
-   exact keys; relations are a convenience only. A "Blank fields" column keeps
-   the difference between a missing value and an empty one so an export
-   round-trips exactly.
+   seven databases (Master data, Tax years, Answers, Documents, Deductions and
+   choices, Results, Yearly confirmations), each field as one plainly named
+   column (text, number, select, checkbox), relations that make it easy to
+   click through (earlier version, tax year, master data item) and at least one
+   readable saved view per database ("Current items", "All years", "Still to
+   answer", "Missing documents", "To decide", "Filed figures", "Not confirmed
+   yet", and per year "This year" and "Confirm for <year>"). The ID columns hold
+   the exact keys; relations are a convenience only. Columns people read
+   ("Answer", "Details", "Options") hold plain text (Yes/No, comma lists, one
+   line per detail); the exact machine value sits in a hidden "(data)" column
+   that the skill reads, so editing the readable text changes nothing. An
+   "Empty values (technical)" column keeps the difference between a missing value
+   and an empty one so an export round-trips exactly. Master data rows carry a
+   hidden "Content hash".
 2. **Python** in `tools/storage/notion_backend.py`: `NotionBackend` implements
    the same five primitives as every other backend and turns each into
    connector-neutral operations passed to `connector.execute(operation)`.
    `setup_plan` builds the whole vault as one ordered operation list;
-   `verify_connection` writes a test page, reads it back and archives it.
+   `verify_connection` writes a test page, reads it back and archives it (also
+   when the check fails). Setup is resumable: `describe_database` shows which
+   columns, relations and views exist, so running `create_vault` again after an
+   interruption only adds what is missing. The page id and database ids are
+   kept in `notion-vault.json` (local folder); a later session uses them and
+   never creates a second vault when a title search comes back empty.
 3. **Instructions for the assistant** (below, plus `modules/00-setup/` and
    `adapters/<host>/NOTION-SETUP.md`).
 4. **A fake connector**, `tools/storage/fake_notion.py`, for tests. It is strict
@@ -86,7 +113,8 @@ text, relation as a list of row ids, empty as null.
 | `create_database` (parent_id, title, title_column, properties) | database_id | create database under the page |
 | `add_relation` (database_id, column, target_database_id) | | update the database to add a relation column |
 | `create_view` (database_id, name, filter, sort, columns, plain_description) | view_id | create view (table) with the filter and sort; the description goes in the view's name or note |
-| `query_rows` (database_id, filter?: {column, equals}) | rows [{row_id, properties}] | query the database, following every page of results |
+| `describe_database` (database_id) | properties {column: type}, views [name] | fetch the database |
+| `query_rows` (database_id, filter?: {column, equals}, cursor?) | rows [{row_id, properties}], next_cursor | query the database with the filter pushed down; pages of 100 rows, follow `next_cursor` until it is empty |
 | `create_row` (database_id, properties) | row_id | create pages in the database |
 | `update_row` (row_id, properties) | | update page |
 
@@ -95,9 +123,24 @@ refer to earlier results as `"$ref.key"`. Run it in order, one connector call
 per operation. A host with no connector for an operation stops and says so;
 the taxpayer can continue on the local backend.
 
-Row properties come back normalised: checkboxes as true/false (the backend
-also accepts `__YES__`/`__NO__`), numbers as numbers (or numeric text), selects
-as their option text, empty as null.
+Row properties may come back in Notion's own shapes (rich-text arrays, select
+objects, date objects, relation lists); the backend normalises them
+(`normalise_property`): checkboxes as true/false (also `__YES__`/`__NO__`),
+numbers as numbers (or numeric text), selects as their option text, empty as
+null. The fake connector returns these shapes on purpose.
+
+Failures: `RateLimited` and `TimedOut` are retried up to four times with
+bounded backoff (0.5, 1, 2, 4 seconds; `sleep` is injectable). After a timeout
+on `create_row` the backend first checks whether the row already exists. When it
+gives up it raises `ConnectorError` with a plain message that the answers are
+saved on this computer.
+
+Direct edits: the backend keeps a local mirror (`master-mirror.json`) of the last
+master data records it wrote and a "Content hash" per row. A row whose hash no
+longer matches was edited in Notion by hand; `direct_edits()` reports it, the
+yearly confirmation treats it as a change, and the old version is restored from
+the hash-verified mirror where it exists, otherwise it is flagged. If two rows
+claim "Current version", the newest wins on read and the other is repaired.
 
 ## Choosing where the vault lives
 
@@ -116,28 +159,45 @@ taxpayer sees the consent screen again.
 ## Year-over-year confirmation
 
 `tools/yearly_confirmation.py` works on any backend. `start_year(vault, N)`
-needs year N-1 in the vault and saves a "Confirm for N" list: every item still
-on file with `still_correct`, `changed` and `ended` empty. In Notion the list is
-the columns "Confirm year", "Current value", "Still correct", "Changed value"
-and "Ended" on the Master data rows, shown by the "Confirm for N" view; the
-local backends keep it in `confirm-N.json`. `apply_saved_confirmation(vault, N)`
-reads it back: ticked items are confirmed for N, changed items get a new
-version (the old one stays), ended items are marked ended, and untouched items
-stay unconfirmed with their questions asked again. `answers` for year N are
-written only from confirmed or changed items (origin "carried and confirmed"
-or "changed"). Items map to intake questions in `proposed_answers` (people and
-children to the household, address to address, municipality and canton,
-employers, accounts, insurance, pension and 3a, property, vehicles) and any
-`details` key named like a question id pre-fills that question. `prefill_report`
-returns the share of applicable questions that have a proposed answer. Besides
-the fixed mapping, every question the intake bank marks `master_data.reusable`
-is pre-filled from the items of its `category` (identifier questions such as
-the AHV number and IBAN only record how the identifier is kept, never the
-number). A question is applicable unless its `skip_if` is already true or it is
-about this year only: the "Last year" questions (prior return, carry-forwards,
-what changed) are asked fresh and listed separately under `asked_fresh`, not
-counted against the reusable ratio. The fictional household test requires at
-least 70% and reaches about 82%.
+needs year N-1 in the vault and saves the list "Confirm for N" in the
+`confirmations` collection: one line per item still on file and one line per
+carried answer, each with `still_correct`, `changed` and `ended` empty. In
+Notion this is the database "Yearly confirmations" with a view "Confirm for N"
+per year (so the list for N stays usable after N+1 starts); the local backends
+keep the same records. Each line shows the question in plain wording and a
+readable current value. `apply_saved_confirmation(vault, N)` reads it back:
+ticked lines are confirmed for N, changed lines get a new version (the old one
+stays), ended items are marked ended, and untouched lines stay unconfirmed and
+are asked again. Answers for year N are written only from confirmed or changed
+lines (origin "carried and confirmed" or "changed") and `RunSession.start` loads
+them into the year-N run.
+
+Only questions the bank marks `master_data.reusable` are pre-filled. They are
+stable facts (members, birth date, address, employer, accounts, insurer, pension
+provider, and for people taxed at source the tariff code, the spouse's status
+and the residence type), carried from the item or from last year's answer, and
+derived yes/no questions (children, employed, accounts, pension accounts,
+vehicles, owned property, health premiums, pillar 3a) that are backed by an item
+on file. Nothing is carried silently: each line is confirmed on its own.
+
+One-year events (a move, a marriage, a pension buy-in, an inheritance, expenses
+such as donations or medical costs) are never carried. The bank marks them with
+an `event` entry (topic and plain wording). `event_checklist(session.answers,
+year)` returns the ones that apply, grouped by topic, as one "What happened in
+N?" checklist (`event_checklist_text` renders it; the taxpayer text is
+`what_happened_checklist` in `modules/01-intake/USER-TEXTS.md`).
+`apply_event_checklist(session, ticked)` records a tick as yes (which switches on
+that question's follow-ups) and everything else offered as no, both as answers
+with origin "new", so intake does not ask them one by one. Amounts, dates and
+free text about the year stay follow-up questions and are asked fresh.
+
+`prefill_report` returns the numerator, the denominator and the groups
+`stable_facts`, `same_as_last_year`, `reusable_not_on_file`, `events` and
+`asked_fresh`; `reusable_ratio` is the G6 measure (applicable stable-fact
+questions that are pre-filled). For the fictional household entered through
+`RunSession` in year N-1 it is 29 of 29 (100%); 26 events go to the checklist and
+6 follow-ups are asked fresh. Of all 61 applicable questions, 29 (47.5%) are
+pre-filled, because about half of the questions are one-year events.
 
 ## Adding another backend
 
@@ -145,8 +205,8 @@ Subclass `VaultStorage` and implement five small primitives: `_init(name)`,
 `_name()`, `_put(collection, record)` (insert or replace by `id`),
 `_fetch(collection, id)` and `_list(collection)`. Records are plain JSON
 objects with flat, plainly named properties; map each property to a column.
-Do not add file or path assumptions. Optionally add `save_confirmation_sheet`
-and `load_confirmation_sheet`. Run the shared tests in `tests/test_storage.py`
+Do not add file or path assumptions. Optionally override `_list_filtered` (filter
+pushdown) and `_check_outgoing` (a guard on what leaves the machine). Run the shared tests in `tests/test_storage.py`
 and `tests/test_notion_backend.py` against the new class; the export must equal
 the local one for the same inputs.
 
@@ -162,8 +222,12 @@ first copies the last good file to `run-state.prev.json`, then replaces the
 file atomically. On load a damaged or half-written file is detected and the
 previous good copy is used (`recovered_from_previous` is set); if both are
 damaged, loading fails with a clear message. With a vault, the `tax_years` row
-mirrors status, current step and next action after each save, and answers and
-documents are mirrored as rows.
+mirrors status, current step and next action after each save (only when
+something changed), and answers and documents are mirrored as rows. A vault
+write that fails does not stop the run: it is added to a queue (`pending_writes`
+in the saved state), sent again at the next save and when the session resumes,
+and the resume card says "n changes not yet in Notion" until it is empty. A
+newer change replaces an older queued write for the same row.
 
 `resume_card(session)` returns the structured "where you left off" (tax year,
 step n of N, done, missing and who supplies it, one next action, status and a

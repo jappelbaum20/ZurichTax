@@ -532,7 +532,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Your household",
+    "wording": "You married or entered a registered partnership"
+   }
   },
   {
    "id": "children",
@@ -582,7 +586,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "children",
+    "category": "child",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "children_details",
@@ -687,6 +698,10 @@
     "question": "children",
     "op": "equals",
     "value": false
+   },
+   "event": {
+    "topic": "Your household",
+    "wording": "You paid for childcare so you could work"
    }
   },
   {
@@ -737,7 +752,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Your household",
+    "wording": "You financially supported another person, such as a parent"
+   }
   },
   {
    "id": "date_of_birth",
@@ -1019,7 +1038,13 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "church_membership",
+    "category": "person",
+    "sensitive": false
+   }
   },
   {
    "id": "confession",
@@ -1176,7 +1201,13 @@
    ],
    "skip_if": null,
    "input_hint": "Write the canton's name.",
-   "free_text_reason": "Only one answer is expected, and the triage questions already checked for Zurich."
+   "free_text_reason": "Only one answer is expected, and the triage questions already checked for Zurich.",
+   "master_data": {
+    "reusable": true,
+    "item": "resident_canton",
+    "category": "address",
+    "sensitive": false
+   }
   },
   {
    "id": "municipality_dec31",
@@ -1320,7 +1351,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Your home",
+    "wording": "You moved house"
+   }
   },
   {
    "id": "move_details",
@@ -1423,7 +1458,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Your home",
+    "wording": "You moved into or out of Switzerland"
+   }
   },
   {
    "id": "cross_border_dates",
@@ -1525,7 +1564,13 @@
     "rented",
     "owned",
     "other"
-   ]
+   ],
+   "master_data": {
+    "reusable": true,
+    "item": "home_tenure",
+    "category": "address",
+    "sensitive": false
+   }
   },
   {
    "id": "rooms",
@@ -1566,7 +1611,13 @@
    ],
    "skip_if": null,
    "input_hint": "Enter a whole number.",
-   "free_text_reason": "A number is entered, so no list of choices is needed."
+   "free_text_reason": "A number is entered, so no list of choices is needed.",
+   "master_data": {
+    "reusable": true,
+    "item": "rooms",
+    "category": "address",
+    "sensitive": false
+   }
   },
   {
    "id": "employed",
@@ -1616,7 +1667,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "employed",
+    "category": "employer",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "employer_name",
@@ -1810,6 +1868,10 @@
     "question": "employed",
     "op": "equals",
     "value": false
+   },
+   "event": {
+    "topic": "Your work",
+    "wording": "You travelled to a workplace regularly"
    }
   },
   {
@@ -1918,6 +1980,10 @@
     "question": "employed",
     "op": "equals",
     "value": false
+   },
+   "event": {
+    "topic": "Your work",
+    "wording": "You ate main meals away from home because of work"
    }
   },
   {
@@ -1984,7 +2050,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Your work",
+    "wording": "You worked from home on some days"
+   }
   },
   {
    "id": "home_office_details",
@@ -2079,7 +2149,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Your work",
+    "wording": "You paid for work-related training or further education yourself"
+   }
   },
   {
    "id": "quellensteuer",
@@ -2145,7 +2219,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Your work",
+    "wording": "Tax was taken from your salary at source (Quellensteuer)"
+   }
   },
   {
    "id": "wt_tariff_code",
@@ -2183,7 +2261,13 @@
     "value": false
    },
    "input_hint": "Copy the code from your payslip or withholding statement, with letter, number and any last letter.",
-   "free_text_reason": "Codes vary, so you copy yours exactly."
+   "free_text_reason": "Codes vary, so you copy yours exactly.",
+   "master_data": {
+    "reusable": true,
+    "item": "wt_tariff_code",
+    "category": "person",
+    "sensitive": false
+   }
   },
   {
    "id": "wt_gross_income",
@@ -2300,7 +2384,13 @@
     "spouse_ordinary",
     "spouse_no_income",
     "spouse_abroad"
-   ]
+   ],
+   "master_data": {
+    "reusable": true,
+    "item": "wt_spouse_status",
+    "category": "person",
+    "sensitive": false
+   }
   },
   {
    "id": "wt_untaxed",
@@ -2690,6 +2780,12 @@
       "value": "no_spouse"
      }
     ]
+   },
+   "master_data": {
+    "reusable": true,
+    "item": "wt_spouse_swiss_c",
+    "category": "person",
+    "sensitive": false
    }
   },
   {
@@ -2748,7 +2844,13 @@
     "weekly_resident",
     "cross_border",
     "other"
-   ]
+   ],
+   "master_data": {
+    "reusable": true,
+    "item": "wt_residence_type",
+    "category": "person",
+    "sensitive": false
+   }
   },
   {
    "id": "wt_permit_change",
@@ -3378,7 +3480,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "accounts",
+    "category": "bank_account",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "account_details",
@@ -3490,6 +3599,10 @@
     "question": "accounts",
     "op": "equals",
     "value": false
+   },
+   "event": {
+    "topic": "Savings and investments",
+    "wording": "An account or asset was shared with someone else"
    }
   },
   {
@@ -3548,7 +3661,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Savings and investments",
+    "wording": "You had an account or securities outside Switzerland"
+   }
   },
   {
    "id": "crypto",
@@ -3606,7 +3723,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Savings and investments",
+    "wording": "You held cryptocurrency"
+   }
   },
   {
    "id": "pension_accounts",
@@ -3656,7 +3777,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "pension_accounts",
+    "category": "pension",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "vehicles",
@@ -3706,7 +3834,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "vehicles",
+    "category": "vehicle",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "owned_property",
@@ -3772,7 +3907,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "owned_property",
+    "category": "property",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "property_location",
@@ -3884,6 +4026,10 @@
     "question": "owned_property",
     "op": "equals",
     "value": false
+   },
+   "event": {
+    "topic": "Savings and investments",
+    "wording": "Some of your property was outside Switzerland"
    }
   },
   {
@@ -3933,7 +4079,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Savings and investments",
+    "wording": "You lent money to someone, for example to family"
+   }
   },
   {
    "id": "debts",
@@ -3983,7 +4133,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Debts",
+    "wording": "You had debts or loans"
+   }
   },
   {
    "id": "debt_details",
@@ -4078,7 +4232,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "health_premiums",
+    "category": "insurance",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "health_insurer",
@@ -4188,7 +4349,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Health and insurance",
+    "wording": "You paid medical or dental costs yourself"
+   }
   },
   {
    "id": "premium_reductions",
@@ -4238,7 +4403,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Health and insurance",
+    "wording": "You received a health premium reduction"
+   }
   },
   {
    "id": "pillar_3a",
@@ -4304,7 +4473,14 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "pillar_3a",
+    "category": "pension",
+    "sensitive": false,
+    "derived": true
+   }
   },
   {
    "id": "pillar_3a_provider",
@@ -4457,7 +4633,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Pension",
+    "wording": "You bought extra years into your pension fund"
+   }
   },
   {
    "id": "pension_withdrawal",
@@ -4506,7 +4686,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Pension",
+    "wording": "You took money out of a pension or pillar 3a account"
+   }
   },
   {
    "id": "donations",
@@ -4556,7 +4740,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Other income and changes",
+    "wording": "You made donations to charities"
+   }
   },
   {
    "id": "alimony",
@@ -4606,7 +4794,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Other income and changes",
+    "wording": "You paid or received alimony or child support"
+   }
   },
   {
    "id": "side_income",
@@ -4656,7 +4848,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Other income and changes",
+    "wording": "You earned income besides your main job"
+   }
   },
   {
    "id": "self_employment",
@@ -4706,7 +4902,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Other income and changes",
+    "wording": "You worked for yourself or ran a business"
+   }
   },
   {
    "id": "active_business_owner",
@@ -4755,7 +4955,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Other income and changes",
+    "wording": "You own a company and also work in it"
+   }
   },
   {
    "id": "rental_income",
@@ -4804,7 +5008,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Other income and changes",
+    "wording": "You received rent for a flat, room or parking space"
+   }
   },
   {
    "id": "inheritance_gift",
@@ -4853,7 +5061,11 @@
      }
     }
    ],
-   "skip_if": null
+   "skip_if": null,
+   "event": {
+    "topic": "Other income and changes",
+    "wording": "You received an inheritance or a gift"
+   }
   },
   {
    "id": "other_changes",
@@ -4896,5 +5108,6 @@
    "input_hint": "Write a few words, or 'nothing'.",
    "free_text_reason": "Anything else cannot be listed in advance."
   }
- ]
+ ],
+ "master_data_note": "master_data marks what may be carried into the next year. reusable=true: a stable fact (it is offered as 'same as last year?' and confirmed one line at a time; a stable fact that no item holds is carried from last year's answer). derived=true: a yes/no whose answer follows from an item on file (for example an active pillar 3a account). event marks a yes/no about something that happened in the year (a move, a marriage, a pension buy-in, an inheritance, an expense): it is never carried; all events are asked together as one 'What happened in N?' checklist where nothing ticked means no, and the follow-up questions (the ones that skip when it is no) are asked only for what was ticked. Questions without any marker are follow-ups, amounts and free text about the year itself and are asked fresh. sensitive=true with an identifier_name follows the taxpayer's choice (store, masked, local_only) wherever the value is saved."
 }

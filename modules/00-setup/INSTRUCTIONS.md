@@ -39,7 +39,8 @@ store anything until all three choices and the agreement are recorded.
 ## 4. Create the vault in one step
 
 Call `create_vault` in `tools/setup_flow.py`. For Notion this creates the page
-"Zurich Tax" with its six tables, relations and saved views in one run; do not
+"Zurich Tax" with its seven tables, relations and saved views in one run (an
+interrupted run is finished by calling `create_vault` again); do not
 ask the taxpayer to create anything by hand. For the local folder it creates
 the same vault in the ignored `profile/` area. Show `vault_ready`.
 
@@ -47,11 +48,16 @@ the same vault in the ignored `profile/` area. Show `vault_ready`.
 
 Store every master data item with `save_master_item`. A value the taxpayer
 keeps local goes only to the local-only store; a masked value keeps its last
-four characters only. Original documents are never uploaded anywhere by this
+four characters only in the vault and its full value in the local-only store.
+The storage layer applies the choice to every write, also to answers to the
+AHV number and IBAN questions, and refuses text that looks like an AHV number or
+IBAN when the choice is not "store". To change a choice later call
+`change_identifier_choice` (show `change_identifier_choice`). Original documents are never uploaded anywhere by this
 step or any later one.
 
 ## 6. Moving later
 
 If a taxpayer who chose the local folder later wants Notion, show
-`move_to_notion_offer`, repeat steps 1 to 3 (the consent screen again), then
-call `migrate_to_notion`. The result must show the same data in both places.
+`move_to_notion_offer`, repeat steps 1 to 3 (the consent screen again, with a new
+`Consent` for Notion; the local choices are not reused), then call
+`migrate_to_notion`. The result must show the same data in both places.

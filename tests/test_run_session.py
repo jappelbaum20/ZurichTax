@@ -254,7 +254,8 @@ class CardTests(Base):
         for card in cards:
             self.assertEqual(set(card), {"tax_year", "step", "total_steps", "step_name", "status",
                                          "done", "missing", "next_action", "text",
-                                         "stage", "stage_number", "total_stages", "progress"})
+                                         "stage", "stage_number", "total_stages", "progress",
+                                         "changes_not_in_notion"})
             self.assertEqual((card["tax_year"], card["total_steps"]), (2025, 10))
             self.assertIsInstance(card["next_action"], str)
             self.assertIn(f"step {card['step']} of 10", card["text"])

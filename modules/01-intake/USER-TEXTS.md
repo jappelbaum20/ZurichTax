@@ -1,4 +1,31 @@
-# Texts shown to the taxpayer: tax taken at source
+# Texts shown to the taxpayer: yearly questions and tax taken at source
+
+Plain language. Show these as written; fill in only the bracketed parts.
+
+## same_as_last_year
+
+Here is what you told me last year. For each line, tick "Still correct" if nothing changed, or write the new value under
+"Changed value". I only use a line after you have ticked it or changed it.
+
+## what_happened_checklist
+
+What happened in [tax year]?
+
+Tick everything that applies. Anything you leave unticked counts as no, and I will not ask about it again.
+
+[Topic, for example "Your home"]
+[ ] [Something that happened, for example "You moved house"]
+
+For each thing you ticked, I will ask a few more questions. For the rest, nothing more is needed.
+
+## what_happened_done
+
+Thank you. You ticked [number] things. I will now ask the follow-up questions for those. Everything you did not tick is
+recorded as "no". If you remember something later, tell me and I will add it.
+
+---
+
+The text below is for tax taken at source.
 
 Plain language. Show these as written; fill in only the bracketed parts. The route text comes from
 `tools/withholding/routes.py` (`RouteDecision.text()`), never from memory.

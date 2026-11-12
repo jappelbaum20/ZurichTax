@@ -20,7 +20,8 @@
         "answers": {"type": "array", "items": {"$ref": "#/$defs/answer"}},
         "documents": {"type": "array", "items": {"$ref": "#/$defs/document"}},
         "deductions": {"type": "array", "items": {"$ref": "#/$defs/deduction_choice"}},
-        "results": {"type": "array", "items": {"$ref": "#/$defs/result"}}
+        "results": {"type": "array", "items": {"$ref": "#/$defs/result"}},
+        "confirmations": {"type": "array", "items": {"$ref": "#/$defs/confirmation"}}
       }
     }
   },
@@ -112,6 +113,26 @@
         },
         "choice": {"type": ["string", "null"]},
         "approved": {"type": "boolean"}
+      }
+    },
+    "confirmation": {
+      "description": "One line of the yearly 'Confirm for N' list: either a master data item (row_type item) or one carried answer (row_type answer). Every line is ticked on its own; one tick never confirms several answers.",
+      "type": "object",
+      "required": ["id", "tax_year", "row_type", "label", "still_correct", "ended"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "tax_year": {"$ref": "#/$defs/year"},
+        "row_type": {"enum": ["item", "answer"]},
+        "item_id": {"type": ["string", "null"]},
+        "question_id": {"type": ["string", "null"]},
+        "record_id": {"type": ["string", "null"]},
+        "label": {"type": "string", "minLength": 1},
+        "current": {"type": "string"},
+        "machine_value": {},
+        "still_correct": {"type": "boolean"},
+        "changed": {"type": ["string", "null"]},
+        "ended": {"type": "boolean"}
       }
     },
     "result": {
