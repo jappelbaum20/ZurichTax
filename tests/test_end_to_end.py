@@ -205,6 +205,12 @@ class JourneyCase(unittest.TestCase):
         self.assertTrue(j.submit_schedule().ok)
         r = j.submit_entry_sheet()
         self.assertTrue(r.ok and r.awaiting_approval, r.problems)
+        sheet_text = Path(r.files["entry-sheet.txt"]).read_text(encoding="utf-8")
+        self.assertIn("Haupterwerb Person 1", sheet_text)                # the German label and the form code are shown
+        self.assertIn("Form 300, no. 100", sheet_text)
+        for key in ENTRIES:
+            self.assertNotIn(key, sheet_text)                            # internal keys stay in the machine-readable file
+        self.assertIn("income.employment.person1", Path(r.files["entry-sheet.json"]).read_text(encoding="utf-8"))
         with self.assertRaises(JourneyError):                    # gate 3: no plan before the approval
             j.approved_plan()
         j.approve("08-filing", taxpayer_said_yes=True)

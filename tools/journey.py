@@ -544,10 +544,14 @@ class Journey:
         return self._advance("07-schedule", {"schedule.txt": self._write("schedule.txt", text)})
 
     def entry_sheet_text(self) -> str:
+        """The sheet the taxpayer reads: the German field label and the form code. Internal keys stay in the JSON file."""
+        fields = {f["key"]: f for f in smap.load(year=self.year)["fields"]}
         lines = [f"Final entry sheet, tax year {self.year}" + (f" ({self.label()})" if self.label() else ""), "",
-                 "Nr | Field | Form field | Figure (CHF)"]
+                 "Nr | Field on the form | Form code | Figure (CHF) | Where it comes from"]
         for n, (key, fig) in enumerate(sorted(self.data["figures"].items()), 1):
-            lines.append(f"{n} | {key} | {fig['source']} | {fig['chf']}")
+            field = fields.get(key, {})
+            code = f"Form {field['form']}, no. {field['paper_id']}" if field.get("form") else "see the form"
+            lines.append(f"{n} | {field.get('label') or 'unnamed field'} | {code} | {fig['chf']} | {fig['source']}")
         return "\n".join(lines) + "\n"
 
     def submit_entry_sheet(self) -> StepResult:
