@@ -26,3 +26,23 @@ Rules:
 - `tools/build_knowledge.py` adds every listed claim file to the public core.
 - Every new claim and table is also listed in `rules/<year>/REVIEW-QUEUE.md` with page and quoted sentence.
 - `tests/test_comparisons.py` checks that each quote is on its stated PDF page for claims and tables.
+
+## Reviewed means a recorded review
+
+The `status` line of `pack.json` alone never makes a pack reviewed. `year_pack.load_pack` treats a pack as `candidate`
+(figures provisional, filing blocked) unless, for the rules, the field map and the source lock, `candidate_only` is
+false in the file and the review receipt names a reviewer, a date and a scope and holds a sha256 that matches the
+current file bytes. Each additional claim file is held to the same test on its own. A file edited after its review
+falls back to candidate. A reviewer's findings are recorded in one command, which refuses while findings are open:
+
+    python tools/record_review.py --year N --findings findings.json
+
+(`findings.json`: reviewer, date, scope, verdict `pass`, evidence, the file names covered, `open_findings` empty.)
+Set `candidate_only` to false in the reviewed files first; the receipt holds the hash of the final bytes.
+
+## Onboarding a new year
+
+`tools/onboard_year.py --year N` carries the rules, the field map, every claim file listed in `claim_files` and the
+screen map into the draft as candidate and unverified, records the document catalogue baseline (`document_catalogue`:
+file and sha256) and writes a change report. A guide whose bytes did not change reports no changed claim; a claim
+whose cited phrase is not a verbatim quote in an unchanged guide is listed as such, not as changed.

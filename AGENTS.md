@@ -55,6 +55,23 @@ keep local. Declining Notion works end to end on the local backend. Never ask fo
 Original documents are never uploaded to Notion. Each year ends with a read-only local pack (`profile/archive/<year>/`)
 and the vault holds the filed figures, choices, estimate, assessment, final bill, filing date, lessons and reminders.
 
+## What the checks are
+
+Each step is checked twice, and the two are not the same thing:
+
+1. **Deterministic code checks** (`Journey.automatic_checks`, reviewer id `automatic-check`). They run silently after
+   every step: files exist and open, the checksum list matches, choices are among their options, no AHV number, IBAN,
+   password or access code is in a file, a filed figure equals the entry sheet. They are code, not a second opinion,
+   and they are **not an independent review**. They never judge tax meaning.
+2. **A second reviewer pass.** Where the host can start a separate reviewer (a fresh sub-agent or session that has not
+   seen the worker's reasoning), pass it to the journey as `reviewer=` (a function that returns the check results for
+   the step). Only that pass may be described as independent, and only when the reviewer really was separate. A role
+   switch inside the same conversation is preliminary, not independent. If the host cannot start a reviewer, say so;
+   do not claim independence.
+
+The taxpayer sees a check only when one fails. The independent source review of a year pack is a third and separate
+thing: it is recorded with `tools/record_review.py` and is what turns a pack from `candidate` to `reviewed`.
+
 ## Roles and handoff
 
 The manager, worker and reviewer are distinct responsibilities. When separate
