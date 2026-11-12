@@ -92,7 +92,7 @@ def compare_property_maintenance(*, gross_yield: Any, actual_costs: Any, gross_y
     else:
         best = next(o for o in options if o.id == pick)
         other = next(o for o in options if o.id != pick)
-        reason = (f"{'The flat rate' if pick == 'flat' else 'Your actual costs'} gives {chf(best.deduction_cantonal)} against "
+        reason = (f"{'The flat rate gives' if pick == 'flat' else 'Your actual costs give'} {chf(best.deduction_cantonal)} against "
                   f"{chf(other.deduction_cantonal)} for {'actual costs' if pick == 'flat' else 'the flat rate'} (canton and municipality).")
     if yield_f != yield_c:
         reason += " The federal figures use the separate federal yield you gave."
@@ -160,7 +160,7 @@ def compare_asset_management(*, securities_tax_value: Any, actual_fees: Any, tax
     _effects(book, tax, options)
     pick, _ = choose(options)
     best = next(o for o in options if o.id == pick)
-    reason = (f"{'The flat amount' if pick == 'flat' else 'Your actual fees'} gives {chf(best.deduction_cantonal)}; "
+    reason = (f"{'The flat amount gives' if pick == 'flat' else 'Your actual fees give'} {chf(best.deduction_cantonal)}; "
               f"{'actual fees are ' + chf(fees) if pick == 'flat' else 'the flat amount is ' + chf(flat)}. "
               "Purchase and sale costs of securities are not deductible.")
     return Result("asset_management", compare_asset_management.title, "ok", options, pick, reason)

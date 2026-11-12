@@ -228,7 +228,7 @@ class Result:
         if self.label and "provisional" in self.label.lower():
             lines.append(f"({self.label}.)")
         if self.status == CANNOT:
-            lines.append(f"We cannot quantify this yet. {self.reason}")
+            lines.append(f"Cannot quantify yet. {self.reason}")
         else:
             lines.append(self.reason)
             for o in self.options:

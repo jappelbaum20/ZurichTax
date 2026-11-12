@@ -523,7 +523,7 @@
     "tax_year": 2025,
     "pdf_page": 19,
     "printed_page": 19,
-    "locator": "Total der Aufwendungen abzüglich Total der Vergütungen Dritter"
+    "locator": "abzüglich Total der Vergütungen Dritter"
    },
    "source_tier": 1
   },
