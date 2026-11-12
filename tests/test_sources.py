@@ -11,8 +11,8 @@ from pathlib import Path
 from tools.validate_sources import SourceValidationError, inspect_rule_bundle, validate_rule_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
-RULES = ROOT / "rules" / "zh-2025.yaml"
-FIELDS = ROOT / "rules" / "field-map-zh.yaml"
+RULES = ROOT / "rules" / "zh-2025.json"
+FIELDS = ROOT / "rules" / "field-map-zh.json"
 LOCK = ROOT / "rules" / "source-lock-2025.json"
 SOURCE_DIR = Path(os.environ.get("TAX_SKILL_SOURCE_DIR", ROOT / "documents" / "official"))
 
@@ -21,8 +21,8 @@ class CandidateStructureTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        self.rules = self.root / "zh-2025.yaml"
-        self.fields = self.root / "field-map-zh.yaml"
+        self.rules = self.root / "zh-2025.json"
+        self.fields = self.root / "field-map-zh.json"
         self.lock = self.root / "source-lock-2025.json"
         for src, dst in ((RULES, self.rules), (FIELDS, self.fields), (LOCK, self.lock)):
             shutil.copyfile(src, dst)
@@ -108,7 +108,7 @@ class CandidateStructureTests(unittest.TestCase):
         before = self.inspect()["reviewed_files"]
         self.rewrite(self.rules, lambda x: x["claims"]["professional.other.rate"].update(value="0.04"))
         after = self.inspect()["reviewed_files"]
-        self.assertNotEqual(before["rules/zh-2025.yaml"], after["rules/zh-2025.yaml"])
+        self.assertNotEqual(before["rules/zh-2025.json"], after["rules/zh-2025.json"])
         # This is a candidate integrity check, not proof of which value is legally correct.
         self.assertEqual(self.inspect()["status"], "candidate_not_authorized")
 

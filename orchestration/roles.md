@@ -36,7 +36,7 @@ Steueramt or an advisor.
 
 ## State and change control
 
-Follow `orchestration/pipeline.yaml` for module dependencies, allowed state
+Follow `orchestration/pipeline.json` for module dependencies, allowed state
 transitions, reviewer gates and reopening propagation. An upstream change
 invalidates dependent downstream work and approvals. Keep user data and
 handoffs local. Modules and review contracts do not grant authority to file.

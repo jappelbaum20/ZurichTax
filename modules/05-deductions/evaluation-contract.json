@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "rules/zh-YYYY.yaml for the actual tax year; the file and its values are a later milestone dependency.",
+  "source": "rules/zh-YYYY.json for the actual tax year; the file and its values are a later milestone dependency.",
   "evaluation_statuses": [
     "applied",
     "not eligible",

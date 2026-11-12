@@ -212,10 +212,10 @@ def reconcile_export(fields: list[dict[str, Any]], export: dict[str, Any], ledge
 
 def _mechanics_only_pipeline() -> dict[str, Any]:
     """Exercise synthetic state transitions with mocked review/approval claims."""
-    pipeline = load_pipeline(ROOT / "orchestration/pipeline.yaml")
+    pipeline = load_pipeline(ROOT / "orchestration/pipeline.json")
     run = PipelineRun(pipeline, tax_year=2025, run_kind="synthetic", taxpayer_id="simulated-taxpayer")
     artifacts = {
-        "01-intake": [CASE / "profile.yaml"],
+        "01-intake": [CASE / "profile.json"],
         "02-documents": [RECORDS / "documents-checklist.json"],
         "03-extraction": [RECORDS / "ledger-extracted-03.csv", RECORDS / "source-index.csv"],
         "04-valuation": [RECORDS / "ledger.csv", RECORDS / "ownership-evidence.csv"],
@@ -224,7 +224,7 @@ def _mechanics_only_pipeline() -> dict[str, Any]:
         "07-schedule": [EXPECTED / "schedule.json", RECORDS / "20261109_ZurichTax_Working-Schedule_v1.md"],
         "08-filing": [RECORDS / "entry-sheet.md", RECORDS / "beilagen-guide.md", RECORDS / "bemerkungen.md"],
         "09-reconciliation": [RECORDS / "synthetic-export.json", RECORDS / "reconciliation.md"],
-        "10-archive": [RECORDS / "carry-forward.yaml", RECORDS / "carry-forward.md"],
+        "10-archive": [RECORDS / "carry-forward.json", RECORDS / "carry-forward.md"],
     }
     for module in pipeline["modules"]:
         module_id = module["id"]
@@ -244,10 +244,10 @@ def _mechanics_only_pipeline() -> dict[str, Any]:
 
 def run_fictional(source_dir: str | Path) -> dict[str, Any]:
     """Validate fixed synthetic inputs and independently specified expectations."""
-    bundle = validate_rule_bundle(ROOT / "rules/zh-2025.yaml", ROOT / "rules/field-map-zh.yaml",
+    bundle = validate_rule_bundle(ROOT / "rules/zh-2025.json", ROOT / "rules/field-map-zh.json",
                                   source_dir, ROOT / "verification/source-review-2025.json")
-    profile = read_json(CASE / "profile.yaml")
-    bank = read_json(ROOT / "modules/01-intake/questions.yaml")
+    profile = read_json(CASE / "profile.json")
+    bank = read_json(ROOT / "modules/01-intake/questions.json")
     validate_intake(profile, bank, read_json(RECORDS / "documents-checklist.json"))
     ledger = read_csv(RECORDS / "ledger.csv")
     index = read_csv(RECORDS / "source-index.csv")
@@ -339,7 +339,7 @@ def run_fictional(source_dir: str | Path) -> dict[str, Any]:
         "joint_chf":amount("CHF-JOINT"), "foreign_chf":amount("USD-BANK"), "wealth_total":wealth,
         "tax_zh":amount("PROV-ZH"), "tax_dbst":amount("PROV-DBST"), "prepayment":amount("PREPAYMENT"),
         "refund":refund, "optimization_saving":saving}
-    rules = read_json(ROOT / "rules/zh-2025.yaml")
+    rules = read_json(ROOT / "rules/zh-2025.json")
     check_expected(read_json(EXPECTED / "schedule.json"), computed, set(rows), set(rules["claims"]) | set(rules["definitions"]))
     evaluations = read_json(RECORDS / "rule-evaluation.json")
     if {item["rule_id"] for item in evaluations} != set(rules["definitions"]) or len(evaluations) != len(rules["definitions"]):
@@ -352,7 +352,7 @@ def run_fictional(source_dir: str | Path) -> dict[str, Any]:
                 or item["claim_ids"] != definition["claim_ids"]):
             raise FixtureError("rule evaluation is incomplete or source reference differs")
     levers = read_json(RECORDS / "lever-evaluation.json")
-    catalog = read_json(ROOT / "modules/06-optimization/lever-catalog.yaml")
+    catalog = read_json(ROOT / "modules/06-optimization/lever-catalog.json")
     if {item["lever_id"] for item in levers} != {item["id"] for item in catalog["levers"]} or len(levers) != len(catalog["levers"]):
         raise FixtureError("lever evaluation does not cover the catalog")
     applied = [item for item in levers if item["status"] == "applied"]
@@ -367,7 +367,7 @@ def run_fictional(source_dir: str | Path) -> dict[str, Any]:
                 or sourced.source["pdf_page"] != field["source_pdf_page"]
                 or number(field["amount"], "paper field") != computed[field["figure"]]):
             raise FixtureError("paper field differs from reviewed source or schedule")
-    carry = read_json(RECORDS / "carry-forward.yaml")
+    carry = read_json(RECORDS / "carry-forward.json")
     candidates = carry["candidates"]
     if (carry["prefill_count"] != len(candidates) or len(candidates) * 2 < len(bank["questions"])
             or any(item["confirmed_for_target_year"] is not False for item in candidates.values())):

@@ -232,8 +232,8 @@ def _candidate(rules_path: Path, fieldmap_path: Path) -> tuple[dict, dict, dict,
             raise SourceValidationError(f"Invalid paper field or unverified digital claim: {field_id}")
         _source(field.get("source"), docs, field_id, locator=False)
     snapshots = {
-        "rules/zh-2025.yaml": _sha(rules_bytes),
-        "rules/field-map-zh.yaml": _sha(field_bytes),
+        "rules/zh-2025.json": _sha(rules_bytes),
+        "rules/field-map-zh.json": _sha(field_bytes),
         "rules/source-lock-2025.json": _sha(lock_bytes),
     }
     return rules, fields, lock, snapshots
@@ -408,8 +408,8 @@ def validate_rule_bundle(rules_path, fieldmap_path, source_dir, review_receipt=N
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Inspect a 2025 candidate or validate an independently reviewed bundle; never downloads sources.")
-    parser.add_argument("--rules", default="rules/zh-2025.yaml")
-    parser.add_argument("--fieldmap", default="rules/field-map-zh.yaml")
+    parser.add_argument("--rules", default="rules/zh-2025.json")
+    parser.add_argument("--fieldmap", default="rules/field-map-zh.json")
     parser.add_argument("--source-dir", default="documents/official", help="Local directory containing pinned official PDFs")
     parser.add_argument("--structure-only", action="store_true", help="Inspect references without checking source bytes; never authorizes output")
     parser.add_argument("--review-receipt", default=None)

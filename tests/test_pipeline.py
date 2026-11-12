@@ -12,7 +12,7 @@ from tools.pipeline_state import PipelineError, PipelineRun, artifact_hash, load
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PIPELINE_FILE = ROOT / "orchestration/pipeline.yaml"
+PIPELINE_FILE = ROOT / "orchestration/pipeline.json"
 SCHEMA_FILE = ROOT / "schemas/pipeline.schema.json"
 
 
@@ -64,7 +64,7 @@ class PipelineSchemaTests(unittest.TestCase):
 
     def test_duplicate_keys_are_rejected_by_loader(self):
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "bad.yaml"
+            path = Path(temp) / "bad.json"
             path.write_text('{"contract": 1, "contract": 2}', encoding="utf-8")
             with self.assertRaises(PipelineError):
                 load_pipeline(path)

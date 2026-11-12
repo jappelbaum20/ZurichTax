@@ -12,19 +12,19 @@ except ImportError:  # Direct execution from the tools directory.
     from privacy_scan import MAX_BLOB_BYTES, identifier_kinds
 
 MODULE_COMPANIONS = {
-    '01-intake': 'questions.yaml',
-    '02-documents': 'document-catalog.yaml',
-    '03-extraction': 'ledger-contract.yaml',
-    '04-valuation': 'valuation-contract.yaml',
-    '05-deductions': 'evaluation-contract.yaml',
-    '06-optimization': 'lever-catalog.yaml',
-    '07-schedule': 'schedule-contract.yaml',
-    '08-filing': 'filing-contract.yaml',
-    '09-reconciliation': 'reconciliation-contract.yaml',
-    '10-archive': 'archive-contract.yaml',
+    '01-intake': 'questions.json',
+    '02-documents': 'document-catalog.json',
+    '03-extraction': 'ledger-contract.json',
+    '04-valuation': 'valuation-contract.json',
+    '05-deductions': 'evaluation-contract.json',
+    '06-optimization': 'lever-catalog.json',
+    '07-schedule': 'schedule-contract.json',
+    '08-filing': 'filing-contract.json',
+    '09-reconciliation': 'reconciliation-contract.json',
+    '10-archive': 'archive-contract.json',
 }
 TEMPLATE_FILES = (
-    'README.md', 'profile.example.yaml', 'accounts.example.csv', 'ledger.example.csv',
+    'README.md', 'profile.example.json', 'accounts.example.csv', 'ledger.example.csv',
     'source-index.example.csv', 'ownership-evidence.example.csv', 'securities.example.csv',
     'ledger-classification.example.csv', 'decisions.example.md', 'working-schedule.md',
     'bemerkungen.md', 'deduction-evaluation.md', 'entry-sheet.md',
@@ -32,10 +32,10 @@ TEMPLATE_FILES = (
 )
 PUBLIC_CORE_FILES = (
     'AGENTS.md',
-    'orchestration/roles.md', 'orchestration/pipeline.yaml', 'orchestration/handoff-template.md',
+    'orchestration/roles.md', 'orchestration/pipeline.json', 'orchestration/handoff-template.md',
     *(f'modules/{module}/{name}' for module, companion in MODULE_COMPANIONS.items()
       for name in ('GOAL.md', 'INSTRUCTIONS.md', 'CHECKS.md', companion)),
-    'rules/FORMULAS.md', 'rules/zh-2025.yaml', 'rules/field-map-zh.yaml', 'rules/source-lock-2025.json',
+    'rules/FORMULAS.md', 'rules/zh-2025.json', 'rules/field-map-zh.json', 'rules/source-lock-2025.json',
     *(f'templates/{name}' for name in TEMPLATE_FILES),
 )
 OUTPUT_NAME = 'zurich-tax-public-core.md'

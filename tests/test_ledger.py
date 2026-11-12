@@ -275,8 +275,8 @@ class LedgerTests(unittest.TestCase):
                     self.assertEqual(list(reader), [])
 
     def test_blank_profile_covers_question_ids_without_invented_answers(self):
-        bank = json.loads((ROOT / 'modules/01-intake/questions.yaml').read_text(encoding='utf-8'))
-        profile = json.loads((ROOT / 'templates/profile.example.yaml').read_text(encoding='utf-8'))
+        bank = json.loads((ROOT / 'modules/01-intake/questions.json').read_text(encoding='utf-8'))
+        profile = json.loads((ROOT / 'templates/profile.example.json').read_text(encoding='utf-8'))
         self.assertEqual(set(profile['answers']), {item['id'] for item in bank['questions']})
         self.assertTrue(all(value is None for value in profile['answers'].values()))
         self.assertTrue(all(value is None for value in profile['scope_flags'].values()))

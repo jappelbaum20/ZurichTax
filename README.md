@@ -126,7 +126,7 @@ platform run has succeeded.
 
 1. Give the framework access to the repository, load
    [the generic system prompt](adapters/generic/system-prompt.md), and point it
-   to `AGENTS.md` and `orchestration/pipeline.yaml`.
+   to `AGENTS.md` and `orchestration/pipeline.json`.
 2. Map each module to a worker and an independent reviewer gate. Provide the
    local official-source cache and reviewed receipt to the source validator.
 3. Ask for module 01; proceed only after each dependency, review and taxpayer

@@ -2,7 +2,7 @@
 
 Read `AGENTS.md` as the canonical Zurich Tax method. Use the module contracts,
 `orchestration/roles.md`, `orchestration/handoff-template.md`, and
-`orchestration/pipeline.yaml` for the stated tax year and case. Implement a
+`orchestration/pipeline.json` for the stated tax year and case. Implement a
 manager, a worker and an independent reviewer; a failed or unverified check
 blocks closure. The real taxpayer must explicitly approve modules 01, 06 and 08
 for the actual case and artifact version. Reopen downstream work when an input

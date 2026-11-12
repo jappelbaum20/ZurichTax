@@ -17,7 +17,7 @@ require a real review and a real taxpayer decision in a real case.
 | Childcare | not eligible: no children | facts.md P1-L02; `childcare` | no claim |
 | Account allocation | not an elective saving: use evidenced 0.40 beneficial share | ownership.md P1-L03; CHF-JOINT | no separate tax-saving claim |
 | Voluntary ordinary assessment | not applicable: ordinary taxation, no wage Quellensteuer | salary.md P1-L06; `nov` | no claim |
-| Future timing | not a 2025 deduction: revisit with next-year rules and facts | carry-forward.yaml | no 2025 effect |
+| Future timing | not a 2025 deduction: revisit with next-year rules and facts | carry-forward.json | no 2025 effect |
 
 The invented projection `projection.md P1-L02` gives BASE-TAX of 9,500;
 `P1-L03` gives ALT-TAX of 9,850 with the actual option. The difference is 350.

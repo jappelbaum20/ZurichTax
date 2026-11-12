@@ -32,7 +32,7 @@ cached sources and then rejected the absent independent review receipt:
 python - <<'PY'
 from tools.validate_sources import SourceValidationError, validate_rule_bundle
 try:
-    validate_rule_bundle('rules/zh-2025.yaml', 'rules/field-map-zh.yaml',
+    validate_rule_bundle('rules/zh-2025.json', 'rules/field-map-zh.json',
                          '/workspace/work/evidence/official-sources')
 except SourceValidationError as exc:
     if 'receipt' not in str(exc).lower():

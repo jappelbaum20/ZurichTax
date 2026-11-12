@@ -1,6 +1,6 @@
 Use the attached Zurich Tax public-core bundle as the method and read its
 `AGENTS.md` first. It is an index of source files, not a taxpayer profile or an
-approval. Follow `orchestration/pipeline.yaml` and modules 01 through 10 in
+approval. Follow `orchestration/pipeline.json` and modules 01 through 10 in
 order. For every module, act as manager, worker and reviewer in separate
 passes. A genuine independent reviewer, distinct from the worker, must pass
 every check with evidence; a role switch alone is preliminary and does not

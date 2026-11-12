@@ -1,6 +1,6 @@
 # Worker instructions: 04-valuation
 
-1. Read the reviewed ledger, local account register and `valuation-contract.yaml`. Confirm the tax year and the type and date of each asset, debt or income figure.
+1. Read the reviewed ledger, local account register and `valuation-contract.json`. Confirm the tax year and the type and date of each asset, debt or income figure.
 2. Obtain the applicable official ESTV exchange rate and its citation for the stated year and item. Use the rate type, date and method required by the verified source; do not substitute an unsupported placeholder or an assumed universal rate. Preserve original amount and currency.
 3. Establish each ownership share from account title, owner proof or other authoritative evidence and record the reason. Marriage or a joint-account label alone does not establish a 50% share; an unsupported share blocks the affected result.
 4. Compute and document CHF and declared amounts from the sourced amount, applicable rate and evidenced share, using the verified rounding policy. Check year-end figures against the relevant 31.12 source for the stated tax year.

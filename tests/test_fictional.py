@@ -16,8 +16,8 @@ class FictionalFixtureTests(unittest.TestCase):
         self.index = read_csv(RECORDS / "source-index.csv")
         self.fields = read_json(EXPECTED / "paper-fields.json")["fields"]
         self.export = read_json(RECORDS / "synthetic-export.json")
-        self.profile = read_json(CASE / "profile.yaml")
-        self.questions = read_json(ROOT / "modules/01-intake/questions.yaml")
+        self.profile = read_json(CASE / "profile.json")
+        self.questions = read_json(ROOT / "modules/01-intake/questions.json")
         self.checklist = read_json(RECORDS / "documents-checklist.json")
 
     def test_all_source_amounts_reextract_and_snapshots_are_chronological(self):
@@ -108,7 +108,7 @@ class FictionalFixtureTests(unittest.TestCase):
         expected = read_json(EXPECTED / "schedule.json")
         computed = {key: Decimal(value["amount"]) for key,value in expected["figures"].items()}
         ledger_ids = {row["id"] for row in self.ledger}
-        rules = read_json(ROOT / "rules/zh-2025.yaml")
+        rules = read_json(ROOT / "rules/zh-2025.json")
         rule_ids = set(rules["claims"]) | set(rules["definitions"])
         check_expected(expected, computed, ledger_ids, rule_ids)
         altered = copy.deepcopy(expected)
@@ -121,7 +121,7 @@ class FictionalFixtureTests(unittest.TestCase):
             check_expected(altered, computed, ledger_ids, rule_ids)
 
     def test_carry_forward_is_more_than_half_but_unconfirmed(self):
-        carry = read_json(RECORDS / "carry-forward.yaml")
+        carry = read_json(RECORDS / "carry-forward.json")
         self.assertEqual(carry["prefill_count"], 32)
         self.assertGreaterEqual(carry["prefill_count"] * 2, len(self.questions["questions"]))
         self.assertTrue(all(item["confirmed_for_target_year"] is False for item in carry["candidates"].values()))

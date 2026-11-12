@@ -135,7 +135,7 @@ class SourcedFictionalBranchTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cases = {x["id"]: x for x in load_cases(CASES)["cases"]}
-        cls.bundle = validate_rule_bundle(ROOT / "rules" / "zh-2025.yaml", ROOT / "rules" / "field-map-zh.yaml", SOURCE_DIR, RECEIPT)
+        cls.bundle = validate_rule_bundle(ROOT / "rules" / "zh-2025.json", ROOT / "rules" / "field-map-zh.json", SOURCE_DIR, RECEIPT)
         ids = {claim for c in cls.cases.values() for item in c["calculations"] for claim in item["claim_ids"]}
         ids.update({"nov.request.month", "nov.request.day"})
         cls.claims = {key: cls.bundle.claim(key) for key in ids}

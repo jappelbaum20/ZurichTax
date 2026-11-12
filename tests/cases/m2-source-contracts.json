@@ -30,7 +30,7 @@
   {
     "number": "05 Deductions",
     "goal": "Every eligible deduction at its correct, defensible amount",
-    "definition": "Each rule in `rules/zh-YYYY.yaml` evaluated; amount with formula and inputs shown; caps and thresholds from the current Wegleitung with page",
+    "definition": "Each rule in `rules/zh-YYYY.json` evaluated; amount with formula and inputs shown; caps and thresholds from the current Wegleitung with page",
     "reviewer": "Recompute each deduction from ledger; confirm cap source matches the tax year",
     "metric": "100% rules evaluated; 0 recompute differences >CHF 1"
   },

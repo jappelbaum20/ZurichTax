@@ -118,7 +118,7 @@ class CalculatorEvidenceTests(unittest.TestCase):
     def test_source_bytes_and_independent_receipt_are_required(self):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaises(SourceValidationError):
-                validate_rule_bundle(ROOT / "rules/zh-2025.yaml", ROOT / "rules/field-map-zh.yaml", directory)
+                validate_rule_bundle(ROOT / "rules/zh-2025.json", ROOT / "rules/field-map-zh.json", directory)
         with self.assertRaisesRegex(SourceValidationError, "receipt"):
             _check_receipt(None, {}, {})
         with self.assertRaises(SourceValidationError):
@@ -377,7 +377,7 @@ class RefundTests(unittest.TestCase):
 class ReviewedSourceIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.bundle = validate_rule_bundle(ROOT / "rules/zh-2025.yaml", ROOT / "rules/field-map-zh.yaml",
+        cls.bundle = validate_rule_bundle(ROOT / "rules/zh-2025.json", ROOT / "rules/field-map-zh.json",
             os.environ["TAX_SKILL_SOURCE_DIR"], ROOT / "verification/source-review-2025.json")
 
     def test_unpatched_jpy_quote_per_100_and_supported_ownership(self):

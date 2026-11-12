@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "field_map_dependency": "rules/field-map-zh.yaml, verified for the stated tax year, is required before mapping.",
+  "field_map_dependency": "rules/field-map-zh.json, verified for the stated tax year, is required before mapping.",
   "entry_record": [
     "field_number",
     "German_form_label",

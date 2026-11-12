@@ -2,7 +2,7 @@
 
 Give the framework repository access and use `system-prompt.md` as a thin
 adapter. Map each module to a worker node and `NN-plan`/`NN-safety` to a fresh
-reviewer gate; use `orchestration/pipeline.yaml` and `roles.md` for state,
+reviewer gate; use `orchestration/pipeline.json` and `roles.md` for state,
 dependencies, approvals and reopening. Supply source and local-file access
 through the runtime without copying taxpayer data into the repository.
 

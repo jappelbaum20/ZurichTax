@@ -9,99 +9,99 @@
       "prior_value": [
         "Synthetic Case A only"
       ],
-      "source": "profile.yaml answers.household_members",
+      "source": "profile.json answers.household_members",
       "confirmed_for_target_year": false
     },
     "has_prior_return": {
       "prior_value": false,
-      "source": "profile.yaml answers.has_prior_return",
+      "source": "profile.json answers.has_prior_return",
       "confirmed_for_target_year": false
     },
     "has_carry_forward": {
       "prior_value": false,
-      "source": "profile.yaml answers.has_carry_forward",
+      "source": "profile.json answers.has_carry_forward",
       "confirmed_for_target_year": false
     },
     "prior_year_changes": {
       "prior_value": "No material change reported in the simulated interview; no prior file available.",
-      "source": "profile.yaml answers.prior_year_changes",
+      "source": "profile.json answers.prior_year_changes",
       "confirmed_for_target_year": false
     },
     "civil_status_dec31": {
       "prior_value": "single",
-      "source": "profile.yaml answers.civil_status_dec31",
+      "source": "profile.json answers.civil_status_dec31",
       "confirmed_for_target_year": false
     },
     "married_during_year": {
       "prior_value": false,
-      "source": "profile.yaml answers.married_during_year",
+      "source": "profile.json answers.married_during_year",
       "confirmed_for_target_year": false
     },
     "children": {
       "prior_value": false,
-      "source": "profile.yaml answers.children",
+      "source": "profile.json answers.children",
       "confirmed_for_target_year": false
     },
     "supported_persons": {
       "prior_value": false,
-      "source": "profile.yaml answers.supported_persons",
+      "source": "profile.json answers.supported_persons",
       "confirmed_for_target_year": false
     },
     "church_membership": {
       "prior_value": false,
-      "source": "profile.yaml answers.church_membership",
+      "source": "profile.json answers.church_membership",
       "confirmed_for_target_year": false
     },
     "resident_canton": {
       "prior_value": "Zürich",
-      "source": "profile.yaml answers.resident_canton",
+      "source": "profile.json answers.resident_canton",
       "confirmed_for_target_year": false
     },
     "municipality_dec31": {
       "prior_value": "Zürich",
-      "source": "profile.yaml answers.municipality_dec31",
+      "source": "profile.json answers.municipality_dec31",
       "confirmed_for_target_year": false
     },
     "residence_address": {
       "prior_value": "Synthetic address withheld; see fictional facts source",
-      "source": "profile.yaml answers.residence_address",
+      "source": "profile.json answers.residence_address",
       "confirmed_for_target_year": false
     },
     "moved_during_year": {
       "prior_value": false,
-      "source": "profile.yaml answers.moved_during_year",
+      "source": "profile.json answers.moved_during_year",
       "confirmed_for_target_year": false
     },
     "cross_border_move": {
       "prior_value": false,
-      "source": "profile.yaml answers.cross_border_move",
+      "source": "profile.json answers.cross_border_move",
       "confirmed_for_target_year": false
     },
     "home_tenure": {
       "prior_value": "rented",
-      "source": "profile.yaml answers.home_tenure",
+      "source": "profile.json answers.home_tenure",
       "confirmed_for_target_year": false
     },
     "rooms": {
       "prior_value": 2,
-      "source": "profile.yaml answers.rooms",
+      "source": "profile.json answers.rooms",
       "confirmed_for_target_year": false
     },
     "home_office": {
       "prior_value": false,
-      "source": "profile.yaml answers.home_office",
+      "source": "profile.json answers.home_office",
       "confirmed_for_target_year": false
     },
     "employed": {
       "prior_value": true,
-      "source": "profile.yaml answers.employed",
+      "source": "profile.json answers.employed",
       "confirmed_for_target_year": false
     },
     "employers_periods": {
       "prior_value": [
         "Synthetic employer: primary employment for the full tax year"
       ],
-      "source": "profile.yaml answers.employers_periods",
+      "source": "profile.json answers.employers_periods",
       "confirmed_for_target_year": false
     },
     "gross_salary": {
@@ -112,37 +112,37 @@
           "source": "salary.md P1-L02"
         }
       ],
-      "source": "profile.yaml answers.gross_salary",
+      "source": "profile.json answers.gross_salary",
       "confirmed_for_target_year": false
     },
     "quellensteuer": {
       "prior_value": false,
-      "source": "profile.yaml answers.quellensteuer",
+      "source": "profile.json answers.quellensteuer",
       "confirmed_for_target_year": false
     },
     "commute": {
       "prior_value": true,
-      "source": "profile.yaml answers.commute",
+      "source": "profile.json answers.commute",
       "confirmed_for_target_year": false
     },
     "commute_details": {
       "prior_value": "Walking to work, one kilometre each way, with no transport expense; see facts.md P1-L07.",
-      "source": "profile.yaml answers.commute_details",
+      "source": "profile.json answers.commute_details",
       "confirmed_for_target_year": false
     },
     "work_meals": {
       "prior_value": false,
-      "source": "profile.yaml answers.work_meals",
+      "source": "profile.json answers.work_meals",
       "confirmed_for_target_year": false
     },
     "education": {
       "prior_value": false,
-      "source": "profile.yaml answers.education",
+      "source": "profile.json answers.education",
       "confirmed_for_target_year": false
     },
     "accounts": {
       "prior_value": true,
-      "source": "profile.yaml answers.accounts",
+      "source": "profile.json answers.accounts",
       "confirmed_for_target_year": false
     },
     "account_details": {
@@ -150,32 +150,32 @@
         "CHF-JOINT: Swiss bank deposit, supported share 0.40",
         "USD-BANK: foreign bank deposit, supported share 1.00"
       ],
-      "source": "profile.yaml answers.account_details",
+      "source": "profile.json answers.account_details",
       "confirmed_for_target_year": false
     },
     "joint_or_coowned": {
       "prior_value": true,
-      "source": "profile.yaml answers.joint_or_coowned",
+      "source": "profile.json answers.joint_or_coowned",
       "confirmed_for_target_year": false
     },
     "foreign_accounts": {
       "prior_value": true,
-      "source": "profile.yaml answers.foreign_accounts",
+      "source": "profile.json answers.foreign_accounts",
       "confirmed_for_target_year": false
     },
     "crypto": {
       "prior_value": false,
-      "source": "profile.yaml answers.crypto",
+      "source": "profile.json answers.crypto",
       "confirmed_for_target_year": false
     },
     "pension_accounts": {
       "prior_value": true,
-      "source": "profile.yaml answers.pension_accounts",
+      "source": "profile.json answers.pension_accounts",
       "confirmed_for_target_year": false
     },
     "vehicles": {
       "prior_value": false,
-      "source": "profile.yaml answers.vehicles",
+      "source": "profile.json answers.vehicles",
       "confirmed_for_target_year": false
     }
   },

@@ -6,8 +6,8 @@
   "reviewed_at": "2026-11-09T13:39:59Z",
   "review_evidence": "verification/M3-source-review.md; recorded by manager from reviewer verdict, not authored by rule worker",
   "reviewed_files": {
-    "rules/zh-2025.yaml": "8be53a00a437a5b99a4581be432cef295926b589a673b6318152ac01a56d9eac",
-    "rules/field-map-zh.yaml": "fcd00e65db3dfcf78e7398a7c8bec99498d910bef68d38788e6910963554e2c5",
+    "rules/zh-2025.json": "8be53a00a437a5b99a4581be432cef295926b589a673b6318152ac01a56d9eac",
+    "rules/field-map-zh.json": "fcd00e65db3dfcf78e7398a7c8bec99498d910bef68d38788e6910963554e2c5",
     "rules/source-lock-2025.json": "e40abec801503e5f5eda8d253554ac1d39331bb68139ca25ea63e87f9021ebd0"
   },
   "reviewed_documents": {

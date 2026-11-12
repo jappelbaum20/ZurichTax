@@ -57,8 +57,8 @@ class ModuleContractTests(unittest.TestCase):
                 self.assertEqual(section(checks, f'## Check ID `{module_number}-plan`'), row["reviewer"])
                 self.assertTrue(section(checks, f'## Check ID `{module_number}-safety`'))
                 self.assertTrue((directory / "INSTRUCTIONS.md").read_text(encoding="utf-8").strip())
-                self.assertEqual(len(list(directory.glob("*.yaml"))), 1)
-                json.loads(next(directory.glob("*.yaml")).read_text(encoding="utf-8"))
+                self.assertEqual(len(list(directory.glob("*.json"))), 1)
+                json.loads(next(directory.glob("*.json")).read_text(encoding="utf-8"))
 
     @unittest.skipUnless(os.environ.get("ZURICH_TAX_BUILD_PLAN"), "original build plan path not supplied")
     def test_fixture_against_original_acceptance_table(self):
@@ -73,7 +73,7 @@ class ModuleContractTests(unittest.TestCase):
         self.assertEqual(extracted, load("tests/cases/m2-source-contracts.json"))
 
     def test_exact_ledger_columns_and_source_locator(self):
-        contract = load("modules/03-extraction/ledger-contract.yaml")
+        contract = load("modules/03-extraction/ledger-contract.json")
         self.assertEqual(contract["columns_in_order"], [
             "id", "section", "item", "amount_orig", "currency", "fx_rate", "fx_source",
             "amount_chf", "share", "chf_declared", "source_file", "page", "extracted_by",
@@ -93,10 +93,10 @@ class ModuleContractTests(unittest.TestCase):
 class IntakeBankTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.bank = load("modules/01-intake/questions.yaml")
+        cls.bank = load("modules/01-intake/questions.json")
         cls.questions = cls.bank["questions"]
         cls.by_id = {question["id"]: question for question in cls.questions}
-        cls.catalog = load("modules/02-documents/document-catalog.yaml")
+        cls.catalog = load("modules/02-documents/document-catalog.json")
         cls.documents = {item["id"]: item for item in cls.catalog["documents"]}
 
     def test_questions_are_complete_and_branches_resolve(self):
