@@ -2265,7 +2265,7 @@
    "master_data": {
     "reusable": true,
     "item": "wt_tariff_code",
-    "category": "withholding",
+    "category": "person",
     "sensitive": false
    }
   },
@@ -2388,7 +2388,7 @@
    "master_data": {
     "reusable": true,
     "item": "wt_spouse_status",
-    "category": "withholding",
+    "category": "person",
     "sensitive": false
    }
   },
@@ -2784,7 +2784,7 @@
    "master_data": {
     "reusable": true,
     "item": "wt_spouse_swiss_c",
-    "category": "withholding",
+    "category": "person",
     "sensitive": false
    }
   },
@@ -2848,7 +2848,7 @@
    "master_data": {
     "reusable": true,
     "item": "wt_residence_type",
-    "category": "withholding",
+    "category": "person",
     "sensitive": false
    }
   },
@@ -5109,5 +5109,5 @@
    "free_text_reason": "Anything else cannot be listed in advance."
   }
  ],
- "master_data_note": "master_data marks what may be carried into the next year. reusable=true: a stable fact (it is offered as 'same as last year?' and confirmed one line at a time; category 'withholding' means it is carried from last year's answer because no item holds it). derived=true: a yes/no whose answer follows from an item on file (for example an active pillar 3a account). event marks a yes/no about something that happened in the year (a move, a marriage, a pension buy-in, an inheritance, an expense): it is never carried; all events are asked together as one 'What happened in N?' checklist where nothing ticked means no, and the follow-up questions (the ones that skip when it is no) are asked only for what was ticked. Questions without any marker are follow-ups, amounts and free text about the year itself and are asked fresh. sensitive=true with an identifier_name follows the taxpayer's choice (store, masked, local_only) wherever the value is saved."
+ "master_data_note": "master_data marks what may be carried into the next year. reusable=true: a stable fact (it is offered as 'same as last year?' and confirmed one line at a time; a stable fact that no item holds is carried from last year's answer). derived=true: a yes/no whose answer follows from an item on file (for example an active pillar 3a account). event marks a yes/no about something that happened in the year (a move, a marriage, a pension buy-in, an inheritance, an expense): it is never carried; all events are asked together as one 'What happened in N?' checklist where nothing ticked means no, and the follow-up questions (the ones that skip when it is no) are asked only for what was ticked. Questions without any marker are follow-ups, amounts and free text about the year itself and are asked fresh. sensitive=true with an identifier_name follows the taxpayer's choice (store, masked, local_only) wherever the value is saved."
 }

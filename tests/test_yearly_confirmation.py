@@ -62,7 +62,7 @@ class BankTests(unittest.TestCase):
         self.assertFalse(WITHHOLDING_ONE_YEAR & reusable)
         by_id = {q["id"]: q for q in bank}
         for qid in WITHHOLDING_STABLE:       # tax at source: stable facts, taken from last year's answer
-            self.assertEqual(by_id[qid]["master_data"]["category"], "withholding")
+            self.assertEqual(by_id[qid]["master_data"]["category"], "person")
             self.assertFalse(by_id[qid]["master_data"]["sensitive"], qid)
         for q in bank:                       # no new question carries an identifier
             if q["id"].startswith("wt_"):
