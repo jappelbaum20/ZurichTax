@@ -1,0 +1,2770 @@
+{
+ "schema_version": 1,
+ "tax_year": 2025,
+ "candidate_only": true,
+ "description": "Online screens and fields of the Canton Zürich online tax return (ZHprivateTax) for 2025. Built from the paper field map. No official public source shows the individual screens, so every screen and field is unverified until seen on the live return.",
+ "sources_file": "rules/2025/online-form-sources.json",
+ "field_map_file": "rules/2025/field-map-zh.json",
+ "entry_points": [
+  {
+   "id": "start",
+   "title": "Start page of the online return",
+   "url": "https://zhp.services.zh.ch/app/ZHprivateTax/",
+   "how": "The taxpayer opens the start page and logs in personally with AGOV, then opens the 2025 return with the personal access code.",
+   "verified": true,
+   "source_ids": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "overview",
+   "title": "Overview page of the open return",
+   "how": "After opening the return the overview page appears; it offers «Daten importieren» for last year's file.",
+   "verified": true,
+   "source_ids": [
+    "S2"
+   ]
+  }
+ ],
+ "screens": [
+  {
+   "id": "securities",
+   "order": 1,
+   "title": "Wertschriften- und Guthabenverzeichnis",
+   "title_verified": false,
+   "paper_form": "340",
+   "reach": {
+    "instruction": "From the overview of the open return, open the section that holds paper form 340 (Wertschriften- und Guthabenverzeichnis). The menu name is not confirmed yet.",
+    "verified": false,
+    "source_ids": []
+   },
+   "verified": false,
+   "source": {
+    "online_source_ids": [],
+    "note": "Working title from the paper form. Order is a proposal: worksheets before the main form so that totals can be read back."
+   }
+  },
+  {
+   "id": "professional",
+   "order": 2,
+   "title": "Berufsauslagen",
+   "title_verified": false,
+   "paper_form": "360",
+   "reach": {
+    "instruction": "From the overview of the open return, open the section that holds paper form 360 (Berufsauslagen). The menu name is not confirmed yet.",
+    "verified": false,
+    "source_ids": []
+   },
+   "verified": false,
+   "source": {
+    "online_source_ids": [],
+    "note": "Working title from the paper form. Order is a proposal: worksheets before the main form so that totals can be read back."
+   }
+  },
+  {
+   "id": "insurance",
+   "order": 3,
+   "title": "Versicherungsprämien und Sparzinsen",
+   "title_verified": false,
+   "paper_form": "365",
+   "reach": {
+    "instruction": "From the overview of the open return, open the section that holds paper form 365 (Versicherungsprämien und Sparzinsen). The menu name is not confirmed yet.",
+    "verified": false,
+    "source_ids": []
+   },
+   "verified": false,
+   "source": {
+    "online_source_ids": [],
+    "note": "Working title from the paper form. Order is a proposal: worksheets before the main form so that totals can be read back."
+   }
+  },
+  {
+   "id": "education",
+   "order": 4,
+   "title": "Aus- und Weiterbildungskosten",
+   "title_verified": false,
+   "paper_form": "367",
+   "reach": {
+    "instruction": "From the overview of the open return, open the section that holds paper form 367 (Aus- und Weiterbildungskosten). The menu name is not confirmed yet.",
+    "verified": false,
+    "source_ids": []
+   },
+   "verified": false,
+   "source": {
+    "online_source_ids": [],
+    "note": "Working title from the paper form. Order is a proposal: worksheets before the main form so that totals can be read back."
+   }
+  },
+  {
+   "id": "property",
+   "order": 5,
+   "title": "Liegenschaften",
+   "title_verified": false,
+   "paper_form": "350",
+   "reach": {
+    "instruction": "From the overview of the open return, open the section that holds paper form 350 (Liegenschaften). The menu name is not confirmed yet.",
+    "verified": false,
+    "source_ids": []
+   },
+   "verified": false,
+   "source": {
+    "online_source_ids": [],
+    "note": "Working title from the paper form. Order is a proposal: worksheets before the main form so that totals can be read back."
+   }
+  },
+  {
+   "id": "medical",
+   "order": 6,
+   "title": "Krankheits-, Unfall- und behinderungsbedingte Kosten",
+   "title_verified": false,
+   "paper_form": "370",
+   "reach": {
+    "instruction": "From the overview of the open return, open the section that holds paper form 370 (Krankheits-, Unfall- und behinderungsbedingte Kosten). The menu name is not confirmed yet.",
+    "verified": false,
+    "source_ids": []
+   },
+   "verified": false,
+   "source": {
+    "online_source_ids": [],
+    "note": "Working title from the paper form. Order is a proposal: worksheets before the main form so that totals can be read back."
+   }
+  },
+  {
+   "id": "main-income",
+   "order": 7,
+   "title": "Hauptformular: Einkünfte",
+   "title_verified": false,
+   "paper_form": "300",
+   "reach": {
+    "instruction": "From the overview of the open return, open the section that holds paper form 300 (Hauptformular: Einkünfte). The menu name is not confirmed yet.",
+    "verified": false,
+    "source_ids": []
+   },
+   "verified": false,
+   "source": {
+    "online_source_ids": [],
+    "note": "Working title from the paper form. Order is a proposal: worksheets before the main form so that totals can be read back."
+   }
+  },
+  {
+   "id": "main-deductions",
+   "order": 8,
+   "title": "Hauptformular: Abzüge",
+   "title_verified": false,
+   "paper_form": "300",
+   "reach": {
+    "instruction": "From the overview of the open return, open the section that holds paper form 300 (Hauptformular: Abzüge). The menu name is not confirmed yet.",
+    "verified": false,
+    "source_ids": []
+   },
+   "verified": false,
+   "source": {
+    "online_source_ids": [],
+    "note": "Working title from the paper form. Order is a proposal: worksheets before the main form so that totals can be read back."
+   }
+  },
+  {
+   "id": "main-wealth",
+   "order": 9,
+   "title": "Hauptformular: Vermögen",
+   "title_verified": false,
+   "paper_form": "300",
+   "reach": {
+    "instruction": "From the overview of the open return, open the section that holds paper form 300 (Hauptformular: Vermögen). The menu name is not confirmed yet.",
+    "verified": false,
+    "source_ids": []
+   },
+   "verified": false,
+   "source": {
+    "online_source_ids": [],
+    "note": "Working title from the paper form. Order is a proposal: worksheets before the main form so that totals can be read back."
+   }
+  }
+ ],
+ "fields": [
+  {
+   "key": "securities.tax_value",
+   "screen_id": "securities",
+   "label": "Total Steuerwert",
+   "label_verified": false,
+   "form": "340",
+   "paper_id": "400",
+   "person": "joint",
+   "entry_figure": "securities.tax_value",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F340",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "securities.gross_income",
+   "screen_id": "securities",
+   "label": "Total Bruttoertrag A + B",
+   "label_verified": false,
+   "form": "340",
+   "paper_id": "150",
+   "person": "joint",
+   "entry_figure": "securities.gross_income",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F340",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "securities.withholding_claim",
+   "screen_id": "securities",
+   "label": "Ihr Verrechnungssteueranspruch 35% von Total Bruttoertrag A",
+   "label_verified": false,
+   "form": "340",
+   "paper_id": "540",
+   "person": "joint",
+   "entry_figure": "securities.withholding_claim",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F340",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.public_transport.person1",
+   "screen_id": "professional",
+   "label": "Abonnementkosten für öffentliche Verkehrsmittel",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "201",
+   "person": "person_1",
+   "entry_figure": "professional.public_transport.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.public_transport.person2",
+   "screen_id": "professional",
+   "label": "Abonnementkosten für öffentliche Verkehrsmittel",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "221",
+   "person": "person_2",
+   "entry_figure": "professional.public_transport.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.bicycle.person1",
+   "screen_id": "professional",
+   "label": "Fahrrad, Kleinmotorrad",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "202",
+   "person": "person_1",
+   "entry_figure": "professional.bicycle.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.bicycle.person2",
+   "screen_id": "professional",
+   "label": "Fahrrad, Kleinmotorrad",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "222",
+   "person": "person_2",
+   "entry_figure": "professional.bicycle.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.private_vehicle.person1",
+   "screen_id": "professional",
+   "label": "Auto, Motorrad",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "204",
+   "person": "person_1",
+   "entry_figure": "professional.private_vehicle.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.private_vehicle.person2",
+   "screen_id": "professional",
+   "label": "Auto, Motorrad",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "224",
+   "person": "person_2",
+   "entry_figure": "professional.private_vehicle.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.travel_subtotal.person1",
+   "screen_id": "professional",
+   "label": "Zwischentotal Fahrkosten",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "205",
+   "person": "person_1",
+   "entry_figure": "professional.travel_subtotal.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.travel_subtotal.person2",
+   "screen_id": "professional",
+   "label": "Zwischentotal Fahrkosten",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "225",
+   "person": "person_2",
+   "entry_figure": "professional.travel_subtotal.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.meal_subsidized.person1",
+   "screen_id": "professional",
+   "label": "Verbilligte auswärtige Verpflegung",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "206",
+   "person": "person_1",
+   "entry_figure": "professional.meal_subsidized.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.meal_subsidized.person2",
+   "screen_id": "professional",
+   "label": "Verbilligte auswärtige Verpflegung",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "226",
+   "person": "person_2",
+   "entry_figure": "professional.meal_subsidized.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.meal_full.person1",
+   "screen_id": "professional",
+   "label": "Auswärtige Verpflegung voll zu Lasten des Arbeitnehmers",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "208",
+   "person": "person_1",
+   "entry_figure": "professional.meal_full.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.meal_full.person2",
+   "screen_id": "professional",
+   "label": "Auswärtige Verpflegung voll zu Lasten des Arbeitnehmers",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "228",
+   "person": "person_2",
+   "entry_figure": "professional.meal_full.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.meal_shift.person1",
+   "screen_id": "professional",
+   "label": "Schicht- / Nachtarbeit Verpflegung",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "210",
+   "person": "person_1",
+   "entry_figure": "professional.meal_shift.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.meal_shift.person2",
+   "screen_id": "professional",
+   "label": "Schicht- / Nachtarbeit Verpflegung",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "230",
+   "person": "person_2",
+   "entry_figure": "professional.meal_shift.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.other_flat.person1",
+   "screen_id": "professional",
+   "label": "Übrige Berufskosten pauschal",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "212",
+   "person": "person_1",
+   "entry_figure": "professional.other_flat.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.other_flat.person2",
+   "screen_id": "professional",
+   "label": "Übrige Berufskosten pauschal",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "232",
+   "person": "person_2",
+   "entry_figure": "professional.other_flat.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.other_actual.person1",
+   "screen_id": "professional",
+   "label": "Übrige Berufskosten effektiv",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "213",
+   "person": "person_1",
+   "entry_figure": "professional.other_actual.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.other_actual.person2",
+   "screen_id": "professional",
+   "label": "Übrige Berufskosten effektiv",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "233",
+   "person": "person_2",
+   "entry_figure": "professional.other_actual.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.weekly_residence.person1",
+   "screen_id": "professional",
+   "label": "Mehrkosten bei auswärtigem Wochenaufenthalt",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "2860",
+   "person": "person_1",
+   "entry_figure": "professional.weekly_residence.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.weekly_residence.person2",
+   "screen_id": "professional",
+   "label": "Mehrkosten bei auswärtigem Wochenaufenthalt",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "2861",
+   "person": "person_2",
+   "entry_figure": "professional.weekly_residence.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.secondary_flat.person1",
+   "screen_id": "professional",
+   "label": "Auslagen bei Nebenerwerb pauschal",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "216",
+   "person": "person_1",
+   "entry_figure": "professional.secondary_flat.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.secondary_flat.person2",
+   "screen_id": "professional",
+   "label": "Auslagen bei Nebenerwerb pauschal",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "236",
+   "person": "person_2",
+   "entry_figure": "professional.secondary_flat.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.secondary_actual.person1",
+   "screen_id": "professional",
+   "label": "Auslagen bei Nebenerwerb effektiv",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "217",
+   "person": "person_1",
+   "entry_figure": "professional.secondary_actual.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.secondary_actual.person2",
+   "screen_id": "professional",
+   "label": "Auslagen bei Nebenerwerb effektiv",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "237",
+   "person": "person_2",
+   "entry_figure": "professional.secondary_actual.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.total.person1",
+   "screen_id": "professional",
+   "label": "Total der Berufsauslagen",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "220",
+   "person": "person_1",
+   "entry_figure": "professional.total.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "professional.total.person2",
+   "screen_id": "professional",
+   "label": "Total der Berufsauslagen",
+   "label_verified": false,
+   "form": "360",
+   "paper_id": "240",
+   "person": "person_2",
+   "entry_figure": "professional.total.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F360",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "insurance.health",
+   "screen_id": "insurance",
+   "label": "Private Krankenversicherungsprämien",
+   "label_verified": false,
+   "form": "365",
+   "paper_id": "601",
+   "person": "joint",
+   "entry_figure": "insurance.health",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F365",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "insurance.accident",
+   "screen_id": "insurance",
+   "label": "Private Unfallversicherungsprämien",
+   "label_verified": false,
+   "form": "365",
+   "paper_id": "602",
+   "person": "joint",
+   "entry_figure": "insurance.accident",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F365",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "insurance.life",
+   "screen_id": "insurance",
+   "label": "Private Lebens- und Rentenversicherungsprämien",
+   "label_verified": false,
+   "form": "365",
+   "paper_id": "603",
+   "person": "joint",
+   "entry_figure": "insurance.life",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F365",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "insurance.savings_interest",
+   "screen_id": "insurance",
+   "label": "Zinsen von Sparkapitalien",
+   "label_verified": false,
+   "form": "365",
+   "paper_id": "604",
+   "person": "joint",
+   "entry_figure": "insurance.savings_interest",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F365",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "insurance.subsidy",
+   "screen_id": "insurance",
+   "label": "Erhaltene Prämienverbilligungen",
+   "label_verified": false,
+   "form": "365",
+   "paper_id": "605",
+   "person": "joint",
+   "entry_figure": "insurance.subsidy",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F365",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "insurance.eligible_total",
+   "screen_id": "insurance",
+   "label": "Total bezahlte Versicherungsprämien und Zinsen von Sparkapitalien",
+   "label_verified": false,
+   "form": "365",
+   "paper_id": "606",
+   "person": "joint",
+   "entry_figure": "insurance.eligible_total",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F365",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "insurance.subtotal",
+   "screen_id": "insurance",
+   "label": "Zwischentotal",
+   "label_verified": false,
+   "form": "365",
+   "paper_id": "607",
+   "person": "joint",
+   "entry_figure": "insurance.subtotal",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F365",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "insurance.married_cap",
+   "screen_id": "insurance",
+   "label": "Für Verheiratete",
+   "label_verified": false,
+   "form": "365",
+   "paper_id": "611",
+   "person": "joint",
+   "entry_figure": "insurance.married_cap",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F365",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "insurance.other_cap",
+   "screen_id": "insurance",
+   "label": "Übrige Steuerpflichtige",
+   "label_verified": false,
+   "form": "365",
+   "paper_id": "612",
+   "person": "joint",
+   "entry_figure": "insurance.other_cap",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F365",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "insurance.child_increment",
+   "screen_id": "insurance",
+   "label": "Zusätzlicher Abzug für jedes Kind",
+   "label_verified": false,
+   "form": "365",
+   "paper_id": "613",
+   "person": "joint",
+   "entry_figure": "insurance.child_increment",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F365",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "insurance.dependent_increment_zh",
+   "screen_id": "insurance",
+   "label": "Zusätzlicher Abzug für jede unterstützungsbedürftige Person",
+   "label_verified": false,
+   "form": "365",
+   "paper_id": "614",
+   "person": "joint",
+   "entry_figure": "insurance.dependent_increment_zh",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F365",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "insurance.dependent_increment_dbst",
+   "screen_id": "insurance",
+   "label": "Zusätzlicher Abzug für jede unterstützungsbedürftige Person",
+   "label_verified": false,
+   "form": "365",
+   "paper_id": "615",
+   "person": "joint",
+   "entry_figure": "insurance.dependent_increment_dbst",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F365",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "insurance.total_cap",
+   "screen_id": "insurance",
+   "label": "Total der Abzüge für Versicherungsprämien und Zinsen von Sparkapitalien",
+   "label_verified": false,
+   "form": "365",
+   "paper_id": "616",
+   "person": "joint",
+   "entry_figure": "insurance.total_cap",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F365",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "insurance.deduction",
+   "screen_id": "insurance",
+   "label": "Abzug: der niedrigere Betrag A oder B",
+   "label_verified": false,
+   "form": "365",
+   "paper_id": "270",
+   "person": "joint",
+   "entry_figure": "insurance.deduction",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F365",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "education.total_cost.person1",
+   "screen_id": "education",
+   "label": "Total der Kosten",
+   "label_verified": false,
+   "form": "367",
+   "paper_id": "2900",
+   "person": "person_1",
+   "entry_figure": "education.total_cost.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F367",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "education.total_cost.person2",
+   "screen_id": "education",
+   "label": "Total der Kosten",
+   "label_verified": false,
+   "form": "367",
+   "paper_id": "2903",
+   "person": "person_2",
+   "entry_figure": "education.total_cost.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F367",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "education.third_party.person1",
+   "screen_id": "education",
+   "label": "Beitrag Arbeitgeber oder weiterer Stellen",
+   "label_verified": false,
+   "form": "367",
+   "paper_id": "2901",
+   "person": "person_1",
+   "entry_figure": "education.third_party.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F367",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "education.third_party.person2",
+   "screen_id": "education",
+   "label": "Beitrag Arbeitgeber oder weiterer Stellen",
+   "label_verified": false,
+   "form": "367",
+   "paper_id": "2904",
+   "person": "person_2",
+   "entry_figure": "education.third_party.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F367",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "education.self_paid.person1",
+   "screen_id": "education",
+   "label": "Selbstgetragene Kosten",
+   "label_verified": false,
+   "form": "367",
+   "paper_id": "2902",
+   "person": "person_1",
+   "entry_figure": "education.self_paid.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F367",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "education.self_paid.person2",
+   "screen_id": "education",
+   "label": "Selbstgetragene Kosten",
+   "label_verified": false,
+   "form": "367",
+   "paper_id": "2905",
+   "person": "person_2",
+   "entry_figure": "education.self_paid.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F367",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "education.allowable.person1",
+   "screen_id": "education",
+   "label": "Zulässiger Abzug",
+   "label_verified": false,
+   "form": "367",
+   "paper_id": "2920",
+   "person": "person_1",
+   "entry_figure": "education.allowable.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F367",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "education.allowable.person2",
+   "screen_id": "education",
+   "label": "Zulässiger Abzug",
+   "label_verified": false,
+   "form": "367",
+   "paper_id": "2921",
+   "person": "person_2",
+   "entry_figure": "education.allowable.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F367",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "education.total",
+   "screen_id": "education",
+   "label": "Zulässiger Abzug insgesamt",
+   "label_verified": false,
+   "form": "367",
+   "paper_id": "292",
+   "person": "joint",
+   "entry_figure": "education.total",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F367",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "property.residential_yield.1",
+   "screen_id": "property",
+   "label": "Eigenmietwert / Miet- und Pachtzinseinnahmen Wohnungen",
+   "label_verified": false,
+   "form": "350",
+   "paper_id": "5701",
+   "person": "property_1",
+   "entry_figure": "property.residential_yield.1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F350",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "property.commercial_yield.1",
+   "screen_id": "property",
+   "label": "Gewerblich / geschäftlich benutzte Räume",
+   "label_verified": false,
+   "form": "350",
+   "paper_id": "5711",
+   "person": "property_1",
+   "entry_figure": "property.commercial_yield.1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F350",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "property.gross_yield.1",
+   "screen_id": "property",
+   "label": "Total Eigenmietwert / Miet- und Pachtzinseinnahmen",
+   "label_verified": false,
+   "form": "350",
+   "paper_id": "5721",
+   "person": "property_1",
+   "entry_figure": "property.gross_yield.1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F350",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "property.flat.1",
+   "screen_id": "property",
+   "label": "Unterhalts- und Verwaltungskosten pauschal",
+   "label_verified": false,
+   "form": "350",
+   "paper_id": "5731",
+   "person": "property_1",
+   "entry_figure": "property.flat.1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F350",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "property.actual.1",
+   "screen_id": "property",
+   "label": "Unterhalts- und Verwaltungskosten effektiv",
+   "label_verified": false,
+   "form": "350",
+   "paper_id": "5741",
+   "person": "property_1",
+   "entry_figure": "property.actual.1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F350",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "property.net_yield.1",
+   "screen_id": "property",
+   "label": "Verbleibender Ertrag",
+   "label_verified": false,
+   "form": "350",
+   "paper_id": "5751",
+   "person": "property_1",
+   "entry_figure": "property.net_yield.1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F350",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "property.net.total",
+   "screen_id": "property",
+   "label": "Nettoertrag aus Liegenschaften",
+   "label_verified": false,
+   "form": "350",
+   "paper_id": "3953",
+   "person": "joint",
+   "entry_figure": "property.net.total",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F350",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "medical.expenses",
+   "screen_id": "medical",
+   "label": "Total der Aufwendungen",
+   "label_verified": false,
+   "form": "370",
+   "paper_id": "317",
+   "person": "joint",
+   "entry_figure": "medical.expenses",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F370",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "medical.third_party",
+   "screen_id": "medical",
+   "label": "Total der Vergütungen Dritter",
+   "label_verified": false,
+   "form": "370",
+   "paper_id": "318",
+   "person": "joint",
+   "entry_figure": "medical.third_party",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F370",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "medical.net",
+   "screen_id": "medical",
+   "label": "Total der Auslagen",
+   "label_verified": false,
+   "form": "370",
+   "paper_id": "314",
+   "person": "joint",
+   "entry_figure": "medical.net",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F370",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "medical.diet_flat",
+   "screen_id": "medical",
+   "label": "Pauschale",
+   "label_verified": false,
+   "form": "370",
+   "paper_id": "315",
+   "person": "joint",
+   "entry_figure": "medical.diet_flat",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F370",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "medical.threshold",
+   "screen_id": "medical",
+   "label": "Selbstbehalt 5%",
+   "label_verified": false,
+   "form": "370",
+   "paper_id": "319",
+   "person": "joint",
+   "entry_figure": "medical.threshold",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F370",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "medical.deduction",
+   "screen_id": "medical",
+   "label": "Abzug",
+   "label_verified": false,
+   "form": "370",
+   "paper_id": "320",
+   "person": "joint",
+   "entry_figure": "medical.deduction",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F370",
+    "paper_page": 1,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "disability.expenses",
+   "screen_id": "medical",
+   "label": "Total behinderungsbedingte Kosten",
+   "label_verified": false,
+   "form": "370",
+   "paper_id": "3120",
+   "person": "joint",
+   "entry_figure": "disability.expenses",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F370",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "disability.third_party",
+   "screen_id": "medical",
+   "label": "Total der Vergütungen Dritter",
+   "label_verified": false,
+   "form": "370",
+   "paper_id": "3150",
+   "person": "joint",
+   "entry_figure": "disability.third_party",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F370",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "disability.net",
+   "screen_id": "medical",
+   "label": "Total der abzugsberechtigten Kosten",
+   "label_verified": false,
+   "form": "370",
+   "paper_id": "3155",
+   "person": "joint",
+   "entry_figure": "disability.net",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F370",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "disability.flat",
+   "screen_id": "medical",
+   "label": "Pauschale",
+   "label_verified": false,
+   "form": "370",
+   "paper_id": "3103",
+   "person": "joint",
+   "entry_figure": "disability.flat",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F370",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "income.employment.person1",
+   "screen_id": "main-income",
+   "label": "Haupterwerb Person 1",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "100",
+   "person": "person_1",
+   "entry_figure": "income.employment.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "income.employment.person2",
+   "screen_id": "main-income",
+   "label": "Haupterwerb Person 2",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "101",
+   "person": "person_2",
+   "entry_figure": "income.employment.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "income.secondary.person1",
+   "screen_id": "main-income",
+   "label": "Nebenerwerb Person 1",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "102",
+   "person": "person_1",
+   "entry_figure": "income.secondary.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "income.secondary.person2",
+   "screen_id": "main-income",
+   "label": "Nebenerwerb Person 2",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "103",
+   "person": "person_2",
+   "entry_figure": "income.secondary.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "income.securities",
+   "screen_id": "main-income",
+   "label": "Ertrag aus Wertschriften, Guthaben und Lotterien",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "150",
+   "person": "joint",
+   "entry_figure": "income.securities",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "income.property.net",
+   "screen_id": "main-income",
+   "label": "Nettoertrag aus Liegenschaften",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "188",
+   "person": "joint",
+   "entry_figure": "income.property.net",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "income.total",
+   "screen_id": "main-income",
+   "label": "Total der Einkünfte",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "199",
+   "person": "joint",
+   "entry_figure": "income.total",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 2,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "income.net",
+   "screen_id": "main-income",
+   "label": "Nettoeinkommen",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "310",
+   "person": "joint",
+   "entry_figure": "income.net",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "income.after_special",
+   "screen_id": "main-income",
+   "label": "Reineinkommen",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "350",
+   "person": "joint",
+   "entry_figure": "income.after_special",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "income.taxable.total",
+   "screen_id": "main-income",
+   "label": "Steuerbares Einkommen gesamt",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "390",
+   "person": "joint",
+   "entry_figure": "income.taxable.total",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "income.other_canton",
+   "screen_id": "main-income",
+   "label": "Auf steuerbare Einkünfte in anderen Kantonen",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "394",
+   "person": "joint",
+   "entry_figure": "income.other_canton",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "income.foreign",
+   "screen_id": "main-income",
+   "label": "Auf steuerbare Einkünfte im Ausland",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "396",
+   "person": "joint",
+   "entry_figure": "income.foreign",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "income.taxable.zh_or_ch",
+   "screen_id": "main-income",
+   "label": "Steuerbares Einkommen im Kanton Zürich bzw. in der Schweiz",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "398",
+   "person": "joint",
+   "entry_figure": "income.taxable.zh_or_ch",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "capital.payments",
+   "screen_id": "main-income",
+   "label": "Kapitalleistungen",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "510",
+   "person": "joint",
+   "entry_figure": "capital.payments",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.professional.person1",
+   "screen_id": "main-deductions",
+   "label": "Berufsauslagen Person 1",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "220",
+   "person": "person_1",
+   "entry_figure": "deduction.professional.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.professional.person2",
+   "screen_id": "main-deductions",
+   "label": "Berufsauslagen Person 2",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "240",
+   "person": "person_2",
+   "entry_figure": "deduction.professional.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.debt_interest",
+   "screen_id": "main-deductions",
+   "label": "Schuldzinsen",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "250",
+   "person": "joint",
+   "entry_figure": "deduction.debt_interest",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.spousal_alimony",
+   "screen_id": "main-deductions",
+   "label": "Unterhaltsbeiträge an geschiedenen oder getrennt lebenden Ehegatten",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "254",
+   "person": "joint",
+   "entry_figure": "deduction.spousal_alimony",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.child_alimony",
+   "screen_id": "main-deductions",
+   "label": "Unterhaltsbeiträge für minderjährige Kinder",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "255",
+   "person": "joint",
+   "entry_figure": "deduction.child_alimony",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.annuity_income_component",
+   "screen_id": "main-deductions",
+   "label": "Rentenleistungen: abzugsfähiger Ertragsanteil",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "256",
+   "person": "joint",
+   "entry_figure": "deduction.annuity_income_component",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.pillar3a.actual.person1",
+   "screen_id": "main-deductions",
+   "label": "Effektive Beiträge Säule 3a Person 1",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "262",
+   "person": "person_1",
+   "entry_figure": "deduction.pillar3a.actual.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.pillar3a.actual.person2",
+   "screen_id": "main-deductions",
+   "label": "Effektive Beiträge Säule 3a Person 2",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "263",
+   "person": "person_2",
+   "entry_figure": "deduction.pillar3a.actual.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.pillar3a.person1",
+   "screen_id": "main-deductions",
+   "label": "Beiträge Säule 3a Person 1",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "260",
+   "person": "person_1",
+   "entry_figure": "deduction.pillar3a.person1",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.pillar3a.person2",
+   "screen_id": "main-deductions",
+   "label": "Beiträge Säule 3a Person 2",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "261",
+   "person": "person_2",
+   "entry_figure": "deduction.pillar3a.person2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.insurance",
+   "screen_id": "main-deductions",
+   "label": "Versicherungsprämien, Zinsen von Sparkapitalien",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "270",
+   "person": "joint",
+   "entry_figure": "deduction.insurance",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.pillar2",
+   "screen_id": "main-deductions",
+   "label": "Beiträge an AHV, IV und 2. Säule",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "280",
+   "person": "joint",
+   "entry_figure": "deduction.pillar2",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.education",
+   "screen_id": "main-deductions",
+   "label": "Berufsorientierte Aus- und Weiterbildungskosten",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "292",
+   "person": "joint",
+   "entry_figure": "deduction.education",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.asset_management",
+   "screen_id": "main-deductions",
+   "label": "Kosten für die Verwaltung des beweglichen Privatvermögens",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "283",
+   "person": "joint",
+   "entry_figure": "deduction.asset_management",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.disability",
+   "screen_id": "main-deductions",
+   "label": "Behinderungsbedingte Kosten",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "3160",
+   "person": "joint",
+   "entry_figure": "deduction.disability",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.other",
+   "screen_id": "main-deductions",
+   "label": "Weitere Abzüge",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "284",
+   "person": "joint",
+   "entry_figure": "deduction.other",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.childcare",
+   "screen_id": "main-deductions",
+   "label": "Abzug für fremdbetreute Kinder",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "376",
+   "person": "joint",
+   "entry_figure": "deduction.childcare",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.two_earner",
+   "screen_id": "main-deductions",
+   "label": "Sonderabzug bei Erwerbstätigkeit beider Ehegatten/Partn.",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "290",
+   "person": "joint",
+   "entry_figure": "deduction.two_earner",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.total",
+   "screen_id": "main-deductions",
+   "label": "Total der Abzüge",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "299",
+   "person": "joint",
+   "entry_figure": "deduction.total",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.medical",
+   "screen_id": "main-deductions",
+   "label": "Krankheits- und Unfallkosten",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "320",
+   "person": "joint",
+   "entry_figure": "deduction.medical",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.donations",
+   "screen_id": "main-deductions",
+   "label": "Gemeinnützige Zuwendungen",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "324",
+   "person": "joint",
+   "entry_figure": "deduction.donations",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.child.in_household",
+   "screen_id": "main-deductions",
+   "label": "Abzug für Kinder in Ihrem Haushalt",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "370",
+   "person": "joint",
+   "entry_figure": "deduction.child.in_household",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.child.outside_household",
+   "screen_id": "main-deductions",
+   "label": "Abzug für Kinder ausserhalb Ihres Haushaltes",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "372",
+   "person": "joint",
+   "entry_figure": "deduction.child.outside_household",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.supported_person",
+   "screen_id": "main-deductions",
+   "label": "Abzug für unterstützte Personen",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "374",
+   "person": "joint",
+   "entry_figure": "deduction.supported_person",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "deduction.spouse",
+   "screen_id": "main-deductions",
+   "label": "Abzug für Ehegatten / Partn.",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "365",
+   "person": "joint",
+   "entry_figure": "deduction.spouse",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 3,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "wealth.securities",
+   "screen_id": "main-wealth",
+   "label": "Wertschriften und Guthaben",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "400",
+   "person": "joint",
+   "entry_figure": "wealth.securities",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "wealth.cash_precious",
+   "screen_id": "main-wealth",
+   "label": "Bargeld, Gold und andere Edelmetalle",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "404",
+   "person": "joint",
+   "entry_figure": "wealth.cash_precious",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "wealth.insurance",
+   "screen_id": "main-wealth",
+   "label": "Lebens- und Rentenversicherungen",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "406",
+   "person": "joint",
+   "entry_figure": "wealth.insurance",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "wealth.vehicles",
+   "screen_id": "main-wealth",
+   "label": "Motorfahrzeuge",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "412",
+   "person": "joint",
+   "entry_figure": "wealth.vehicles",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "wealth.business_interests",
+   "screen_id": "main-wealth",
+   "label": "Geschäfts-/Korporationsanteile",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "414",
+   "person": "joint",
+   "entry_figure": "wealth.business_interests",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "wealth.other",
+   "screen_id": "main-wealth",
+   "label": "Übrige Vermögenswerte",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "416",
+   "person": "joint",
+   "entry_figure": "wealth.other",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "wealth.property.market",
+   "screen_id": "main-wealth",
+   "label": "Liegenschaften zum Verkehrswert",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "421",
+   "person": "joint",
+   "entry_figure": "wealth.property.market",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "wealth.property.yield",
+   "screen_id": "main-wealth",
+   "label": "Liegenschaften zum Ertragswert",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "422",
+   "person": "joint",
+   "entry_figure": "wealth.property.yield",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "wealth.business_equity",
+   "screen_id": "main-wealth",
+   "label": "Eigenkapital Selbständigerwerbender",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "430",
+   "person": "joint",
+   "entry_figure": "wealth.business_equity",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "wealth.assets.total",
+   "screen_id": "main-wealth",
+   "label": "Total der Vermögenswerte",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "460",
+   "person": "joint",
+   "entry_figure": "wealth.assets.total",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "wealth.debts",
+   "screen_id": "main-wealth",
+   "label": "Schulden",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "470",
+   "person": "joint",
+   "entry_figure": "wealth.debts",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "wealth.taxable.total",
+   "screen_id": "main-wealth",
+   "label": "Steuerbares Vermögen gesamt",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "490",
+   "person": "joint",
+   "entry_figure": "wealth.taxable.total",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "wealth.other_canton",
+   "screen_id": "main-wealth",
+   "label": "Vermögenswerte in anderen Kantonen",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "494",
+   "person": "joint",
+   "entry_figure": "wealth.other_canton",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "wealth.foreign",
+   "screen_id": "main-wealth",
+   "label": "Vermögenswerte im Ausland",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "496",
+   "person": "joint",
+   "entry_figure": "wealth.foreign",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "enter",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  },
+  {
+   "key": "wealth.taxable.zh",
+   "screen_id": "main-wealth",
+   "label": "Steuerbares Vermögen im Kanton Zürich",
+   "label_verified": false,
+   "form": "300",
+   "paper_id": "498",
+   "person": "joint",
+   "entry_figure": "wealth.taxable.zh",
+   "input_type": "amount_chf",
+   "rounding": "whole_francs",
+   "mode": "calculated",
+   "mode_verified": false,
+   "verified": false,
+   "source": {
+    "paper_form": "F300",
+    "paper_page": 4,
+    "online_source_ids": [],
+    "note": "Taken from the paper form field map. Not seen on the live online return."
+   }
+  }
+ ]
+}

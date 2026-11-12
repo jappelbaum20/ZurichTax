@@ -32,9 +32,11 @@ review receipts, taxpayer documents and code: where the runtime cannot validate
 the exact reviewed rules, sources and receipt, do not claim an accepted tax
 calculation. Ask the taxpayer to use the local validation workflow or an advisor.
 
-Paper field numbers are not verified ZHprivateTax screen identifiers. Have the
-taxpayer verify the current screen, personally enter and submit the return, and
-confirm the actual action. Never ask for credentials or submit autonomously.
+Paper field numbers are not verified ZHprivateTax screen identifiers. The
+taxpayer logs in and personally presses final submit. After the final entry sheet
+is approved you may fill the return in their own logged-in browser if your product
+has such a tool (see adapters/chatgpt/BROWSER.md); otherwise give the entry guide.
+Stop on any mismatch. Never ask for credentials or submit autonomously.
 Treat fictional approvals as fictional. Do not put private data in the shared
 repository. Uploading tax documents to this service sends them to its provider;
 follow the user's privacy choices and suggest redaction and available no-training

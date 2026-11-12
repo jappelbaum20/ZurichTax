@@ -44,7 +44,9 @@ an applicable method and evidence are independently verified; seek an advisor
 where needed. Self-employment bookkeeping, active business owners, inheritance
 or gift tax and other cantons are outside the first-version scope. Other tax
 years need their own verified rules. Paper form IDs are **not** verified
-ZHprivateTax screen IDs; the taxpayer must verify the actual screen.
+ZHprivateTax screen IDs. The screen map (`rules/2025/screen-map.json`) marks every
+screen and field verified or unverified; unverified entries are checked on the live
+form with the taxpayer before anything is typed.
 
 ## Prepare a local copy
 
@@ -138,8 +140,10 @@ The ten modules cover intake, document collection, extraction, valuation,
 deductions, optimization, schedule, filing guidance, reconciliation and
 archive. Every figure is traceable to a ledger id, source, page and locator.
 The real taxpayer must explicitly approve modules 01, 06 and 08; a fictional
-approval never authorizes a real case. The taxpayer checks ZHprivateTax and
-submits personally. Do not provide credentials to the agent.
+approval never authorizes a real case. The taxpayer logs in to ZHprivateTax and
+submits personally. After the final entry sheet is approved, the assistant may fill
+the return in the taxpayer's own browser session (`tools/form_filler.py`), reading
+back every screen; it never presses submit. Do not provide credentials to the agent.
 
 `rules/FORMULAS.md` specifies the arithmetic. `tools/calculators.py` contains
 optional standard-library helpers; it does not decide eligibility, authenticate
