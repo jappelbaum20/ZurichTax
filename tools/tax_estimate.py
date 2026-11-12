@@ -181,6 +181,7 @@ def estimate_income_tax(*, taxable_income_cantonal: Any, taxable_income_federal:
         out["marginal_rate_total"] = out["marginal_rate_cantonal_municipal"] + out["marginal_rate_federal"]
     out["status"] = "ok" if not out["blocked"] else ("partial" if out["federal_tax"] is not None or out["cantonal_municipal_tax"] is not None else CANNOT)
     out["claims_used"] = list(book.used)
+    out["label"] = book.label      # after use: provisional if any claim file used is a candidate
     return out
 
 
