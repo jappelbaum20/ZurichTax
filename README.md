@@ -66,14 +66,14 @@ ZHprivateTax screen IDs; the taxpayer must verify the actual screen.
    forced additions and examples. It blocks common sensitive patterns and
    private paths, but is local, can be bypassed, and cannot recognize every
    sensitive fact. Independently review all material before sharing.
-4. For the reviewed 2025 bundle, inspect the pinned official-source list and
+4. For the 2025 year pack (`rules/2025/`, status in its `pack.json`), inspect the pinned official-source list and
    explicitly fetch the official PDFs into ignored local storage, then validate
    those exact bytes and the existing independent review record:
 
    ```sh
-   python3 tools/fetch_official_sources.py
-   python3 tools/fetch_official_sources.py --download
-   python3 tools/validate_sources.py --accept --review-receipt rules/2025/source-review-2025.json
+   python3 tools/fetch_official_sources.py --year 2025
+   python3 tools/fetch_official_sources.py --year 2025 --download
+   python3 tools/validate_sources.py --year 2025 --accept --review-receipt rules/2025/source-review-2025.json
    ```
 
    The first command is offline; only `--download` makes network requests. The

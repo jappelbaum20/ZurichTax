@@ -38,8 +38,8 @@ The 13 Windows skips are:
   to the directory holding the pinned PDFs; each skip message names it. They
   cover source-byte checks, the sourced branch cases, the sourced calculator
   checks and the fictional replay. With the cache present they do not skip.
-- 1 optional external check that compares the module goals with the original
-  build plan; set `ZURICH_TAX_BUILD_PLAN` to that file.
+- The optional build-plan comparison test was removed (12 November 2026); the
+  plan is not part of the repository.
 
 Because those tests were skipped, the fictional replay (`tools/run_fictional.py`)
 and the source-byte validation were not exercised on this Windows run after the
@@ -47,5 +47,13 @@ tax-year parameter and `.json` rename changes. A Linux run and a run with the PD
 cache are still to be done and recorded here. The independent source-review
 receipt names the renamed rule files; its pinned file hashes are unchanged
 because the file bytes are unchanged, but the receipt was not re-issued by a
-reviewer. The license remains pending. No private benchmark or release has
+reviewer.
+
+Year packs (12 November 2026): all year-specific files now live in `rules/<year>/`
+with a `pack.json` manifest (status `reviewed`, `candidate` or `missing`) and are
+read through `tools/year_pack.py`. The 2025 pack is `candidate`: `zh-2025.json`
+was amended after the 9 November review (a non-numeric `source_tier` field on each
+claim), the receipt hashes were refreshed mechanically (see its `amendments`
+entry) and a fresh independent source review is needed to upgrade it. A new year
+is taken on with `python -m tools.onboard_year --year N`. The license remains pending. No private benchmark or release has
 occurred.

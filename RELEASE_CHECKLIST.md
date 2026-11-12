@@ -18,7 +18,7 @@ data. The manager records a review result only after the reviewer returns it.
   and the full applicable test suite. Recorded so far: Windows, Python 3.12.10,
   12 November 2026, 127 passed, 13 skipped, 0 failed without the PDF cache. Still
   to record: a run with `TAX_SKILL_SOURCE_DIR` set to the pinned PDF cache (0
-  skips expected apart from the optional `ZURICH_TAX_BUILD_PLAN` check) and a
+  skips expected) and a
   Linux or CI run.
 - [ ] Obtain the owner's license decision and add the chosen license terms.
 - [ ] The owner runs the private benchmark locally and signs off; private
