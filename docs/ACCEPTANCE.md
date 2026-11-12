@@ -39,6 +39,13 @@ sources in a year pack. Nothing in this file is itself a tax rule.
   - `missing` (the guide is not published yet): the run collects documents and
     confirms master data only; it produces no figures and says when to return.
 - Tests cover all three statuses using a synthetic 2026 pack.
+- Source order: the official Canton Zürich guide (Wegleitung) for the tax
+  year is the main source of truth. Other official publications (cantonal tax
+  office leaflets and practice notes, federal tax administration circulars,
+  the tax laws) fill what the guide does not cover. Web research is used only
+  to find official sources and to collect optimisation ideas; an idea becomes
+  a rule or a suggestion only after it is confirmed in an official source,
+  which is then pinned. Each claim records which tier it came from.
 
 ## G3 Stop and resume
 
@@ -142,7 +149,9 @@ without filtering.
 
 ## G11 Safety kept
 
-- The taxpayer files personally. The skill never asks for portal credentials.
+- The taxpayer logs in to the online tax return personally and presses the
+  final submit button personally. The skill never asks for, stores or types
+  portal credentials or access codes.
 - Three approvals remain: the intake summary, the deduction choices and the
   final entry sheet. Independent checks run without burdening the taxpayer and
   surface only when they fail.
@@ -160,6 +169,54 @@ without filtering.
   evidence.
 - Claude, ChatGPT and generic adapters are updated. The README quick start
   fits on one page.
+
+## G13 Withholding tax (Quellensteuer) and foreign nationals
+
+- Intake establishes residence permit, nationality, whether tax was withheld
+  at source, the withholding tariff code, gross income per year, spouse's
+  status and any income or assets not taxed at source.
+- From pinned official sources the skill decides and explains which route
+  applies: withholding only, mandatory subsequent ordinary assessment
+  (nachträgliche ordentliche Veranlagung) including the gross-income threshold
+  of CHF 120,000 and the other triggers, voluntary ordinary assessment on
+  request, or a tariff correction. It states the deadline for each route and
+  that some choices bind future years, with the source.
+- For the voluntary route it compares staying on withholding with requesting
+  ordinary assessment, in estimated CHF, using the same tax estimate as G9,
+  and says clearly when the request would cost more.
+- Withheld tax is credited once in the refund or payment estimate.
+- Optimisations relevant to these taxpayers are covered where an official
+  source supports them: deductions not included in the withholding tariff
+  (pillar 3a, pension buy-ins, debt interest, further education, childcare,
+  alimony, high medical costs), tariff corrections, worldwide income and
+  assets used for the rate, foreign accounts and securities, foreign
+  withholding tax relief, arrival or departure during the year, and a spouse
+  abroad. Anything the pinned sources do not settle is routed to "needs an
+  advisor" with the reason.
+- Hand-checked cases exist for: under the threshold with no other triggers,
+  over the threshold, a voluntary request that pays off, one that does not,
+  and a household whose permit changed during the year.
+
+## G14 Filling the online tax return
+
+- After the taxpayer approves the final entry sheet, the skill can fill the
+  Canton Zürich online tax return in the taxpayer's own logged-in browser
+  session, screen by screen, using the host's browser tool.
+- The year pack holds a screen map: for each online screen and field, the
+  form code, the ledger figure it takes, and how to reach the screen. Each
+  entry is marked verified (seen on the live form) or unverified.
+- Before typing, the skill shows what it will enter per screen. After each
+  screen it reads the values back and compares them with the entry sheet;
+  any mismatch stops the run and is shown to the taxpayer.
+- It fills only approved figures, never invents a value for an unexpected
+  field, and stops and asks when the form differs from the map.
+- It never presses the final submit button and never uploads documents
+  without a separate explicit confirmation.
+- A dry-run mode lists every action without touching the browser.
+- A local mock of the online form, built from the screen map, lets the test
+  suite prove fill, read-back, mismatch stop and no-submit behaviour.
+- Where no browser tool exists, the skill produces a click-by-click entry
+  guide in screen order instead.
 
 ## Reviewer output
 
