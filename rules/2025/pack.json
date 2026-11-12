@@ -29,5 +29,12 @@
     "Q87": 2,
     "FX_AVG": 2,
     "FX_END": 2
-  }
+  },
+  "claim_files": [
+    {
+      "file": "withholding-2025.json",
+      "kind": "claims",
+      "status": "candidate"
+    }
+  ]
 }
