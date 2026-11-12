@@ -1,0 +1,469 @@
+"""G12: a fictional household runs 2025 from first start to archive on the local backend, with an interruption in
+the middle, then rolls over into a synthetic 2026 (pack missing first, then candidate). A second, shorter case is a
+household taxed at source over CHF 120,000. The same 2025 journey also runs against the fake Notion connector.
+Fictional data only."""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from decimal import Decimal
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tools import archive  # noqa: E402
+from tools import screen_map as smap  # noqa: E402
+from tools import year_pack  # noqa: E402
+from tools.journey import FilingBlocked, Journey, JourneyError, PackNotReady  # noqa: E402
+from tools.mock_online_form import MockOnlineForm  # noqa: E402
+from tools.storage import Consent, LocalBackend  # noqa: E402
+from tools.storage.fake_notion import FakeNotion  # noqa: E402
+from tools.storage.consent import LocalOnlyStore  # noqa: E402
+
+AHV = "756.0000.0000.00"
+IBAN = "CH00 0000 0000 0000 1234 5"
+DOC_SECRET = "FICTIONAL-DOCUMENT-CONTENT-DO-NOT-UPLOAD"
+MAP = smap.load(year=2025)
+
+ANSWERS = {
+    "has_prior_return": True, "has_carry_forward": False, "carry_forward_review": "No carry-forward items.",
+    "prior_year_changes": "Nothing changed.",
+    "household_members": ["Alex Muster (fictional)", "Sam Muster (fictional)", "Mia Muster (fictional)"],
+    "civil_status_dec31": "married", "married_during_year": False, "children": True,
+    "children_details": ["Mia Muster (fictional)"], "childcare": False, "supported_persons": False,
+    "date_of_birth": "01.01.1980", "ahv_number": AHV, "nationality": "Switzerland",
+    "residence_permit": "swiss_citizen", "church_membership": True, "confession": "reformed",
+    "refund_iban": IBAN, "resident_canton": "ZH", "municipality_dec31": "Zürich",
+    "residence_address": "Beispielweg 1, Zürich", "moved_during_year": False, "cross_border_move": False,
+    "home_tenure": "rented", "rooms": 4, "employed": True, "employer_name": "Acme AG (fictional)",
+    "employers_periods": ["Acme AG (fictional): 1 January to 31 December"],
+    "gross_salary": [{"employer": "Acme AG (fictional)", "chf": 100000}], "commute": True,
+    "commute_details": "Train, 20 km", "work_meals": False, "home_office": False, "education": False,
+    "quellensteuer": False, "accounts": True, "account_details": ["Main account", "Old savings account"],
+    "joint_or_coowned": False, "foreign_accounts": False, "crypto": False, "pension_accounts": True,
+    "vehicles": False, "owned_property": False, "loans_given": False, "debts": False, "health_premiums": True,
+    "health_insurer": "Health insurer (fictional)", "medical_costs": False, "premium_reductions": False,
+    "pillar_3a": True, "pillar_3a_provider": "Pillar 3a provider (fictional)",
+    "pension_fund_name": "Pension fund (fictional)", "pillar_2_buyin": False, "pension_withdrawal": False,
+    "donations": False, "alimony": False, "side_income": False, "self_employment": False,
+    "active_business_owner": False, "rental_income": False, "inheritance_gift": False,
+    "other_changes": "Nothing.",
+}
+TRIAGE = {"t_canton": "yes", "t_self_employed": "no", "t_household": "couple_children", "t_property": "no",
+          "t_securities_abroad": "none", "t_home_office_commute": "commute", "t_withheld": "no",
+          "t_permit": "swiss", "t_arrival_departure": "no"}
+ENTRIES = {  # form field -> (CHF, where it comes from)
+    "income.employment.person1": ("60000.00", "salary certificate, page 1, line 1"),
+    "income.total": ("60200.00", "calculated by the form"),
+    "professional.other_flat.person1": ("2000.00", "flat amount"),
+    "professional.total.person1": ("2000.00", "calculated by the form"),
+    "deduction.professional.person1": ("2000.00", "calculated by the form"),
+    "insurance.health": ("1200.40", "premium statement, page 1"),
+    "insurance.savings_interest": ("200.00", "bank statement, page 2"),
+    "insurance.eligible_total": ("1400.00", "calculated by the form"),
+    "securities.tax_value": ("10338.00", "bank statement of 31 December, page 3"),
+}
+CALCULATED = {"deduction.professional.person1": "2'000", "professional.total.person1": "2'000",
+              "insurance.eligible_total": "1'400", "income.total": "60'200"}
+
+
+def consent(backend="local", **choices):
+    c = Consent(backend=backend, understood=True)
+    for kind, default in (("ahv", "masked"), ("iban", "local_only"), ("policy", "store")):
+        c.choose(kind, choices.get(kind, default))
+    return c
+
+
+def reviewed_rules_root(folder: Path) -> Path:
+    """A copy of the 2025 pack as it would look once an independent source review is recorded (a test double)."""
+    target = folder / "rules" / "2025"
+    shutil.copytree(ROOT / "rules" / "2025", target)
+    manifest = json.loads((target / "pack.json").read_text(encoding="utf-8"))
+    manifest["status"] = "reviewed"
+    for entry in manifest["claim_files"]:
+        path = target / entry["file"]
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["candidate_only"] = False
+        path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        entry["status"] = "reviewed"
+        entry["review_receipt"] = {"reviewer": "test double", "date": "2026-11-12", "sha256": year_pack.claim_file_digest(path)}
+    (target / "pack.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+    return folder / "rules"
+
+
+def add_2026(rules_root: Path, status: str) -> None:
+    """The synthetic 2026 pack of the fixtures with the given status (``missing`` means no folder at all)."""
+    target = rules_root / "2026"
+    if target.exists():
+        shutil.rmtree(target)
+    if status == "missing":
+        return
+    shutil.copytree(ROOT / "tests" / "fixtures" / "year-packs" / "rules" / "2026", target)
+    manifest = json.loads((target / "pack.json").read_text(encoding="utf-8"))
+    manifest["status"] = status
+    (target / "pack.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+
+
+class Recorder:
+    """A browser stand-in that records every call, so a test can prove what was never done."""
+
+    def __init__(self, form):
+        self.form, self.calls = form, []
+
+    def __getattr__(self, name):
+        attr = getattr(self.form, name)
+        if not callable(attr):
+            return attr
+
+        def call(*args, **kwargs):
+            self.calls.append(name)
+            return attr(*args, **kwargs)
+        return call
+
+
+def answer_all(journey: Journey, given=ANSWERS, limit=None) -> int:
+    n = 0
+    while (question := journey.next_question()) is not None and (limit is None or n < limit):
+        journey.answer(question["id"], given[question["id"]])
+        n += 1
+    return n
+
+
+class JourneyCase(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="tax-e2e-")
+        self.addCleanup(temp.cleanup)
+        self.tmp = Path(temp.name)
+        self.home = self.tmp / "profile"
+        self.rules = reviewed_rules_root(self.tmp)
+
+    def open(self, year=2025, **kw):
+        kw.setdefault("run_kind", "synthetic")
+        kw.setdefault("rules_root", self.rules)
+        return Journey.open(self.home, year, **kw)
+
+    def doc_file(self, name):
+        path = self.tmp / "documents" / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(DOC_SECRET + " " + name, encoding="utf-8")
+        return str(path)
+
+    def gather_documents(self, journey):
+        for doc in journey.session.required_documents():
+            journey.set_document(doc["document_id"], "received", kept_locally_at=self.doc_file(doc["document_id"] + ".pdf"))
+
+    def run_2025(self, c, *, connector=None, notion_options=None, interrupt=True):
+        """First start to archive. Returns the journey after archiving."""
+        j = self.open(2025, consent=c, connector=connector, notion_options=notion_options)
+        self.assertEqual(j.mode, "full")
+        self.assertEqual(j.card()["step"], 1)
+        self.assertIsNone(j.confirmation())                      # a first year has nothing to confirm
+        j.triage(TRIAGE)
+        self.assertEqual(j.session.triage_result(), "standard")
+        asked = []
+        asked.append(answer_all(j, limit=12))
+        card_before = j.card()
+        if interrupt:                                            # close everything, come back later
+            del j
+            j = self.open(2025, connector=connector, notion_options=notion_options)
+            self.assertEqual(j.card(), card_before)
+        first_next = j.next_question()["id"]
+        self.assertNotIn(first_next, j.session.answers)         # nothing answered is asked again
+        answer_all(j)
+        r = j.submit_intake()
+        self.assertTrue(r.ok, r.problems)
+        self.assertTrue(r.awaiting_approval)
+        with self.assertRaises(JourneyError):                    # gate 1: nothing proceeds without the approval
+            j.submit_documents()
+        with self.assertRaises(JourneyError):
+            j.approve("01-intake", taxpayer_said_yes=False)
+        j.approve("01-intake", taxpayer_said_yes=True)
+        self.gather_documents(j)
+        self.assertTrue(j.submit_documents().ok)
+        if interrupt:
+            del j
+            j = self.open(2025, connector=connector, notion_options=notion_options)
+            self.assertEqual(j.card()["stage_number"], 3)
+        for key, (chf, source) in ENTRIES.items():
+            j.record_figure(key, chf, source)
+        results = j.submit_numbers()
+        self.assertEqual([r.ok for r in results], [True, True, True], [r.problems for r in results])
+        on = {c["comparison"] for c in j.comparisons() if c["switch"] == "on"}
+        self.assertTrue({"professional_expenses", "commute", "two_earner", "asset_management"} <= on)
+        pro = j.run_choice("professional_expenses", {"net_salary": 95000, "actual_other_costs": 4500}, taxable_income=80000)
+        self.assertEqual(pro["recommendation"], "actual")
+        com = j.run_choice("commute", {"public_transport_cost": 1200}, taxable_income=80000)
+        self.assertIn(com["status"], ("ok", "partial"))
+        j.choose("professional_expenses", "actual")
+        j.choose("commute", "public_transport")
+        est = j.estimate(80000, children_federal=1)
+        self.assertIsNotNone(est["total_tax"])
+        r = j.submit_choices()
+        self.assertTrue(r.ok and r.awaiting_approval, r.problems)
+        with self.assertRaises(JourneyError):                    # gate 2
+            j.submit_schedule()
+        j.approve("06-optimization", taxpayer_said_yes=True)
+        self.assertTrue(j.submit_schedule().ok)
+        r = j.submit_entry_sheet()
+        self.assertTrue(r.ok and r.awaiting_approval, r.problems)
+        with self.assertRaises(JourneyError):                    # gate 3: no plan before the approval
+            j.approved_plan()
+        j.approve("08-filing", taxpayer_said_yes=True)
+        return j
+
+    def fill_and_file(self, j):
+        mock = MockOnlineForm(MAP, calculated=CALCULATED)
+        rec = Recorder(mock)
+        result = j.filler(rec, confirm=lambda _x: True).run()
+        self.assertEqual(result.status, "completed", result.message)
+        self.assertFalse({"press_submit", "upload", "type_credential"} & set(rec.calls))
+        self.assertFalse(mock.submit_pressed or mock.uploads or mock.credential_requests)
+        self.assertIn("submit it yourself", result.message)
+        with self.assertRaises(JourneyError):
+            j.mark_filed("2026-03-15", taxpayer_submitted=False)
+        j.mark_filed("2026-03-15", taxpayer_submitted=True)
+        self.assertTrue(j.submit_reconciliation().ok)
+        res = j.archive_year(lessons=["Ask the bank for the year-end statement in January."],
+                             reminders=["Order the salary certificate before 31 January."])
+        self.assertTrue(res.ok, res.problems)
+        return mock
+
+
+class TwentyTwentyFiveTests(JourneyCase):
+    def test_first_start_to_archive_with_interruption_then_2026(self):
+        c = consent()
+        j = self.run_2025(c)
+        self.assertEqual(j.vault.__class__, LocalBackend)
+        self.fill_and_file(j)
+
+        card = j.card()
+        self.assertEqual(card["status"], "complete")
+        self.assertEqual((card["step"], card["total_steps"]), (10, 10))
+        # G10: what the vault holds for the year
+        results = archive.results_for(j.vault, 2025)
+        self.assertEqual(results["insurance.health"]["filed"], Decimal("1200.40"))
+        self.assertIn("total_tax", results)
+        choices = {d["topic"]: d for d in j.vault.query("deductions", tax_year=2025)}
+        self.assertEqual(len(choices), 2)
+        self.assertTrue(all(d["approved"] and d["choice"] for d in choices.values()))
+        year_row = j.vault.get("tax_years", "2025")
+        self.assertEqual(year_row["filed_on"], "2026-03-15")
+        self.assertIn("salary certificate", year_row["reminders"])
+        self.assertEqual(year_row["status"], "complete")
+        # the read-only pack
+        pack = j.pack_dir
+        self.assertEqual(archive.verify_year_pack(pack), [])
+        self.assertTrue(archive.is_read_only(pack))
+        with self.assertRaises(PermissionError):
+            (pack / "choices.json").write_text("changed", encoding="utf-8")
+        listed = (pack / "documents.json").read_text(encoding="utf-8")
+        self.assertIn("kept_locally_at", listed)
+        self.assertEqual(list(pack.rglob("*.pdf")), [])         # originals are referenced, never copied
+        # months later: the assessment and the final bill
+        later = self.open(2025)
+        v = later.record_assessment({"insurance.health": "1200.40", "total_tax": "9100.00"}, "2026-08-01")
+        self.assertTrue(any(r["field"] == "total_tax" for r in v["rows"]))
+        v = later.record_final_bill("9050.00", "2026-09-01")
+        row = next(r for r in v["rows"] if r["field"] == "total_tax")
+        self.assertEqual(row["assessment_vs_filed"], None)
+        self.assertEqual(row["final_vs_assessment"], Decimal("-50"))
+        self.assertEqual(archive.results_for(later.vault, 2025)["insurance.health"]["filed"], Decimal("1200.40"))
+        del later, j
+
+        self.rollover_2026()
+
+    def rollover_2026(self):
+        # ---- 2026, pack missing: collect and confirm only
+        j26 = self.open(2026)
+        self.assertEqual(j26.mode, "collect_only")
+        sheet = j26.confirmation()
+        self.assertIsNotNone(sheet)
+        item_rows = [r for r in sheet["rows"] if r["row_type"] == "item"]
+        answer_rows = [r for r in sheet["rows"] if r["row_type"] == "answer"]
+        self.assertTrue(item_rows and answer_rows)
+        old_home = next(r for r in item_rows if r["label"].startswith("Beispielweg"))
+        for r in sheet["rows"]:
+            r["still_correct"] = True                              # stable facts are pre-filled, the taxpayer confirms
+        old_home["changed"] = {"label": "Neuweg 5, Zürich"}      # one changed address
+        closed = next(r for r in item_rows if r["label"] == "Old savings account")
+        closed["ended"], closed["still_correct"] = True, False   # one closed account
+        done = j26.confirm(sheet)
+        self.assertIn(old_home["item_id"], done["changed"])
+        self.assertIn(closed["item_id"], done["ended"])
+        vault = j26.vault
+        versions = vault.master_versions(old_home["item_id"])
+        self.assertEqual([v["label"] for v in versions], ["Beispielweg 1, Zürich", "Neuweg 5, Zürich"])  # old kept
+        self.assertEqual(vault.master_versions(closed["item_id"])[-1]["ended_year"], 2026)             # ended, not deleted
+        self.assertEqual(vault.master_data_for_year(2026) and
+                         [i for i in vault.master_data_for_year(2026) if i["item_id"] == closed["item_id"]][0]["ended_year"], 2026)
+        # stable facts are pre-filled, none is carried silently, events are asked in the checklist
+        loaded = done["loaded_into_run"]
+        self.assertGreaterEqual(len(loaded), 20)
+        self.assertEqual(done["prefill"]["reusable_ratio"], 1.0, done["prefill"]["groups"]["reusable_not_on_file"])
+        for qid in loaded:
+            self.assertIn(j26.session.answers[qid]["origin"], ("carried and confirmed", "changed"))
+        self.assertEqual(j26.session.answers["residence_address"]["value"], "Neuweg 5, Zürich")
+        self.assertEqual(j26.session.answers["residence_address"]["origin"], "changed")
+        self.assertEqual(j26.session.answers["account_details"]["value"], ["Main account"])
+        events = j26.events()
+        event_ids = set(events["question_ids"])
+        self.assertTrue(events["heading"].startswith("What happened in 2026?"))
+        self.assertFalse(event_ids & set(loaded))                # events are never carried
+        j26.apply_events([])                                     # nothing ticked means no
+        self.assertTrue(all(j26.session.answers[q]["value"] is False for q in event_ids))
+        note = j26.carry_forward_note()
+        self.assertIn("Order the salary certificate before 31 January.", note["reminders"])
+        # documents: recurring ones are pre-listed from last year
+        listed = j26.checklist()
+        recurring = [i for i in listed["items"] if i["from_last_year"]]
+        self.assertTrue(recurring, "recurring documents are pre-listed from 2025")
+        self.assertTrue(all(i["status"] == "pending" for i in recurring))
+        # nothing beyond collecting and confirming
+        with self.assertRaises(PackNotReady):
+            j26.record_figure("insurance.health", "100", "x")
+        with self.assertRaises(PackNotReady):
+            j26.estimate(50000)
+        self.assertIn("not available yet", j26.card()["pack_note"])
+        # 2025 stays readable from the 2026 session
+        self.assertEqual(archive.results_for(vault, 2025)["insurance.health"]["filed"], Decimal("1200.40"))
+        self.assertEqual(vault.get("tax_years", "2025")["filed_on"], "2026-03-15")
+        self.assertTrue(vault.query("answers", tax_year=2025))
+        del j26
+
+        # ---- 2026, pack now a candidate: provisional figures, filing blocked
+        add_2026(self.rules, "candidate")
+        j = self.open(2026)
+        self.assertEqual(j.mode, "provisional")
+        self.assertIn("PROVISIONAL", j.label())
+        ok, why = j.filing_gate()
+        self.assertFalse(ok)
+        self.assertIn("independent source review", why)
+        self.assertEqual(j.card()["step"], 1)                    # the saved 2026 run came back as it was
+        self.assertTrue(j.session.answers["residence_address"]["value"].startswith("Neuweg"))
+
+    def test_candidate_pack_blocks_the_filing_gate_but_not_the_work(self):
+        real = Journey.open(self.home, 2025, consent=consent(), run_kind="synthetic")  # the real, candidate pack
+        self.assertEqual(real.mode, "provisional")
+        self.assertIn("PROVISIONAL", real.label())
+        ok, why = real.filing_gate()
+        self.assertFalse(ok)
+        for key, (chf, source) in ENTRIES.items():
+            real.record_figure(key, chf, source)
+        real.triage(TRIAGE)
+        answer_all(real)
+        r = real.submit_intake()
+        self.assertTrue(r.awaiting_approval, r.problems)
+        real.approve("01-intake", taxpayer_said_yes=True)
+        for doc in real.session.required_documents():
+            real.set_document(doc["document_id"], "received")
+        real.submit_documents()
+        self.assertTrue(all(r.ok for r in real.submit_numbers()))
+        real.run_choice("professional_expenses", {"net_salary": 95000, "actual_other_costs": 4500}, taxable_income=80000)
+        real.choose("professional_expenses", "actual")
+        self.assertIn("PROVISIONAL", real.estimate(80000)["label"])
+        real.submit_choices()
+        real.approve("06-optimization", taxpayer_said_yes=True)
+        real.submit_schedule()
+        sheet = real.submit_entry_sheet()
+        self.assertTrue(sheet.awaiting_approval)
+        self.assertIn("PROVISIONAL", Path(sheet.files["entry-sheet.txt"]).read_text(encoding="utf-8"))
+        with self.assertRaises(FilingBlocked):
+            real.approve("08-filing", taxpayer_said_yes=True)
+        with self.assertRaises(FilingBlocked):
+            real.approved_plan()
+        self.assertNotEqual(real.card()["status"], "complete")
+
+
+class NotionRunTests(JourneyCase):
+    def test_2025_journey_against_fake_notion_keeps_local_values_local(self):
+        fake = FakeNotion()
+        c = consent("notion", ahv="local_only", iban="local_only", policy="local_only")
+        j = self.run_2025(c, connector=fake, notion_options={"sleep": lambda s: None}, interrupt=True)
+        self.fill_and_file(j)
+        everything = json.dumps({"pages": fake.pages, "databases": fake.databases, "rows": fake.rows, "calls": fake.calls},
+                                ensure_ascii=False)
+        self.assertGreater(len(fake.rows), 50)                   # the journey did reach Notion
+        self.assertNotIn(AHV, everything)
+        self.assertNotIn(AHV.replace(".", ""), everything)
+        self.assertNotIn("0000 0000 0000 1234", everything)
+        self.assertNotIn(DOC_SECRET, everything)                 # no document content is uploaded
+        self.assertFalse([c for c in fake.calls if "upload" in str(c.get("op", "")).lower() or "file" in str(c.get("op", "")).lower()])
+        # the full values are still on this computer for filing
+        kept = LocalOnlyStore(self.home / "vault")
+        self.assertTrue(any(AHV == v for v in kept._all().values()))
+        # the year row in Notion shows the filing
+        rows = [r for r in fake.rows.values() if str(r["properties"].get("Tax year")) == "2025"]
+        self.assertTrue(rows)
+
+
+class WithholdingCase(JourneyCase):
+    def test_taxed_at_source_over_120000_goes_to_the_entry_sheet(self):
+        j = self.open(2025, consent=consent(), rules_root=None)        # the real, candidate pack
+        j.triage({**TRIAGE, "t_household": "alone", "t_withheld": "yes", "t_permit": "foreign_other", "t_gross_over": "yes",
+                  "t_home_office_commute": "none"})
+        self.assertEqual(j.session.triage_result(), "complex")
+        given = {**ANSWERS, "quellensteuer": True, "residence_permit": "permit_b", "civil_status_dec31": "single",
+                 "children": False, "church_membership": False, "household_members": ["Nora Muster (fictional)"],
+                 "wt_tariff_code": "A0", "wt_gross_income": [{"employer": "Acme AG (fictional)", "amount": 130000}],
+                 "wt_spouse_status": "no_spouse", "wt_untaxed": "none", "wt_months_withheld": 12, "wt_months_in_ch": 12,
+                 "wt_withheld_total": [{"employer": "Acme AG (fictional)", "amount": 14000}],
+                 "wt_gross_income_spouse": [], "wt_gross_irregular": [], "wt_spouse_swiss_c": False,
+                 "wt_residence_type": "lives_zurich", "wt_permit_change": "none", "wt_permit_change_date": "",
+                 "wt_arrival_date": "", "wt_departure_date": "", "wt_previous_nov": False,
+                 "wt_untaxed_income_amount": [], "wt_untaxed_wealth_amount": [], "wt_vst_refund": False,
+                 "wt_foreign_tax_paid": False, "wt_wants_nov": False, "wt_children_count": 0, "wt_untaxed_details": []}
+        while (q := j.next_question()) is not None:
+            j.answer(q["id"], given[q["id"]])
+        route = j.withholding_route()
+        self.assertEqual(route["route"], "mandatory_nov")        # gross CHF 130,000 is over the CHF 120,000 limit
+        self.assertIn("120", route["text"])
+        self.assertTrue(route["deadline_text"] or route["what_to_do"])
+        self.assertTrue(j.submit_intake().awaiting_approval)
+        j.approve("01-intake", taxpayer_said_yes=True)
+        self.assertIn("Tax taken at source", Path(j.out_dir / "intake-summary.txt").read_text(encoding="utf-8"))
+        for doc in j.session.required_documents():
+            j.set_document(doc["document_id"], "received")
+        self.assertTrue(j.submit_documents().ok)
+        for key in ("income.employment.person1", "income.total"):
+            j.record_figure(key, "130000.00", "wage statement, page 1")
+        self.assertTrue(all(r.ok for r in j.submit_numbers()))
+        credit = j.credit_withheld_tax("9000", "1200", [{"id": "stmt-1", "amount": 14000}])   # credited once
+        self.assertEqual(credit["credited_total"], "14000")
+        with self.assertRaises(Exception):                       # the same statement twice is refused
+            j.credit_withheld_tax("9000", "1200", [{"id": "stmt-1", "amount": 14000}, {"id": "stmt-1", "amount": 14000}])
+        j.estimate(100000)
+        j.submit_choices()
+        j.approve("06-optimization", taxpayer_said_yes=True)
+        j.submit_schedule()
+        sheet = j.submit_entry_sheet()
+        self.assertTrue(sheet.ok and sheet.awaiting_approval)
+        entries = json.loads(Path(sheet.files["entry-sheet.json"]).read_text(encoding="utf-8"))["entries"]
+        self.assertEqual({e["field"] for e in entries}, {"income.employment.person1", "income.total"})
+        self.assertIn("PROVISIONAL", Path(sheet.files["entry-sheet.txt"]).read_text(encoding="utf-8"))  # real pack: candidate
+
+
+class CarriedWithholdingAnswersTests(JourneyCase):
+    def test_carried_tax_at_source_answers_are_dropped_when_unticked(self):
+        """Reported open point: when 'tax at source' is unticked for the new year, the carried details leave the run."""
+        j = self.open(2025, consent=consent())
+        j.triage({**TRIAGE, "t_household": "alone", "t_withheld": "yes", "t_permit": "foreign_other", "t_gross_over": "no",
+                  "t_home_office_commute": "none"})
+        j.session.answer("quellensteuer", True, change=True, origin="carried and confirmed")
+        j.session.answer("wt_tariff_code", "A0", origin="carried and confirmed")
+        j.session.answer("wt_months_in_ch", 12, origin="carried and confirmed")
+        self.assertIn("wt_tariff_code", j.effective_answers())
+        j.session.answer("quellensteuer", False, change=True, origin="changed")
+        self.assertNotIn("wt_tariff_code", j.session.answers)
+        self.assertNotIn("wt_months_in_ch", j.effective_answers())
+        row = j.vault.get("answers", "2025:wt_tariff_code")
+        self.assertEqual(row["state"], "not applicable")
+        self.assertIsNone(j.withholding_route())
+
+
+if __name__ == "__main__":
+    unittest.main()
