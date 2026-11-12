@@ -53,7 +53,7 @@
       "confirmed_for_target_year": false
     },
     "ahv_number": {
-      "prior_value": "756.0000.0000.00",
+      "prior_value": "fictional placeholder, not a real AHV number",
       "source": "profile.json answers.ahv_number",
       "confirmed_for_target_year": false
     },
