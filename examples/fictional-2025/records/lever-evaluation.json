@@ -1,0 +1,85 @@
+[
+  {
+    "lever_id": "professional-expenses",
+    "status": "applied",
+    "reason": "The supported flat option is higher than actual other professional costs.",
+    "ledger_ids": [
+      "SAL-NET",
+      "WORK-EQUIPMENT",
+      "BASE-TAX",
+      "ALT-TAX"
+    ],
+    "rule_ids": [
+      "professional.other.rate",
+      "professional.other.minimum",
+      "professional.other.maximum"
+    ],
+    "effect_chf": "350.00",
+    "effect_source": "projection.md P1-L02/P1-L03/P1-L05; invented scenario only"
+  },
+  {
+    "lever_id": "pillar-3a",
+    "status": "not eligible",
+    "reason": "No contribution was paid in 2025."
+  },
+  {
+    "lever_id": "pillar-2-buyin",
+    "status": "not eligible",
+    "reason": "No buy-in."
+  },
+  {
+    "lever_id": "debt-interest",
+    "status": "not eligible",
+    "reason": "No debt or interest."
+  },
+  {
+    "lever_id": "property-maintenance",
+    "status": "not eligible",
+    "reason": "No property owned."
+  },
+  {
+    "lever_id": "asset-management",
+    "status": "not eligible",
+    "reason": "No securities managed by a third party."
+  },
+  {
+    "lever_id": "medical-costs",
+    "status": "not eligible",
+    "reason": "No qualifying costs."
+  },
+  {
+    "lever_id": "donations",
+    "status": "not eligible",
+    "reason": "No donations."
+  },
+  {
+    "lever_id": "two-earner",
+    "status": "not eligible",
+    "reason": "Single household."
+  },
+  {
+    "lever_id": "childcare",
+    "status": "not eligible",
+    "reason": "No children."
+  },
+  {
+    "lever_id": "account-allocation",
+    "status": "not eligible",
+    "reason": "Beneficial ownership is an evidenced fact, not an elective lever."
+  },
+  {
+    "lever_id": "voluntary-ordinary-assessment",
+    "status": "not eligible",
+    "reason": "Ordinary assessment without wage Quellensteuer."
+  },
+  {
+    "lever_id": "future-timing",
+    "status": "not eligible",
+    "reason": "No current-year deduction; future year requires fresh rules and choice."
+  },
+  {
+    "lever_id": "further-education",
+    "status": "not eligible",
+    "reason": "No training costs."
+  }
+]

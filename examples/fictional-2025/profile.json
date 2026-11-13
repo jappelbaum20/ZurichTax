@@ -1,0 +1,435 @@
+{
+  "fixture_status": "synthetic only; no actual taxpayer or filing",
+  "tax_year": 2025,
+  "local_case_id": "fictional-case-A",
+  "triage": {
+    "answers": {
+      "t_canton": "yes",
+      "t_self_employed": "no",
+      "t_household": "alone",
+      "t_property": "no",
+      "t_securities_abroad": "abroad",
+      "t_home_office_commute": "commute",
+      "t_withheld": "no",
+      "t_permit": "swiss",
+      "t_arrival_departure": "no"
+    },
+    "result": "complex"
+  },
+  "answers": {
+    "has_prior_return": {
+      "status": "answered",
+      "value": false
+    },
+    "has_carry_forward": {
+      "status": "answered",
+      "value": false
+    },
+    "carry_forward_review": {
+      "status": "not applicable",
+      "reason": "No prior carry-forward was provided."
+    },
+    "prior_year_changes": {
+      "status": "answered",
+      "value": "No material change reported in the simulated interview; no prior file available."
+    },
+    "household_members": {
+      "status": "answered",
+      "value": [
+        "Synthetic Case A only"
+      ]
+    },
+    "civil_status_dec31": {
+      "status": "answered",
+      "value": "single"
+    },
+    "married_during_year": {
+      "status": "answered",
+      "value": false
+    },
+    "children": {
+      "status": "answered",
+      "value": false
+    },
+    "children_details": {
+      "status": "not applicable",
+      "reason": "No children or custody arrangements."
+    },
+    "childcare": {
+      "status": "not applicable",
+      "reason": "No children or custody arrangements."
+    },
+    "supported_persons": {
+      "status": "answered",
+      "value": false
+    },
+    "date_of_birth": {
+      "status": "answered",
+      "value": "01.01.1990"
+    },
+    "ahv_number": {
+      "status": "answered",
+      "value": "fictional placeholder, not a real AHV number"
+    },
+    "nationality": {
+      "status": "answered",
+      "value": "Swiss"
+    },
+    "residence_permit": {
+      "status": "answered",
+      "value": "swiss_citizen"
+    },
+    "church_membership": {
+      "status": "answered",
+      "value": false
+    },
+    "confession": {
+      "status": "not applicable",
+      "reason": "You are not a church member."
+    },
+    "refund_iban": {
+      "status": "answered",
+      "value": "CH00 0000 0000 0000 0000 0"
+    },
+    "resident_canton": {
+      "status": "answered",
+      "value": "ZH"
+    },
+    "municipality_dec31": {
+      "status": "answered",
+      "value": "Zürich"
+    },
+    "residence_address": {
+      "status": "answered",
+      "value": "Synthetic address withheld; see fictional facts source"
+    },
+    "moved_during_year": {
+      "status": "answered",
+      "value": false
+    },
+    "move_details": {
+      "status": "not applicable",
+      "reason": "No move during the year."
+    },
+    "cross_border_move": {
+      "status": "answered",
+      "value": false
+    },
+    "cross_border_dates": {
+      "status": "not applicable",
+      "reason": "No cross-border move."
+    },
+    "home_tenure": {
+      "status": "answered",
+      "value": "rented"
+    },
+    "rooms": {
+      "status": "answered",
+      "value": 2
+    },
+    "employed": {
+      "status": "answered",
+      "value": true
+    },
+    "employer_name": {
+      "status": "answered",
+      "value": "Synthetic employer"
+    },
+    "employers_periods": {
+      "status": "answered",
+      "value": [
+        "Synthetic employer: primary employment for the full tax year"
+      ]
+    },
+    "gross_salary": {
+      "status": "answered",
+      "value": [
+        {
+          "amount": "66000.00",
+          "currency": "CHF",
+          "source": "salary.md P1-L02"
+        }
+      ]
+    },
+    "commute": {
+      "status": "answered",
+      "value": true
+    },
+    "commute_details": {
+      "status": "answered",
+      "value": "Walking to work, one kilometre each way, with no transport expense; see facts.md P1-L07."
+    },
+    "work_meals": {
+      "status": "answered",
+      "value": false
+    },
+    "home_office": {
+      "status": "answered",
+      "value": false
+    },
+    "home_office_details": {
+      "status": "not applicable",
+      "reason": "No home office."
+    },
+    "education": {
+      "status": "answered",
+      "value": false
+    },
+    "quellensteuer": {
+      "status": "answered",
+      "value": false
+    },
+    "wt_tariff_code": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_gross_income": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_spouse_status": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_untaxed": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_untaxed_details": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_months_withheld": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_months_in_ch": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_withheld_total": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_gross_income_spouse": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_gross_irregular": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_spouse_swiss_c": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_residence_type": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_permit_change": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_permit_change_date": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_arrival_date": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_moved_from": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_departure_date": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_previous_nov": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_untaxed_income_amount": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_untaxed_wealth_amount": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_vst_refund": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_foreign_tax_paid": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_wants_nov": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "wt_children_count": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
+    "accounts": {
+      "status": "answered",
+      "value": true
+    },
+    "account_details": {
+      "status": "answered",
+      "value": [
+        "CHF-JOINT: Swiss bank deposit, supported share 0.40",
+        "USD-BANK: foreign bank deposit, supported share 1.00"
+      ]
+    },
+    "joint_or_coowned": {
+      "status": "answered",
+      "value": true
+    },
+    "foreign_accounts": {
+      "status": "answered",
+      "value": true
+    },
+    "crypto": {
+      "status": "answered",
+      "value": false
+    },
+    "pension_accounts": {
+      "status": "answered",
+      "value": true
+    },
+    "vehicles": {
+      "status": "answered",
+      "value": false
+    },
+    "owned_property": {
+      "status": "answered",
+      "value": false
+    },
+    "property_location": {
+      "status": "not applicable",
+      "reason": "No owned property."
+    },
+    "foreign_property": {
+      "status": "not applicable",
+      "reason": "No owned property."
+    },
+    "loans_given": {
+      "status": "answered",
+      "value": false
+    },
+    "debts": {
+      "status": "answered",
+      "value": false
+    },
+    "debt_details": {
+      "status": "not applicable",
+      "reason": "No debts."
+    },
+    "health_premiums": {
+      "status": "answered",
+      "value": true
+    },
+    "health_insurer": {
+      "status": "answered",
+      "value": "Synthetic health insurer"
+    },
+    "medical_costs": {
+      "status": "answered",
+      "value": false
+    },
+    "premium_reductions": {
+      "status": "answered",
+      "value": false
+    },
+    "pillar_3a": {
+      "status": "answered",
+      "value": false
+    },
+    "pillar_3a_provider": {
+      "status": "not applicable",
+      "reason": "No pillar 3a account."
+    },
+    "pension_fund_name": {
+      "status": "answered",
+      "value": "Synthetic pension fund"
+    },
+    "pillar_2_buyin": {
+      "status": "answered",
+      "value": false
+    },
+    "pension_withdrawal": {
+      "status": "answered",
+      "value": false
+    },
+    "donations": {
+      "status": "answered",
+      "value": false
+    },
+    "alimony": {
+      "status": "answered",
+      "value": false
+    },
+    "side_income": {
+      "status": "answered",
+      "value": false
+    },
+    "self_employment": {
+      "status": "answered",
+      "value": false
+    },
+    "active_business_owner": {
+      "status": "answered",
+      "value": false
+    },
+    "rental_income": {
+      "status": "answered",
+      "value": false
+    },
+    "inheritance_gift": {
+      "status": "answered",
+      "value": false
+    },
+    "other_changes": {
+      "status": "answered",
+      "value": "No other event or income reported in the simulated interview."
+    }
+  },
+  "scope_flags": {
+    "married": false,
+    "owner": false,
+    "quellensteuer": false,
+    "foreign_accounts": true,
+    "moved": false,
+    "cross_border_move": false,
+    "foreign_property": false,
+    "self_employment": false,
+    "active_business_owner": false
+  },
+  "triggered_documents": [
+    "accounts",
+    "civil-status",
+    "commute",
+    "foreign-accounts",
+    "health-premiums",
+    "housing",
+    "ownership",
+    "pension-accounts",
+    "pension-fund-certificate",
+    "residence",
+    "salary"
+  ],
+  "prior_year_changes": [
+    "No material change reported in the simulated interview; no prior file available."
+  ],
+  "pending_items": [],
+  "intake_approval": {
+    "status": "simulated",
+    "run_kind": "synthetic",
+    "taxpayer_approval_reference": "fixture-only; no real taxpayer approval"
+  }
+}

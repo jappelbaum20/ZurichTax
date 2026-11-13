@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "local_final_pack": [
+    "entry sheet as approved",
+    "deduction choices",
+    "estimate",
+    "results (filed, estimate, assessment, final bill)",
+    "document index with local paths and checksums of the originals",
+    "source versions used",
+    "carry-forward",
+    "checksum list (MANIFEST.sha256)"
+  ],
+  "freeze": "Save the pack read-only and verify its checksum list; originals are referenced, never copied; a frozen pack is not overwritten.",
+  "carry_forward_contents": [
+    "recurring document needs",
+    "open or future levers",
+    "expected changes",
+    "source references",
+    "mapped next-year intake question ids",
+    "fresh confirmation status"
+  ],
+  "prefill_measure": "Measured when the next year starts: stable facts pre-filled over applicable stable-fact questions (prefill_ratio); one-year events are asked in the checklist and never carried; confirm all carried facts with the taxpayer.",
+  "privacy": "Keep the final pack and carry-forward in ignored local storage."
+}

@@ -1,0 +1,264 @@
+{
+  "fixture_status": "synthetic carry-forward candidates; not confirmed 2026 facts",
+  "target_year": 2026,
+  "total_current_question_count": 91,
+  "prefill_count": 46,
+  "requires_fresh_confirmation": true,
+  "candidates": {
+    "has_prior_return": {
+      "prior_value": false,
+      "source": "profile.json answers.has_prior_return",
+      "confirmed_for_target_year": false
+    },
+    "has_carry_forward": {
+      "prior_value": false,
+      "source": "profile.json answers.has_carry_forward",
+      "confirmed_for_target_year": false
+    },
+    "prior_year_changes": {
+      "prior_value": "No material change reported in the simulated interview; no prior file available.",
+      "source": "profile.json answers.prior_year_changes",
+      "confirmed_for_target_year": false
+    },
+    "household_members": {
+      "prior_value": [
+        "Synthetic Case A only"
+      ],
+      "source": "profile.json answers.household_members",
+      "confirmed_for_target_year": false
+    },
+    "civil_status_dec31": {
+      "prior_value": "single",
+      "source": "profile.json answers.civil_status_dec31",
+      "confirmed_for_target_year": false
+    },
+    "married_during_year": {
+      "prior_value": false,
+      "source": "profile.json answers.married_during_year",
+      "confirmed_for_target_year": false
+    },
+    "children": {
+      "prior_value": false,
+      "source": "profile.json answers.children",
+      "confirmed_for_target_year": false
+    },
+    "supported_persons": {
+      "prior_value": false,
+      "source": "profile.json answers.supported_persons",
+      "confirmed_for_target_year": false
+    },
+    "date_of_birth": {
+      "prior_value": "01.01.1990",
+      "source": "profile.json answers.date_of_birth",
+      "confirmed_for_target_year": false
+    },
+    "ahv_number": {
+      "prior_value": "fictional placeholder, not a real AHV number",
+      "source": "profile.json answers.ahv_number",
+      "confirmed_for_target_year": false
+    },
+    "nationality": {
+      "prior_value": "Swiss",
+      "source": "profile.json answers.nationality",
+      "confirmed_for_target_year": false
+    },
+    "residence_permit": {
+      "prior_value": "swiss_citizen",
+      "source": "profile.json answers.residence_permit",
+      "confirmed_for_target_year": false
+    },
+    "church_membership": {
+      "prior_value": false,
+      "source": "profile.json answers.church_membership",
+      "confirmed_for_target_year": false
+    },
+    "refund_iban": {
+      "prior_value": "CH00 0000 0000 0000 0000 0",
+      "source": "profile.json answers.refund_iban",
+      "confirmed_for_target_year": false
+    },
+    "resident_canton": {
+      "prior_value": "ZH",
+      "source": "profile.json answers.resident_canton",
+      "confirmed_for_target_year": false
+    },
+    "municipality_dec31": {
+      "prior_value": "Zürich",
+      "source": "profile.json answers.municipality_dec31",
+      "confirmed_for_target_year": false
+    },
+    "residence_address": {
+      "prior_value": "Synthetic address withheld; see fictional facts source",
+      "source": "profile.json answers.residence_address",
+      "confirmed_for_target_year": false
+    },
+    "moved_during_year": {
+      "prior_value": false,
+      "source": "profile.json answers.moved_during_year",
+      "confirmed_for_target_year": false
+    },
+    "cross_border_move": {
+      "prior_value": false,
+      "source": "profile.json answers.cross_border_move",
+      "confirmed_for_target_year": false
+    },
+    "home_tenure": {
+      "prior_value": "rented",
+      "source": "profile.json answers.home_tenure",
+      "confirmed_for_target_year": false
+    },
+    "rooms": {
+      "prior_value": 2,
+      "source": "profile.json answers.rooms",
+      "confirmed_for_target_year": false
+    },
+    "employed": {
+      "prior_value": true,
+      "source": "profile.json answers.employed",
+      "confirmed_for_target_year": false
+    },
+    "employer_name": {
+      "prior_value": "Synthetic employer",
+      "source": "profile.json answers.employer_name",
+      "confirmed_for_target_year": false
+    },
+    "employers_periods": {
+      "prior_value": [
+        "Synthetic employer: primary employment for the full tax year"
+      ],
+      "source": "profile.json answers.employers_periods",
+      "confirmed_for_target_year": false
+    },
+    "gross_salary": {
+      "prior_value": [
+        {
+          "amount": "66000.00",
+          "currency": "CHF",
+          "source": "salary.md P1-L02"
+        }
+      ],
+      "source": "profile.json answers.gross_salary",
+      "confirmed_for_target_year": false
+    },
+    "commute": {
+      "prior_value": true,
+      "source": "profile.json answers.commute",
+      "confirmed_for_target_year": false
+    },
+    "commute_details": {
+      "prior_value": "Walking to work, one kilometre each way, with no transport expense; see facts.md P1-L07.",
+      "source": "profile.json answers.commute_details",
+      "confirmed_for_target_year": false
+    },
+    "work_meals": {
+      "prior_value": false,
+      "source": "profile.json answers.work_meals",
+      "confirmed_for_target_year": false
+    },
+    "home_office": {
+      "prior_value": false,
+      "source": "profile.json answers.home_office",
+      "confirmed_for_target_year": false
+    },
+    "education": {
+      "prior_value": false,
+      "source": "profile.json answers.education",
+      "confirmed_for_target_year": false
+    },
+    "quellensteuer": {
+      "prior_value": false,
+      "source": "profile.json answers.quellensteuer",
+      "confirmed_for_target_year": false
+    },
+    "accounts": {
+      "prior_value": true,
+      "source": "profile.json answers.accounts",
+      "confirmed_for_target_year": false
+    },
+    "account_details": {
+      "prior_value": [
+        "CHF-JOINT: Swiss bank deposit, supported share 0.40",
+        "USD-BANK: foreign bank deposit, supported share 1.00"
+      ],
+      "source": "profile.json answers.account_details",
+      "confirmed_for_target_year": false
+    },
+    "joint_or_coowned": {
+      "prior_value": true,
+      "source": "profile.json answers.joint_or_coowned",
+      "confirmed_for_target_year": false
+    },
+    "foreign_accounts": {
+      "prior_value": true,
+      "source": "profile.json answers.foreign_accounts",
+      "confirmed_for_target_year": false
+    },
+    "crypto": {
+      "prior_value": false,
+      "source": "profile.json answers.crypto",
+      "confirmed_for_target_year": false
+    },
+    "pension_accounts": {
+      "prior_value": true,
+      "source": "profile.json answers.pension_accounts",
+      "confirmed_for_target_year": false
+    },
+    "vehicles": {
+      "prior_value": false,
+      "source": "profile.json answers.vehicles",
+      "confirmed_for_target_year": false
+    },
+    "health_insurer": {
+      "prior_value": "Synthetic health insurer",
+      "source": "profile.json answers.health_insurer",
+      "confirmed_for_target_year": false
+    },
+    "pension_fund_name": {
+      "prior_value": "Synthetic pension fund",
+      "source": "profile.json answers.pension_fund_name",
+      "confirmed_for_target_year": false
+    },
+    "wt_tariff_code": {
+      "prior_value": null,
+      "source": "profile.json answers.wt_tariff_code (not applicable in the synthetic case: no tax at source)",
+      "confirmed_for_target_year": false
+    },
+    "wt_spouse_status": {
+      "prior_value": null,
+      "source": "profile.json answers.wt_spouse_status (not applicable in the synthetic case: no tax at source)",
+      "confirmed_for_target_year": false
+    },
+    "wt_residence_type": {
+      "prior_value": null,
+      "source": "profile.json answers.wt_residence_type (not applicable in the synthetic case: no tax at source)",
+      "confirmed_for_target_year": false
+    },
+    "wt_previous_nov": {
+      "prior_value": null,
+      "source": "profile.json answers.wt_previous_nov (not applicable in the synthetic case: no tax at source)",
+      "confirmed_for_target_year": false
+    },
+    "wt_spouse_swiss_c": {
+      "prior_value": null,
+      "source": "profile.json answers.wt_spouse_swiss_c (not applicable in the synthetic case: no tax at source)",
+      "confirmed_for_target_year": false
+    },
+    "wt_untaxed": {
+      "prior_value": null,
+      "source": "profile.json answers.wt_untaxed (not applicable in the synthetic case: no tax at source)",
+      "confirmed_for_target_year": false
+    }
+  },
+  "recurring_documents": [
+    "salary",
+    "accounts",
+    "ownership",
+    "foreign-accounts",
+    "health-premiums"
+  ],
+  "next_steps": [
+    "Confirm every candidate and every account/share again.",
+    "Obtain the target-year rules and documents; do not reuse 2025 rates.",
+    "Review possible current-year pension contributions and deadlines with suitable advice."
+  ]
+}

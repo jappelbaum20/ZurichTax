@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "tax_year": 2025,
+  "candidate_only": false,
+  "documents": {
+    "W25": {
+      "title": "2025 full-year Zürich individual tax guide",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+      "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+      "size_bytes": 1497565,
+      "tax_year": 2025,
+      "tax_year_basis": "2025_title",
+      "pdf_pages": 40,
+      "printed_page_numbering": "same_as_pdf",
+      "cache_filename": "zh-wegleitung-2025.pdf"
+    },
+    "F300": {
+      "title": "2025 Zürich individual paper return",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf",
+      "sha256": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+      "size_bytes": 99652,
+      "tax_year": 2025,
+      "tax_year_basis": "2025_title",
+      "pdf_pages": 4,
+      "printed_page_numbering": "same_as_pdf",
+      "cache_filename": "zh-form-300-2025.pdf"
+    },
+    "F340": {
+      "title": "2025 Zürich securities and account worksheet",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/340%20WV%20ZH%202025%20HA%20DEF.pdf",
+      "sha256": "37754899b711927c52c8e8d556e859d2a841c8c0b29505dd003113d720229004",
+      "size_bytes": 167121,
+      "tax_year": 2025,
+      "tax_year_basis": "2025_title",
+      "pdf_pages": 4,
+      "printed_page_numbering": "unverified",
+      "cache_filename": "zh-form-340-2025.pdf"
+    },
+    "F350": {
+      "title": "2025 Zürich property worksheet",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/350%20Liegensch%20ZH%202025%20HA%20DEF.pdf",
+      "sha256": "15310365b1733d10116e695201a071ce7ced1c47362eb11c8b7b798b7e95a27f",
+      "size_bytes": 71322,
+      "tax_year": 2025,
+      "tax_year_basis": "2025_footer",
+      "pdf_pages": 2,
+      "printed_page_numbering": "unverified",
+      "cache_filename": "zh-form-350-2025.pdf"
+    },
+    "F360": {
+      "title": "2025 Zürich professional expenses worksheet",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+      "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+      "size_bytes": 71793,
+      "tax_year": 2025,
+      "tax_year_basis": "2025_title",
+      "pdf_pages": 2,
+      "printed_page_numbering": "unverified",
+      "cache_filename": "zh-form-360-2025.pdf"
+    },
+    "F365": {
+      "title": "2025 Zürich insurance worksheet",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/365%20Versicherung%20ZH%202025%20HA%20DEF.pdf",
+      "sha256": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+      "size_bytes": 56091,
+      "tax_year": 2025,
+      "tax_year_basis": "2025_title",
+      "pdf_pages": 1,
+      "printed_page_numbering": "unverified",
+      "cache_filename": "zh-form-365-2025.pdf"
+    },
+    "F367": {
+      "title": "2025 Zürich education worksheet",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/367%20Aus-%20und%20Weiterbildung%20ZH%202025%20HA%20DEF.pdf",
+      "sha256": "dd595ea03d3a3a7d452562f101911eec6235639952108291d767545b7bec9062",
+      "size_bytes": 46013,
+      "tax_year": 2025,
+      "tax_year_basis": "linked_from_2025_official_index_and_W25_page_16",
+      "pdf_pages": 1,
+      "printed_page_numbering": "unverified",
+      "cache_filename": "zh-form-367-2025.pdf"
+    },
+    "F370": {
+      "title": "Zürich medical and disability worksheet",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/370_krankheit_zh_2020_def.pdf",
+      "sha256": "387b0d60749e2d77294cd20ac81da9b6d0ce6fb3e05ae5bdf440146c468a07a1",
+      "size_bytes": 106170,
+      "tax_year": 2025,
+      "tax_year_basis": "linked_from_2025_official_index_and_W25_pages_17_19",
+      "pdf_pages": 2,
+      "printed_page_numbering": "unverified",
+      "cache_filename": "zh-form-370.pdf"
+    },
+    "H32": {
+      "title": "Zürich health and disability costs guide",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-32-1/zstb-nr-32-1.pdf",
+      "sha256": "838bcca2739f4f10f785c1cfd40539fb849536af8de13a4771a33ba2b311f321",
+      "size_bytes": 109596,
+      "tax_year": 2025,
+      "tax_year_basis": "official_instruction_effective_2013_through_2026",
+      "pdf_pages": 6,
+      "printed_page_numbering": "same_as_pdf",
+      "cache_filename": "zh-health-disability-guide.pdf"
+    },
+    "SO_DBST": {
+      "title": "Official federal two-earner 2025 boundary corroboration",
+      "url": "https://steuerbuch.so.ch/fileadmin/steuerbuch/230220/041-03_Abzug_bei_Erwerbstaetigkeit_beider_Ehegatten_V04_2024-.pdf",
+      "sha256": "2fe1b3811bd6cce317d7a0e4e1ceb1348efa38c215ebb8b086b01abfbcfebd48",
+      "size_bytes": 31748,
+      "tax_year": 2025,
+      "tax_year_basis": "2025_applicability_on_pdf_pages_1_and_3",
+      "pdf_pages": 4,
+      "printed_page_numbering": "same_as_pdf",
+      "cache_filename": "so-two-earner-federal-2025.pdf"
+    },
+    "Q87": {
+      "title": "Zürich employee withholding guidance",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+      "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+      "size_bytes": 147279,
+      "tax_year": 2025,
+      "tax_year_basis": "instruction_effective_2024",
+      "pdf_pages": 12,
+      "printed_page_numbering": "same_as_pdf",
+      "cache_filename": "zh-withholding-zstb-87-3.pdf"
+    },
+    "FX_AVG": {
+      "title": "ESTV annual-average currency rates 2025",
+      "url": "https://www.ictax.admin.ch/extern/api/download/3548626/716988d63e4aa86225d7b79f0bfe280b/Jahresmittelkurse%202025%20komplett.pdf",
+      "sha256": "9e39b3afec145855e1d9877df3fc965e21c5b4b136f816347daa03df14411bd1",
+      "size_bytes": 153913,
+      "tax_year": 2025,
+      "tax_year_basis": "2025_title",
+      "pdf_pages": 4,
+      "printed_page_numbering": "unverified",
+      "cache_filename": "estv-jahresmittelkurse-2025.pdf"
+    },
+    "FX_END": {
+      "title": "ESTV year-end exchange rates 2025",
+      "url": "https://www.ictax.admin.ch/extern/api/download/4472896/f6dccd3c0571806172b16e7de09c935a/devisen%20kursliste_2025.pdf",
+      "sha256": "4fba11d55945d0ca6b6d56e2cb3b4d1e3fe8a06eb7b6919a6f459275b1c340f1",
+      "size_bytes": 62565,
+      "tax_year": 2025,
+      "tax_year_basis": "2025_title",
+      "pdf_pages": 3,
+      "printed_page_numbering": "unverified",
+      "cache_filename": "estv-jahresendkurse-2025.pdf"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "number": "01 Intake",
+    "goal": "A complete, confirmed picture of the taxpayer's year",
+    "definition": "Every core question answered or marked `not applicable`; scope flags set; changes vs. last year listed; user confirmed the summary",
+    "reviewer": "Re-ask 3 random questions against the summary; check every `triggers` flag maps to a document or module",
+    "metric": "100% questions resolved; 0 unconfirmed flags"
+  },
+  {
+    "number": "02 Documents",
+    "goal": "Every required document identified and in hand",
+    "definition": "Checklist generated from flags + rules; each item `received`, `not applicable` (with reason) or `[PENDING]` with owner; no `[PENDING]` left before 03 starts",
+    "reviewer": "Compare checklist to flags (nothing missing); open each received file and confirm it is the right year and person",
+    "metric": "Coverage = received / required = 100%"
+  },
+  {
+    "number": "03 Extraction",
+    "goal": "Every figure in the documents captured once, traceable",
+    "definition": "Each figure in the ledger with file, page, original amount and currency; no duplicates; totals per document tie to the document",
+    "reviewer": "Re-extract a 20% random sample (minimum 5 rows) from source; tie document totals",
+    "metric": "0 sample mismatches; 0 untraced rows"
+  },
+  {
+    "number": "04 Valuation",
+    "goal": "Every asset, debt and income in CHF at the right share",
+    "definition": "FX from ESTV Kursliste for the tax year (no placeholders); ownership share per account with reason; year-end values at 31.12",
+    "reviewer": "Recompute every FX conversion; check each share against account title or owner proof",
+    "metric": "0 placeholder rates; CHF tolerance ±1 per line"
+  },
+  {
+    "number": "05 Deductions",
+    "goal": "Every eligible deduction at its correct, defensible amount",
+    "definition": "Each rule in `rules/YYYY/zh-YYYY.json` evaluated; amount with formula and inputs shown; caps and thresholds from the current Wegleitung with page",
+    "reviewer": "Recompute each deduction from ledger; confirm cap source matches the tax year",
+    "metric": "100% rules evaluated; 0 recompute differences >CHF 1"
+  },
+  {
+    "number": "06 Optimization",
+    "goal": "The lowest legal tax for the facts, choices recorded",
+    "definition": "Every lever labeled `applied`, `not eligible`, `not worth it` or `needs advisor`; CHF effect at marginal rate for each applied lever; user approved choices",
+    "reviewer": "Verify eligibility test per applied lever; spot-check effect calculation; confirm nothing labeled `applied` lacks a rule reference",
+    "metric": "Total CHF saving quantified; user approval logged"
+  },
+  {
+    "number": "07 Schedule",
+    "goal": "One document a third party can file from",
+    "definition": "All standard sections filled; every number links to a ledger id; open items section empty; versioned file name",
+    "reviewer": "Trace 10 random numbers to ledger and source; read as an outsider: can every line be entered without a question?",
+    "metric": "0 untraceable numbers; 0 open items"
+  },
+  {
+    "number": "08 Filing",
+    "goal": "The return entered exactly as scheduled, with Beilagen",
+    "definition": "Field-by-field entry sheet with field numbers; upload folder numbered by form section; Bemerkungen in German; user confirms entry",
+    "reviewer": "Compare entry sheet with schedule line by line; check each Beilage matches its field",
+    "metric": "100% fields mapped; user confirmation logged"
+  },
+  {
+    "number": "09 Reconciliation",
+    "goal": "Proof that what was filed is what was intended",
+    "definition": "Exported Kompakt and provisional calculation read; variance table with every difference explained or fixed; refund estimate = withholding paid minus cantonal/municipal minus federal tax",
+    "reviewer": "Recompute refund; confirm no unexplained variance",
+    "metric": "0 unexplained variances; refund estimate within CHF 1 of recompute"
+  },
+  {
+    "number": "10 Archive",
+    "goal": "The year is frozen and next year starts ahead",
+    "definition": "Final pack (schedule, ledger, decisions, export) saved read-only; lessons learned written; `carry-forward.md` lists recurring documents, open levers and expected changes",
+    "reviewer": "Open carry-forward and confirm it seeds next year's intake questions",
+    "metric": "Next year's intake pre-filled ≥50%"
+  }
+]

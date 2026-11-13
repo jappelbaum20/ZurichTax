@@ -1,0 +1,2 @@
+Fictional bank statement: one person owns the full foreign bank balance; the position is classified as a bank deposit.
+Fictional interest statement: foreign-currency bank interest USD 9 was received on 31 December 2025; the applicable income conversion basis has not been established.

@@ -1,0 +1,233 @@
+{
+  "tax_year": 2025,
+  "status": "synthetic manually calculated expectation",
+  "figures": {
+    "salary": {
+      "amount": "60000.00",
+      "ledger_ids": [
+        "SAL-NET"
+      ],
+      "formula": "SAL-NET declared CHF"
+    },
+    "interest": {
+      "amount": "200.00",
+      "ledger_ids": [
+        "CHF-INTEREST",
+        "FOREIGN-CHF-INTEREST"
+      ],
+      "formula": "sum declared bank interest; foreign interest is sourced directly in CHF"
+    },
+    "income_total": {
+      "amount": "60200.00",
+      "ledger_ids": [
+        "SAL-NET",
+        "CHF-INTEREST",
+        "FOREIGN-CHF-INTEREST"
+      ],
+      "formula": "salary + interest"
+    },
+    "professional_flat": {
+      "amount": "2000.00",
+      "ledger_ids": [
+        "SAL-NET"
+      ],
+      "rule_ids": [
+        "professional.other.rate",
+        "professional.other.minimum",
+        "professional.other.maximum"
+      ],
+      "formula": "min(max(SAL-NET \u00d7 sourced rate, sourced minimum), sourced maximum)"
+    },
+    "professional_actual": {
+      "amount": "600.00",
+      "ledger_ids": [
+        "WORK-EQUIPMENT"
+      ],
+      "rule_ids": [
+        "professional_other"
+      ],
+      "formula": "sum classified other expenses"
+    },
+    "premium": {
+      "amount": "1200.00",
+      "ledger_ids": [
+        "HEALTH-PREMIUM"
+      ],
+      "formula": "privately paid health premiums"
+    },
+    "premium_reduction": {
+      "amount": "0.00",
+      "ledger_ids": [
+        "PREMIUM-REDUCTION"
+      ],
+      "formula": "documented premium reduction"
+    },
+    "insurance_subtotal": {
+      "amount": "1400.00",
+      "ledger_ids": [
+        "HEALTH-PREMIUM",
+        "CHF-INTEREST",
+        "FOREIGN-CHF-INTEREST"
+      ],
+      "formula": "premiums plus eligible savings interest"
+    },
+    "eligible_insurance": {
+      "amount": "1400.00",
+      "ledger_ids": [
+        "HEALTH-PREMIUM",
+        "CHF-INTEREST",
+        "FOREIGN-CHF-INTEREST",
+        "PREMIUM-REDUCTION"
+      ],
+      "formula": "premium and savings interest subtotal less premium reduction"
+    },
+    "investment_withholding": {
+      "amount": "0.00",
+      "ledger_ids": [
+        "CHF-VST"
+      ],
+      "formula": "documented Swiss investment withholding at the supported share"
+    },
+    "insurance": {
+      "amount": "1400.00",
+      "ledger_ids": [
+        "HEALTH-PREMIUM",
+        "PREMIUM-REDUCTION",
+        "CHF-INTEREST",
+        "FOREIGN-CHF-INTEREST"
+      ],
+      "rule_ids": [
+        "insurance.other.covered.zh",
+        "insurance.other.covered.dbst"
+      ],
+      "formula": "min(eligible premiums + savings interest \u2212 reductions, sourced jurisdiction cap)"
+    },
+    "deductions": {
+      "amount": "3400.00",
+      "ledger_ids": [
+        "SAL-NET",
+        "HEALTH-PREMIUM",
+        "PREMIUM-REDUCTION",
+        "CHF-INTEREST",
+        "FOREIGN-CHF-INTEREST"
+      ],
+      "rule_ids": [
+        "professional.other.rate",
+        "professional.other.minimum",
+        "professional.other.maximum",
+        "insurance.other.covered.zh",
+        "insurance.other.covered.dbst"
+      ],
+      "formula": "professional_flat + insurance"
+    },
+    "net_income": {
+      "amount": "56800.00",
+      "ledger_ids": [
+        "SAL-NET",
+        "HEALTH-PREMIUM",
+        "PREMIUM-REDUCTION",
+        "CHF-INTEREST",
+        "FOREIGN-CHF-INTEREST"
+      ],
+      "rule_ids": [
+        "professional.other.rate",
+        "professional.other.minimum",
+        "professional.other.maximum",
+        "insurance.other.covered.zh",
+        "insurance.other.covered.dbst"
+      ],
+      "formula": "income_total \u2212 deductions"
+    },
+    "taxable_income": {
+      "amount": "56800.00",
+      "ledger_ids": [
+        "SAL-NET",
+        "HEALTH-PREMIUM",
+        "PREMIUM-REDUCTION",
+        "CHF-INTEREST",
+        "FOREIGN-CHF-INTEREST"
+      ],
+      "rule_ids": [
+        "professional.other.rate",
+        "professional.other.minimum",
+        "professional.other.maximum",
+        "insurance.other.covered.zh",
+        "insurance.other.covered.dbst"
+      ],
+      "formula": "net_income; no additional special or social deductions"
+    },
+    "joint_chf": {
+      "amount": "4000.00",
+      "ledger_ids": [
+        "CHF-JOINT"
+      ],
+      "formula": "CHF-JOINT \u00d7 evidenced 0.40 share"
+    },
+    "foreign_chf": {
+      "amount": "6338.00",
+      "ledger_ids": [
+        "USD-BANK"
+      ],
+      "rule_ids": [
+        "fx.USD.year_end"
+      ],
+      "formula": "USD-BANK \u00d7 sourced USD year-end quote \u00d7 evidenced share"
+    },
+    "wealth_total": {
+      "amount": "10338.00",
+      "ledger_ids": [
+        "CHF-JOINT",
+        "USD-BANK"
+      ],
+      "rule_ids": [
+        "fx.USD.year_end"
+      ],
+      "formula": "joint_chf + foreign_chf; no debts"
+    },
+    "tax_zh": {
+      "amount": "8000.00",
+      "ledger_ids": [
+        "PROV-ZH"
+      ],
+      "formula": "synthetic gross provisional source amount"
+    },
+    "tax_dbst": {
+      "amount": "1500.00",
+      "ledger_ids": [
+        "PROV-DBST"
+      ],
+      "formula": "synthetic gross provisional source amount"
+    },
+    "prepayment": {
+      "amount": "10000.00",
+      "ledger_ids": [
+        "PREPAYMENT"
+      ],
+      "formula": "synthetic paid credit, counted once"
+    },
+    "refund": {
+      "amount": "500.00",
+      "ledger_ids": [
+        "PREPAYMENT",
+        "PROV-ZH",
+        "PROV-DBST"
+      ],
+      "formula": "PREPAYMENT \u2212 PROV-ZH \u2212 PROV-DBST"
+    },
+    "optimization_saving": {
+      "amount": "350.00",
+      "ledger_ids": [
+        "ALT-TAX",
+        "BASE-TAX",
+        "SAL-NET",
+        "WORK-EQUIPMENT"
+      ],
+      "rule_ids": [
+        "professional.other.rate",
+        "professional.other.minimum",
+        "professional.other.maximum"
+      ],
+      "formula": "ALT-TAX \u2212 BASE-TAX = (professional_flat \u2212 professional_actual) \u00d7 synthetic marginal 0.25"
+    }
+  }
+}

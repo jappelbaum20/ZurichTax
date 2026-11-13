@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "filename_pattern": "YYYYMMDD_ZurichTax_Working-Schedule_v#.md",
+  "layout_dependency": "Use the completed year-appropriate standard schedule template; do not invent missing sections.",
+  "every_numeric_value": [
+    "ledger id",
+    "source document and locator through ledger/source index",
+    "calculation reference if derived"
+  ],
+  "metadata": [
+    "tax year",
+    "version",
+    "creation date",
+    "ledger version",
+    "decisions version"
+  ],
+  "closure": "All standard sections complete, all numbers traceable and no unresolved open items.",
+  "review_sample": "Trace 10 random numbers; if fewer than 10 exist, trace all numbers."
+}

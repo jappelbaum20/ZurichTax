@@ -1,0 +1,25 @@
+{
+  "fixture_kind": "synthetic arithmetic only; none of the rates, amounts, caps or credits are 2025 tax authority values",
+  "tax_year": 2025,
+  "fx": [
+    {"amount": "12500", "rate": "0.65", "per_units": "100", "share": "0.4", "amount_chf": "81.25", "declared_chf": "32.50"},
+    {"amount": "2000", "rate": "1.25", "per_units": "1", "share": "1", "amount_chf": "2500.00", "declared_chf": "2500.00"}
+  ],
+  "professional_other": [
+    {"net_income": "40000", "rate": "0.05", "minimum": "500", "maximum": "3000", "actual_other": "2200", "flat": "2000", "higher": "2200", "higher_option": "actual"},
+    {"net_income": "5000", "rate": "0.05", "minimum": "500", "maximum": "3000", "actual_other": "200", "flat": "500", "higher": "500", "higher_option": "flat"},
+    {"net_income": "100000", "rate": "0.05", "minimum": "500", "maximum": "3000", "actual_other": "3000", "flat": "3000", "higher": "3000", "higher_option": "tie"}
+  ],
+  "home_office_arithmetic": {"expense": "1800", "allocation_share": "0.10", "allocated_amount": "180.00"},
+  "refund": {
+    "gross_cantonal_municipal": "10000",
+    "gross_federal": "2000",
+    "wage_withholding": "11000",
+    "investment_withholding": "250",
+    "prepayment": "1000",
+    "gross_basis_result": "250",
+    "net_cantonal_municipal_after_wage": "1000",
+    "net_wage_withholding_embedded": "9000",
+    "net_basis_result": "-1750"
+  }
+}

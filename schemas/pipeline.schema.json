@@ -1,0 +1,544 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/zurich-tax-skill/pipeline.schema.json",
+  "title": "Zurich Tax Skill sequential module pipeline",
+  "description": "Static M2 contract. Runtime review and approval evidence is validated separately.",
+  "type": "object",
+  "required": [
+    "contract",
+    "version",
+    "workflow",
+    "modules"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "contract": {
+      "const": "zurich-tax-module-pipeline"
+    },
+    "version": {
+      "const": 1
+    },
+    "workflow": {
+      "type": "object",
+      "required": [
+        "states",
+        "initial_state",
+        "transitions",
+        "gated_close_path",
+        "ungated_close_path",
+        "review_policy",
+        "approval_policy",
+        "reopen_policy"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "states": {
+          "const": [
+            "not started",
+            "in progress",
+            "in review",
+            "changes requested",
+            "passed",
+            "approved",
+            "closed"
+          ]
+        },
+        "initial_state": {
+          "const": "not started"
+        },
+        "transitions": {
+          "const": {
+            "not started": [
+              "in progress"
+            ],
+            "in progress": [
+              "in review"
+            ],
+            "in review": [
+              "changes requested",
+              "passed"
+            ],
+            "changes requested": [
+              "in progress"
+            ],
+            "passed": [
+              "approved",
+              "closed"
+            ],
+            "approved": [
+              "closed"
+            ],
+            "closed": [
+              "in progress"
+            ]
+          }
+        },
+        "gated_close_path": {
+          "const": [
+            "passed",
+            "approved",
+            "closed"
+          ]
+        },
+        "ungated_close_path": {
+          "const": [
+            "passed",
+            "closed"
+          ]
+        },
+        "review_policy": {
+          "const": {
+            "required_check_verdict": "pass",
+            "require_evidence": true,
+            "missing_or_unverified": "fail",
+            "reviewer_distinct_from_worker": true,
+            "failed_rounds_before_escalation": 2,
+            "escalation_target": "taxpayer",
+            "escalation_blocks_progress": true
+          }
+        },
+        "approval_policy": {
+          "const": {
+            "actor": "taxpayer",
+            "explicit": true,
+            "scope": [
+              "run_id",
+              "run_kind",
+              "module_id",
+              "tax_year",
+              "artifact_hash"
+            ],
+            "invalidate_on_artifact_change": true,
+            "synthetic_approval_real_run": false
+          }
+        },
+        "reopen_policy": {
+          "const": {
+            "from": "closed",
+            "target_state": "in progress",
+            "downstream_state": "not started",
+            "clear_review_and_approval": true,
+            "preserve_failed_rounds": true,
+            "artifact_change_also_invalidates": true
+          }
+        }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "prefixItems": [
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "depends_on",
+            "goal",
+            "instructions",
+            "checks",
+            "check_ids",
+            "requires_taxpayer_approval"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "const": "01-intake"
+            },
+            "depends_on": {
+              "const": []
+            },
+            "goal": {
+              "const": "modules/01-intake/GOAL.md"
+            },
+            "instructions": {
+              "const": "modules/01-intake/INSTRUCTIONS.md"
+            },
+            "checks": {
+              "const": "modules/01-intake/CHECKS.md"
+            },
+            "check_ids": {
+              "const": [
+                "01-plan",
+                "01-safety"
+              ]
+            },
+            "requires_taxpayer_approval": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "depends_on",
+            "goal",
+            "instructions",
+            "checks",
+            "check_ids",
+            "requires_taxpayer_approval"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "const": "02-documents"
+            },
+            "depends_on": {
+              "const": [
+                "01-intake"
+              ]
+            },
+            "goal": {
+              "const": "modules/02-documents/GOAL.md"
+            },
+            "instructions": {
+              "const": "modules/02-documents/INSTRUCTIONS.md"
+            },
+            "checks": {
+              "const": "modules/02-documents/CHECKS.md"
+            },
+            "check_ids": {
+              "const": [
+                "02-plan",
+                "02-safety"
+              ]
+            },
+            "requires_taxpayer_approval": {
+              "const": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "depends_on",
+            "goal",
+            "instructions",
+            "checks",
+            "check_ids",
+            "requires_taxpayer_approval"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "const": "03-extraction"
+            },
+            "depends_on": {
+              "const": [
+                "02-documents"
+              ]
+            },
+            "goal": {
+              "const": "modules/03-extraction/GOAL.md"
+            },
+            "instructions": {
+              "const": "modules/03-extraction/INSTRUCTIONS.md"
+            },
+            "checks": {
+              "const": "modules/03-extraction/CHECKS.md"
+            },
+            "check_ids": {
+              "const": [
+                "03-plan",
+                "03-safety"
+              ]
+            },
+            "requires_taxpayer_approval": {
+              "const": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "depends_on",
+            "goal",
+            "instructions",
+            "checks",
+            "check_ids",
+            "requires_taxpayer_approval"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "const": "04-valuation"
+            },
+            "depends_on": {
+              "const": [
+                "03-extraction"
+              ]
+            },
+            "goal": {
+              "const": "modules/04-valuation/GOAL.md"
+            },
+            "instructions": {
+              "const": "modules/04-valuation/INSTRUCTIONS.md"
+            },
+            "checks": {
+              "const": "modules/04-valuation/CHECKS.md"
+            },
+            "check_ids": {
+              "const": [
+                "04-plan",
+                "04-safety"
+              ]
+            },
+            "requires_taxpayer_approval": {
+              "const": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "depends_on",
+            "goal",
+            "instructions",
+            "checks",
+            "check_ids",
+            "requires_taxpayer_approval"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "const": "05-deductions"
+            },
+            "depends_on": {
+              "const": [
+                "04-valuation"
+              ]
+            },
+            "goal": {
+              "const": "modules/05-deductions/GOAL.md"
+            },
+            "instructions": {
+              "const": "modules/05-deductions/INSTRUCTIONS.md"
+            },
+            "checks": {
+              "const": "modules/05-deductions/CHECKS.md"
+            },
+            "check_ids": {
+              "const": [
+                "05-plan",
+                "05-safety"
+              ]
+            },
+            "requires_taxpayer_approval": {
+              "const": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "depends_on",
+            "goal",
+            "instructions",
+            "checks",
+            "check_ids",
+            "requires_taxpayer_approval"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "const": "06-optimization"
+            },
+            "depends_on": {
+              "const": [
+                "05-deductions"
+              ]
+            },
+            "goal": {
+              "const": "modules/06-optimization/GOAL.md"
+            },
+            "instructions": {
+              "const": "modules/06-optimization/INSTRUCTIONS.md"
+            },
+            "checks": {
+              "const": "modules/06-optimization/CHECKS.md"
+            },
+            "check_ids": {
+              "const": [
+                "06-plan",
+                "06-safety"
+              ]
+            },
+            "requires_taxpayer_approval": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "depends_on",
+            "goal",
+            "instructions",
+            "checks",
+            "check_ids",
+            "requires_taxpayer_approval"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "const": "07-schedule"
+            },
+            "depends_on": {
+              "const": [
+                "06-optimization"
+              ]
+            },
+            "goal": {
+              "const": "modules/07-schedule/GOAL.md"
+            },
+            "instructions": {
+              "const": "modules/07-schedule/INSTRUCTIONS.md"
+            },
+            "checks": {
+              "const": "modules/07-schedule/CHECKS.md"
+            },
+            "check_ids": {
+              "const": [
+                "07-plan",
+                "07-safety"
+              ]
+            },
+            "requires_taxpayer_approval": {
+              "const": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "depends_on",
+            "goal",
+            "instructions",
+            "checks",
+            "check_ids",
+            "requires_taxpayer_approval"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "const": "08-filing"
+            },
+            "depends_on": {
+              "const": [
+                "07-schedule"
+              ]
+            },
+            "goal": {
+              "const": "modules/08-filing/GOAL.md"
+            },
+            "instructions": {
+              "const": "modules/08-filing/INSTRUCTIONS.md"
+            },
+            "checks": {
+              "const": "modules/08-filing/CHECKS.md"
+            },
+            "check_ids": {
+              "const": [
+                "08-plan",
+                "08-safety"
+              ]
+            },
+            "requires_taxpayer_approval": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "depends_on",
+            "goal",
+            "instructions",
+            "checks",
+            "check_ids",
+            "requires_taxpayer_approval"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "const": "09-reconciliation"
+            },
+            "depends_on": {
+              "const": [
+                "08-filing"
+              ]
+            },
+            "goal": {
+              "const": "modules/09-reconciliation/GOAL.md"
+            },
+            "instructions": {
+              "const": "modules/09-reconciliation/INSTRUCTIONS.md"
+            },
+            "checks": {
+              "const": "modules/09-reconciliation/CHECKS.md"
+            },
+            "check_ids": {
+              "const": [
+                "09-plan",
+                "09-safety"
+              ]
+            },
+            "requires_taxpayer_approval": {
+              "const": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "depends_on",
+            "goal",
+            "instructions",
+            "checks",
+            "check_ids",
+            "requires_taxpayer_approval"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "const": "10-archive"
+            },
+            "depends_on": {
+              "const": [
+                "09-reconciliation"
+              ]
+            },
+            "goal": {
+              "const": "modules/10-archive/GOAL.md"
+            },
+            "instructions": {
+              "const": "modules/10-archive/INSTRUCTIONS.md"
+            },
+            "checks": {
+              "const": "modules/10-archive/CHECKS.md"
+            },
+            "check_ids": {
+              "const": [
+                "10-plan",
+                "10-safety"
+              ]
+            },
+            "requires_taxpayer_approval": {
+              "const": false
+            }
+          }
+        }
+      ],
+      "items": false
+    }
+  }
+}

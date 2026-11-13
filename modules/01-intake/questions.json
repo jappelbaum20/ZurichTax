@@ -1,0 +1,5280 @@
+{
+ "version": 2,
+ "stages_file": "guidance/stages.json",
+ "triage_file": "guidance/triage.json",
+ "id_aliases": {},
+ "id_aliases_note": "Maps an old question id to its new id when an id is renamed. No id was renamed in version 2.",
+ "sections": [
+  {
+   "id": "last_year",
+   "label": "Last year",
+   "intro": "A look back at last year so we can reuse what is still right."
+  },
+  {
+   "id": "household",
+   "label": "You and your household",
+   "intro": "Who is part of your return."
+  },
+  {
+   "id": "personal",
+   "label": "Personal details",
+   "intro": "Details that stay the same from year to year."
+  },
+  {
+   "id": "home",
+   "label": "Where you live",
+   "intro": "Your home and any move during the year."
+  },
+  {
+   "id": "work",
+   "label": "Your work",
+   "intro": "Jobs, commuting and work costs."
+  },
+  {
+   "id": "withholding",
+   "label": "Tax taken at source",
+   "intro": "Only for people whose employer takes tax from the salary (Quellensteuer)."
+  },
+  {
+   "id": "assets",
+   "label": "Savings, investments and property",
+   "intro": "Accounts, investments and things you own."
+  },
+  {
+   "id": "debts",
+   "label": "Debts",
+   "intro": "Loans and interest."
+  },
+  {
+   "id": "insurance",
+   "label": "Health insurance and medical costs",
+   "intro": "Premiums and costs you paid yourself."
+  },
+  {
+   "id": "pension",
+   "label": "Pension and pillar 3a",
+   "intro": "Pension fund and private retirement savings."
+  },
+  {
+   "id": "other",
+   "label": "Other income and changes",
+   "intro": "Anything else that belongs on your return."
+  }
+ ],
+ "branch_rules": {
+  "unknown": "A predicate depending on an unresolved or unknown answer is unresolved; do not skip, trigger or infer false.",
+  "answered": "A question is answered only with an actual resolved answer; not applicable and pending are not answers.",
+  "skipped": "A true skip_if marks the question not applicable with the triggering answer recorded. An any predicate is true if any member is true, false only if all members are false, and unresolved otherwise. An all predicate is false if any member is false, true only if all members are true, and unresolved otherwise.",
+  "triggers": "Evaluate each when predicate against its referenced answer; targets use module:<id> or document:<id>.",
+  "approval": "Confirm the completed summary with the real taxpayer before module 01 closes."
+ },
+ "scope_flags": {
+  "married": {
+   "question": "civil_status_dec31",
+   "op": "equals",
+   "value": "married"
+  },
+  "owner": {
+   "question": "home_tenure",
+   "op": "equals",
+   "value": "owned"
+  },
+  "quellensteuer": {
+   "question": "quellensteuer",
+   "op": "equals",
+   "value": true
+  },
+  "foreign_accounts": {
+   "question": "foreign_accounts",
+   "op": "equals",
+   "value": true
+  },
+  "moved": {
+   "question": "moved_during_year",
+   "op": "equals",
+   "value": true
+  },
+  "cross_border_move": {
+   "question": "cross_border_move",
+   "op": "equals",
+   "value": true
+  },
+  "foreign_property": {
+   "all": [
+    {
+     "question": "owned_property",
+     "op": "equals",
+     "value": true
+    },
+    {
+     "question": "foreign_property",
+     "op": "equals",
+     "value": true
+    }
+   ]
+  },
+  "self_employment": {
+   "question": "self_employment",
+   "op": "equals",
+   "value": true
+  },
+  "active_business_owner": {
+   "question": "active_business_owner",
+   "op": "equals",
+   "value": true
+  }
+ },
+ "scope_handling": "Route self-employment bookkeeping, actively owned businesses, foreign property valuation and other cantons out of first-version scope. Passive holdings of listed securities are ordinary account assets. Cross-border or partial-year treatment without a verified method remains blocked for an advisor.",
+ "consistency_checks": [
+  {
+   "id": "owned-home-vs-property",
+   "when": {
+    "all": [
+     {
+      "question": "home_tenure",
+      "op": "equals",
+      "value": "owned"
+     },
+     {
+      "question": "owned_property",
+      "op": "equals",
+      "value": false
+     }
+    ]
+   },
+   "action": "Resolve the apparent contradiction with the taxpayer before approval."
+  },
+  {
+   "id": "cross-border-vs-move",
+   "when": {
+    "all": [
+     {
+      "question": "moved_during_year",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "cross_border_move",
+      "op": "equals",
+      "value": true
+     }
+    ]
+   },
+   "action": "Resolve the apparent contradiction with the taxpayer before approval."
+  },
+  {
+   "id": "foreign-permit-vs-no-withholding",
+   "when": {
+    "all": [
+     {
+      "question": "residence_permit",
+      "op": "equals",
+      "value": "permit_b"
+     },
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     }
+    ]
+   },
+   "action": "Check with the taxpayer: a foreign national with a permit B is normally taxed at source unless something changed."
+  }
+ ],
+ "questions": [
+  {
+   "id": "has_prior_return",
+   "group": "last_year",
+   "section": "last_year",
+   "text": "Do you have last year's tax return at hand? (Steuererklärung des Vorjahres)",
+   "term_de": "Steuererklärung des Vorjahres",
+   "example": "A PDF or paper copy of the return you filed last year.",
+   "why_it_matters": "It lets us spot what changed and fill in repeat details for you to confirm.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "has_prior_return",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:prior-return",
+     "when": {
+      "question": "has_prior_return",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null
+  },
+  {
+   "id": "has_carry_forward",
+   "group": "last_year",
+   "section": "last_year",
+   "text": "Do you have notes carried over from last year? (Übertrag aus dem Vorjahr)",
+   "term_de": "Übertrag aus dem Vorjahr",
+   "example": "A notes file from last year's preparation, or a note from your advisor.",
+   "why_it_matters": "Carried-over notes save retyping; you confirm each item before it is used.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "has_carry_forward",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:carry-forward",
+     "when": {
+      "question": "has_carry_forward",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null
+  },
+  {
+   "id": "carry_forward_review",
+   "group": "last_year",
+   "section": "last_year",
+   "text": "Look through the carried-over items and tell us which are no longer right. (Übertrag prüfen)",
+   "term_de": "Übertrag prüfen",
+   "example": "'The loan listed last year was repaid in March.'",
+   "why_it_matters": "Nothing is carried over silently; you confirm what still holds.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:01-intake",
+     "when": {
+      "question": "carry_forward_review",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "has_carry_forward",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "Write one line per item that changed, or 'all still right'.",
+   "free_text_reason": "Each person's notes are different, so a fixed list of choices would not fit."
+  },
+  {
+   "id": "prior_year_changes",
+   "group": "last_year",
+   "section": "last_year",
+   "text": "What has changed since last year? (Veränderungen gegenüber dem Vorjahr)",
+   "term_de": "Veränderungen gegenüber dem Vorjahr",
+   "example": "A new job, a move, a birth, a new account.",
+   "why_it_matters": "Changes are where missing documents most often hide.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:01-intake",
+     "when": {
+      "question": "prior_year_changes",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": null,
+   "input_hint": "Write a few words per change, or 'nothing changed'.",
+   "free_text_reason": "Changes are personal and cannot be listed in advance."
+  },
+  {
+   "id": "household_members",
+   "group": "household",
+   "section": "household",
+   "text": "Who belongs to your household? (Haushaltsmitglieder)",
+   "term_de": "Haushaltsmitglieder",
+   "example": "Anna Muster (me), Ben Muster (spouse), Carla (daughter, born 2018).",
+   "why_it_matters": "Each person can have their own documents.",
+   "answer_type": "list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "household_members",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:civil-status",
+     "when": {
+      "question": "household_members",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": null,
+   "input_hint": "One line per person: name, relationship, year of birth.",
+   "free_text_reason": "Names and relationships are personal and cannot be offered as choices.",
+   "master_data": {
+    "reusable": true,
+    "item": "household_members",
+    "category": "person",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "civil_status_dec31",
+   "group": "household",
+   "section": "household",
+   "text": "What was your civil status on 31 December? (Zivilstand per 31. Dezember)",
+   "term_de": "Zivilstand per 31. Dezember",
+   "example": "Married, single, divorced, widowed or in a registered partnership.",
+   "why_it_matters": "It tells us who is part of the return and which documents to ask for.",
+   "answer_type": "single_choice",
+   "choices": [
+    {
+     "value": "single",
+     "label": "Single"
+    },
+    {
+     "value": "married",
+     "label": "Married"
+    },
+    {
+     "value": "registered_partnership",
+     "label": "In a registered partnership"
+    },
+    {
+     "value": "separated",
+     "label": "Separated"
+    },
+    {
+     "value": "divorced",
+     "label": "Divorced"
+    },
+    {
+     "value": "widowed",
+     "label": "Widowed"
+    },
+    {
+     "value": "other",
+     "label": "Something else"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "civil_status_dec31",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:civil-status",
+     "when": {
+      "question": "civil_status_dec31",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": null,
+   "options": [
+    "single",
+    "married",
+    "registered_partnership",
+    "separated",
+    "divorced",
+    "widowed",
+    "other"
+   ],
+   "master_data": {
+    "reusable": true,
+    "item": "civil_status_dec31",
+    "category": "person",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "married_during_year",
+   "group": "household",
+   "section": "household",
+   "text": "Did you marry or enter a registered partnership during the year? (Heirat im Steuerjahr)",
+   "term_de": "Heirat im Steuerjahr",
+   "example": "A wedding in June.",
+   "why_it_matters": "A change during the year needs dates, so documents match the right period.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "married_during_year",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:civil-status",
+     "when": {
+      "question": "married_during_year",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Your household",
+    "wording": "You married or entered a registered partnership"
+   }
+  },
+  {
+   "id": "children",
+   "group": "household",
+   "section": "household",
+   "text": "Do children live with you or depend on you financially? (Kinder)",
+   "term_de": "Kinder",
+   "example": "A daughter at school or a son in an apprenticeship.",
+   "why_it_matters": "Children bring extra documents, such as birth dates and childcare invoices.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "children",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:children",
+     "when": {
+      "question": "children",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "children",
+    "category": "child",
+    "sensitive": false,
+    "derived": true
+   }
+  },
+  {
+   "id": "children_details",
+   "group": "household",
+   "section": "household",
+   "text": "Tell us about each child. (Angaben zu den Kindern)",
+   "term_de": "Angaben zu den Kindern",
+   "example": "Carla, born 14.05.2018, lives with me.",
+   "why_it_matters": "We need names and birth dates to ask for the right documents.",
+   "answer_type": "list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "children_details",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:children",
+     "when": {
+      "question": "children_details",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "children",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "One line per child: name, date of birth, who looks after the child.",
+   "free_text_reason": "Names and dates are personal and cannot be offered as choices.",
+   "master_data": {
+    "reusable": true,
+    "item": "children_details",
+    "category": "child",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "childcare",
+   "group": "household",
+   "section": "household",
+   "text": "Did you pay for childcare so you could work? (Kinderdrittbetreuung)",
+   "term_de": "Kinderdrittbetreuung",
+   "example": "A day nursery or childminder invoice.",
+   "why_it_matters": "Childcare invoices are documents we ask for and check later.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "childcare",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:childcare",
+     "when": {
+      "question": "childcare",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "children",
+    "op": "equals",
+    "value": false
+   },
+   "event": {
+    "topic": "Your household",
+    "wording": "You paid for childcare so you could work"
+   }
+  },
+  {
+   "id": "supported_persons",
+   "group": "household",
+   "section": "household",
+   "text": "Do you financially support another person, such as a parent? (Unterstützte Personen)",
+   "term_de": "Unterstützte Personen",
+   "example": "Regular payments to a parent who cannot cover their living costs.",
+   "why_it_matters": "If you do, we ask for proof of who you support and how much.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "supported_persons",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:supported-person",
+     "when": {
+      "question": "supported_persons",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Your household",
+    "wording": "You financially supported another person, such as a parent"
+   }
+  },
+  {
+   "id": "date_of_birth",
+   "group": "personal",
+   "section": "personal",
+   "text": "What is your date of birth? (Geburtsdatum)",
+   "term_de": "Geburtsdatum",
+   "example": "31.12.1980",
+   "why_it_matters": "It is part of your personal details on the return.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again at the end. You can add it later; nothing is guessed."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:08-filing",
+     "when": {
+      "question": "date_of_birth",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": null,
+   "input_hint": "Day.month.year, for example 31.12.1980.",
+   "free_text_reason": "A date cannot be chosen from a short list.",
+   "master_data": {
+    "reusable": true,
+    "item": "date_of_birth",
+    "category": "person",
+    "sensitive": true
+   }
+  },
+  {
+   "id": "ahv_number",
+   "group": "personal",
+   "section": "personal",
+   "text": "What is your AHV number (the 13-digit social insurance number)? (AHV-Nummer)",
+   "term_de": "AHV-Nummer",
+   "example": "It is printed on your health insurance card and on your AHV card, in the form 756.xxxx.xxxx.xx.",
+   "why_it_matters": "Tax and pension offices use it to match your records to you.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again at the end. You can add it later; nothing is guessed."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:08-filing",
+     "when": {
+      "question": "ahv_number",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": null,
+   "input_hint": "Type it, or choose how it should be kept: stored, shown only in part, or kept on this device only.",
+   "free_text_reason": "A number cannot be chosen from a list.",
+   "master_data": {
+    "reusable": true,
+    "item": "ahv_number",
+    "category": "person",
+    "sensitive": true,
+    "identifier_name": "AHV number",
+    "identifier_choices": [
+     "store",
+     "masked",
+     "local_only"
+    ]
+   }
+  },
+  {
+   "id": "nationality",
+   "group": "personal",
+   "section": "personal",
+   "text": "What is your nationality? (Staatsangehörigkeit)",
+   "term_de": "Staatsangehörigkeit",
+   "example": "Swiss, German, or both if you have two.",
+   "why_it_matters": "It tells us whether the questions for foreign nationals apply to you.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again at the end. You can add it later; nothing is guessed."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:08-filing",
+     "when": {
+      "question": "nationality",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": null,
+   "input_hint": "Write each nationality you hold.",
+   "free_text_reason": "There are too many countries for a short list of choices.",
+   "master_data": {
+    "reusable": true,
+    "item": "nationality",
+    "category": "person",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "residence_permit",
+   "group": "personal",
+   "section": "personal",
+   "text": "Which residence permit do you hold, if any? (Aufenthaltsbewilligung)",
+   "term_de": "Aufenthaltsbewilligung",
+   "example": "The letter on your foreigner card, such as B or C. Swiss citizens choose the first option.",
+   "why_it_matters": "The permit type decides which follow-up questions we ask.",
+   "answer_type": "single_choice",
+   "choices": [
+    {
+     "value": "swiss_citizen",
+     "label": "None, I am a Swiss citizen"
+    },
+    {
+     "value": "permit_c",
+     "label": "Permit C (settlement)"
+    },
+    {
+     "value": "permit_b",
+     "label": "Permit B (residence)"
+    },
+    {
+     "value": "permit_l",
+     "label": "Permit L (short stay)"
+    },
+    {
+     "value": "permit_g",
+     "label": "Permit G (cross-border commuter)"
+    },
+    {
+     "value": "permit_f_n_s",
+     "label": "Permit F, N or S (provisional admission, asylum, protection)"
+    },
+    {
+     "value": "other",
+     "label": "Another permit"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "document:residence-permit",
+     "when": {
+      "any": [
+       {
+        "question": "residence_permit",
+        "op": "equals",
+        "value": "permit_c"
+       },
+       {
+        "question": "residence_permit",
+        "op": "equals",
+        "value": "permit_b"
+       },
+       {
+        "question": "residence_permit",
+        "op": "equals",
+        "value": "permit_l"
+       },
+       {
+        "question": "residence_permit",
+        "op": "equals",
+        "value": "permit_g"
+       },
+       {
+        "question": "residence_permit",
+        "op": "equals",
+        "value": "permit_f_n_s"
+       },
+       {
+        "question": "residence_permit",
+        "op": "equals",
+        "value": "other"
+       }
+      ]
+     }
+    }
+   ],
+   "skip_if": null,
+   "options": [
+    "swiss_citizen",
+    "permit_c",
+    "permit_b",
+    "permit_l",
+    "permit_g",
+    "permit_f_n_s",
+    "other"
+   ],
+   "master_data": {
+    "reusable": true,
+    "item": "residence_permit",
+    "category": "person",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "church_membership",
+   "group": "personal",
+   "section": "personal",
+   "text": "Are you a member of a church or religious community recognised in Zurich? (Kirchenzugehörigkeit)",
+   "term_de": "Kirchenzugehörigkeit",
+   "example": "The Reformed, Roman Catholic or Christ Catholic church.",
+   "why_it_matters": "Your membership is recorded on the return.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "church_membership",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:church",
+     "when": {
+      "question": "church_membership",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "church_membership",
+    "category": "person",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "confession",
+   "group": "personal",
+   "section": "personal",
+   "text": "Which church or religious community are you a member of? (Konfession)",
+   "term_de": "Konfession",
+   "example": "Roman Catholic.",
+   "why_it_matters": "It is recorded on the return, and your church may be listed on your salary statement.",
+   "answer_type": "single_choice",
+   "choices": [
+    {
+     "value": "reformed",
+     "label": "Reformed"
+    },
+    {
+     "value": "roman_catholic",
+     "label": "Roman Catholic"
+    },
+    {
+     "value": "christ_catholic",
+     "label": "Christ Catholic"
+    },
+    {
+     "value": "jewish",
+     "label": "Jewish community"
+    },
+    {
+     "value": "other",
+     "label": "Another recognised community"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:08-filing",
+     "when": {
+      "question": "confession",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "church_membership",
+    "op": "equals",
+    "value": false
+   },
+   "options": [
+    "reformed",
+    "roman_catholic",
+    "christ_catholic",
+    "jewish",
+    "other"
+   ],
+   "master_data": {
+    "reusable": true,
+    "item": "confession",
+    "category": "person",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "refund_iban",
+   "group": "personal",
+   "section": "personal",
+   "text": "Which bank account should a tax refund be paid into? Please give the IBAN. (IBAN für Rückzahlungen)",
+   "term_de": "IBAN für Rückzahlungen",
+   "example": "Written on your bank card or statement, starting with CH.",
+   "why_it_matters": "A refund can only be paid to an account you name.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again at the end. You can add it later; nothing is guessed."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:08-filing",
+     "when": {
+      "question": "refund_iban",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": null,
+   "input_hint": "Type the IBAN, or choose how it should be kept: stored, shown only in part, or kept on this device only.",
+   "free_text_reason": "An account number cannot be chosen from a list.",
+   "master_data": {
+    "reusable": true,
+    "item": "refund_iban",
+    "category": "bank_account",
+    "sensitive": true,
+    "identifier_name": "IBAN",
+    "identifier_choices": [
+     "store",
+     "masked",
+     "local_only"
+    ]
+   }
+  },
+  {
+   "id": "resident_canton",
+   "group": "home",
+   "section": "home",
+   "text": "In which canton did you live on 31 December? (Wohnkanton)",
+   "term_de": "Wohnkanton",
+   "example": "Zurich.",
+   "why_it_matters": "This assistant only prepares returns for the canton of Zurich.",
+   "answer_type": "single_choice",
+   "choices": [
+    {
+     "value": "AG",
+     "label": "Aargau (AG)"
+    },
+    {
+     "value": "AI",
+     "label": "Appenzell Inner Rhodes / Appenzell Innerrhoden (AI)"
+    },
+    {
+     "value": "AR",
+     "label": "Appenzell Outer Rhodes / Appenzell Ausserrhoden (AR)"
+    },
+    {
+     "value": "BE",
+     "label": "Bern (BE)"
+    },
+    {
+     "value": "BL",
+     "label": "Basel-Landschaft (BL)"
+    },
+    {
+     "value": "BS",
+     "label": "Basel-Stadt (BS)"
+    },
+    {
+     "value": "FR",
+     "label": "Fribourg / Freiburg (FR)"
+    },
+    {
+     "value": "GE",
+     "label": "Geneva / Genf (GE)"
+    },
+    {
+     "value": "GL",
+     "label": "Glarus (GL)"
+    },
+    {
+     "value": "GR",
+     "label": "Grisons / Graubünden (GR)"
+    },
+    {
+     "value": "JU",
+     "label": "Jura (JU)"
+    },
+    {
+     "value": "LU",
+     "label": "Lucerne / Luzern (LU)"
+    },
+    {
+     "value": "NE",
+     "label": "Neuchâtel / Neuenburg (NE)"
+    },
+    {
+     "value": "NW",
+     "label": "Nidwalden (NW)"
+    },
+    {
+     "value": "OW",
+     "label": "Obwalden (OW)"
+    },
+    {
+     "value": "SG",
+     "label": "St. Gallen (SG)"
+    },
+    {
+     "value": "SH",
+     "label": "Schaffhausen (SH)"
+    },
+    {
+     "value": "SO",
+     "label": "Solothurn (SO)"
+    },
+    {
+     "value": "SZ",
+     "label": "Schwyz (SZ)"
+    },
+    {
+     "value": "TG",
+     "label": "Thurgau (TG)"
+    },
+    {
+     "value": "TI",
+     "label": "Ticino / Tessin (TI)"
+    },
+    {
+     "value": "UR",
+     "label": "Uri (UR)"
+    },
+    {
+     "value": "VD",
+     "label": "Vaud / Waadt (VD)"
+    },
+    {
+     "value": "VS",
+     "label": "Valais / Wallis (VS)"
+    },
+    {
+     "value": "ZG",
+     "label": "Zug (ZG)"
+    },
+    {
+     "value": "ZH",
+     "label": "Zurich / Zürich (ZH)"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "resident_canton",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:residence",
+     "when": {
+      "question": "resident_canton",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": null,
+   "options": ["AG", "AI", "AR", "BE", "BL", "BS", "FR", "GE", "GL", "GR", "JU", "LU", "NE", "NW", "OW", "SG", "SH", "SO", "SZ", "TG", "TI", "UR", "VD", "VS", "ZG", "ZH"],
+   "master_data": {
+    "reusable": true,
+    "item": "resident_canton",
+    "category": "address",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "municipality_dec31",
+   "group": "home",
+   "section": "home",
+   "text": "In which municipality did you live on 31 December? (Wohngemeinde per 31. Dezember)",
+   "term_de": "Wohngemeinde per 31. Dezember",
+   "example": "Pick Winterthur, Uster or Zürich from the list.",
+   "why_it_matters": "Your municipality tells us which local tax office handles your return.",
+   "answer_type": "single_choice",
+   "choices_from": "municipalities",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again at the end. You can add it later; nothing is guessed."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "municipality_dec31",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:residence",
+     "when": {
+      "question": "municipality_dec31",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": null,
+   "input_hint": "Pick your municipality from the list; each one is in the official municipal list of the tax year.",
+   "free_text_reason": "Only used when the official municipal list of the tax year is not available yet; then write the name.",
+   "master_data": {
+    "reusable": true,
+    "item": "municipality_dec31",
+    "category": "address",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "residence_address",
+   "group": "home",
+   "section": "home",
+   "text": "What is your home address? (Wohnadresse)",
+   "term_de": "Wohnadresse",
+   "example": "Musterstrasse 1, 8000 Zürich (fictional).",
+   "why_it_matters": "The tax office needs it to reach you.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again at the end. You can add it later; nothing is guessed."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "residence_address",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:residence",
+     "when": {
+      "question": "residence_address",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": null,
+   "input_hint": "Street, number, postcode, place.",
+   "free_text_reason": "An address cannot be chosen from a list.",
+   "master_data": {
+    "reusable": true,
+    "item": "residence_address",
+    "category": "address",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "moved_during_year",
+   "group": "home",
+   "section": "home",
+   "text": "Did you move house during the year? (Umzug im Steuerjahr)",
+   "term_de": "Umzug im Steuerjahr",
+   "example": "You moved from Uster to Winterthur in May.",
+   "why_it_matters": "Moves need dates so documents match the right period.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "moved_during_year",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:move",
+     "when": {
+      "question": "moved_during_year",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Your home",
+    "wording": "You moved house"
+   }
+  },
+  {
+   "id": "move_details",
+   "group": "home",
+   "section": "home",
+   "text": "When and where did you move? (Angaben zum Umzug)",
+   "term_de": "Angaben zum Umzug",
+   "example": "1 May: from Uster to Winterthur.",
+   "why_it_matters": "The dates tell us which period each address covers.",
+   "answer_type": "list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "move_details",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:move",
+     "when": {
+      "question": "move_details",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "moved_during_year",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "One line per move: date, old place, new place.",
+   "free_text_reason": "Dates and places are personal and cannot be offered as choices."
+  },
+  {
+   "id": "cross_border_move",
+   "group": "home",
+   "section": "home",
+   "text": "Did you move into or out of Switzerland during the year? (Zuzug aus dem Ausland oder Wegzug ins Ausland)",
+   "term_de": "Zuzug aus dem Ausland oder Wegzug ins Ausland",
+   "example": "You started a job in Zurich in March after living abroad.",
+   "why_it_matters": "Part-year residence is handled differently and may need an advisor.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "cross_border_move",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:04-valuation",
+     "when": {
+      "question": "cross_border_move",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:move",
+     "when": {
+      "question": "cross_border_move",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Your home",
+    "wording": "You moved into or out of Switzerland"
+   }
+  },
+  {
+   "id": "cross_border_dates",
+   "group": "home",
+   "section": "home",
+   "text": "On which dates did you arrive or leave? (Daten von Zuzug oder Wegzug)",
+   "term_de": "Daten von Zuzug oder Wegzug",
+   "example": "Arrived on 1 March.",
+   "why_it_matters": "The dates mark the start or end of your time in Switzerland.",
+   "answer_type": "list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "cross_border_dates",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:move",
+     "when": {
+      "question": "cross_border_dates",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "cross_border_move",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "One line per date and country.",
+   "free_text_reason": "Dates cannot be offered as choices."
+  },
+  {
+   "id": "home_tenure",
+   "group": "home",
+   "section": "home",
+   "text": "Do you rent or own your home? (Wohnsituation (Miete oder Eigentum))",
+   "term_de": "Wohnsituation (Miete oder Eigentum)",
+   "example": "Choose 'I rent' if you pay rent to a landlord.",
+   "why_it_matters": "Rented and owned homes need different documents.",
+   "answer_type": "single_choice",
+   "choices": [
+    {
+     "value": "rented",
+     "label": "I rent"
+    },
+    {
+     "value": "owned",
+     "label": "I own"
+    },
+    {
+     "value": "other",
+     "label": "Something else, for example I live with family"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "home_tenure",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:housing",
+     "when": {
+      "question": "home_tenure",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": null,
+   "options": [
+    "rented",
+    "owned",
+    "other"
+   ],
+   "master_data": {
+    "reusable": true,
+    "item": "home_tenure",
+    "category": "address",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "rooms",
+   "group": "home",
+   "section": "home",
+   "text": "How many rooms does your home have? (Zimmerzahl)",
+   "term_de": "Zimmerzahl",
+   "example": "A 4-room flat: enter 4.",
+   "why_it_matters": "The number of rooms is listed with your housing details.",
+   "answer_type": "integer",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "rooms",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:housing",
+     "when": {
+      "question": "rooms",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": null,
+   "input_hint": "Enter a whole number.",
+   "free_text_reason": "A number is entered, so no list of choices is needed.",
+   "master_data": {
+    "reusable": true,
+    "item": "rooms",
+    "category": "address",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "employed",
+   "group": "work",
+   "section": "work",
+   "text": "Did you work for an employer at any time during the year? (Unselbständige Erwerbstätigkeit)",
+   "term_de": "Unselbständige Erwerbstätigkeit",
+   "example": "A salaried job, also part-time.",
+   "why_it_matters": "Employment brings the salary statement and work-cost questions.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "employed",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:salary",
+     "when": {
+      "question": "employed",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "employed",
+    "category": "employer",
+    "sensitive": false,
+    "derived": true
+   }
+  },
+  {
+   "id": "employer_name",
+   "group": "work",
+   "section": "work",
+   "text": "What is the name of your main employer? (Arbeitgeber)",
+   "term_de": "Arbeitgeber",
+   "example": "Muster AG, Zurich (fictional).",
+   "why_it_matters": "The employer's name appears on your salary statement and return.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again at the end. You can add it later; nothing is guessed."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:08-filing",
+     "when": {
+      "question": "employer_name",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "employed",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "Write the employer's name.",
+   "free_text_reason": "Employer names cannot be offered as choices.",
+   "master_data": {
+    "reusable": true,
+    "item": "employer_name",
+    "category": "employer",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "employers_periods",
+   "group": "work",
+   "section": "work",
+   "text": "List each employer and the months you worked there. (Arbeitgeber und Anstellungsdauer)",
+   "term_de": "Arbeitgeber und Anstellungsdauer",
+   "example": "Muster AG, 1 January to 31 December.",
+   "why_it_matters": "Each employer issues its own salary statement.",
+   "answer_type": "list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "employers_periods",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:salary",
+     "when": {
+      "question": "employers_periods",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "employed",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "One line per employer: name, start date, end date.",
+   "free_text_reason": "Names and dates cannot be offered as choices.",
+   "master_data": {
+    "reusable": true,
+    "item": "employers_periods",
+    "category": "employer",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "gross_salary",
+   "group": "work",
+   "section": "work",
+   "text": "What was your gross salary from each employer? (Bruttolohn)",
+   "term_de": "Bruttolohn",
+   "example": "The gross amount on your salary statement (Lohnausweis).",
+   "why_it_matters": "The gross salary is the starting figure for your income.",
+   "answer_type": "money_list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "gross_salary",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:salary",
+     "when": {
+      "question": "gross_salary",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "employed",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "One line per employer: amount in CHF and where you read it.",
+   "free_text_reason": "Amounts cannot be offered as choices."
+  },
+  {
+   "id": "commute",
+   "group": "work",
+   "section": "work",
+   "text": "Do you travel to a workplace regularly? (Arbeitsweg)",
+   "term_de": "Arbeitsweg",
+   "example": "Train from Uster to Zurich three days a week.",
+   "why_it_matters": "Commute records are documents we ask for.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "commute",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:commute",
+     "when": {
+      "question": "commute",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "employed",
+    "op": "equals",
+    "value": false
+   },
+   "event": {
+    "topic": "Your work",
+    "wording": "You travelled to a workplace regularly"
+   }
+  },
+  {
+   "id": "commute_details",
+   "group": "work",
+   "section": "work",
+   "text": "Describe how you get to work and on how many days. (Angaben zum Arbeitsweg)",
+   "term_de": "Angaben zum Arbeitsweg",
+   "example": "Train, three days a week, 4 stops.",
+   "why_it_matters": "The details let us ask for the right tickets or proof.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "commute_details",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:commute",
+     "when": {
+      "question": "commute_details",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "employed",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "commute",
+      "op": "equals",
+      "value": false
+     }
+    ]
+   },
+   "input_hint": "Means of transport, route, days per week.",
+   "free_text_reason": "Travel patterns differ too much for a fixed list."
+  },
+  {
+   "id": "work_meals",
+   "group": "work",
+   "section": "work",
+   "text": "Do you eat main meals away from home because of work? (Verpflegung am Arbeitsort)",
+   "term_de": "Verpflegung am Arbeitsort",
+   "example": "Lunch at a canteen on workdays.",
+   "why_it_matters": "Meal costs are documents we ask for.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "work_meals",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:meals",
+     "when": {
+      "question": "work_meals",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "employed",
+    "op": "equals",
+    "value": false
+   },
+   "event": {
+    "topic": "Your work",
+    "wording": "You ate main meals away from home because of work"
+   }
+  },
+  {
+   "id": "home_office",
+   "group": "work",
+   "section": "work",
+   "text": "Do you work from home on some days? (Home-Office)",
+   "term_de": "Home-Office",
+   "example": "Two days a week at your kitchen table.",
+   "why_it_matters": "We ask for details so home-work costs can be checked later.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "home_office",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:05-deductions",
+     "when": {
+      "question": "home_office",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:06-optimization",
+     "when": {
+      "question": "home_office",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:home-office",
+     "when": {
+      "question": "home_office",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Your work",
+    "wording": "You worked from home on some days"
+   }
+  },
+  {
+   "id": "home_office_details",
+   "group": "work",
+   "section": "work",
+   "text": "Describe your home-office days and what your employer pays. (Angaben zum Home-Office)",
+   "term_de": "Angaben zum Home-Office",
+   "example": "Two days a week; my employer pays nothing towards it.",
+   "why_it_matters": "The details show which costs could be looked at.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "home_office_details",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:home-office",
+     "when": {
+      "question": "home_office_details",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "home_office",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "Days per week and any employer arrangement.",
+   "free_text_reason": "Arrangements differ too much for a fixed list."
+  },
+  {
+   "id": "education",
+   "group": "work",
+   "section": "work",
+   "text": "Did you pay for work-related training or further education yourself? (Weiterbildungskosten)",
+   "term_de": "Weiterbildungskosten",
+   "example": "A course fee you paid yourself.",
+   "why_it_matters": "Training invoices are documents we ask for.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "education",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:education",
+     "when": {
+      "question": "education",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Your work",
+    "wording": "You paid for work-related training or further education yourself"
+   }
+  },
+  {
+   "id": "quellensteuer",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Was tax taken from your salary at source? (Quellensteuer)",
+   "term_de": "Quellensteuer",
+   "example": "Your salary statement shows a deduction labelled Quellensteuer.",
+   "why_it_matters": "If yes, we ask a few extra questions about how your tax was withheld.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:06-optimization",
+     "when": {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:09-reconciliation",
+     "when": {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:withholding",
+     "when": {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Your work",
+    "wording": "Tax was taken from your salary at source (Quellensteuer)"
+   }
+  },
+  {
+   "id": "wt_tariff_code",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "What is your withholding tariff code? (Tarifcode der Quellensteuer)",
+   "term_de": "Tarifcode der Quellensteuer",
+   "example": "A letter, a number and sometimes a last letter, such as B1Y (made up): the letter stands for your household type, the number for children, the last letter for church tax (Y) or none (N). Copy yours exactly.",
+   "why_it_matters": "We record it so the later checks have the right facts; we work nothing out from it here.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave it blank, list your withholding statement as 'to check' and suggest asking your employer."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_tariff_code",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "Copy the code from your payslip or withholding statement, with letter, number and any last letter.",
+   "free_text_reason": "Codes vary, so you copy yours exactly.",
+   "master_data": {
+    "reusable": true,
+    "item": "wt_tariff_code",
+    "category": "person",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "wt_gross_income",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "What was your total gross income for the year, before any deductions? (Bruttoeinkommen im Jahr)",
+   "term_de": "Bruttoeinkommen im Jahr",
+   "example": "Add the gross amounts of all employers; one line per employer.",
+   "why_it_matters": "We record the figure as a fact; the later checks decide what it means.",
+   "answer_type": "money_list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_gross_income",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "One line per employer: amount in CHF and where you read it.",
+   "free_text_reason": "Amounts cannot be offered as choices."
+  },
+  {
+   "id": "wt_spouse_status",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "What is the situation of your spouse or partner? (Status des Ehegatten)",
+   "term_de": "Status des Ehegatten",
+   "example": "Choose the one that fits best on 31 December.",
+   "why_it_matters": "The situation of a spouse or partner changes which facts we need.",
+   "answer_type": "single_choice",
+   "choices": [
+    {
+     "value": "no_spouse",
+     "label": "I have no spouse or partner"
+    },
+    {
+     "value": "spouse_withheld",
+     "label": "Lives in Switzerland and also has tax taken at source"
+    },
+    {
+     "value": "spouse_ordinary",
+     "label": "Lives in Switzerland and files an ordinary return"
+    },
+    {
+     "value": "spouse_no_income",
+     "label": "Lives in Switzerland and has no income"
+    },
+    {
+     "value": "spouse_abroad",
+     "label": "Lives abroad"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "document:spouse-income-evidence",
+     "when": {
+      "any": [
+       {
+        "question": "wt_spouse_status",
+        "op": "equals",
+        "value": "spouse_withheld"
+       },
+       {
+        "question": "wt_spouse_status",
+        "op": "equals",
+        "value": "spouse_ordinary"
+       },
+       {
+        "question": "wt_spouse_status",
+        "op": "equals",
+        "value": "spouse_abroad"
+       }
+      ]
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "options": [
+    "no_spouse",
+    "spouse_withheld",
+    "spouse_ordinary",
+    "spouse_no_income",
+    "spouse_abroad"
+   ],
+   "master_data": {
+    "reusable": true,
+    "item": "wt_spouse_status",
+    "category": "person",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "wt_untaxed",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Do you have income or assets that are not taxed at source? (Einkünfte oder Vermögen ohne Quellensteuer)",
+   "term_de": "Einkünfte oder Vermögen ohne Quellensteuer",
+   "example": "Interest on a savings account, shares, rent from a flat, alimony you receive, or a bank balance.",
+   "why_it_matters": "Income and assets outside the salary need their own documents.",
+   "answer_type": "single_choice",
+   "choices": [
+    {
+     "value": "none",
+     "label": "No"
+    },
+    {
+     "value": "income",
+     "label": "Yes, income"
+    },
+    {
+     "value": "assets",
+     "label": "Yes, assets"
+    },
+    {
+     "value": "both",
+     "label": "Yes, both income and assets"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "document:untaxed-income-evidence",
+     "when": {
+      "any": [
+       {
+        "question": "wt_untaxed",
+        "op": "equals",
+        "value": "income"
+       },
+       {
+        "question": "wt_untaxed",
+        "op": "equals",
+        "value": "assets"
+       },
+       {
+        "question": "wt_untaxed",
+        "op": "equals",
+        "value": "both"
+       }
+      ]
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "options": [
+    "none",
+    "income",
+    "assets",
+    "both"
+   ]
+  },
+  {
+   "id": "wt_untaxed_details",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Describe the income or assets that are not taxed at source. (Angaben zu Einkünften und Vermögen ohne Quellensteuer)",
+   "term_de": "Angaben zu Einkünften und Vermögen ohne Quellensteuer",
+   "example": "A savings account and the interest it paid.",
+   "why_it_matters": "We list the documents you need to collect for them.",
+   "answer_type": "list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_untaxed_details",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "wt_untaxed",
+      "op": "equals",
+      "value": "none"
+     }
+    ]
+   },
+   "input_hint": "One line per item: what it is, who pays it or holds it, rough amount.",
+   "free_text_reason": "Items differ too much for a fixed list."
+  },
+  {
+   "id": "wt_months_withheld",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "For how many months of the year was tax taken from your salary at source? (Monate mit Quellensteuerabzug)",
+   "term_de": "Monate mit Quellensteuerabzug",
+   "example": "If your payslips for January to June show the deduction, the answer is 6. A full year is 12.",
+   "why_it_matters": "A part year changes how we read your income and your options.",
+   "answer_type": "integer",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_months_withheld",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "A whole number from 1 to 12.",
+   "free_text_reason": "A number of months cannot be offered as choices."
+  },
+  {
+   "id": "wt_months_in_ch",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "For how many months of the year did you live and work in Switzerland? (Monate in der Schweiz)",
+   "term_de": "Monate in der Schweiz",
+   "example": "If you arrived on 1 April, the answer is 9. If you were here all year, the answer is 12.",
+   "why_it_matters": "A part year is read differently from a full year.",
+   "answer_type": "integer",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_months_in_ch",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "A whole number from 1 to 12. A part month counts as a full month.",
+   "free_text_reason": "A number of months cannot be offered as choices."
+  },
+  {
+   "id": "wt_withheld_total",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "How much tax was taken from your salary at source in the year? (Total der Quellensteuer laut Bescheinigung)",
+   "term_de": "Total der Quellensteuer laut Bescheinigung",
+   "example": "Add the amounts on your withholding statement or monthly payslips; one line per employer.",
+   "why_it_matters": "We need the exact amount so it is credited once and not twice.",
+   "answer_type": "money_list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "document:wage-statement-withheld",
+     "when": {
+      "question": "wt_withheld_total",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_withheld_total",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "One line per employer: amount in CHF and where you read it.",
+   "free_text_reason": "Amounts cannot be offered as choices."
+  },
+  {
+   "id": "wt_gross_income_spouse",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "What was your spouse's total gross income for the year, before any deductions? (Bruttoeinkommen der Ehepartnerin oder des Ehepartners)",
+   "term_de": "Bruttoeinkommen der Ehepartnerin oder des Ehepartners",
+   "example": "The gross amounts on your spouse's salary statements; one line per employer.",
+   "why_it_matters": "Each spouse's income is looked at on its own, so we need both figures.",
+   "answer_type": "money_list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_gross_income_spouse",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "wt_spouse_status",
+      "op": "equals",
+      "value": "no_spouse"
+     },
+     {
+      "question": "wt_spouse_status",
+      "op": "equals",
+      "value": "spouse_ordinary"
+     },
+     {
+      "question": "wt_spouse_status",
+      "op": "equals",
+      "value": "spouse_no_income"
+     },
+     {
+      "question": "wt_spouse_status",
+      "op": "equals",
+      "value": "spouse_abroad"
+     }
+    ]
+   },
+   "input_hint": "One line per employer: amount in CHF and where you read it.",
+   "free_text_reason": "Amounts cannot be offered as choices."
+  },
+  {
+   "id": "wt_gross_irregular",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Of your gross income, how much was a one-off payment? (Einmalige Zahlungen)",
+   "term_de": "Einmalige Zahlungen",
+   "example": "A bonus, a 13th salary paid once, or a severance payment. Enter 0 if there was none.",
+   "why_it_matters": "One-off payments are treated differently from regular pay when only part of a year is counted.",
+   "answer_type": "money_list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_gross_irregular",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "One line per payment: amount in CHF, or a single line with 0.",
+   "free_text_reason": "Amounts cannot be offered as choices."
+  },
+  {
+   "id": "wt_spouse_swiss_c",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Is your spouse a Swiss citizen or does your spouse hold a settlement permit (C)? (Ehepartner mit Schweizer Bürgerrecht oder Niederlassungsbewilligung C)",
+   "term_de": "Ehepartner mit Schweizer Bürgerrecht oder Niederlassungsbewilligung C",
+   "example": "A spouse with a Swiss passport, or with the permit C card, answers Yes for you.",
+   "why_it_matters": "It decides how your household is taxed.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_spouse_swiss_c",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "wt_spouse_status",
+      "op": "equals",
+      "value": "no_spouse"
+     }
+    ]
+   },
+   "master_data": {
+    "reusable": true,
+    "item": "wt_spouse_swiss_c",
+    "category": "person",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "wt_residence_type",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Where do you live while you work in Zurich? (Wohnsitz während der Arbeit in Zürich)",
+   "term_de": "Wohnsitz während der Arbeit in Zürich",
+   "example": "If you live in Zurich all week, choose the first answer. If you sleep abroad on weekends and in Zurich during the week, choose the second.",
+   "why_it_matters": "People who live abroad are handled differently.",
+   "answer_type": "single_choice",
+   "choices": [
+    {
+     "value": "lives_zurich",
+     "label": "I live in the canton of Zurich"
+    },
+    {
+     "value": "weekly_resident",
+     "label": "I stay in Zurich during the week and live abroad or elsewhere"
+    },
+    {
+     "value": "cross_border",
+     "label": "I live abroad and commute across the border"
+    },
+    {
+     "value": "other",
+     "label": "Something else"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_residence_type",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "options": [
+    "lives_zurich",
+    "weekly_resident",
+    "cross_border",
+    "other"
+   ],
+   "master_data": {
+    "reusable": true,
+    "item": "wt_residence_type",
+    "category": "person",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "wt_permit_change",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Did your permit or marital status change during the year in a way that affects tax at source? (Änderung von Bewilligung oder Zivilstand)",
+   "term_de": "Änderung von Bewilligung oder Zivilstand",
+   "example": "You received the settlement permit C, became Swiss, married a Swiss citizen, or divorced.",
+   "why_it_matters": "A change in the middle of the year changes how the whole year is taxed.",
+   "answer_type": "single_choice",
+   "choices": [
+    {
+     "value": "none",
+     "label": "No change"
+    },
+    {
+     "value": "c_permit",
+     "label": "I received the settlement permit (C)"
+    },
+    {
+     "value": "swiss_citizenship",
+     "label": "I became a Swiss citizen"
+    },
+    {
+     "value": "married_swiss_or_c",
+     "label": "I married a Swiss citizen or a permit C holder"
+    },
+    {
+     "value": "spouse_got_c_or_swiss",
+     "label": "My spouse received permit C or Swiss citizenship"
+    },
+    {
+     "value": "separated_or_divorced",
+     "label": "I separated or divorced"
+    },
+    {
+     "value": "spouse_died",
+     "label": "My spouse died"
+    },
+    {
+     "value": "other",
+     "label": "Something else changed"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_permit_change",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   },
+   "options": [
+    "none",
+    "c_permit",
+    "swiss_citizenship",
+    "married_swiss_or_c",
+    "spouse_got_c_or_swiss",
+    "separated_or_divorced",
+    "spouse_died",
+    "other"
+   ]
+  },
+  {
+   "id": "wt_permit_change_date",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "On what date did the change happen? (Datum der Änderung)",
+   "term_de": "Datum der Änderung",
+   "example": "The date on the new permit card, the marriage certificate or the decision, for example 15.06.2025 (made up).",
+   "why_it_matters": "The month of the change decides from when the old treatment stops.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_permit_change_date",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "wt_permit_change",
+      "op": "equals",
+      "value": "none"
+     }
+    ]
+   },
+   "input_hint": "Write the date as day.month.year.",
+   "free_text_reason": "A date cannot be offered as choices."
+  },
+  {
+   "id": "wt_arrival_date",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "On what date did you arrive in Switzerland? (Datum der Einreise)",
+   "term_de": "Datum der Einreise",
+   "example": "The date on your registration confirmation, for example 01.04.2025 (made up). Leave it as Not sure if you were here all year.",
+   "why_it_matters": "It shows how many months of income and wealth belong to this return.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave it blank and treat the year as a full year until you tell us otherwise."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_arrival_date",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "cross_border_move",
+      "op": "equals",
+      "value": false
+     }
+    ]
+   },
+   "input_hint": "Write the date as day.month.year.",
+   "free_text_reason": "A date cannot be offered as choices."
+  },
+  {
+   "id": "wt_moved_from",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Where did you live before you moved to the canton of Zurich this year? (Herkunft bei Zuzug)",
+   "term_de": "Herkunft bei Zuzug",
+   "example": "You lived in Bern until March and then moved to Zurich: choose the second answer.",
+   "why_it_matters": "Someone who comes from another canton is taxed in Zurich for the whole year. Someone who comes from abroad is taxed from the day of arrival.",
+   "answer_type": "single_choice",
+   "choices": [
+    {
+     "value": "same_canton",
+     "label": "In the canton of Zurich (I only changed address)"
+    },
+    {
+     "value": "canton",
+     "label": "In another Swiss canton"
+    },
+    {
+     "value": "abroad",
+     "label": "Abroad"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. We do not guess where you lived before."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_moved_from",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "moved_during_year",
+      "op": "equals",
+      "value": false
+     }
+    ]
+   },
+   "options": [
+    "same_canton",
+    "canton",
+    "abroad"
+   ]
+  },
+  {
+   "id": "wt_departure_date",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "On what date do you leave Switzerland, or did you leave? (Datum der Abmeldung)",
+   "term_de": "Datum der Abmeldung",
+   "example": "The date on your deregistration confirmation, for example 30.09.2025 (made up). Leave it as Not sure if you did not leave.",
+   "why_it_matters": "If you leave, the time to ask for changes can end earlier.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave it blank and treat the year as a full year until you tell us otherwise."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_departure_date",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "cross_border_move",
+      "op": "equals",
+      "value": false
+     }
+    ]
+   },
+   "input_hint": "Write the date as day.month.year.",
+   "free_text_reason": "A date cannot be offered as choices."
+  },
+  {
+   "id": "wt_previous_nov",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "In an earlier year, did you get a tax return assessed in the ordinary way even though tax was taken at source? (Frühere nachträgliche ordentliche Veranlagung)",
+   "term_de": "Frühere nachträgliche ordentliche Veranlagung",
+   "example": "An earlier assessment decision from the tax office (Veranlagungsverfügung) while you were also taxed at source.",
+   "why_it_matters": "Once started, it usually continues in later years.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "document:prior-nov-decision",
+     "when": {
+      "question": "wt_previous_nov",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_previous_nov",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   }
+  },
+  {
+   "id": "wt_untaxed_income_amount",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "About how much income do you have that is not taxed at source, in total for the year? (Einkünfte ohne Quellensteuer)",
+   "term_de": "Einkünfte ohne Quellensteuer",
+   "example": "Interest, dividends, rent, alimony you receive, a pension. Add the gross amounts; one line per source.",
+   "why_it_matters": "We need the rough total to know which route applies.",
+   "answer_type": "money_list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_untaxed_income_amount",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "wt_untaxed",
+      "op": "equals",
+      "value": "none"
+     },
+     {
+      "question": "wt_untaxed",
+      "op": "equals",
+      "value": "assets"
+     }
+    ]
+   },
+   "input_hint": "One line per source: amount in CHF before any costs, and what it is.",
+   "free_text_reason": "Amounts cannot be offered as choices."
+  },
+  {
+   "id": "wt_untaxed_wealth_amount",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "About how much wealth do you have at the end of the year that is not taxed at source? (Vermögen ohne Quellensteuer)",
+   "term_de": "Vermögen ohne Quellensteuer",
+   "example": "Bank balances, shares, vehicles and other things you own, not counting property abroad. One line per item.",
+   "why_it_matters": "We need the rough total to know which route applies.",
+   "answer_type": "money_list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_untaxed_wealth_amount",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "wt_untaxed",
+      "op": "equals",
+      "value": "none"
+     },
+     {
+      "question": "wt_untaxed",
+      "op": "equals",
+      "value": "income"
+     }
+    ]
+   },
+   "input_hint": "One line per item: amount in CHF on 31 December and what it is.",
+   "free_text_reason": "Amounts cannot be offered as choices."
+  },
+  {
+   "id": "wt_vst_refund",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Do you want to get back Swiss withholding tax (Verrechnungssteuer) that was taken from your interest or dividends? (Rückerstattung der Verrechnungssteuer)",
+   "term_de": "Rückerstattung der Verrechnungssteuer",
+   "example": "Your bank statement shows 35% withholding tax on interest, and you want it refunded.",
+   "why_it_matters": "It changes how your case is handled.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_vst_refund",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   }
+  },
+  {
+   "id": "wt_foreign_tax_paid",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Did you pay tax abroad on income that you also have to declare in Switzerland? (Im Ausland bezahlte Steuern)",
+   "term_de": "Im Ausland bezahlte Steuern",
+   "example": "Foreign dividends with tax already deducted abroad, or rent from a flat abroad.",
+   "why_it_matters": "We list the proof you need for any relief.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "document:foreign-tax-certificate",
+     "when": {
+      "question": "wt_foreign_tax_paid",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_foreign_tax_paid",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   }
+  },
+  {
+   "id": "wt_wants_nov",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Would you like us to check whether an ordinary tax return would be better for you than tax at source? (Antrag auf nachträgliche ordentliche Veranlagung)",
+   "term_de": "Antrag auf nachträgliche ordentliche Veranlagung",
+   "example": "You pay into pillar 3a or have high costs, and you wonder if you could save tax. We compare both ways in francs.",
+   "why_it_matters": "We only compare; you decide, and a request cannot be taken back.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We do not run the comparison for now and ask again later."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "document:nov-request-form",
+     "when": {
+      "question": "wt_wants_nov",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:06-optimization",
+     "when": {
+      "question": "wt_wants_nov",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_wants_nov",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
+   }
+  },
+  {
+   "id": "wt_children_count",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "How many children are in your household? (Anzahl Kinder im Haushalt)",
+   "term_de": "Anzahl Kinder im Haushalt",
+   "example": "Two children who live with you and are in school: the answer is 2.",
+   "why_it_matters": "It is compared with the number in your tax code.",
+   "answer_type": "integer",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_children_count",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "children",
+      "op": "equals",
+      "value": false
+     }
+    ]
+   },
+   "input_hint": "A whole number, 0 if none.",
+   "free_text_reason": "A number cannot be offered as choices."
+  },
+  {
+   "id": "accounts",
+   "group": "assets",
+   "section": "assets",
+   "text": "Do you have bank, postal or savings accounts? (Bankkonten)",
+   "term_de": "Bankkonten",
+   "example": "A salary account and a savings account.",
+   "why_it_matters": "Year-end account statements are needed.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "accounts",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:04-valuation",
+     "when": {
+      "question": "accounts",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:accounts",
+     "when": {
+      "question": "accounts",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "accounts",
+    "category": "bank_account",
+    "sensitive": false,
+    "derived": true
+   }
+  },
+  {
+   "id": "account_details",
+   "group": "assets",
+   "section": "assets",
+   "text": "List each account, with the bank, the balance on 31 December and whether it is shared. (Angaben zu den Konten)",
+   "term_de": "Angaben zu den Konten",
+   "example": "Muster Bank savings account, CHF 5,000 on 31 December, mine alone.",
+   "why_it_matters": "Balances come from the year-end statements.",
+   "answer_type": "account_list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "account_details",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:accounts",
+     "when": {
+      "question": "account_details",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "accounts",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "One line per account: bank, type, balance, shared or not.",
+   "free_text_reason": "Account details differ too much for a fixed list.",
+   "master_data": {
+    "reusable": true,
+    "item": "account_details",
+    "category": "bank_account",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "joint_or_coowned",
+   "group": "assets",
+   "section": "assets",
+   "text": "Is any account or asset shared with someone else? (Gemeinschaftskonten und Miteigentum)",
+   "term_de": "Gemeinschaftskonten und Miteigentum",
+   "example": "A joint account with your partner.",
+   "why_it_matters": "Shared items need evidence of who owns which share.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "joint_or_coowned",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:04-valuation",
+     "when": {
+      "question": "joint_or_coowned",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:ownership",
+     "when": {
+      "question": "joint_or_coowned",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "accounts",
+    "op": "equals",
+    "value": false
+   },
+   "event": {
+    "topic": "Savings and investments",
+    "wording": "An account or asset was shared with someone else"
+   }
+  },
+  {
+   "id": "foreign_accounts",
+   "group": "assets",
+   "section": "assets",
+   "text": "Do you have an account or securities outside Switzerland? (Konten und Wertschriften im Ausland)",
+   "term_de": "Konten und Wertschriften im Ausland",
+   "example": "A savings account at a bank in Germany.",
+   "why_it_matters": "Foreign accounts need their own statements and extra checks.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "foreign_accounts",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:04-valuation",
+     "when": {
+      "question": "foreign_accounts",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:foreign-accounts",
+     "when": {
+      "question": "foreign_accounts",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Savings and investments",
+    "wording": "You had an account or securities outside Switzerland"
+   }
+  },
+  {
+   "id": "crypto",
+   "group": "assets",
+   "section": "assets",
+   "text": "Do you hold cryptocurrency? (Kryptowährungen)",
+   "term_de": "Kryptowährungen",
+   "example": "Bitcoin on an exchange or in your own wallet.",
+   "why_it_matters": "Holdings need a statement or record at year end.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "crypto",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:04-valuation",
+     "when": {
+      "question": "crypto",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:crypto",
+     "when": {
+      "question": "crypto",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Savings and investments",
+    "wording": "You held cryptocurrency"
+   }
+  },
+  {
+   "id": "pension_accounts",
+   "group": "assets",
+   "section": "assets",
+   "text": "Do you have a pension or retirement savings account, such as pillar 3a or a vested benefits account? (Vorsorgekonten (Säule 3a, Freizügigkeitskonto))",
+   "term_de": "Vorsorgekonten (Säule 3a, Freizügigkeitskonto)",
+   "example": "A 3a account at a bank or a vested benefits account after leaving a job.",
+   "why_it_matters": "Year-end statements are needed.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "pension_accounts",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:pension-accounts",
+     "when": {
+      "question": "pension_accounts",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "pension_accounts",
+    "category": "pension",
+    "sensitive": false,
+    "derived": true
+   }
+  },
+  {
+   "id": "vehicles",
+   "group": "assets",
+   "section": "assets",
+   "text": "Do you own a car, motorbike or other vehicle? (Fahrzeuge)",
+   "term_de": "Fahrzeuge",
+   "example": "A car registered in your name.",
+   "why_it_matters": "We ask for proof of ownership.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "vehicles",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:vehicle",
+     "when": {
+      "question": "vehicles",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "vehicles",
+    "category": "vehicle",
+    "sensitive": false,
+    "derived": true
+   }
+  },
+  {
+   "id": "owned_property",
+   "group": "assets",
+   "section": "assets",
+   "text": "Do you own a home or other property? (Liegenschaften)",
+   "term_de": "Liegenschaften",
+   "example": "An owned flat, house or holiday home.",
+   "why_it_matters": "Owned property adds its own values, costs and documents.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "owned_property",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:04-valuation",
+     "when": {
+      "question": "owned_property",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:06-optimization",
+     "when": {
+      "question": "owned_property",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:property",
+     "when": {
+      "question": "owned_property",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "owned_property",
+    "category": "property",
+    "sensitive": false,
+    "derived": true
+   }
+  },
+  {
+   "id": "property_location",
+   "group": "assets",
+   "section": "assets",
+   "text": "Where is each property and how do you use it? (Lage und Nutzung der Liegenschaften)",
+   "term_de": "Lage und Nutzung der Liegenschaften",
+   "example": "A flat in Zurich that I live in.",
+   "why_it_matters": "We need the place and the use to ask for the right documents.",
+   "answer_type": "list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "property_location",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:property",
+     "when": {
+      "question": "property_location",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "owned_property",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "One line per property: place, how it is used.",
+   "free_text_reason": "Places and uses differ too much for a fixed list.",
+   "master_data": {
+    "reusable": true,
+    "item": "property_location",
+    "category": "property",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "foreign_property",
+   "group": "assets",
+   "section": "assets",
+   "text": "Is any of this property outside Switzerland? (Liegenschaften im Ausland)",
+   "term_de": "Liegenschaften im Ausland",
+   "example": "A holiday flat in Italy.",
+   "why_it_matters": "Property abroad may need an advisor.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:01-intake",
+     "when": {
+      "question": "foreign_property",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:04-valuation",
+     "when": {
+      "question": "foreign_property",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:property",
+     "when": {
+      "question": "foreign_property",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "owned_property",
+    "op": "equals",
+    "value": false
+   },
+   "event": {
+    "topic": "Savings and investments",
+    "wording": "Some of your property was outside Switzerland"
+   }
+  },
+  {
+   "id": "loans_given",
+   "group": "assets",
+   "section": "assets",
+   "text": "Have you lent money to someone, for example to family? (Darlehen an Dritte)",
+   "term_de": "Darlehen an Dritte",
+   "example": "A loan to a relative that is still open.",
+   "why_it_matters": "Open loans can be an asset and need evidence.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "loans_given",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:receivables",
+     "when": {
+      "question": "loans_given",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Savings and investments",
+    "wording": "You lent money to someone, for example to family"
+   }
+  },
+  {
+   "id": "debts",
+   "group": "debts",
+   "section": "debts",
+   "text": "Do you have debts or loans? (Schulden)",
+   "term_de": "Schulden",
+   "example": "A car loan, a mortgage or a private loan.",
+   "why_it_matters": "Balances and interest come from creditor statements.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "debts",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:debt",
+     "when": {
+      "question": "debts",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Debts",
+    "wording": "You had debts or loans"
+   }
+  },
+  {
+   "id": "debt_details",
+   "group": "debts",
+   "section": "debts",
+   "text": "List each debt with the lender, the balance on 31 December and the interest paid. (Angaben zu den Schulden)",
+   "term_de": "Angaben zu den Schulden",
+   "example": "Muster Bank loan, CHF 10,000 on 31 December, CHF 200 interest.",
+   "why_it_matters": "These details match the creditor statement.",
+   "answer_type": "list",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "debt_details",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "document:debt",
+     "when": {
+      "question": "debt_details",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "debts",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "One line per debt: lender, balance, interest.",
+   "free_text_reason": "Debt details differ too much for a fixed list."
+  },
+  {
+   "id": "health_premiums",
+   "group": "insurance",
+   "section": "insurance",
+   "text": "Did you pay health insurance premiums for yourself or your household? (Krankenkassenprämien)",
+   "term_de": "Krankenkassenprämien",
+   "example": "Monthly basic insurance premiums.",
+   "why_it_matters": "Premium statements are documents we ask for.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "health_premiums",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:health-premiums",
+     "when": {
+      "question": "health_premiums",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "health_premiums",
+    "category": "insurance",
+    "sensitive": false,
+    "derived": true
+   }
+  },
+  {
+   "id": "health_insurer",
+   "group": "insurance",
+   "section": "insurance",
+   "text": "Which health insurer do you have? (Krankenversicherer)",
+   "term_de": "Krankenversicherer",
+   "example": "Muster Health (fictional).",
+   "why_it_matters": "The insurer issues your premium statement.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again at the end. You can add it later; nothing is guessed."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:08-filing",
+     "when": {
+      "question": "health_insurer",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "health_premiums",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "Write the insurer's name.",
+   "free_text_reason": "Insurer names cannot be offered as choices.",
+   "master_data": {
+    "reusable": true,
+    "item": "health_insurer",
+    "category": "insurance",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "medical_costs",
+   "group": "insurance",
+   "section": "insurance",
+   "text": "Did you pay medical or dental costs yourself? (Krankheits- und Unfallkosten)",
+   "term_de": "Krankheits- und Unfallkosten",
+   "example": "A dentist bill that insurance did not refund.",
+   "why_it_matters": "Receipts and refund statements are documents we ask for.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "medical_costs",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:05-deductions",
+     "when": {
+      "question": "medical_costs",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:06-optimization",
+     "when": {
+      "question": "medical_costs",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:medical",
+     "when": {
+      "question": "medical_costs",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Health and insurance",
+    "wording": "You paid medical or dental costs yourself"
+   }
+  },
+  {
+   "id": "premium_reductions",
+   "group": "insurance",
+   "section": "insurance",
+   "text": "Did you receive a health premium reduction? (Prämienverbilligung)",
+   "term_de": "Prämienverbilligung",
+   "example": "A notice from the Social Insurance Office.",
+   "why_it_matters": "The notice shows how much was paid for you.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "premium_reductions",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:premium-reduction",
+     "when": {
+      "question": "premium_reductions",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Health and insurance",
+    "wording": "You received a health premium reduction"
+   }
+  },
+  {
+   "id": "pillar_3a",
+   "group": "pension",
+   "section": "pension",
+   "text": "Did you pay into a pillar 3a account? (Säule 3a)",
+   "term_de": "Säule 3a",
+   "example": "Payments into a bank or insurance 3a account.",
+   "why_it_matters": "The provider issues a certificate of what you paid.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "pillar_3a",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:05-deductions",
+     "when": {
+      "question": "pillar_3a",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:06-optimization",
+     "when": {
+      "question": "pillar_3a",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:pillar-3a",
+     "when": {
+      "question": "pillar_3a",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "master_data": {
+    "reusable": true,
+    "item": "pillar_3a",
+    "category": "pension",
+    "sensitive": false,
+    "derived": true
+   }
+  },
+  {
+   "id": "pillar_3a_provider",
+   "group": "pension",
+   "section": "pension",
+   "text": "Which bank or insurer holds your pillar 3a account? (Anbieter der Säule 3a)",
+   "term_de": "Anbieter der Säule 3a",
+   "example": "Muster Bank (fictional).",
+   "why_it_matters": "The provider issues your pillar 3a certificate.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again at the end. You can add it later; nothing is guessed."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:08-filing",
+     "when": {
+      "question": "pillar_3a_provider",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "pillar_3a",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "Write the provider's name.",
+   "free_text_reason": "Provider names cannot be offered as choices.",
+   "master_data": {
+    "reusable": true,
+    "item": "pillar_3a_provider",
+    "category": "pension",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "pension_fund_name",
+   "group": "pension",
+   "section": "pension",
+   "text": "What is the name of your pension fund through work? (Pensionskasse)",
+   "term_de": "Pensionskasse",
+   "example": "Muster Pensionskasse (fictional), shown on your pension certificate.",
+   "why_it_matters": "The fund issues your yearly pension certificate.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again at the end. You can add it later; nothing is guessed."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "document:pension-fund-certificate",
+     "when": {
+      "question": "pension_fund_name",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "question": "employed",
+    "op": "equals",
+    "value": false
+   },
+   "input_hint": "Write the fund's name.",
+   "free_text_reason": "Fund names cannot be offered as choices.",
+   "master_data": {
+    "reusable": true,
+    "item": "pension_fund_name",
+    "category": "pension",
+    "sensitive": false
+   }
+  },
+  {
+   "id": "pillar_2_buyin",
+   "group": "pension",
+   "section": "pension",
+   "text": "Did you buy extra years into your pension fund? (Einkauf in die Pensionskasse)",
+   "term_de": "Einkauf in die Pensionskasse",
+   "example": "An extra payment to your fund that it confirmed in writing.",
+   "why_it_matters": "The fund issues a confirmation of the payment.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "pillar_2_buyin",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:05-deductions",
+     "when": {
+      "question": "pillar_2_buyin",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "module:06-optimization",
+     "when": {
+      "question": "pillar_2_buyin",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:pillar-2-buyin",
+     "when": {
+      "question": "pillar_2_buyin",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Pension",
+    "wording": "You bought extra years into your pension fund"
+   }
+  },
+  {
+   "id": "pension_withdrawal",
+   "group": "pension",
+   "section": "pension",
+   "text": "Did you take out money from a pension or pillar 3a account? (Kapitalbezug aus der Vorsorge)",
+   "term_de": "Kapitalbezug aus der Vorsorge",
+   "example": "A payout when you left a job or retired.",
+   "why_it_matters": "Payouts come with a statement from the provider.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "pension_withdrawal",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:pension-withdrawal",
+     "when": {
+      "question": "pension_withdrawal",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Pension",
+    "wording": "You took money out of a pension or pillar 3a account"
+   }
+  },
+  {
+   "id": "donations",
+   "group": "other",
+   "section": "other",
+   "text": "Did you make donations to charities? (Spenden)",
+   "term_de": "Spenden",
+   "example": "A yearly gift to a charity with a receipt.",
+   "why_it_matters": "Donation receipts are documents we ask for.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "donations",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:donations",
+     "when": {
+      "question": "donations",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Other income and changes",
+    "wording": "You made donations to charities"
+   }
+  },
+  {
+   "id": "alimony",
+   "group": "other",
+   "section": "other",
+   "text": "Do you pay or receive alimony or child support? (Unterhaltsbeiträge)",
+   "term_de": "Unterhaltsbeiträge",
+   "example": "Monthly support set by a court or agreement.",
+   "why_it_matters": "The agreement and payment proof are documents we ask for.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "alimony",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:alimony",
+     "when": {
+      "question": "alimony",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Other income and changes",
+    "wording": "You paid or received alimony or child support"
+   }
+  },
+  {
+   "id": "side_income",
+   "group": "other",
+   "section": "other",
+   "text": "Did you earn income besides your main job? (Nebeneinkünfte)",
+   "term_de": "Nebeneinkünfte",
+   "example": "Occasional paid tutoring or a small online sale.",
+   "why_it_matters": "Extra income needs records.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "side_income",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:side-income",
+     "when": {
+      "question": "side_income",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Other income and changes",
+    "wording": "You earned income besides your main job"
+   }
+  },
+  {
+   "id": "self_employment",
+   "group": "other",
+   "section": "other",
+   "text": "Did you work for yourself or run a business? (Selbständige Erwerbstätigkeit)",
+   "term_de": "Selbständige Erwerbstätigkeit",
+   "example": "A freelancer who invoices clients.",
+   "why_it_matters": "Business accounts are outside what this assistant prepares.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:01-intake",
+     "when": {
+      "question": "self_employment",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:side-income",
+     "when": {
+      "question": "self_employment",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Other income and changes",
+    "wording": "You worked for yourself or ran a business"
+   }
+  },
+  {
+   "id": "active_business_owner",
+   "group": "other",
+   "section": "other",
+   "text": "Do you own a company and also work in it? (Aktive Mitarbeit im eigenen Unternehmen)",
+   "term_de": "Aktive Mitarbeit im eigenen Unternehmen",
+   "example": "Co-owner of a small limited company where you work yourself.",
+   "why_it_matters": "Company ownership may need an advisor.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:01-intake",
+     "when": {
+      "question": "active_business_owner",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:side-income",
+     "when": {
+      "question": "active_business_owner",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Other income and changes",
+    "wording": "You own a company and also work in it"
+   }
+  },
+  {
+   "id": "rental_income",
+   "group": "other",
+   "section": "other",
+   "text": "Do you receive rent for a flat, room or parking space? (Mietertrag)",
+   "term_de": "Mietertrag",
+   "example": "Rent from a room in your home.",
+   "why_it_matters": "Rent statements are documents we ask for.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "rental_income",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:rental-income",
+     "when": {
+      "question": "rental_income",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Other income and changes",
+    "wording": "You received rent for a flat, room or parking space"
+   }
+  },
+  {
+   "id": "inheritance_gift",
+   "group": "other",
+   "section": "other",
+   "text": "Did you receive an inheritance or a gift? (Erbschaft oder Schenkung)",
+   "term_de": "Erbschaft oder Schenkung",
+   "example": "A cash gift from a relative.",
+   "why_it_matters": "Such events need documents and may need an advisor.",
+   "answer_type": "boolean",
+   "choices": [
+    {
+     "value": true,
+     "label": "Yes"
+    },
+    {
+     "value": false,
+     "label": "No"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "inheritance_gift",
+      "op": "equals",
+      "value": true
+     }
+    },
+    {
+     "target": "document:inheritance-gift",
+     "when": {
+      "question": "inheritance_gift",
+      "op": "equals",
+      "value": true
+     }
+    }
+   ],
+   "skip_if": null,
+   "event": {
+    "topic": "Other income and changes",
+    "wording": "You received an inheritance or a gift"
+   }
+  },
+  {
+   "id": "other_changes",
+   "group": "other",
+   "section": "other",
+   "text": "Is there anything else that changed or that we should know about? (Weitere Änderungen)",
+   "term_de": "Weitere Änderungen",
+   "example": "A new bank, a long stay abroad.",
+   "why_it_matters": "It catches what the other questions missed.",
+   "answer_type": "text",
+   "choices": null,
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+   },
+   "applies_to": [
+    "simple",
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:01-intake",
+     "when": {
+      "question": "other_changes",
+      "op": "answered"
+     }
+    },
+    {
+     "target": "module:02-documents",
+     "when": {
+      "question": "other_changes",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": null,
+   "input_hint": "Write a few words, or 'nothing'.",
+   "free_text_reason": "Anything else cannot be listed in advance."
+  }
+ ],
+ "master_data_note": "master_data marks what may be carried into the next year. reusable=true: a stable fact (it is offered as 'same as last year?' and confirmed one line at a time; a stable fact that no item holds is carried from last year's answer). derived=true: a yes/no whose answer follows from an item on file (for example an active pillar 3a account). event marks a yes/no about something that happened in the year (a move, a marriage, a pension buy-in, an inheritance, an expense): it is never carried; all events are asked together as one 'What happened in N?' checklist where nothing ticked means no, and the follow-up questions (the ones that skip when it is no) are asked only for what was ticked. Questions without any marker are follow-ups, amounts and free text about the year itself and are asked fresh. sensitive=true with an identifier_name follows the taxpayer's choice (store, masked, local_only) wherever the value is saved."
+}

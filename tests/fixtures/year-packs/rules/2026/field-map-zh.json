@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "tax_year": 2026,
+  "fictional": true,
+  "candidate_only": false,
+  "description": "FICTIONAL paper field map",
+  "fields": {
+    "income.employment.person1": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "paper_id": "100",
+      "form": "300",
+      "person": "1",
+      "german_label": "FIKTIV",
+      "section": "FIKTIV",
+      "digital_ui_verified": false,
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1
+      }
+    },
+    "income.employment.person2": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "paper_id": "101",
+      "form": "300",
+      "person": "1",
+      "german_label": "FIKTIV",
+      "section": "FIKTIV",
+      "digital_ui_verified": false,
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1
+      }
+    },
+    "deduction.professional.person1": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "paper_id": "102",
+      "form": "300",
+      "person": "1",
+      "german_label": "FIKTIV",
+      "section": "FIKTIV",
+      "digital_ui_verified": false,
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1
+      }
+    },
+    "deduction.professional.person2": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "paper_id": "103",
+      "form": "300",
+      "person": "1",
+      "german_label": "FIKTIV",
+      "section": "FIKTIV",
+      "digital_ui_verified": false,
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1
+      }
+    },
+    "deduction.debt_interest": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "paper_id": "104",
+      "form": "300",
+      "person": "1",
+      "german_label": "FIKTIV",
+      "section": "FIKTIV",
+      "digital_ui_verified": false,
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1
+      }
+    },
+    "deduction.pillar3a.person1": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "paper_id": "105",
+      "form": "300",
+      "person": "1",
+      "german_label": "FIKTIV",
+      "section": "FIKTIV",
+      "digital_ui_verified": false,
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1
+      }
+    },
+    "deduction.pillar3a.person2": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "paper_id": "106",
+      "form": "300",
+      "person": "1",
+      "german_label": "FIKTIV",
+      "section": "FIKTIV",
+      "digital_ui_verified": false,
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1
+      }
+    },
+    "deduction.insurance": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "paper_id": "107",
+      "form": "300",
+      "person": "1",
+      "german_label": "FIKTIV",
+      "section": "FIKTIV",
+      "digital_ui_verified": false,
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1
+      }
+    },
+    "deduction.two_earner": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "paper_id": "108",
+      "form": "300",
+      "person": "1",
+      "german_label": "FIKTIV",
+      "section": "FIKTIV",
+      "digital_ui_verified": false,
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1
+      }
+    },
+    "income.net": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "paper_id": "109",
+      "form": "300",
+      "person": "1",
+      "german_label": "FIKTIV",
+      "section": "FIKTIV",
+      "digital_ui_verified": false,
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1
+      }
+    },
+    "income.taxable.total": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "paper_id": "110",
+      "form": "300",
+      "person": "1",
+      "german_label": "FIKTIV",
+      "section": "FIKTIV",
+      "digital_ui_verified": false,
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1
+      }
+    },
+    "wealth.securities": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "paper_id": "111",
+      "form": "300",
+      "person": "1",
+      "german_label": "FIKTIV",
+      "section": "FIKTIV",
+      "digital_ui_verified": false,
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1
+      }
+    },
+    "wealth.debts": {
+      "tax_year": 2026,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "paper_id": "112",
+      "form": "300",
+      "person": "1",
+      "german_label": "FIKTIV",
+      "section": "FIKTIV",
+      "digital_ui_verified": false,
+      "source": {
+        "document_id": "W26",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen/305_Wegleitung_ZH_2026_HA%20bf%20DEF.pdf",
+        "sha256": "faaa7b6f02674ff5a084bf13bec798f2a3c24eb92803ac83095b622bf3f5a55d",
+        "tax_year": 2026,
+        "pdf_page": 1,
+        "printed_page": 1
+      }
+    }
+  }
+}

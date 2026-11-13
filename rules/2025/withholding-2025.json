@@ -1,0 +1,2129 @@
+{
+  "schema_version": 1,
+  "tax_year": 2025,
+  "candidate_only": false,
+  "note": "Withholding tax (Quellensteuer), subsequent ordinary assessment (NOV) and foreign-national claims (WP6). Candidates until an independent source review passes (see REVIEW-QUEUE.md). Numbers that already exist as claims (nov.gross_income.threshold, nov.other_income.threshold, nov.wealth.*, nov.request.*, tax.zh.state_multiplier, pillar3a.*, education.*, debt_interest.gross_return_extra, pillar2.buyin.withdrawal_window) are reused, not repeated.",
+  "documents": {
+    "KS45": {
+      "title": "ESTV Kreisschreiben Nr. 45 (12 June 2019): Quellenbesteuerung des Erwerbseinkommens von Arbeitnehmern (in force since 1 Jan 2021)",
+      "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+      "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+      "size_bytes": 1102000,
+      "tax_year": 2025,
+      "tax_year_basis": "in_force_from_2021_until_replaced",
+      "pdf_pages": 69,
+      "printed_page_numbering": "same_as_pdf",
+      "cache_filename": "estv-ks-45-2019.pdf",
+      "source_tier": 2
+    },
+    "Q87": {
+      "title": "Zürich employee withholding guidance",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+      "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+      "size_bytes": 147279,
+      "tax_year": 2025,
+      "tax_year_basis": "instruction_effective_2024",
+      "pdf_pages": 12,
+      "printed_page_numbering": "same_as_pdf",
+      "cache_filename": "zh-withholding-zstb-87-3.pdf"
+    },
+    "W25": {
+      "title": "2025 full-year Zürich individual tax guide",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+      "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+      "size_bytes": 1497565,
+      "tax_year": 2025,
+      "tax_year_basis": "2025_title",
+      "pdf_pages": 40,
+      "printed_page_numbering": "same_as_pdf",
+      "cache_filename": "zh-wegleitung-2025.pdf"
+    },
+    "ZH_QS25": {
+      "title": "Zürich Quellensteuertarife 2025: Grundlagen und Berechnungsparameter (states the 2025 Staatssteuerfuss)",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/quellensteuer/quellensteuertarif/grundlagen_und_berechnungsparameter_2025.pdf",
+      "sha256": "e8e64d2c1a1a57c53b83939125d7a88cfd0782f1bc31d509b718f21c2cd4727b",
+      "size_bytes": 245529,
+      "tax_year": 2025,
+      "tax_year_basis": "2025_title",
+      "pdf_pages": 2,
+      "printed_page_numbering": "unverified",
+      "cache_filename": "zh-quellensteuer-grundlagen-2025.pdf",
+      "source_tier": 2
+    }
+  },
+  "claims": {
+    "wh.liable.resident_without_c": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Residents without a C permit are taxed at source on employment income.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 9,
+        "printed_page": 9,
+        "locator": "Arbeitnehmer ohne Niederlassungsbewilligung (Ausweis C), die in der Schweiz ansässig sind, unterliegen der Quellensteuer für Einkünfte aus ihrer unselbstständigen Erwerbstätigkeit."
+      },
+      "source_tier": 2
+    },
+    "wh.liable.spouse_swiss_or_c_exempt": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Spouses in an undivided marriage are not subject to withholding if one is Swiss or holds a C permit.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 9,
+        "printed_page": 9,
+        "locator": "Eheleute, die in ungetrennter Ehe leben, sind nicht quellensteuerpflichtig, wenn eine der beiden Personen Schweizer Staatsbürger ist oder die Niederlassungsbewilligung besitzt."
+      },
+      "source_tier": 2
+    },
+    "wh.liable.spouse_abroad_stays": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "If the Swiss or C-permit spouse lives abroad separately, the spouse working in Switzerland stays under withholding.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 9,
+        "printed_page": 9,
+        "locator": "Ist ein Ehepartner mit Schweizer Bürgerrecht oder Niederlassungsbewilligung mit separatem Wohnsitz im Ausland ansässig, unterliegt der in der Schweiz ansässige und tätige Arbeitnehmer weiterhin der Quellensteuer"
+      },
+      "source_tier": 2
+    },
+    "wh.liable.no_residence_for_cross_border": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Cross-border commuters, weekly residents and short-stay workers are not resident in Switzerland (limited liability).",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 8,
+        "printed_page": 8,
+        "locator": "Keine Ansässigkeit in der Schweiz begründen gemäss Artikel 91 Absatz 1 DBG Grenzgänger, Wochenaufenthalter und Kurzaufenthalter."
+      },
+      "source_tier": 2
+    },
+    "wh.liable.abroad_conditions": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Persons resident abroad with weekly residence in Zürich are liable to Zürich withholding tax.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "die quellensteuerpflichtige Person ist im Ausland ansässig und hat ihren Wochenaufenthalt im Kanton;"
+      },
+      "source_tier": 2
+    },
+    "wh.liable.start_with_work": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Withholding liability starts when the employment starts.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "Die Quellensteuerpflicht beginnt mit Aufnahme der unselbstständigen Erwerbstätigkeit."
+      },
+      "source_tier": 2
+    },
+    "wh.tariff.a": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Tariff A: single, divorced, separated, widowed without children in the household.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2,
+        "locator": "Tarif A: bei ledigen, geschiedenen, gerichtlich oder tatsächlich getrennt lebenden und verwitweten Personen, die nicht mit Kindern im gleichen Haushalt zusammenleben;"
+      },
+      "source_tier": 2
+    },
+    "wh.tariff.b": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Tariff B: married couples where only one spouse works.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2,
+        "locator": "Tarif B: bei in rechtlich und tatsächlich ungetrennter Ehe lebenden Eheleuten, bei welchen nur der Ehemann oder die Ehefrau erwerbstätig ist;"
+      },
+      "source_tier": 2
+    },
+    "wh.tariff.c": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Tariff C: married couples where both spouses work.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2,
+        "locator": "Tarif C: bei in rechtlich und tatsächlich ungetrennter Ehe lebenden Eheleuten, bei welchen beide Eheleute erwerbstätig sind;"
+      },
+      "source_tier": 2
+    },
+    "wh.tariff.h": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Tariff H: single parents who mainly support children in the household.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2,
+        "locator": "Tarif H: bei ledigen, geschiedenen, gerichtlich oder tatsächlich getrennt lebenden und verwitweten Personen, die mit Kindern im gleichen Haushalt zusammenleben und deren Unterhalt zur Hauptsache bestreiten;"
+      },
+      "source_tier": 2
+    },
+    "wh.tariff.e": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Tariff E: simplified settlement procedure.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2,
+        "locator": "Tarif E: bei Personen, die im vereinfachten Abrechnungsverfahren nach § 37a StG besteuert werden;"
+      },
+      "source_tier": 2
+    },
+    "wh.tariff.g": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Tariff G: replacement income not paid via the employer.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2,
+        "locator": "Tarif G: bei Ersatzeinkünften, die nicht über die Arbeitgeber an die quellensteuerpflichtige Person ausbezahlt werden;"
+      },
+      "source_tier": 2
+    },
+    "wh.tariff.partnership_like_marriage": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Tariffs B, C, M, N apply by analogy to registered partnerships.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3,
+        "locator": "Die Tarife B, C, M und N gelten sinngemäss auch für eingetragene Partnerschaften."
+      },
+      "source_tier": 2
+    },
+    "wh.tariff.church": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "The tariff with church tax applies to members of a state-recognised church.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3,
+        "locator": "Quellensteuerpflichtige Personen schulden die Quellensteuer zum Tarif mit Kirchensteuer, wenn sie der Konfession einer staatlich anerkannten Landeskirche angehören."
+      },
+      "source_tier": 2
+    },
+    "wh.tariff.code_default_a0y": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Code format example: letter, number of children, church letter Y (with church tax).",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 15,
+        "printed_page": 15,
+        "locator": "den Tarifcode A, ohne Kinder und mit Kirchensteuer (A0Y)"
+      },
+      "source_tier": 2
+    },
+    "wh.tariff.code_no_church_n": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Example in KS 45 uses code A5N for a person without church tax (letter N).",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 18,
+        "printed_page": 18,
+        "locator": "Der nicht kirchensteuerpflichtige Arbeitnehmer U. ist geschieden"
+      },
+      "source_tier": 2
+    },
+    "wh.tariff.change_next_month": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Changes of circumstances change the tariff from the start of the following month.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 15,
+        "printed_page": 15,
+        "locator": "werden bei der Quellenbesteuerung ab Beginn des auf die Änderung folgenden Monats entsprechend berücksichtigt."
+      },
+      "source_tier": 2
+    },
+    "wh.tariff.taxpayer_must_report_changes": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "The employee must report civil status, number of children and religion to the employer.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 63,
+        "printed_page": 63,
+        "locator": "Zivilstand bzw. Zivilstandsänderungen, Aufnahme oder Aufgabe einer zusätzlichen Erwerbstätigkeit, Anzahl Kinder, Konfession"
+      },
+      "source_tier": 2
+    },
+    "wh.tariff.cross_border_codes": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Cross-border commuter tariffs L to Q exist (Germany).",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2,
+        "locator": "Tarif L: bei Grenzgängerinnen und Grenzgängern nach dem Abkommen vom 11. August"
+      },
+      "source_tier": 2
+    },
+    "wh.params.flat_deductions_in_tariff": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "The 2025 tariff parameters list professional costs, insurance premiums, BVG and the child deduction as built-in flat amounts in the cantonal tariff; the married deduction (CHF 2,800) is built into the federal part only.",
+      "source": {
+        "document_id": "ZH_QS25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/quellensteuer/quellensteuertarif/grundlagen_und_berechnungsparameter_2025.pdf",
+        "sha256": "e8e64d2c1a1a57c53b83939125d7a88cfd0782f1bc31d509b718f21c2cd4727b",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "Berufskosten:"
+      },
+      "source_tier": 2
+    },
+    "wh.params.professional_pct": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "10",
+      "unit": "percent_of_gross_monthly_wage",
+      "description": "Cantonal tariff: professional costs built in at 10% of gross.",
+      "source": {
+        "document_id": "ZH_QS25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/quellensteuer/quellensteuertarif/grundlagen_und_berechnungsparameter_2025.pdf",
+        "sha256": "e8e64d2c1a1a57c53b83939125d7a88cfd0782f1bc31d509b718f21c2cd4727b",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "Allgemein 10%"
+      },
+      "source_tier": 2
+    },
+    "wh.params.professional_min": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "6600",
+      "unit": "CHF_per_year",
+      "description": "Cantonal tariff: built-in professional costs at least CHF 6,600.",
+      "source": {
+        "document_id": "ZH_QS25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/quellensteuer/quellensteuertarif/grundlagen_und_berechnungsparameter_2025.pdf",
+        "sha256": "e8e64d2c1a1a57c53b83939125d7a88cfd0782f1bc31d509b718f21c2cd4727b",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "(mind. Fr. 6’600/"
+      },
+      "source_tier": 2
+    },
+    "wh.params.professional_max": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "12400",
+      "unit": "CHF_per_year",
+      "description": "Cantonal tariff: built-in professional costs at most CHF 12,400.",
+      "source": {
+        "document_id": "ZH_QS25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/quellensteuer/quellensteuertarif/grundlagen_und_berechnungsparameter_2025.pdf",
+        "sha256": "e8e64d2c1a1a57c53b83939125d7a88cfd0782f1bc31d509b718f21c2cd4727b",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "max. Fr. 12‘400)"
+      },
+      "source_tier": 2
+    },
+    "wh.params.child_deduction_zh": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "9300",
+      "unit": "CHF_per_child",
+      "description": "Cantonal tariff: child deduction CHF 9,300 per child (federal CHF 6,800).",
+      "source": {
+        "document_id": "ZH_QS25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/quellensteuer/quellensteuertarif/grundlagen_und_berechnungsparameter_2025.pdf",
+        "sha256": "e8e64d2c1a1a57c53b83939125d7a88cfd0782f1bc31d509b718f21c2cd4727b",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": 1,
+        "locator": "Kinderabzug (pro Kind): Fr. 9‘300 Fr. 6‘800"
+      },
+      "source_tier": 2
+    },
+    "wh.params.municipal_avg_no_church": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "109.9",
+      "unit": "percent_of_basic_tax",
+      "description": "Tariff uses the weighted average municipal rate 109.9% (without church tax).",
+      "source": {
+        "document_id": "ZH_QS25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/quellensteuer/quellensteuertarif/grundlagen_und_berechnungsparameter_2025.pdf",
+        "sha256": "e8e64d2c1a1a57c53b83939125d7a88cfd0782f1bc31d509b718f21c2cd4727b",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2,
+        "locator": "Ohne Kirchensteuer 109.90%"
+      },
+      "source_tier": 2
+    },
+    "wh.params.municipal_avg_church": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "116.3",
+      "unit": "percent_of_basic_tax",
+      "description": "Tariff uses the weighted average municipal rate 116.3% (with church tax).",
+      "source": {
+        "document_id": "ZH_QS25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/quellensteuer/quellensteuertarif/grundlagen_und_berechnungsparameter_2025.pdf",
+        "sha256": "e8e64d2c1a1a57c53b83939125d7a88cfd0782f1bc31d509b718f21c2cd4727b",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2,
+        "locator": "Mit Kirchensteuer 116.30%"
+      },
+      "source_tier": 2
+    },
+    "wh.nov.mandatory.threshold_reached": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Mandatory NOV when gross income reaches or exceeds the threshold (value in nov.gross_income.threshold).",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "den Schwellenwert von Fr. 120'000 erreichen oder übersteigen."
+      },
+      "source_tier": 2
+    },
+    "wh.nov.mandatory.whole_income_and_wealth": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "NOV covers all income and all wealth.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3,
+        "locator": "Eine nachträgliche ordentliche Veranlagung wird für das gesamte Einkommen und Vermögen durchgeführt"
+      },
+      "source_tier": 2
+    },
+    "wh.nov.mandatory.annualise_part_year": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Part-year liability due to arrival from abroad: annualise gross income to twelve months for the threshold test.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "die erzielten Bruttoeinkünfte auf zwölf Monate umzurechnen"
+      },
+      "source_tier": 2
+    },
+    "wh.nov.mandatory.annualise_any_part_year": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "KS 45: with part-year liability the periodic gross wages are annualised to twelve months for the minimum amount (also covers departure).",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 64,
+        "printed_page": 64,
+        "locator": "Bei unterjähriger Steuerpflicht werden für die Berechnung des Mindestbetrags die periodischen Bruttolohneinkommen auf zwölf Monate umgerechnet"
+      },
+      "source_tier": 2
+    },
+    "wh.nov.mandatory.irregular_not_annualised": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Irregular payments are not annualised.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "Die unregelmässigen Leistungen werden dabei ohne Hochrechnung berücksichtigt."
+      },
+      "source_tier": 2
+    },
+    "wh.nov.mandatory.two_earner_each_spouse": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Two-earner couples: NOV if the gross annual income of one spouse reaches the threshold.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "wenn das Bruttojahreseinkommen eines Ehegatten in einem Steuerjahr mindestens Fr. 120'000 beträgt."
+      },
+      "source_tier": 2
+    },
+    "wh.nov.mandatory.spouses_not_added": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "The spouses' gross incomes are not added together for the threshold.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 64,
+        "printed_page": 64,
+        "locator": "werden zur Bestimmung des Mindestbetrags die Bruttoeinkommen aus unselbstständiger Erwerbstätigkeit der Ehegatten nicht zusammengerechnet."
+      },
+      "source_tier": 2
+    },
+    "wh.nov.mandatory.stays_in_later_years": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Once in mandatory NOV, later years stay in NOV until the end of withholding liability, even below the threshold.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "In den Folgejahren wird bis zum Ende der Quellensteuerpflicht auch dann eine nachträgliche ordentliche Veranlagung"
+      },
+      "source_tier": 2
+    },
+    "wh.nov.mandatory.forms_sent_by_municipality": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "For those first exceeding the threshold the municipal tax offices send the tax return.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "Daraufhin haben die Gemeindesteuerämter den Versand der Steuererklärungen an diese Personen sicherzustellen."
+      },
+      "source_tier": 2
+    },
+    "wh.nov.mandatory.request_for_other_triggers": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Other triggers: a request must be filed by the end of March of the following year.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "müssen beim kantonalen Steueramt bis Ende März des Folgejahres einen Antrag auf Durchführung einer nachträglichen ordentlichen Veranlagung"
+      },
+      "source_tier": 2
+    },
+    "wh.nov.trigger.withholding_tax_refund": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Trigger: claiming back Swiss withholding tax (Verrechnungssteuer).",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "Verrechnungssteuerguthaben zurückfordern,"
+      },
+      "source_tier": 2
+    },
+    "wh.nov.trigger.self_employment": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Trigger: self-employment income.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "Einkünfte aus selbstständiger Erwerbstätigkeit erzielen,"
+      },
+      "source_tier": 2
+    },
+    "wh.nov.trigger.other_income": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Trigger: other taxable income not subject to withholding of at least CHF 3,000 (value in nov.other_income.threshold).",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "ihre nicht der Quellensteuer unterliegenden steuerpflichtigen Einkünfte (ohne Einkommen aus selbstständiger Erwerbstätigkeit) mindestens Fr. 3'000 betragen"
+      },
+      "source_tier": 2
+    },
+    "wh.nov.trigger.wealth": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Trigger: taxable wealth of at least CHF 80,000 (CHF 160,000 jointly) (values in nov.wealth.*).",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "das steuerpflichtige Vermögen von Einzelpersonen mindestens Fr. 80'000 bzw. das steuerpflichtige Vermögen von gemeinsam Steuerpflichtigen mindestens Fr. 160'000 beträgt."
+      },
+      "source_tier": 2
+    },
+    "wh.nov.trigger.no_deductions_for_thresholds": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "No deductions are applied when testing the 3,000 and wealth thresholds.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "Bei den vorgenannten Schwellenwerten sind keine Abzüge zu berücksichtigen."
+      },
+      "source_tier": 2
+    },
+    "wh.nov.trigger.untaxed_examples": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Wegleitung examples of income not taxed at source.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "z. B. Erträge aus Wertschriften und Liegen­schaften, Ehegatten- oder Kinderalimente, Einkünfte aus selbständiger Tätigkeit, Renten der AHV"
+      },
+      "source_tier": 1
+    },
+    "wh.nov.trigger.official_filing_duty": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Withheld persons must still file a tax return in the listed cases.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "ist aber eine an der Quelle besteuerte Person dennoch verpflichtet, eine Steuererklärung einzureichen"
+      },
+      "source_tier": 1
+    },
+    "wh.nov.late_discovery_five_years": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "The tax office can start a NOV ex officio for the last five periods if income or assets were not reported.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "Das kantonale Steueramt kann für die letzten fünf Steuerperioden von Amtes wegen das"
+      },
+      "source_tier": 2
+    },
+    "wh.nov.voluntary.deadline": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Voluntary NOV: request by 31 March of the following year (nov.request.month/day).",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "können bis am 31. März des Folgejahres beim kantonalen Steueramt einen Antrag auf Durchführung einer nachträglichen ordentlichen Veranlagung"
+      },
+      "source_tier": 2
+    },
+    "wh.nov.voluntary.electronic_both_spouses": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "The request is filed electronically via ZHServices, by both spouses for couples.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "Der Antrag muss von der Antrag stellenden Person und bei Ehepaaren von beiden Ehegatten elektronisch über ZHServices eingereicht werden."
+      },
+      "source_tier": 2
+    },
+    "wh.nov.voluntary.irrevocable": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "A properly filed request cannot be withdrawn.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "Ein einmal ordentlich gestellter Antrag kann nicht mehr zurückgenommen werden."
+      },
+      "source_tier": 2
+    },
+    "wh.nov.voluntary.binds_later_years": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "After a voluntary request, NOV continues ex officio in later years until the end of withholding liability.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 5,
+        "printed_page": 5,
+        "locator": "Sind die Voraussetzungen für die Durchführung der nachträglichen ordentlichen Veranlagung auf Antrag gegeben, wird in den Folgejahren von Amtes wegen eine nachträgliche ordentliche Veranlagung bis zum Ende der Quellensteuerpflicht vorgenommen."
+      },
+      "source_tier": 2
+    },
+    "wh.nov.voluntary.late_request_final": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "If the request is late or not in proper form, the withholding becomes final.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 5,
+        "printed_page": 5,
+        "locator": "Der vorgenommene Quellensteuerabzug wird definitiv."
+      },
+      "source_tier": 2
+    },
+    "wh.nov.voluntary.departure_deadline": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "For persons leaving Switzerland the request deadline ends at deregistration.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "endet die Frist für die Einreichung des Antrags im Zeitpunkt der Abmeldung bei der dafür zuständigen Behörde"
+      },
+      "source_tier": 2
+    },
+    "wh.nov.voluntary.purpose_deductions": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Purpose: claim deductions that the withholding tariff does not include or includes only as flat amounts.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 63,
+        "printed_page": 63,
+        "locator": "zusätzliche, im Quellensteuertarif gar nicht oder bloss pauschal berücksichtigte Abzüge geltend machen"
+      },
+      "source_tier": 2
+    },
+    "wh.nov.voluntary.examples_in_guide": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Wegleitung examples of reasons for a voluntary request: pillar 3a contributions, alimony.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "Beiträge an die Säule 3a, Unterhaltszahlungen"
+      },
+      "source_tier": 1
+    },
+    "wh.nov.voluntary.after_request_full_return": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "After a request the person must file a fully completed tax return.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "muss im Weiteren eine vollständig ausgefüllte Steuer­erklärung einreichen"
+      },
+      "source_tier": 1
+    },
+    "wh.nov.credit_interest_free": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Withheld tax is credited to the ordinary taxes without interest.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "Die abgelieferte Quellensteuer wird zinslos an die ordentlichen Steuern angerechnet."
+      },
+      "source_tier": 2
+    },
+    "wh.nov.credit_federal_first": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Withheld tax is credited first against direct federal tax; any surplus goes to the final bill for state and municipal tax.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "Dabei ist die Quellensteuer vorab mit der direkten Bundessteuer zu verrechnen. Ein allfälliger Überschuss wird bei der Schlussrechnung der Staats- und Gemeindesteuern berücksichtigt."
+      },
+      "source_tier": 2
+    },
+    "wh.nov.municipal_rate_of_residence": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "In NOV the tax rate (multiplier) of the entitled municipality applies.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 64,
+        "printed_page": 64,
+        "locator": "sowie die Steueranlage bzw. der Steuerfuss der anspruchsberechtigten Gemeinde Anwendung."
+      },
+      "source_tier": 2
+    },
+    "wh.nov.worldwide_for_rate": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "In NOV worldwide income (and wealth at cantonal level) is taken into account for the tax rate.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 64,
+        "printed_page": 64,
+        "locator": "wobei das gesamte weltweite Einkommen (und das Vermögen auf kantonaler Ebene) satzbestimmend berücksichtigt wird."
+      },
+      "source_tier": 2
+    },
+    "wh.nov.no_provisional_billing": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Usually no provisional billing for persons in NOV.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "wird in der Regel kein provisorisches Bezugsverfahren durchgeführt."
+      },
+      "source_tier": 2
+    },
+    "wh.switch.c_permit": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Receiving the C permit moves the person to ordinary assessment.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "die Niederlassungsbewilligung erhält;"
+      },
+      "source_tier": 2
+    },
+    "wh.switch.marriage_swiss_or_c": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Marrying a Swiss citizen or C-permit holder moves the person to ordinary assessment.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "eine Person heiratet, die das Schweizer Bürgerrecht oder die Niederlassungsbewilligung besitzt."
+      },
+      "source_tier": 2
+    },
+    "wh.switch.whole_period_ordinary": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "The whole tax period is assessed in the ordinary procedure.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "wird für die ganze Steuerperiode im ordentlichen Verfahren veranlagt, wenn sie:"
+      },
+      "source_tier": 2
+    },
+    "wh.switch.following_month": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Withholding is no longer owed from the month after the C permit or the marriage.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "Die Quellensteuer ist ab dem Folgemonat nach der Erteilung der Niederlassungsbewilligung oder der Heirat nicht mehr geschuldet."
+      },
+      "source_tier": 2
+    },
+    "wh.switch.spouse_gets_c_or_swiss": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Withholding also ends when the spouse receives a C permit or Swiss citizenship.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 68,
+        "printed_page": 68,
+        "locator": "mit einer Person verheiratet ist, welche die Niederlassungsbewilligung oder das Schweizer Bürgerrecht erhält,"
+      },
+      "source_tier": 2
+    },
+    "wh.switch.swiss_citizenship": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Receiving Swiss citizenship ends withholding.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 68,
+        "printed_page": 68,
+        "locator": "die Niederlassungsbewilligung oder das Schweizer Bürgerrecht erhält,"
+      },
+      "source_tier": 2
+    },
+    "wh.switch.back_after_divorce": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Divorce or separation from a Swiss or C-permit spouse restarts withholding for the other spouse from the next month.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "lösen für den anderen, an sich quellensteuerpflichtigen Ehegatten auf Beginn des Folgemonats wiederum die Besteuerung an der Quelle aus."
+      },
+      "source_tier": 2
+    },
+    "wh.switch.back_means_nov_whole_year": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Ordinary assessment followed by withholding in one period leads to NOV for the whole year.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "wird sie für das gesamte Jahr und bis zum Ende der Quellensteuerpflicht nachträglich ordentlich veranlagt."
+      },
+      "source_tier": 2
+    },
+    "wh.switch.death_of_spouse": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Death of the Swiss or C-permit spouse: the surviving spouse is taxed at source again.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "Verstirbt der Ehegatte mit Schweizer Bürgerrecht oder Niederlassungsbewilligung, unterliegt der überlebende und an sich quellensteuerpflichtige Ehegatte wieder der Besteuerung an der Quelle."
+      },
+      "source_tier": 2
+    },
+    "wh.switch.ahv_age_or_invalidity": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Reaching the ordinary AHV age without further withholding income also ends withholding.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 68,
+        "printed_page": 68,
+        "locator": "das ordentliche AHV-Rentenalter erreicht und keine der Quellensteuer unterliegenden Einkünfte mehr erzielt, oder"
+      },
+      "source_tier": 2
+    },
+    "wh.part_year.annualise_for_rate": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Part-year liability: regular income is annualised to twelve months for the tax rate.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 7,
+        "printed_page": 7,
+        "locator": "werden die regelmässig fliessenden Einkünfte auf zwölf Monate umgerechnet."
+      },
+      "source_tier": 1
+    },
+    "wh.part_year.irregular_not_annualised": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Irregular income is not annualised for the rate.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 7,
+        "printed_page": 7,
+        "locator": "Nicht regelmässig fliessende Einkünfte werden für die Satzbestimmung nicht umgerechnet"
+      },
+      "source_tier": 1
+    },
+    "wh.part_year.wealth_by_duration": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Wealth tax is levied according to the duration of liability.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 7,
+        "printed_page": 7,
+        "locator": "Die Vermögenssteuer wird nach der Dauer der Steuerpflicht erhoben."
+      },
+      "source_tier": 1
+    },
+    "wh.part_year.arrival_income_from_arrival": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Arrival from ABROAD only: the taxable income is the income actually earned from arrival (start of liability) to the end of 2025. For arrival from another canton see wh.part_year.arrival_from_canton_whole_year.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 5,
+        "printed_page": 5,
+        "locator": "Das steuerbare Einkommen bemisst sich nach den tatsächlichen, ab Zuzug (Beginn der Steuerpflicht) bis Ende 2025 erzielten Einkünften."
+      },
+      "source_tier": 1
+    },
+    "wh.part_year.declare_whole_world": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "If liability is not only in Zürich, all Swiss and foreign income and wealth must be declared.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 7,
+        "printed_page": 7,
+        "locator": "ist ungeachtet dessen das gesamte in- und ausländische Einkommen und Vermögen zu deklarieren."
+      },
+      "source_tier": 1
+    },
+    "wh.nov.departure_continues": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Persons in NOV who move abroad are assessed part-year until the end of liability.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 5,
+        "printed_page": 5,
+        "locator": "werden unterjährig bis zum Ende der Steuerpflicht nachträglich ordentlich veranlagt."
+      },
+      "source_tier": 2
+    },
+    "wh.foreign.accounts_and_securities_declared": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Domestic and foreign accounts and securities are listed on the securities form.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 24,
+        "printed_page": 24,
+        "locator": "In- und ausländische Guthaben, Wertschriften usw. sind in diesem Formular aufzuführen."
+      },
+      "source_tier": 1
+    },
+    "wh.foreign.property_declared": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "All properties must be declared, also those abroad.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 28,
+        "printed_page": 28,
+        "locator": "Es sind alle Liegenschaften zu deklarieren, auch jene in anderen Kantonen oder im Ausland."
+      },
+      "source_tier": 1
+    },
+    "wh.foreign.da1_form": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Foreign dividends and interest with foreign withholding tax relief are listed on form DA-1.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 27,
+        "printed_page": 27,
+        "locator": "sind im Antragsformular DA-1 aufzuf"
+      },
+      "source_tier": 1
+    },
+    "wh.foreign.da1_minimum": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "100",
+      "unit": "CHF_total_unrecoverable_foreign_tax",
+      "description": "No credit if the total unrecoverable foreign tax does not exceed CHF 100.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 27,
+        "printed_page": 27,
+        "locator": "insgesamt den Betrag von CHF 100 nicht übersteigen, wird keine Anrechnung ausländischer"
+      },
+      "source_tier": 1
+    },
+    "wh.foreign.da1_treaty": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Many countries have double taxation agreements.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 27,
+        "printed_page": 27,
+        "locator": "Mit zahlreichen Ländern bestehen Abkommen zur Vermeidung oder Milderung der Doppel"
+      },
+      "source_tier": 1
+    },
+    "wh.recalc.deadline": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Recalculation of withholding tax can be requested by 31 March of the following year.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 67,
+        "printed_page": 67,
+        "locator": "bis zum 31. März des auf die Fälligkeit der Leistung folgenden Steuerjahres eine Neuberechnung der Quellensteuer beantragen"
+      },
+      "source_tier": 2
+    },
+    "wh.recalc.reasons_wrong_gross": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Recalculation reason: wrong gross wage.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 67,
+        "printed_page": 67,
+        "locator": "Falsche Ermittlung des der Quellensteuer unterliegenden Bruttolohns"
+      },
+      "source_tier": 2
+    },
+    "wh.recalc.reasons_wrong_rate_income": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Recalculation reason: wrong rate-determining income.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 67,
+        "printed_page": 67,
+        "locator": "Falsche Ermittlung des satzbestimmenden Einkommens"
+      },
+      "source_tier": 2
+    },
+    "wh.recalc.reasons_wrong_tariff": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Recalculation reason: wrong tariff applied.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 67,
+        "printed_page": 67,
+        "locator": "Falsche Tarifanwendung"
+      },
+      "source_tier": 2
+    },
+    "wh.recalc.exhaustive_list": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "The list of recalculation reasons is exhaustive.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 67,
+        "printed_page": 67,
+        "locator": "in den nachfolgend abschliessend beschriebenen Sachverhalten"
+      },
+      "source_tier": 2
+    },
+    "wh.recalc.no_extra_deductions": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "No additional deductions can be claimed in a recalculation; use NOV for that.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 67,
+        "printed_page": 67,
+        "locator": "Im Rahmen der Neuberechnung der Quellensteuern können keine zusätzlichen Abzüge geltend gemacht werden."
+      },
+      "source_tier": 2
+    },
+    "wh.recalc.office_may_switch_to_nov": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "The tax office decides whether to run an NOV instead of a recalculation.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 67,
+        "printed_page": 67,
+        "locator": "Die zuständige Steuerbehörde entscheidet darüber, ob anstelle der Neuberechnung der Quellensteuer eine nachträgliche ordentliche Veranlagung durchgeführt wird."
+      },
+      "source_tier": 2
+    },
+    "wh.recalc.zh_request_reasons": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Zürich: a decision on liability can be requested for wrong tariff application (also wrong gross wage, wrong rate-determining wage, contesting liability).",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 11,
+        "printed_page": 11,
+        "locator": "d) falsche Tarifanwendung"
+      },
+      "source_tier": 2
+    },
+    "wh.recalc.zh_contest_liability": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Zürich: liability to withholding can be contested.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 11,
+        "printed_page": 11,
+        "locator": "a) Bestreitung der Quellensteuerpflicht"
+      },
+      "source_tier": 2
+    },
+    "wh.recalc.zh_deadline": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Zürich: request for a decision on existence and extent of liability by end of March of the following year.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 10,
+        "printed_page": 10,
+        "locator": "bis Ende März des auf die Fälligkeit folgenden Steuerjahres beim kantonalen Steueramt eine Verfügung über Bestand und Umfang der Quellensteuerpflicht"
+      },
+      "source_tier": 2
+    },
+    "wh.recalc.zh_electronic": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Zürich: the request is filed electronically via ZHServices.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 5,
+        "printed_page": 5,
+        "locator": "Der Antrag muss elektronisch über ZHServices eingereicht werden."
+      },
+      "source_tier": 2
+    },
+    "wh.recalc.hardship_alimony": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "On request, child deductions up to the amount of alimony can be granted in the tariff (hardship rule) for tariffs A, B, C, H.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 10,
+        "printed_page": 10,
+        "locator": "Auf Gesuch hin kann das kantonale Steueramt Arbeitnehmenden mit Ansässigkeit im Kanton, die nach den Tarifen A, B, C und H quellensteuerpflichtig sind und die Unterhaltsbeiträge"
+      },
+      "source_tier": 2
+    },
+    "wh.recalc.hardship_review_two_years": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Hardship child deductions are reviewed at the latest after two years.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 10,
+        "printed_page": 10,
+        "locator": "ist spätestens nach zwei Jahren zu prüfen, ob die notwendigen Voraussetzungen noch erfüllt sind."
+      },
+      "source_tier": 2
+    },
+    "wh.recalc.employer_self_corrects": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "The employer can correct gross wage or tariff errors itself until the end of March of the following year.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 9,
+        "printed_page": 9,
+        "locator": "bis spätestens Ende März des auf die Fälligkeit der Leistung folgenden Steuerjahres dem kantonalen Steueramt übermitteln"
+      },
+      "source_tier": 2
+    },
+    "wh.recalc.employer_refund": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "The employer must refund excess withholding tax to the employee.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 8,
+        "printed_page": 8,
+        "locator": "muss der quellensteuerpflichtigen Person zu viel bezahlte Quellensteuern zurückerstatten"
+      },
+      "source_tier": 2
+    },
+    "wh.statement.employer_must_issue": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "The employer must issue a statement of the tax deducted and a wage statement.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 7,
+        "printed_page": 7,
+        "locator": "der quellensteuerpflichtigen Person eine Aufstellung oder eine Bestätigung über die Höhe des Steuerabzuges sowie einen Lohnausweis auszustellen."
+      },
+      "source_tier": 2
+    },
+    "wh.statement.shown_on_payslips": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Withheld tax must be shown on payslips and the wage statement.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 63,
+        "printed_page": 63,
+        "locator": "Anspruch darauf, dass die ihm abgezogenen Quellensteuern auf den Lohnabrechnungen und dem Lohnausweis ausgewiesen werden"
+      },
+      "source_tier": 2
+    },
+    "wh.statement.no_annual_adjustment": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Withholding is based on monthly gross wages; there is no annual adjustment.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": 2,
+        "locator": "Ein Jahresausgleich wird nicht vorgenommen."
+      },
+      "source_tier": 2
+    },
+    "wh.quasi_resident.abroad_only": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Quasi-resident NOV exists only for persons resident abroad (90% rule); not applicable to residents of Zürich.",
+      "source": {
+        "document_id": "KS45",
+        "url": "https://www.estv2.admin.ch/dvs/kreisschreiben/dbst-ks-2019-1-045-d-de.pdf",
+        "sha256": "0957867cee51f98c90c3ed3d44dda5db600c380a8a584c867253fec198fe3114",
+        "tax_year": 2025,
+        "pdf_page": 66,
+        "printed_page": 66,
+        "locator": "Eine quellensteuerpflichtige Person mit Ansässigkeit im Ausland kann bis am 31. März des auf das Steuerjahr folgenden Jahres"
+      },
+      "source_tier": 2
+    },
+    "wh.quasi_resident.ninety_percent": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Quasi-resident test: at least 90% of worldwide gross income taxable in Switzerland.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 5,
+        "printed_page": 5,
+        "locator": "mindestens 90% der weltweiten Bruttoeinkünfte in der Schweiz steuerbar sind."
+      },
+      "source_tier": 2
+    },
+    "wh.quasi_resident.new_request_each_year": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Persons resident abroad must file a new request each tax year.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 5,
+        "printed_page": 5,
+        "locator": "Die steuerpflichtige Person muss für jedes Steuerjahr einen neuen Antrag einreichen."
+      },
+      "source_tier": 2
+    },
+    "wh.switch.ordinary_then_withheld": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "rule_flag",
+      "description": "Ordinary assessment first, then withholding, in the same period.",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "Unterliegt eine Person innerhalb einer Steuerperiode zunächst der ordentlichen Veranlagung"
+      },
+      "source_tier": 2
+    },
+    "wh.filing.deadline": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "2026-03-31",
+      "unit": "date",
+      "description": "Filing deadline for the 2025 tax return, ordinary procedure.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 7,
+        "printed_page": 7,
+        "locator": "Die Steuererklärung ist bis am 31. März 2026 einzureichen."
+      },
+      "source_tier": 1
+    },
+    "wh.part_year.arrival_from_canton_whole_year": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": 1,
+      "unit": "rule_flag",
+      "description": "Arrival from ANOTHER CANTON: liability in Zürich lasts for the whole of 2025, and the income of the whole year is declared, including the part that falls on the time in the former canton of residence.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 5,
+        "printed_page": 5,
+        "locator": "Die Steuerpflicht besteht im Kanton Zürich für die Staats- und Gemeindesteuern sowie für die direkte Bundessteuer für die ganze Steuerperiode 2025."
+      },
+      "source_tier": 1
+    },
+    "wh.part_year.arrival_from_canton_declare_whole_income": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": 1,
+      "unit": "rule_flag",
+      "description": "Arrival from another canton: the whole income of the calendar year 2025 is entered in the Zürich return, also the part that falls on the former canton.",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 5,
+        "printed_page": 5,
+        "locator": "auch soweit dieses noch auf die Zeit im früheren Wohnsitzkanton entfällt."
+      },
+      "source_tier": 1
+    }
+  },
+  "tables": {}
+}

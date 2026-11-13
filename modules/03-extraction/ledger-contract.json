@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "local_ledger": "profile/ledger.csv",
+  "columns_in_order": [
+    "id",
+    "section",
+    "item",
+    "amount_orig",
+    "currency",
+    "fx_rate",
+    "fx_source",
+    "amount_chf",
+    "share",
+    "chf_declared",
+    "source_file",
+    "page",
+    "extracted_by",
+    "reviewed_by",
+    "status"
+  ],
+  "source_index": {
+    "local_path": "profile/source-index.csv",
+    "columns_in_order": [
+      "ledger_id",
+      "source_file",
+      "page",
+      "locator",
+      "note"
+    ],
+    "purpose": "Locate the label or line on a page, and retain multiple source references, without changing the ledger column contract."
+  },
+  "initial_status": "extracted",
+  "invariants": [
+    "Unique stable ledger id for each distinct source figure.",
+    "Keep source file, page, original amount and currency for each figure.",
+    "Locate each source line or label through the source index where necessary.",
+    "Record independently stated totals separately without including the same amount twice.",
+    "Tie each document total and leave an unexplained mismatch pending."
+  ],
+  "sample_rule": "ceil(20% of rows), minimum 5; if fewer than 5 rows exist, review all rows."
+}

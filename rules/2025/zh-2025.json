@@ -1,0 +1,2076 @@
+{
+  "schema_version": 1,
+  "tax_year": 2025,
+  "jurisdictions": [
+    "ZH",
+    "DBST"
+  ],
+  "candidate_only": false,
+  "claims": {
+    "professional.other.rate": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.03",
+      "unit": "fraction_of_net_salary",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 14,
+        "printed_page": 14,
+        "locator": "3% des Nettolohnes"
+      },
+      "basis": "net_salary",
+      "source_tier": 1
+    },
+    "professional.other.minimum": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "2000",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 14,
+        "printed_page": 14,
+        "locator": "mindestens jedoch CHF 2’000"
+      },
+      "basis": "calendar_year",
+      "currency": "CHF",
+      "source_tier": 1
+    },
+    "professional.other.maximum": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "4000",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 14,
+        "printed_page": 14,
+        "locator": "höchstens CHF 4’000"
+      },
+      "basis": "calendar_year",
+      "currency": "CHF",
+      "source_tier": 1
+    },
+    "professional.secondary.rate": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.20",
+      "unit": "fraction_of_secondary_income",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 14,
+        "printed_page": 14,
+        "locator": "20% der Einkünfte aus allen Nebenbeschäftigungen"
+      },
+      "source_tier": 1
+    },
+    "professional.secondary.minimum": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "800",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 14,
+        "printed_page": 14,
+        "locator": "insgesamt mindestens jedoch CHF 800"
+      },
+      "source_tier": 1
+    },
+    "professional.secondary.maximum": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "2400",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 14,
+        "printed_page": 14,
+        "locator": "höchstens CHF 2’400"
+      },
+      "source_tier": 1
+    },
+    "commute.bicycle.flat": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "700",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13,
+        "locator": "im Jahr CHF 700"
+      },
+      "source_tier": 1
+    },
+    "commute.car.rate": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.70",
+      "unit": "CHF_per_km",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13,
+        "locator": "für Auto 70 Rp. pro Fahrkilometer"
+      },
+      "source_tier": 1
+    },
+    "commute.motorcycle.rate": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.40",
+      "unit": "CHF_per_km",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13,
+        "locator": "40 Rp. pro Fahrkilometer"
+      },
+      "source_tier": 1
+    },
+    "commute.private_vehicle.typical_days": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "240",
+      "unit": "days_per_year_guideline",
+      "description": "",
+      "source": {
+        "document_id": "F360",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf",
+        "sha256": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null,
+        "locator": "Auto, Motorrad (weisses Kontrollschild) in der Regel begrenzt auf 240 Tage"
+      },
+      "source_tier": 2
+    },
+    "meals.subsidized.daily": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "7.50",
+      "unit": "CHF_per_eligible_day",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13,
+        "locator": "pro Arbeitstag CHF 7.50"
+      },
+      "source_tier": 1
+    },
+    "meals.subsidized.annual_cap": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1600",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13,
+        "locator": "im Jahr höchstens CHF 1’600"
+      },
+      "source_tier": 1
+    },
+    "meals.unsupported.daily": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "15",
+      "unit": "CHF_per_eligible_day",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13,
+        "locator": "pro Arbeitstag CHF 15"
+      },
+      "source_tier": 1
+    },
+    "meals.unsupported.annual_cap": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "3200",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13,
+        "locator": "im Jahr höchstens CHF 3’200"
+      },
+      "source_tier": 1
+    },
+    "meals.shift.minimum_hours": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "8",
+      "unit": "hours_per_shift",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13,
+        "locator": "mindestens achtstündiger Schicht- oder Nachtarbeit"
+      },
+      "source_tier": 1
+    },
+    "meals.shift.daily": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "15",
+      "unit": "CHF_per_eligible_shift",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13,
+        "locator": "pro ausgewiesenen Schichttag CHF 15"
+      },
+      "source_tier": 1
+    },
+    "meals.shift.annual_cap": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "3200",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13,
+        "locator": "bei ständiger Schicht- oder Nachtarbeit im Jahr höchstens CHF 3’200"
+      },
+      "source_tier": 1
+    },
+    "pillar3a.covered.maximum": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "7258",
+      "unit": "CHF_per_person_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 15,
+        "printed_page": 15,
+        "locator": "für Steuerpflichtige, die einer Einrichtung der beruflichen Vorsorge (2. Säule) angehören, höchstens CHF 7’258"
+      },
+      "source_tier": 1
+    },
+    "pillar3a.uncovered.rate": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.20",
+      "unit": "fraction_of_earned_income",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 15,
+        "printed_page": 15,
+        "locator": "höchstens 20% des Erwerbseinkommens"
+      },
+      "source_tier": 1
+    },
+    "pillar3a.uncovered.maximum": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "36288",
+      "unit": "CHF_per_person_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 15,
+        "printed_page": 15,
+        "locator": "maximal aber CHF 36’288"
+      },
+      "source_tier": 1
+    },
+    "debt_interest.gross_return_extra": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "50000",
+      "unit": "CHF",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 14,
+        "printed_page": 14,
+        "locator": "den Bruttoertrag aus beweglichem und unbeweglichem Privatvermögen (inkl. Eigenmietwert) und weiterer CHF 50’000 nicht übersteigen"
+      },
+      "source_tier": 1
+    },
+    "medical.threshold.rate": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.05",
+      "unit": "fraction_of_net_income_field_310",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 19,
+        "printed_page": 19,
+        "locator": "Selbstbehalt von 5% des Nettoeinkommens"
+      },
+      "source_tier": 1
+    },
+    "donations.minimum": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "100",
+      "unit": "CHF_per_period",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 19,
+        "printed_page": 19,
+        "locator": "Zuwendungen in der Steuerperiode CHF 100 erreichen"
+      },
+      "source_tier": 1
+    },
+    "donations.maximum_rate": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.20",
+      "unit": "fraction_of_net_income_field_310",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 19,
+        "printed_page": 19,
+        "locator": "insgesamt 20% des Nettoeinkommens"
+      },
+      "source_tier": 1
+    },
+    "disability.flat.slight": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "2500",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "H32",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-32-1/zstb-nr-32-1.pdf",
+        "sha256": "838bcca2739f4f10f785c1cfd40539fb849536af8de13a4771a33ba2b311f321",
+        "tax_year": 2025,
+        "pdf_page": 5,
+        "printed_page": 5,
+        "locator": "Hilflosenentschädigung leichten Grades: Fr. 2500"
+      },
+      "source_tier": 2
+    },
+    "disability.flat.moderate": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "5000",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "H32",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-32-1/zstb-nr-32-1.pdf",
+        "sha256": "838bcca2739f4f10f785c1cfd40539fb849536af8de13a4771a33ba2b311f321",
+        "tax_year": 2025,
+        "pdf_page": 5,
+        "printed_page": 5,
+        "locator": "Hilflosenentschädigung mittleren Grades: Fr. 5000"
+      },
+      "source_tier": 2
+    },
+    "disability.flat.severe": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "7500",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "H32",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-32-1/zstb-nr-32-1.pdf",
+        "sha256": "838bcca2739f4f10f785c1cfd40539fb849536af8de13a4771a33ba2b311f321",
+        "tax_year": 2025,
+        "pdf_page": 5,
+        "printed_page": 5,
+        "locator": "Hilflosenentschädigung schweren Grades: Fr. 7500"
+      },
+      "source_tier": 2
+    },
+    "disability.flat.deafness_or_dialysis": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "2500",
+      "unit": "CHF_per_year",
+      "description": "Annual flat deduction of CHF 2,500 for deaf people and people on dialysis (the listed persons follow in the source).",
+      "source": {
+        "document_id": "H32",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-32-1/zstb-nr-32-1.pdf",
+        "sha256": "838bcca2739f4f10f785c1cfd40539fb849536af8de13a4771a33ba2b311f321",
+        "tax_year": 2025,
+        "pdf_page": 5,
+        "printed_page": 5,
+        "locator": "Einen jährlichen Pauschalabzug von Fr. 2'500.- können im Weiteren unabhängig vom Bezug einer Hilflosenentschädigung folgende behinderte Personen geltend machen:"
+      },
+      "source_tier": 2
+    },
+    "childcare.age_limit": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "14",
+      "unit": "age_years_exclusive",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 18,
+        "printed_page": 18,
+        "locator": "Kind, welches das 14. Altersjahr noch nicht vollendet hat"
+      },
+      "source_tier": 1
+    },
+    "two_earner.federal.rate": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "0.50",
+      "unit": "fraction_of_lower_remaining_income",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 18,
+        "printed_page": 18,
+        "locator": "50 Prozent des niedrigeren Erwerbseinkommens"
+      },
+      "source_tier": 1
+    },
+    "two_earner.federal.minimum": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "8600",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 18,
+        "printed_page": 18,
+        "locator": "mind. CHF 8’600"
+      },
+      "source_tier": 1
+    },
+    "two_earner.federal.maximum": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "14100",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 18,
+        "printed_page": 18,
+        "locator": "max. CHF 14’100"
+      },
+      "source_tier": 1
+    },
+    "two_earner.federal.equality_boundary": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "8600",
+      "unit": "CHF_lower_income_inclusive",
+      "description": "",
+      "source": {
+        "document_id": "SO_DBST",
+        "url": "https://steuerbuch.so.ch/fileadmin/steuerbuch/230220/041-03_Abzug_bei_Erwerbstaetigkeit_beider_Ehegatten_V04_2024-.pdf",
+        "sha256": "2fe1b3811bd6cce317d7a0e4e1ceb1348efa38c215ebb8b086b01abfbcfebd48",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": 3,
+        "locator": "Sollte das niedrigere Erwerbseinkommen nach Berücksichtigung der abzugsfähigen Positionen den Betrag von CHF 8'6003 nicht übersteigen, kann der Betrag vollumfänglich abgezogen werden."
+      },
+      "source_tier": 2
+    },
+    "property.maintenance.flat_rate": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "0.20",
+      "unit": "fraction_of_eligible_gross_property_yield",
+      "description": "Cantonal and municipal tax only: 20% of the gross yield per property (Wegleitung 2025 p. 29). The direct federal tax follows the building-age rule of the LKV (claims property.federal.flat_rate_young and property.federal.flat_rate_old in extension-2025.json).",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 29,
+        "printed_page": 29,
+        "locator": "beträgt 20% für jede Liegenschaft"
+      },
+      "basis": "gross_property_yield",
+      "source_tier": 1
+    },
+    "asset_management.flat_rate": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.003",
+      "unit": "fraction_of_eligible_securities_tax_value",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16,
+        "locator": "3‰ des Steuerwerts"
+      },
+      "source_tier": 1
+    },
+    "asset_management.flat_cap": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "6000",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16,
+        "locator": "maximal jedoch CHF 6’000"
+      },
+      "source_tier": 1
+    },
+    "nov.gross_income.threshold": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "120000",
+      "unit": "CHF_per_person_per_year_inclusive",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "Bruttojahreseinkommen aus unselbstständiger Erwerbstätigkeit von mindestens CHF 120’000"
+      },
+      "source_tier": 1
+    },
+    "nov.other_income.threshold": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "3000",
+      "unit": "CHF_per_year_inclusive",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "von mindestens CHF 3’000 oder bei steuerpflichtigem Vermögen von mindestens CHF 80’000 für Einzelpersonen"
+      },
+      "source_tier": 1
+    },
+    "nov.wealth.single.threshold": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "80000",
+      "unit": "CHF_inclusive",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "steuerpflichtigem Vermögen von mindestens CHF 80’000 für Einzelpersonen"
+      },
+      "source_tier": 1
+    },
+    "nov.wealth.joint.threshold": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "160000",
+      "unit": "CHF_inclusive",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 6,
+        "printed_page": 6,
+        "locator": "mindestens CHF 160’000 für gemeinsam steuerpflichtige Ehegatten"
+      },
+      "source_tier": 1
+    },
+    "nov.request.month": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "3",
+      "unit": "calendar_month_following_year",
+      "description": "",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "bis am 31. März des Folgejahres"
+      },
+      "source_tier": 2
+    },
+    "nov.request.day": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "31",
+      "unit": "calendar_day_following_year",
+      "description": "",
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4,
+        "locator": "bis am 31. März des Folgejahres"
+      },
+      "source_tier": 2
+    },
+    "commute.cap.zh": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "5200",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13,
+        "locator": "Bei der Staatssteuer ist der Fahrkostenabzug auf CHF 5’200 beschränkt."
+      },
+      "source_tier": 1
+    },
+    "commute.cap.dbst": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "3300",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13,
+        "locator": "Bei der direkten Bundessteuer ist der Fahrkostenabzug auf CHF 3’300 beschränkt."
+      },
+      "source_tier": 1
+    },
+    "education.cap.zh": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "12400",
+      "unit": "CHF_per_person_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16,
+        "locator": "CHF 12’400 bei der Staatssteuer"
+      },
+      "source_tier": 1
+    },
+    "education.cap.dbst": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "13000",
+      "unit": "CHF_per_person_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16,
+        "locator": "CHF 13’000 bei der Bundessteuer"
+      },
+      "source_tier": 1
+    },
+    "insurance.married.covered.zh": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "5800",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 15,
+        "printed_page": 15,
+        "locator": "Staatssteuer CHF 5’800 für verheiratete Personen"
+      },
+      "source_tier": 1
+    },
+    "insurance.married.covered.dbst": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "3700",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 15,
+        "printed_page": 15,
+        "locator": "Bundessteuer CHF 3’700 für verheiratete Personen"
+      },
+      "source_tier": 1
+    },
+    "insurance.married.uncovered.zh": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "8700",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 15,
+        "printed_page": 15,
+        "locator": "Steuerpflichtige höchstens CHF 8’700"
+      },
+      "source_tier": 1
+    },
+    "insurance.married.uncovered.dbst": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "5550",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 15,
+        "printed_page": 15,
+        "locator": "Steuerpflichtige höchstens CHF 5’550"
+      },
+      "source_tier": 1
+    },
+    "insurance.other.covered.zh": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "2900",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16,
+        "locator": "Staatssteuer CHF 2’900 für alle übrigen Steuerpflichtigen"
+      },
+      "source_tier": 1
+    },
+    "insurance.other.covered.dbst": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "1800",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16,
+        "locator": "Bundessteuer CHF 1’800 für alle übrigen Steuerpflichtigen"
+      },
+      "source_tier": 1
+    },
+    "insurance.other.uncovered.zh": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "4350",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16,
+        "locator": "Steuerpflichtige höchstens CHF 4’350"
+      },
+      "source_tier": 1
+    },
+    "insurance.other.uncovered.dbst": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "2700",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16,
+        "locator": "Steuerpflichtige höchstens CHF 2’700"
+      },
+      "source_tier": 1
+    },
+    "insurance.dependent_increment.zh": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "1300",
+      "unit": "CHF_per_qualifying_person",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16,
+        "locator": "CHF 1’300 für jedes Kind oder jede unterstützungsbedürftige Person"
+      },
+      "source_tier": 1
+    },
+    "insurance.dependent_increment.dbst": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "700",
+      "unit": "CHF_per_qualifying_person",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16,
+        "locator": "CHF 700 für jedes Kind oder jede unterstützungsbedürftige Person"
+      },
+      "source_tier": 1
+    },
+    "insurance.half_child_increment.zh": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "650",
+      "unit": "CHF_per_half_child",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16,
+        "locator": "CHF 650 für jedes Kind"
+      },
+      "source_tier": 1
+    },
+    "insurance.half_child_increment.dbst": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "350",
+      "unit": "CHF_per_half_child",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16,
+        "locator": "CHF 350 für jedes Kind"
+      },
+      "source_tier": 1
+    },
+    "two_earner.zh.maximum": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "6100",
+      "unit": "CHF_per_year",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 18,
+        "printed_page": 18,
+        "locator": "Staatssteuer: Der Abzug beträgt max. CHF 6’100"
+      },
+      "source_tier": 1
+    },
+    "childcare.cap.zh": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "25000",
+      "unit": "CHF_per_child",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 18,
+        "printed_page": 18,
+        "locator": "höchstens CHF 25’000 (Staatssteuer)"
+      },
+      "source_tier": 1
+    },
+    "childcare.cap.dbst": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "25800",
+      "unit": "CHF_per_child",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 18,
+        "printed_page": 18,
+        "locator": "CHF 25’800 (Bundessteuer) pro Kind"
+      },
+      "source_tier": 1
+    },
+    "childcare.half_cap.zh": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "12500",
+      "unit": "CHF_per_child",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 18,
+        "printed_page": 18,
+        "locator": "halbe Abzug beträgt je höchstens CHF 12’500 (Staatssteuer)"
+      },
+      "source_tier": 1
+    },
+    "childcare.half_cap.dbst": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "12900",
+      "unit": "CHF_per_child",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 18,
+        "printed_page": 18,
+        "locator": "CHF 12’900 (Bundessteuer) pro Kind"
+      },
+      "source_tier": 1
+    },
+    "child.full.zh": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "9300",
+      "unit": "CHF_per_child",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 20,
+        "printed_page": 20,
+        "locator": "CHF 9’300 pro Kind"
+      },
+      "source_tier": 1
+    },
+    "child.full.dbst": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "6800",
+      "unit": "CHF_per_child",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 20,
+        "printed_page": 20,
+        "locator": "CHF 6’800 pro Kind"
+      },
+      "source_tier": 1
+    },
+    "child.half.zh": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "4650",
+      "unit": "CHF_per_child",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 20,
+        "printed_page": 20,
+        "locator": "CHF 4’650"
+      },
+      "source_tier": 1
+    },
+    "child.half.dbst": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "3400",
+      "unit": "CHF_per_child",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 20,
+        "printed_page": 20,
+        "locator": "CHF 3’400"
+      },
+      "source_tier": 1
+    },
+    "dependent.support.zh": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH"
+      ],
+      "value": "2800",
+      "unit": "CHF_per_qualifying_person",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 21,
+        "printed_page": 21,
+        "locator": "Unterstützungsabzuges von CHF 2’800"
+      },
+      "source_tier": 1
+    },
+    "dependent.support.dbst": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "6800",
+      "unit": "CHF_per_qualifying_person",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 21,
+        "printed_page": 21,
+        "locator": "Unterstützungsabzuges von CHF 6’800"
+      },
+      "source_tier": 1
+    },
+    "spouse.social.dbst": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "DBST"
+      ],
+      "value": "2800",
+      "unit": "CHF_per_couple",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 21,
+        "printed_page": 21,
+        "locator": "Verheiratetenabzug von CHF 2’800"
+      },
+      "source_tier": 1
+    },
+    "education.alternative_age": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "20",
+      "unit": "age_years_inclusive",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16,
+        "locator": "das 20. Lebensjahr vollendet"
+      },
+      "source_tier": 1
+    },
+    "fx.USD.annual_average": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.83065179",
+      "unit": "CHF_per_1_USD",
+      "description": "ESTV 2025 foreign-exchange quote, not banknote rate",
+      "source": {
+        "document_id": "FX_AVG",
+        "url": "https://www.ictax.admin.ch/extern/api/download/3548626/716988d63e4aa86225d7b79f0bfe280b/Jahresmittelkurse%202025%20komplett.pdf",
+        "sha256": "9e39b3afec145855e1d9877df3fc965e21c5b4b136f816347daa03df14411bd1",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null,
+        "locator": "Ecuador Dollar USD 1 0.83065179"
+      },
+      "basis": "annual_average",
+      "currency": "USD",
+      "per_units": "1",
+      "source_tier": 2
+    },
+    "fx.EUR.annual_average": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.9370347",
+      "unit": "CHF_per_1_EUR",
+      "description": "ESTV 2025 foreign-exchange quote, not banknote rate",
+      "source": {
+        "document_id": "FX_AVG",
+        "url": "https://www.ictax.admin.ch/extern/api/download/3548626/716988d63e4aa86225d7b79f0bfe280b/Jahresmittelkurse%202025%20komplett.pdf",
+        "sha256": "9e39b3afec145855e1d9877df3fc965e21c5b4b136f816347daa03df14411bd1",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null,
+        "locator": "Andorra EURO EUR 1 0.9370347"
+      },
+      "basis": "annual_average",
+      "currency": "EUR",
+      "per_units": "1",
+      "source_tier": 2
+    },
+    "fx.JPY.annual_average": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.55531948",
+      "unit": "CHF_per_100_JPY",
+      "description": "ESTV 2025 foreign-exchange quote, not banknote rate",
+      "source": {
+        "document_id": "FX_AVG",
+        "url": "https://www.ictax.admin.ch/extern/api/download/3548626/716988d63e4aa86225d7b79f0bfe280b/Jahresmittelkurse%202025%20komplett.pdf",
+        "sha256": "9e39b3afec145855e1d9877df3fc965e21c5b4b136f816347daa03df14411bd1",
+        "tax_year": 2025,
+        "pdf_page": 2,
+        "printed_page": null,
+        "locator": "Japan Yen JPY 100 0.55531948"
+      },
+      "basis": "annual_average",
+      "currency": "JPY",
+      "per_units": "100",
+      "source_tier": 2
+    },
+    "fx.USD.year_end": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.792250",
+      "unit": "CHF_per_1_USD",
+      "description": "ESTV 2025 foreign-exchange quote, not banknote rate",
+      "source": {
+        "document_id": "FX_END",
+        "url": "https://www.ictax.admin.ch/extern/api/download/4472896/f6dccd3c0571806172b16e7de09c935a/devisen%20kursliste_2025.pdf",
+        "sha256": "4fba11d55945d0ca6b6d56e2cb3b4d1e3fe8a06eb7b6919a6f459275b1c340f1",
+        "tax_year": 2025,
+        "pdf_page": 3,
+        "printed_page": null,
+        "locator": "USA USD Dollar 1 2 951 145 0.792250"
+      },
+      "basis": "year_end",
+      "currency": "USD",
+      "per_units": "1",
+      "source_tier": 2
+    },
+    "fx.EUR.year_end": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.930500",
+      "unit": "CHF_per_1_EUR",
+      "description": "ESTV 2025 foreign-exchange quote, not banknote rate",
+      "source": {
+        "document_id": "FX_END",
+        "url": "https://www.ictax.admin.ch/extern/api/download/4472896/f6dccd3c0571806172b16e7de09c935a/devisen%20kursliste_2025.pdf",
+        "sha256": "4fba11d55945d0ca6b6d56e2cb3b4d1e3fe8a06eb7b6919a6f459275b1c340f1",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null,
+        "locator": "Europäische Währungsunion EUR Euro 1 2 951 012 0.930500"
+      },
+      "basis": "year_end",
+      "currency": "EUR",
+      "per_units": "1",
+      "source_tier": 2
+    },
+    "fx.JPY.year_end": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "0.505400",
+      "unit": "CHF_per_100_JPY",
+      "description": "ESTV 2025 foreign-exchange quote, not banknote rate",
+      "source": {
+        "document_id": "FX_END",
+        "url": "https://www.ictax.admin.ch/extern/api/download/4472896/f6dccd3c0571806172b16e7de09c935a/devisen%20kursliste_2025.pdf",
+        "sha256": "4fba11d55945d0ca6b6d56e2cb3b4d1e3fe8a06eb7b6919a6f459275b1c340f1",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": null,
+        "locator": "Japan JPY Yen 100 2 951 035 0.505400"
+      },
+      "basis": "year_end",
+      "currency": "JPY",
+      "per_units": "100",
+      "source_tier": 2
+    },
+    "commute.public_transport.stop_distance": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "km_inclusive",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13,
+        "locator": "Haltestelle mindestens 1 km entfernt"
+      },
+      "source_tier": 1
+    },
+    "commute.private_vehicle.time_saving": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "1",
+      "unit": "hour_round_trip_exclusive",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13,
+        "locator": "Zeitersparnis von über einer Stunde"
+      },
+      "source_tier": 1
+    },
+    "pillar2.buyin.withdrawal_window": {
+      "tax_year": 2025,
+      "jurisdictions": [
+        "ZH",
+        "DBST"
+      ],
+      "value": "3",
+      "unit": "years",
+      "description": "",
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16,
+        "locator": "innerhalb von drei Jahren ein Kapitalbezug erfolgt"
+      },
+      "source_tier": 1
+    }
+  },
+  "definitions": {
+    "professional_other": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "professional.other.rate",
+        "professional.other.minimum",
+        "professional.other.maximum"
+      ],
+      "conditions": [
+        "Other necessary professional costs only; choose the flat deduction or fully substantiated actual costs, not both.",
+        "Commute and meals are separate categories."
+      ],
+      "blocked_without": [
+        "unreviewed home-office allocation",
+        "unsupported short employment",
+        "expense amount exceeds relevant salary without verified loss treatment"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 14,
+        "printed_page": 14
+      }
+    },
+    "home_office": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "professional.other.rate",
+        "professional.other.minimum",
+        "professional.other.maximum"
+      ],
+      "conditions": [
+        "A private workroom is included in the other professional expense category; a separate actual claim cannot be added to that category flat amount and all actual other expenses must be evidenced."
+      ],
+      "blocked_without": [
+        "necessity and room-use eligibility",
+        "employer evidence and reimbursements",
+        "verified 2025 home-office allocation method"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 14,
+        "printed_page": 14
+      }
+    },
+    "commute": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "commute.cap.zh",
+        "commute.cap.dbst",
+        "commute.bicycle.flat",
+        "commute.car.rate",
+        "commute.motorcycle.rate",
+        "commute.private_vehicle.typical_days",
+        "commute.public_transport.stop_distance",
+        "commute.private_vehicle.time_saving"
+      ],
+      "conditions": [
+        "Deduct necessary, unpaid commuting expenses under the stated limits. Private motor vehicle requires one of the official exceptions; company car disallows commuting deduction."
+      ],
+      "blocked_without": [
+        "unsupported private-vehicle eligibility",
+        "part-year or travel-day assumptions"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13
+      }
+    },
+    "meals": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "meals.subsidized.daily",
+        "meals.subsidized.annual_cap",
+        "meals.unsupported.daily",
+        "meals.unsupported.annual_cap",
+        "meals.shift.minimum_hours",
+        "meals.shift.daily",
+        "meals.shift.annual_cap"
+      ],
+      "conditions": [
+        "Eligible meal expense requires work circumstances and additional cost; shift and ordinary meal allowances cannot be combined."
+      ],
+      "blocked_without": [
+        "unverified eligible working days",
+        "reimbursement"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 13,
+        "printed_page": 13
+      }
+    },
+    "education": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "education.cap.zh",
+        "education.cap.dbst",
+        "education.alternative_age"
+      ],
+      "conditions": [
+        "Eligible self-funded vocational education and retraining, reduced by third-party contributions; secondary II qualification or age at least 20 and not initial secondary II qualification."
+      ],
+      "blocked_without": [
+        "unverified course eligibility",
+        "double counting"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16
+      }
+    },
+    "pillar3a": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "pillar3a.covered.maximum",
+        "pillar3a.uncovered.rate",
+        "pillar3a.uncovered.maximum"
+      ],
+      "conditions": [
+        "Actual 2025 payments to an eligible plan; individual earned income and pension coverage determine cap."
+      ],
+      "blocked_without": [
+        "missing contribution certificate",
+        "ineligible plan",
+        "out-of-period payment"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 15,
+        "printed_page": 15
+      }
+    },
+    "pillar2": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "pillar2.buyin.withdrawal_window"
+      ],
+      "conditions": [
+        "Deduct qualifying contributions not already included in salary; use pension-provider certificate for purchases. The 3-year capital withdrawal restriction requires case review."
+      ],
+      "blocked_without": [
+        "duplicate salary deduction",
+        "unverified buy-in or withdrawal"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16
+      }
+    },
+    "insurance": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "insurance.married.covered.zh",
+        "insurance.married.covered.dbst",
+        "insurance.married.uncovered.zh",
+        "insurance.married.uncovered.dbst",
+        "insurance.other.covered.zh",
+        "insurance.other.covered.dbst",
+        "insurance.other.uncovered.zh",
+        "insurance.other.uncovered.dbst",
+        "insurance.dependent_increment.zh",
+        "insurance.dependent_increment.dbst",
+        "insurance.half_child_increment.zh",
+        "insurance.half_child_increment.dbst"
+      ],
+      "conditions": [
+        "Actual qualifying premiums and savings interest, net of premium reductions, capped by household/pension status and eligible dependent increments."
+      ],
+      "blocked_without": [
+        "unsupported household status",
+        "missing contribution status",
+        "double-counted subsidy"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 15,
+        "printed_page": 15
+      }
+    },
+    "debt_interest": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "debt_interest.gross_return_extra"
+      ],
+      "conditions": [
+        "Private debt interest up to gross private movable and immovable asset income including imputed rent plus the stated amount; exclude principal and lease payments."
+      ],
+      "blocked_without": [
+        "unsupported allocation",
+        "building-right interest classification"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 14,
+        "printed_page": 14
+      }
+    },
+    "medical": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "medical.threshold.rate"
+      ],
+      "conditions": [
+        "Deduct eligible net self-paid illness and accident costs above the relevant jurisdiction-specific field 310 net income threshold."
+      ],
+      "blocked_without": [
+        "unverified eligible costs",
+        "negative income edge case"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 19,
+        "printed_page": 19
+      }
+    },
+    "disability": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "disability.flat.slight",
+        "disability.flat.moderate",
+        "disability.flat.severe",
+        "disability.flat.deafness_or_dialysis"
+      ],
+      "conditions": [
+        "Eligible self-paid disability-related costs do not carry the medical 5% threshold. Selected specified lump sums require documented eligibility and no duplication."
+      ],
+      "blocked_without": [
+        "unverified disability and cost eligibility"
+      ],
+      "source": {
+        "document_id": "H32",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-32-1/zstb-nr-32-1.pdf",
+        "sha256": "838bcca2739f4f10f785c1cfd40539fb849536af8de13a4771a33ba2b311f321",
+        "tax_year": 2025,
+        "pdf_page": 1,
+        "printed_page": 1
+      }
+    },
+    "donations": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "donations.minimum",
+        "donations.maximum_rate"
+      ],
+      "conditions": [
+        "Qualified voluntary gifts, minimum total per period and capped as a share of field 310."
+      ],
+      "blocked_without": [
+        "unverified recipient",
+        "negative income edge case"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 19,
+        "printed_page": 19
+      }
+    },
+    "two_earner": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "two_earner.federal.rate",
+        "two_earner.federal.minimum",
+        "two_earner.federal.maximum",
+        "two_earner.federal.equality_boundary",
+        "two_earner.zh.maximum"
+      ],
+      "conditions": [
+        "One deduction for eligible unseparated married couple based on lower remaining earned income; federal equality boundary is independently corroborated by SO_DBST."
+      ],
+      "blocked_without": [
+        "substantial-assistance branch without review",
+        "unverified remaining income"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 18,
+        "printed_page": 18
+      }
+    },
+    "childcare": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "childcare.age_limit",
+        "childcare.cap.zh",
+        "childcare.cap.dbst",
+        "childcare.half_cap.zh",
+        "childcare.half_cap.dbst"
+      ],
+      "conditions": [
+        "Proven third-party care for an eligible child under 14, same household, connected to work, study or inability to work; allocation depends on custody."
+      ],
+      "blocked_without": [
+        "unverified custody or expenses"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 18,
+        "printed_page": 18
+      }
+    },
+    "social_deductions": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "child.full.zh",
+        "child.full.dbst",
+        "child.half.zh",
+        "child.half.dbst",
+        "dependent.support.zh",
+        "dependent.support.dbst",
+        "spouse.social.dbst"
+      ],
+      "conditions": [
+        "End-of-period facts determine eligibility and whole or half deduction; supported persons require proof and jurisdiction-specific minimum support."
+      ],
+      "blocked_without": [
+        "complex custody or supported-person overlap",
+        "partial tax year"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 20,
+        "printed_page": 20
+      }
+    },
+    "property_maintenance": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "property.maintenance.flat_rate"
+      ],
+      "conditions": [
+        "Choose eligible actual or 20% flat per predominantly privately used property; special building-right, renovation, subsidy and carryforward rules need evidence."
+      ],
+      "blocked_without": [
+        "unverified actual maintenance",
+        "predominantly commercial property",
+        "foreign allocation"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 29,
+        "printed_page": 29
+      }
+    },
+    "asset_management": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "asset_management.flat_rate",
+        "asset_management.flat_cap"
+      ],
+      "conditions": [
+        "Private securities managed by a third party may use flat or evidenced higher actual qualifying costs; exclude ineligible account assets."
+      ],
+      "blocked_without": [
+        "unverified eligible security base"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 16,
+        "printed_page": 16
+      }
+    },
+    "nov": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "nov.gross_income.threshold",
+        "nov.other_income.threshold",
+        "nov.wealth.single.threshold",
+        "nov.wealth.joint.threshold",
+        "nov.request.month",
+        "nov.request.day"
+      ],
+      "conditions": [
+        "For relevant Swiss-resident source-tax cases, gross threshold is at least CHF 120,000 per person, with further income, wealth and status pathways. Voluntary application is due by 31 March next year, earlier on deregistration for foreign departure; a properly filed application cannot be withdrawn and qualifying NOV continues to end of withholding liability. A payment may be due."
+      ],
+      "blocked_without": [
+        "voluntary application already outside deadline",
+        "part-year or nonresident eligibility",
+        "incomplete credit and tax comparison"
+      ],
+      "source": {
+        "document_id": "Q87",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-87-3/zstb-nr-87-3.pdf",
+        "sha256": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+        "tax_year": 2025,
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    },
+    "fx": {
+      "tax_year": 2025,
+      "claim_ids": [
+        "fx.USD.annual_average",
+        "fx.EUR.annual_average",
+        "fx.JPY.annual_average",
+        "fx.USD.year_end",
+        "fx.EUR.year_end",
+        "fx.JPY.year_end"
+      ],
+      "conditions": [
+        "Foreign-exchange quotations are CHF per specified foreign-currency units. For ordinary full-year assets use 2025 year-end foreign exchange; for qualifying income/expenses use 2025 annual average. CHF-banknote and security tax-price columns are different."
+      ],
+      "blocked_without": [
+        "missing currency/basis",
+        "unsupported foreign cash",
+        "partial year",
+        "unverified security valuation"
+      ],
+      "source": {
+        "document_id": "W25",
+        "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf",
+        "sha256": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+        "tax_year": 2025,
+        "pdf_page": 24,
+        "printed_page": 24
+      }
+    }
+  },
+  "unsupported_contexts": [
+    "partial_tax_year",
+    "international_allocation",
+    "home_office_allocation",
+    "unverified_ownership",
+    "unreviewed_source_tax_credit",
+    "unlisted_FX_currency",
+    "special_property_or_pension_case"
+  ]
+}

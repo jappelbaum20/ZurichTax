@@ -1,0 +1,301 @@
+[
+  {
+    "rule_id": "professional_other",
+    "tax_year": 2025,
+    "status": "applied",
+    "reason": "Primary full-year employee; compare supported other expenses only.",
+    "claim_ids": [
+      "professional.other.rate",
+      "professional.other.minimum",
+      "professional.other.maximum"
+    ],
+    "source": "W25",
+    "source_pdf_page": 14,
+    "ledger_ids": [
+      "SAL-NET",
+      "WORK-EQUIPMENT"
+    ]
+  },
+  {
+    "rule_id": "home_office",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "No home office or related expense was claimed.",
+    "claim_ids": [
+      "professional.other.rate",
+      "professional.other.minimum",
+      "professional.other.maximum"
+    ],
+    "source": "W25",
+    "source_pdf_page": 14,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "commute",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "Walking commute had no paid expense.",
+    "claim_ids": [
+      "commute.cap.zh",
+      "commute.cap.dbst",
+      "commute.bicycle.flat",
+      "commute.car.rate",
+      "commute.motorcycle.rate",
+      "commute.private_vehicle.typical_days",
+      "commute.public_transport.stop_distance",
+      "commute.private_vehicle.time_saving"
+    ],
+    "source": "W25",
+    "source_pdf_page": 13,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "meals",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "No extra qualifying work-meal costs were incurred.",
+    "claim_ids": [
+      "meals.subsidized.daily",
+      "meals.subsidized.annual_cap",
+      "meals.unsupported.daily",
+      "meals.unsupported.annual_cap",
+      "meals.shift.minimum_hours",
+      "meals.shift.daily",
+      "meals.shift.annual_cap"
+    ],
+    "source": "W25",
+    "source_pdf_page": 13,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "education",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "No privately funded education costs.",
+    "claim_ids": [
+      "education.cap.zh",
+      "education.cap.dbst",
+      "education.alternative_age"
+    ],
+    "source": "W25",
+    "source_pdf_page": 16,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "pillar3a",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "No contribution was paid in the fictional tax year.",
+    "claim_ids": [
+      "pillar3a.covered.maximum",
+      "pillar3a.uncovered.rate",
+      "pillar3a.uncovered.maximum"
+    ],
+    "source": "W25",
+    "source_pdf_page": 15,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "pillar2",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "No buy-in; payroll social contributions are already reflected in net salary.",
+    "claim_ids": [
+      "pillar2.buyin.withdrawal_window"
+    ],
+    "source": "W25",
+    "source_pdf_page": 16,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "insurance",
+    "tax_year": 2025,
+    "status": "applied",
+    "reason": "Single person covered by an occupational plan; private premium and no subsidy are documented.",
+    "claim_ids": [
+      "insurance.married.covered.zh",
+      "insurance.married.covered.dbst",
+      "insurance.married.uncovered.zh",
+      "insurance.married.uncovered.dbst",
+      "insurance.other.covered.zh",
+      "insurance.other.covered.dbst",
+      "insurance.other.uncovered.zh",
+      "insurance.other.uncovered.dbst",
+      "insurance.dependent_increment.zh",
+      "insurance.dependent_increment.dbst",
+      "insurance.half_child_increment.zh",
+      "insurance.half_child_increment.dbst"
+    ],
+    "source": "W25",
+    "source_pdf_page": 15,
+    "ledger_ids": [
+      "HEALTH-PREMIUM",
+      "PREMIUM-REDUCTION",
+      "CHF-INTEREST",
+      "FOREIGN-CHF-INTEREST"
+    ]
+  },
+  {
+    "rule_id": "debt_interest",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "No debts or interest.",
+    "claim_ids": [
+      "debt_interest.gross_return_extra"
+    ],
+    "source": "W25",
+    "source_pdf_page": 14,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "medical",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "No out-of-pocket medical costs.",
+    "claim_ids": [
+      "medical.threshold.rate"
+    ],
+    "source": "W25",
+    "source_pdf_page": 19,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "disability",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "No disability-related costs or asserted disability.",
+    "claim_ids": [
+      "disability.flat.slight",
+      "disability.flat.moderate",
+      "disability.flat.severe",
+      "disability.flat.deafness_or_dialysis"
+    ],
+    "source": "H32",
+    "source_pdf_page": 1,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "donations",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "No gifts to charities.",
+    "claim_ids": [
+      "donations.minimum",
+      "donations.maximum_rate"
+    ],
+    "source": "W25",
+    "source_pdf_page": 19,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "two_earner",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "The filing household contains one single person.",
+    "claim_ids": [
+      "two_earner.federal.rate",
+      "two_earner.federal.minimum",
+      "two_earner.federal.maximum",
+      "two_earner.federal.equality_boundary",
+      "two_earner.zh.maximum"
+    ],
+    "source": "W25",
+    "source_pdf_page": 18,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "childcare",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "No children or childcare.",
+    "claim_ids": [
+      "childcare.age_limit",
+      "childcare.cap.zh",
+      "childcare.cap.dbst",
+      "childcare.half_cap.zh",
+      "childcare.half_cap.dbst"
+    ],
+    "source": "W25",
+    "source_pdf_page": 18,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "social_deductions",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "No spouse, children or supported persons.",
+    "claim_ids": [
+      "child.full.zh",
+      "child.full.dbst",
+      "child.half.zh",
+      "child.half.dbst",
+      "dependent.support.zh",
+      "dependent.support.dbst",
+      "spouse.social.dbst"
+    ],
+    "source": "W25",
+    "source_pdf_page": 20,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "property_maintenance",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "Rented home and no owned property.",
+    "claim_ids": [
+      "property.maintenance.flat_rate"
+    ],
+    "source": "W25",
+    "source_pdf_page": 29,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "asset_management",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "No managed securities or claim for asset-management fees.",
+    "claim_ids": [
+      "asset_management.flat_rate",
+      "asset_management.flat_cap"
+    ],
+    "source": "W25",
+    "source_pdf_page": 16,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "nov",
+    "tax_year": 2025,
+    "status": "not eligible",
+    "reason": "Ordinary assessment case with no wage Quellensteuer.",
+    "claim_ids": [
+      "nov.gross_income.threshold",
+      "nov.other_income.threshold",
+      "nov.wealth.single.threshold",
+      "nov.wealth.joint.threshold",
+      "nov.request.month",
+      "nov.request.day"
+    ],
+    "source": "Q87",
+    "source_pdf_page": 4,
+    "ledger_ids": []
+  },
+  {
+    "rule_id": "fx",
+    "tax_year": 2025,
+    "status": "applied",
+    "reason": "The foreign position is a documented bank balance; use year-end foreign-exchange quote.",
+    "claim_ids": [
+      "fx.USD.annual_average",
+      "fx.EUR.annual_average",
+      "fx.JPY.annual_average",
+      "fx.USD.year_end",
+      "fx.EUR.year_end",
+      "fx.JPY.year_end"
+    ],
+    "source": "W25",
+    "source_pdf_page": 24,
+    "ledger_ids": [
+      "USD-BANK"
+    ]
+  }
+]

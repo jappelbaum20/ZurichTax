@@ -1,0 +1,59 @@
+{
+  "tax_year": 2025,
+  "status": "synthetic export; no real portal or filing",
+  "paper_fields": {
+    "income.employment.person1": "60000.00",
+    "income.securities": "200.00",
+    "income.total": "60200.00",
+    "professional.other_flat.person1": "2000.00",
+    "professional.total.person1": "2000.00",
+    "deduction.professional.person1": "2000.00",
+    "insurance.health": "1200.00",
+    "insurance.savings_interest": "200.00",
+    "insurance.subsidy": "0.00",
+    "insurance.eligible_total": "1400.00",
+    "insurance.subtotal": "1400.00",
+    "insurance.deduction": "1400.00",
+    "deduction.insurance": "1400.00",
+    "deduction.total": "3400.00",
+    "income.net": "56800.00",
+    "income.after_special": "56800.00",
+    "income.taxable.total": "56800.00",
+    "income.taxable.zh_or_ch": "56800.00",
+    "securities.tax_value": "10338.00",
+    "securities.gross_income": "200.00",
+    "securities.withholding_claim": "0.00",
+    "wealth.securities": "10338.00",
+    "wealth.assets.total": "10338.00",
+    "wealth.taxable.total": "10338.00",
+    "wealth.taxable.zh": "10338.00"
+  },
+  "provisional": {
+    "cantonal_municipal": "8000.00",
+    "federal": "1500.00",
+    "liability_basis": "gross_before_credits",
+    "credits": [
+      {
+        "credit_id": "wage-A",
+        "payment_id": "wage-payment-A",
+        "kind": "wage_withholding",
+        "ledger_id": "WAGE-WITHHOLDING",
+        "amount": "0.00"
+      },
+      {
+        "credit_id": "investment-A",
+        "payment_id": "investment-payment-A",
+        "kind": "investment_withholding",
+        "ledger_id": "CHF-VST",
+        "amount": "0.00"
+      },
+      {
+        "credit_id": "prepayment-A",
+        "payment_id": "payment-A",
+        "kind": "prepayment",
+        "ledger_id": "PREPAYMENT",
+        "amount": "10000.00"
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "field_map_dependency": "rules/YYYY/field-map-zh.json, verified for the stated tax year, is required before mapping.",
+  "entry_record": [
+    "field_number",
+    "German_form_label",
+    "schedule_line",
+    "ledger_ids",
+    "amount_or_answer",
+    "source_reference",
+    "tax_year"
+  ],
+  "deliverables": [
+    "field-by-field entry sheet",
+    "Beilagen index and local attachment folder numbered by form section",
+    "supported German Bemerkungen",
+    "taxpayer confirmation and approval record",
+    "per-screen fill progress and read-back results"
+  ],
+  "responsibility": "The taxpayer logs in to the online tax return and presses the final submit button personally. After the taxpayer approves the final entry sheet, the skill may fill the return in the taxpayer's own logged-in browser session, screen by screen, and never handles credentials or access codes.",
+  "gate": "The real taxpayer explicitly approves the actual case before module 09; examples do not authorize real actions.",
+  "block_on": [
+    "missing field map",
+    "unverified tax-year applicability",
+    "unmapped schedule line",
+    "unmatched attachment",
+    "missing taxpayer confirmation",
+    "page differs from the screen map",
+    "read-back mismatch"
+  ],
+  "online_fill": {
+    "tool": "tools/form_filler.py",
+    "screen_map": "rules/YYYY/screen-map.json",
+    "entry_sheet_file": "entry-sheet.json",
+    "requires": [
+      "taxpayer approval record matching the artifact hash",
+      "verified or taxpayer-confirmed screen map entries for every screen filled"
+    ],
+    "stop_on": [
+      "page differs from the screen map",
+      "read-back differs from the entry sheet",
+      "field not in the plan",
+      "any request for credentials or codes"
+    ],
+    "never": [
+      "press final submit",
+      "upload documents without separate explicit confirmation",
+      "type credentials or access codes"
+    ]
+  }
+}

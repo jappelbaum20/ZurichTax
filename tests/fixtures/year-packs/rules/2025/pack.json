@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "year": 2025,
+  "status": "candidate",
+  "fictional": true,
+  "status_reason": "FICTIONAL synthetic 2025 pack for tests; not real tax data.",
+  "files": {
+    "rules": "zh-2025.json",
+    "field_map": "field-map-zh.json",
+    "source_lock": "source-lock-2025.json",
+    "review_receipt": "source-review-2025.json"
+  },
+  "source_tiers": {
+    "1": "guide",
+    "2": "other official publications",
+    "3": "tax law"
+  },
+  "document_tiers": {
+    "W25": 1,
+    "F360": 2,
+    "F365": 2,
+    "FX_AVG": 2,
+    "Z87": 2
+  }
+}

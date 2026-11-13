@@ -1,0 +1,76 @@
+{
+ "schema_version": 1,
+ "year": 2025,
+ "status": "reviewed",
+ "status_reason": "Source review recorded on 2026-11-13 (independent AI source reviewer (did not build or correct the pack); not a tax professional or the tax office); rules, field map, source lock and claim files carry a receipt whose hashes match the files. Open interpretations are listed in REVIEW-QUEUE.md.",
+ "files": {
+  "rules": "zh-2025.json",
+  "field_map": "field-map-zh.json",
+  "source_lock": "source-lock-2025.json",
+  "review_receipt": "source-review-2025.json"
+ },
+ "claim_files": [
+  {
+   "id": "extension",
+   "file": "extension-2025.json",
+   "status": "reviewed",
+   "review_receipt": {
+    "reviewer": "independent AI source reviewer (did not build or correct the pack); not a tax professional or the tax office",
+    "date": "2026-11-13",
+    "sha256": "da81e1a9176b65e21d738ba243d7b03e0824c49870782cf822fba795bfe8c820",
+    "scope": "Every claim, table and field of the named files in rules/2025 was checked against the pinned official documents: source file present and sha256 matching, quote on the cited page, value, unit, condition, tax (cantonal or federal) and year; the withholding tariff table row by row against tar25zh.txt (24,570 records), the federal and Zurich tariff tables and municipal multipliers row by row in the first review (unchanged since); the source lock (13 documents: id, cache file, official URL host, size and sha256) and that every cited document is in the lock or a claim file's documents block with a matching hash and URL; and cross-file consistency (no claim contradicts another in subject, value or scope). Files as reviewed at commit 08895d3 (byte-identical at 7353a0d), sha256: zh-2025.json c1e157f1e7eb2c038b2fa7621f316759af6beb129754040961eba851a853247f; field-map-zh.json fcd00e65db3dfcf78e7398a7c8bec99498d910bef68d38788e6910963554e2c5; source-lock-2025.json e40abec801503e5f5eda8d253554ac1d39331bb68139ca25ea63e87f9021ebd0; extension-2025.json 9e9d5c3b27590b12aa5fe847581095d05c85fe638841064cd2ee7a69ac9f6377; withholding-2025.json fbd625b2f33ad205562e521c96928f7bca08d18ebed82a9f83ea0f211eacb8be; withholding-tariff-2025.json 025d2c4f305ae37bd2850d1503c66e90e915bec9ac54694ffc025ab87dd5a549. The only change permitted between these reviewed bytes and the bytes recorded in the receipt is setting candidate_only to false.",
+    "reviewed_sha256": "9e9d5c3b27590b12aa5fe847581095d05c85fe638841064cd2ee7a69ac9f6377"
+   }
+  },
+  {
+   "id": "withholding",
+   "file": "withholding-2025.json",
+   "status": "reviewed",
+   "review_receipt": {
+    "reviewer": "independent AI source reviewer (did not build or correct the pack); not a tax professional or the tax office",
+    "date": "2026-11-13",
+    "sha256": "8738c5ff26e99198b04a88accf25147c94a0a8222fd92c3b53df11228e96162c",
+    "scope": "Every claim, table and field of the named files in rules/2025 was checked against the pinned official documents: source file present and sha256 matching, quote on the cited page, value, unit, condition, tax (cantonal or federal) and year; the withholding tariff table row by row against tar25zh.txt (24,570 records), the federal and Zurich tariff tables and municipal multipliers row by row in the first review (unchanged since); the source lock (13 documents: id, cache file, official URL host, size and sha256) and that every cited document is in the lock or a claim file's documents block with a matching hash and URL; and cross-file consistency (no claim contradicts another in subject, value or scope). Files as reviewed at commit 08895d3 (byte-identical at 7353a0d), sha256: zh-2025.json c1e157f1e7eb2c038b2fa7621f316759af6beb129754040961eba851a853247f; field-map-zh.json fcd00e65db3dfcf78e7398a7c8bec99498d910bef68d38788e6910963554e2c5; source-lock-2025.json e40abec801503e5f5eda8d253554ac1d39331bb68139ca25ea63e87f9021ebd0; extension-2025.json 9e9d5c3b27590b12aa5fe847581095d05c85fe638841064cd2ee7a69ac9f6377; withholding-2025.json fbd625b2f33ad205562e521c96928f7bca08d18ebed82a9f83ea0f211eacb8be; withholding-tariff-2025.json 025d2c4f305ae37bd2850d1503c66e90e915bec9ac54694ffc025ab87dd5a549. The only change permitted between these reviewed bytes and the bytes recorded in the receipt is setting candidate_only to false.",
+    "reviewed_sha256": "fbd625b2f33ad205562e521c96928f7bca08d18ebed82a9f83ea0f211eacb8be"
+   }
+  },
+  {
+   "id": "withholding-tariff",
+   "file": "withholding-tariff-2025.json",
+   "status": "reviewed",
+   "review_receipt": {
+    "reviewer": "independent AI source reviewer (did not build or correct the pack); not a tax professional or the tax office",
+    "date": "2026-11-13",
+    "sha256": "18ff63c9c2bed13b49cfc618a119a874d6d9f30c40a485b93cfd1f1cb8d1042d",
+    "scope": "Every claim, table and field of the named files in rules/2025 was checked against the pinned official documents: source file present and sha256 matching, quote on the cited page, value, unit, condition, tax (cantonal or federal) and year; the withholding tariff table row by row against tar25zh.txt (24,570 records), the federal and Zurich tariff tables and municipal multipliers row by row in the first review (unchanged since); the source lock (13 documents: id, cache file, official URL host, size and sha256) and that every cited document is in the lock or a claim file's documents block with a matching hash and URL; and cross-file consistency (no claim contradicts another in subject, value or scope). Files as reviewed at commit 08895d3 (byte-identical at 7353a0d), sha256: zh-2025.json c1e157f1e7eb2c038b2fa7621f316759af6beb129754040961eba851a853247f; field-map-zh.json fcd00e65db3dfcf78e7398a7c8bec99498d910bef68d38788e6910963554e2c5; source-lock-2025.json e40abec801503e5f5eda8d253554ac1d39331bb68139ca25ea63e87f9021ebd0; extension-2025.json 9e9d5c3b27590b12aa5fe847581095d05c85fe638841064cd2ee7a69ac9f6377; withholding-2025.json fbd625b2f33ad205562e521c96928f7bca08d18ebed82a9f83ea0f211eacb8be; withholding-tariff-2025.json 025d2c4f305ae37bd2850d1503c66e90e915bec9ac54694ffc025ab87dd5a549. The only change permitted between these reviewed bytes and the bytes recorded in the receipt is setting candidate_only to false.",
+    "reviewed_sha256": "025d2c4f305ae37bd2850d1503c66e90e915bec9ac54694ffc025ab87dd5a549"
+   }
+  }
+ ],
+ "source_tiers": {
+  "1": "the year's official Canton Zürich Wegleitung (main source of truth)",
+  "2": "other official publications (forms, cantonal practice notes, federal tax administration)",
+  "3": "tax law"
+ },
+ "document_tiers": {
+  "W25": 1,
+  "F300": 2,
+  "F340": 2,
+  "F350": 2,
+  "F360": 2,
+  "F365": 2,
+  "F367": 2,
+  "F370": 2,
+  "H32": 2,
+  "SO_DBST": 2,
+  "Q87": 2,
+  "FX_AVG": 2,
+  "FX_END": 2
+ },
+ "document_catalogue": {
+  "file": "modules/02-documents/document-catalog.json",
+  "sha256": "699fb2559a039ff9794a8ec0aa95f18d068382de6695acb470917216ec36bb85",
+  "snapshot": "document-catalogue-2025.json",
+  "note": "Document catalogue used as the baseline for the tax year 2025 document checklist (issuers and arrival times are guidance, not rules)."
+ }
+}

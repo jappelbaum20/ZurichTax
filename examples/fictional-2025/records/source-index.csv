@@ -1,0 +1,18 @@
+ledger_id,source_file,page,locator,note
+SAL-GROSS,salary.md,1,P1-L02,Fictional source; exact monetary fact.
+SAL-PAYROLL-DEDUCTIONS,salary.md,1,P1-L03,Fictional source; exact monetary fact.
+SAL-NET,salary.md,1,P1-L04,Fictional source; exact monetary fact.
+WAGE-WITHHOLDING,salary.md,1,P1-L05,Fictional source; exact monetary fact.
+CHF-JOINT,accounts.md,1,P1-L02,Fictional source; exact monetary fact.
+CHF-INTEREST,accounts.md,1,P1-L03,Fictional source; exact monetary fact.
+CHF-VST,accounts.md,1,P1-L04,Fictional source; exact monetary fact.
+USD-BANK,accounts.md,1,P1-L05,Fictional source; exact monetary fact.
+FOREIGN-CHF-INTEREST,accounts.md,1,P1-L06,Fictional source; exact monetary fact.
+WORK-EQUIPMENT,expenses.md,1,P1-L02,Fictional source; exact monetary fact.
+HEALTH-PREMIUM,expenses.md,1,P1-L03,Fictional source; exact monetary fact.
+PREMIUM-REDUCTION,expenses.md,1,P1-L04,Fictional source; exact monetary fact.
+BASE-TAX,projection.md,1,P1-L02,Fictional source; exact monetary fact.
+ALT-TAX,projection.md,1,P1-L03,Fictional source; exact monetary fact.
+PROV-ZH,provisional.md,1,P1-L02,Fictional source; exact monetary fact.
+PROV-DBST,provisional.md,1,P1-L03,Fictional source; exact monetary fact.
+PREPAYMENT,provisional.md,1,P1-L04,Fictional source; exact monetary fact.
