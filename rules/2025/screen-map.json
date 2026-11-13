@@ -202,7 +202,11 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Steuerwert Wertschriften",
+    "Total Steuerwert Wertschriften und Guthaben"
+   ]
   },
   {
    "key": "securities.gross_income",
@@ -223,7 +227,11 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Bruttoertrag",
+    "Total Bruttoertrag"
+   ]
   },
   {
    "key": "securities.withholding_claim",
@@ -244,7 +252,11 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Verrechnungssteueranspruch",
+    "Verrechnungssteuer 35%"
+   ]
   },
   {
    "key": "professional.public_transport.person1",
@@ -265,7 +277,11 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "ÖV-Abonnement",
+    "Abonnement öffentlicher Verkehr"
+   ]
   },
   {
    "key": "professional.public_transport.person2",
@@ -286,7 +302,11 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "ÖV-Abonnement",
+    "Abonnement öffentlicher Verkehr"
+   ]
   },
   {
    "key": "professional.bicycle.person1",
@@ -307,7 +327,11 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Velo, Motorfahrrad",
+    "Fahrrad"
+   ]
   },
   {
    "key": "professional.bicycle.person2",
@@ -328,7 +352,11 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Velo, Motorfahrrad",
+    "Fahrrad"
+   ]
   },
   {
    "key": "professional.private_vehicle.person1",
@@ -349,7 +377,11 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Privatauto",
+    "Auto"
+   ]
   },
   {
    "key": "professional.private_vehicle.person2",
@@ -370,7 +402,11 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Privatauto",
+    "Auto"
+   ]
   },
   {
    "key": "professional.travel_subtotal.person1",
@@ -433,7 +469,10 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Verpflegung verbilligt"
+   ]
   },
   {
    "key": "professional.meal_subsidized.person2",
@@ -454,7 +493,10 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Verpflegung verbilligt"
+   ]
   },
   {
    "key": "professional.meal_full.person1",
@@ -475,7 +517,10 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Auswärtige Verpflegung"
+   ]
   },
   {
    "key": "professional.meal_full.person2",
@@ -496,7 +541,10 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Auswärtige Verpflegung"
+   ]
   },
   {
    "key": "professional.meal_shift.person1",
@@ -517,7 +565,11 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Schichtarbeit Verpflegung",
+    "Nachtarbeit Verpflegung"
+   ]
   },
   {
    "key": "professional.meal_shift.person2",
@@ -538,7 +590,11 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Schichtarbeit Verpflegung",
+    "Nachtarbeit Verpflegung"
+   ]
   },
   {
    "key": "professional.other_flat.person1",
@@ -559,7 +615,11 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Übrige Berufsauslagen pauschal",
+    "Berufsauslagen Pauschale"
+   ]
   },
   {
    "key": "professional.other_flat.person2",
@@ -580,7 +640,11 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Übrige Berufsauslagen pauschal",
+    "Berufsauslagen Pauschale"
+   ]
   },
   {
    "key": "professional.other_actual.person1",
@@ -601,7 +665,10 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Übrige Berufsauslagen effektiv"
+   ]
   },
   {
    "key": "professional.other_actual.person2",
@@ -622,7 +689,10 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Übrige Berufsauslagen effektiv"
+   ]
   },
   {
    "key": "professional.weekly_residence.person1",
@@ -643,7 +713,10 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Wochenaufenthalt Mehrkosten"
+   ]
   },
   {
    "key": "professional.weekly_residence.person2",
@@ -664,7 +737,10 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Wochenaufenthalt Mehrkosten"
+   ]
   },
   {
    "key": "professional.secondary_flat.person1",
@@ -769,7 +845,10 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Berufsauslagen total"
+   ]
   },
   {
    "key": "professional.total.person2",
@@ -790,7 +869,10 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Berufsauslagen total"
+   ]
   },
   {
    "key": "insurance.health",
@@ -811,7 +893,11 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Krankenkassenprämien",
+    "Krankenversicherung"
+   ]
   },
   {
    "key": "insurance.accident",
@@ -832,7 +918,10 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Unfallversicherung"
+   ]
   },
   {
    "key": "insurance.life",
@@ -853,7 +942,11 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Lebensversicherung",
+    "Rentenversicherung"
+   ]
   },
   {
    "key": "insurance.savings_interest",
@@ -874,7 +967,11 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Sparkapitalzinsen",
+    "Sparzinsen"
+   ]
   },
   {
    "key": "insurance.subsidy",
@@ -895,7 +992,10 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Prämienverbilligung"
+   ]
   },
   {
    "key": "insurance.eligible_total",
@@ -1441,7 +1541,10 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Krankheitskosten Aufwendungen"
+   ]
   },
   {
    "key": "medical.third_party",
@@ -1504,7 +1607,10 @@
     "paper_page": 1,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Diätpauschale"
+   ]
   },
   {
    "key": "medical.threshold",
@@ -1651,7 +1757,12 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Einkünfte aus unselbständiger Erwerbstätigkeit",
+    "Unselbständige Erwerbstätigkeit Haupterwerb",
+    "Haupterwerb"
+   ]
   },
   {
    "key": "income.employment.person2",
@@ -1672,7 +1783,12 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Einkünfte aus unselbständiger Erwerbstätigkeit",
+    "Unselbständige Erwerbstätigkeit Haupterwerb",
+    "Haupterwerb"
+   ]
   },
   {
    "key": "income.secondary.person1",
@@ -1693,7 +1809,12 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Einkünfte aus Nebenerwerb",
+    "Unselbständige Erwerbstätigkeit Nebenerwerb",
+    "Nebenerwerb"
+   ]
   },
   {
    "key": "income.secondary.person2",
@@ -1714,7 +1835,12 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Einkünfte aus Nebenerwerb",
+    "Unselbständige Erwerbstätigkeit Nebenerwerb",
+    "Nebenerwerb"
+   ]
   },
   {
    "key": "income.securities",
@@ -1735,7 +1861,11 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Wertschriftenertrag",
+    "Ertrag aus Wertschriften"
+   ]
   },
   {
    "key": "income.property.net",
@@ -1756,7 +1886,11 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Liegenschaftenertrag",
+    "Ertrag aus Liegenschaften"
+   ]
   },
   {
    "key": "income.total",
@@ -1777,7 +1911,11 @@
     "paper_page": 2,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Total Einkünfte",
+    "Summe der Einkünfte"
+   ]
   },
   {
    "key": "income.net",
@@ -1798,7 +1936,10 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Nettoeinkommen insgesamt"
+   ]
   },
   {
    "key": "income.after_special",
@@ -1819,7 +1960,10 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Reineinkommen nach Sozialabzügen"
+   ]
   },
   {
    "key": "income.taxable.total",
@@ -1924,7 +2068,11 @@
     "paper_page": 4,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Kapitalleistungen aus Vorsorge",
+    "Kapitalabfindungen"
+   ]
   },
   {
    "key": "deduction.professional.person1",
@@ -1945,7 +2093,10 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Total Berufsauslagen"
+   ]
   },
   {
    "key": "deduction.professional.person2",
@@ -1966,7 +2117,10 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Total Berufsauslagen"
+   ]
   },
   {
    "key": "deduction.debt_interest",
@@ -1987,7 +2141,11 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Schuldzinsen privat",
+    "Passivzinsen"
+   ]
   },
   {
    "key": "deduction.spousal_alimony",
@@ -2071,7 +2229,10 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Effektive Beiträge an die Säule 3a"
+   ]
   },
   {
    "key": "deduction.pillar3a.actual.person2",
@@ -2092,7 +2253,10 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Effektive Beiträge an die Säule 3a"
+   ]
   },
   {
    "key": "deduction.pillar3a.person1",
@@ -2113,7 +2277,11 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Beiträge an die Säule 3a",
+    "Gebundene Selbstvorsorge Säule 3a"
+   ]
   },
   {
    "key": "deduction.pillar3a.person2",
@@ -2134,7 +2302,11 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Beiträge an die Säule 3a",
+    "Gebundene Selbstvorsorge Säule 3a"
+   ]
   },
   {
    "key": "deduction.insurance",
@@ -2155,7 +2327,10 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Versicherungsabzug"
+   ]
   },
   {
    "key": "deduction.pillar2",
@@ -2176,7 +2351,12 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Beiträge an AHV/IV/EO/ALV und 2. Säule",
+    "Einkauf in die berufliche Vorsorge",
+    "Beiträge 2. Säule"
+   ]
   },
   {
    "key": "deduction.education",
@@ -2197,7 +2377,10 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Weiterbildungskosten Abzug"
+   ]
   },
   {
    "key": "deduction.asset_management",
@@ -2218,7 +2401,11 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Vermögensverwaltungskosten",
+    "Verwaltung Privatvermögen"
+   ]
   },
   {
    "key": "deduction.disability",
@@ -2239,7 +2426,10 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Behinderungsbedingte Kosten Total"
+   ]
   },
   {
    "key": "deduction.other",
@@ -2281,7 +2471,11 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Kinderbetreuungskosten",
+    "Fremdbetreuung der Kinder"
+   ]
   },
   {
    "key": "deduction.two_earner",
@@ -2302,7 +2496,11 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Zweiverdienerabzug",
+    "Sonderabzug Zweiverdiener"
+   ]
   },
   {
    "key": "deduction.total",
@@ -2323,7 +2521,11 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Total Abzüge",
+    "Summe der Abzüge"
+   ]
   },
   {
    "key": "deduction.medical",
@@ -2344,7 +2546,11 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Krankheitskosten",
+    "Krankheits- und Unfallkosten Abzug"
+   ]
   },
   {
    "key": "deduction.donations",
@@ -2365,7 +2571,11 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Spenden",
+    "Zuwendungen an gemeinnützige Institutionen"
+   ]
   },
   {
    "key": "deduction.child.in_household",
@@ -2386,7 +2596,11 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Kinderabzug",
+    "Abzug für Kinder im Haushalt"
+   ]
   },
   {
    "key": "deduction.child.outside_household",
@@ -2407,7 +2621,10 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Kinderabzug ausserhalb des Haushalts"
+   ]
   },
   {
    "key": "deduction.supported_person",
@@ -2428,7 +2645,10 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Abzug für unterstützungsbedürftige Personen"
+   ]
   },
   {
    "key": "deduction.spouse",
@@ -2449,7 +2669,11 @@
     "paper_page": 3,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Abzug für Ehegatten",
+    "Ehegattenabzug"
+   ]
   },
   {
    "key": "wealth.securities",
@@ -2470,7 +2694,10 @@
     "paper_page": 4,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Wertschriften Vermögen"
+   ]
   },
   {
    "key": "wealth.cash_precious",
@@ -2491,7 +2718,10 @@
     "paper_page": 4,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Bargeld und Edelmetalle"
+   ]
   },
   {
    "key": "wealth.insurance",
@@ -2512,7 +2742,10 @@
     "paper_page": 4,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Rückkaufswert Lebensversicherungen"
+   ]
   },
   {
    "key": "wealth.vehicles",
@@ -2533,7 +2766,10 @@
     "paper_page": 4,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Fahrzeuge"
+   ]
   },
   {
    "key": "wealth.business_interests",
@@ -2596,7 +2832,10 @@
     "paper_page": 4,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Liegenschaften Verkehrswert"
+   ]
   },
   {
    "key": "wealth.property.yield",
@@ -2617,7 +2856,10 @@
     "paper_page": 4,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Liegenschaften Ertragswert"
+   ]
   },
   {
    "key": "wealth.business_equity",
@@ -2659,7 +2901,11 @@
     "paper_page": 4,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Total Vermögen",
+    "Bruttovermögen"
+   ]
   },
   {
    "key": "wealth.debts",
@@ -2680,7 +2926,11 @@
     "paper_page": 4,
     "online_source_ids": [],
     "note": "Taken from the paper form field map. Not seen on the live online return."
-   }
+   },
+   "synonyms": [
+    "Schulden Total",
+    "Schuldenabzug"
+   ]
   },
   {
    "key": "wealth.taxable.total",

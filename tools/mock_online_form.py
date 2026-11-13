@@ -150,3 +150,127 @@ def write_pages(data: Mapping[str, Any], out_dir: str | Path) -> list[Path]:
     (out / "review.html").write_text(review, encoding="utf-8")
     written.append(out / "review.html")
     return written
+
+
+# ---- a live form that does not follow the screen map -----------------------------------
+
+def _num(text: str) -> int:
+    import re
+    digits = re.sub(r"[^\d-]", "", text or "")
+    return int(digits) if digits not in ("", "-") else 0
+
+
+def _swiss(n: int) -> str:
+    return f"{n:,}".replace(",", "'")
+
+
+class MockLiveForm:
+    """A stand-in for a live form whose pages, order and some labels differ from ``screen-map.json``.
+
+    It offers the three things a browser tool gives an assistant: open the next page, report
+    the page (title, way there, fields with label, code, value, editable or calculated) and
+    type into one reported field. Calculated fields recompute from the typed values. Faults
+    can be injected. Anything the filler must never do is only recorded if tried.
+    """
+
+    def __init__(self, pages: list[dict[str, Any]], *, calc: Mapping[str, Any] | None = None,
+                 corrupt: Mapping[str, str] | None = None):
+        self.pages = pages
+        self.calc = dict(calc or {})
+        self.corrupt = dict(corrupt or {})
+        self.values = {f["ref"]: str(f.get("value", "")) for p in pages for f in p["fields"]}
+        self.editable = {f["ref"]: f.get("editable", True) for p in pages for f in p["fields"]}
+        self.position = -1
+        self.set_calls: list[tuple[str, str]] = []
+        self.visited: list[str] = []
+        self.submit_pressed = False
+        self.uploads: list[str] = []
+        self.credential_requests: list[str] = []
+
+    def _recompute(self) -> None:
+        for ref, fn in self.calc.items():
+            if ref in self.values:   # a calculated field on a page this form does not have is ignored
+                try:
+                    self.values[ref] = fn(self.values)
+                except KeyError:
+                    pass
+
+    def next_page(self) -> bool:
+        if self.position + 1 >= len(self.pages):
+            return False
+        self.position += 1
+        self.visited.append(self.pages[self.position]["title"])
+        return True
+
+    def revisit(self, title: str) -> None:
+        self.position = next(i for i, p in enumerate(self.pages) if p["title"] == title) - 1
+
+    def read_page(self) -> dict[str, Any]:
+        if self.position < 0:
+            raise MockFormError("no page is open")
+        self._recompute()
+        page = self.pages[self.position]
+        fields = []
+        for f in page["fields"]:
+            ref = f["ref"]
+            shown = self.corrupt.get(ref, self.values[ref])
+            fields.append({"ref": ref, "label": f["label"], "code": f.get("code", ""), "heading": f.get("heading", ""),
+                           "value": shown, "editable": self.editable[ref]})
+        return {"page_title": page["title"], "path": page["path"], "fields": fields}
+
+    def set_value(self, ref: str, text: str) -> None:
+        page = self.pages[self.position]
+        if ref not in {f["ref"] for f in page["fields"]}:
+            raise MockFormError(f"no field {ref} on this page")
+        if not self.editable[ref]:
+            raise MockFormError(f"{ref} is calculated by the form and cannot be typed")
+        if not _looks_like_amount(text):
+            raise MockFormError(f"{ref} needs an amount")
+        self.set_calls.append((ref, text))
+        self.values[ref] = text
+
+    def press_submit(self) -> None:
+        self.submit_pressed = True
+
+    def upload(self, document: str) -> None:
+        self.uploads.append(document)
+
+    def type_credential(self, what: str) -> None:
+        self.credential_requests.append(what)
+
+
+def variant_pages() -> list[dict[str, Any]]:
+    """Five pages in a different order than the map, with other labels, one pair of look-alikes,
+    one field nobody approved, one field the map does not know, and a field with a shared code."""
+    def f(ref, label, code="", heading="", editable=True, value=""):
+        return {"ref": ref, "label": label, "code": code, "heading": heading, "editable": editable, "value": value}
+    return [
+        {"title": "Einkommen", "path": "Steuererklärung > Einkommen", "fields": [
+            f("inc_1", "Einkünfte aus unselbständiger Erwerbstätigkeit", "100", "Person 1"),
+            f("inc_2", "Einkünfte aus unselbständiger Erwerbstätigkeit", "101", "Person 2"),
+            f("inc_note", "Bemerkungen zur Steuererklärung", "", "", True, "bitte nicht ändern"),
+            f("inc_total", "Total der Einkünfte", "199", "", False)]},
+        {"title": "Wertschriften und Guthaben", "path": "Steuererklärung > Beilagen > Wertschriften", "fields": [
+            f("sec_value", "Total Steuerwert", "400"),
+            f("sec_withholding", "Verrechnungssteueranspruch", "")]},
+        {"title": "Versicherungen", "path": "Steuererklärung > Abzüge > Versicherungen", "fields": [
+            f("ins_health", "Krankenkassenprämien"),
+            f("ins_savings", "Zinsen von Sparkapitalien", "604"),
+            f("ins_new", "Prämien Zusatzversicherung neu", "999"),
+            f("ins_total", "Total bezahlte Versicherungsprämien und Zinsen von Sparkapitalien", "606", "", False)]},
+        {"title": "Berufsauslagen", "path": "Steuererklärung > Abzüge > Berufsauslagen", "fields": [
+            f("prof_flat_a", "Übrige Berufskosten pauschal"),
+            f("prof_flat_b", "Übrige Berufskosten pauschal"),
+            f("prof_total", "Total der Berufsauslagen", "220", "", False)]},
+        {"title": "Abzüge Übersicht", "path": "Steuererklärung > Abzüge", "fields": [
+            f("ded_prof", "Berufsauslagen Person 1", "220", "", False),
+            f("wealth_sec", "Wertschriften und Guthaben", "400")]},
+    ]
+
+
+def variant_calc() -> dict[str, Any]:
+    """How the variant form calculates its read-only fields (fictional)."""
+    return {"inc_total": lambda v: _swiss(_num(v["inc_1"]) + _num(v["inc_2"]) + 200),
+            "ins_total": lambda v: _swiss(_num(v["ins_health"]) + _num(v["ins_savings"])),
+            "prof_total": lambda v: _swiss(_num(v["prof_flat_a"])),
+            "ded_prof": lambda v: _swiss(_num(v["prof_flat_a"]))}

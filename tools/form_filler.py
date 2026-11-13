@@ -12,10 +12,16 @@ offers; this module supplies everything deterministic around it:
   host adapter) under the safety rules
 
 Safety rules enforced here: only approved figures; no value for a field the map
-does not list; stop and ask when the page differs from the map; stop on any
-mismatch; the driver interface has no submit, so the final submit is never
-pressed; uploads need a separate explicit confirmation; no credentials or
-access codes are ever typed. Standard library only.
+does not list; stop on any mismatch; the driver interface has no submit, so the
+final submit is never pressed; uploads need a separate explicit confirmation; no
+credentials or access codes are ever typed. Standard library only.
+
+The default way to fill the live form is matching mode (``tools/form_matching.py``,
+reached through the commands ``fill-list``, ``match``, ``answer``, ``confirm-page``,
+``check-page`` and ``unplaced`` below): the assistant reads the live page and the
+tool matches what it sees to the approved figures by code, then by label. The
+screen-by-screen plan in this module (``build_plan``, ``FillRunner``) remains for
+a map whose screens were all confirmed; it stops when a page differs from the map.
 """
 
 from __future__ import annotations
@@ -324,7 +330,7 @@ def dry_run_text(plan: Mapping[str, Any], progress: Progress | None = None) -> s
         lines.append(f"Screen {n} of {total}: {sc['title']}" + ("  (already done)" if done else ""))
         lines.append(f"  How to get there: {sc['reach']}")
         if not sc["verified"]:
-            lines.append("  Note: this screen has not been confirmed on the real form yet; I will check it first.")
+            lines.append("  Note: the grouping of this screen is a proposal; I read the real page before I type anything.")
         for it in sc["fields"]:
             who = {"person_1": " (person 1)", "person_2": " (person 2)"}.get(it["person"], "")
             what = "I read this and compare" if it["mode"] == "calculated" else "I type"
@@ -465,9 +471,15 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # German labels on a Windows console
     args = list(sys.argv[1:] if argv is None else argv)
-    if not args or args[0] not in ("dry-run", "guide", "plan", "verify", "status"):
-        print("usage: form_filler.py dry-run|guide|plan|status|verify --state-dir DIR "
-              "[--sheet-name NAME] [--overlay FILE] [--screen ID --readback FILE]")
+    from tools import form_matching  # matching mode: the default way to fill the live form
+    if args and args[0] in form_matching.COMMANDS:
+        return form_matching.main(args)
+    if args and args[0] == "dry-run":
+        args[0] = "fill-list"
+        return form_matching.main(args)
+    if not args or args[0] not in ("guide", "plan", "verify", "status"):
+        print("usage: form_filler.py fill-list|match|answer|confirm-page|check-page|unplaced|guide --state-dir DIR "
+              "[--data-dir DIR] [--page FILE]   (also dry-run, plan, status, verify for a fully confirmed map)")
         return 2
     command, rest = args[0], args[1:]
     screen_id = readback_file = None
@@ -483,9 +495,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         plan, _, state_dir = _load_context(rest)
         progress = Progress(state_dir / PROGRESS_NAME, plan["run_id"], plan["sheet_sha256"])
-        if command == "dry-run":
-            print(dry_run_text(plan, progress))
-        elif command == "guide":
+        if command == "guide":
             print(entry_guide_text(plan))
         elif command == "plan":
             print(json.dumps({**plan, "done": progress.done}, indent=1, ensure_ascii=False))

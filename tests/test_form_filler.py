@@ -336,7 +336,8 @@ class CommandLineTests(Base):
     def test_dry_run_guide_and_verify(self):
         out = self.run_cli("dry-run")
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn("Screen 1 of 5", out.stdout)
+        self.assertIn("Nothing has been typed yet", out.stdout)
+        self.assertIn("CHF 10'338", out.stdout)
         self.assertEqual(self.run_cli("guide").returncode, 0)
         readback = self.folder / "rb.json"
         readback.write_text(json.dumps({"securities.tax_value": "10'338"}), encoding="utf-8")
