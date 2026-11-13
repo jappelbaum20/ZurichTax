@@ -447,6 +447,54 @@ class WithholdingCase(JourneyCase):
         self.assertIn("PROVISIONAL", Path(sheet.files["entry-sheet.txt"]).read_text(encoding="utf-8"))  # real pack: candidate
 
 
+class ArrivalOriginJourneyTests(JourneyCase):
+    """The journey gives the route and the comparison the same arrival facts."""
+
+    def start(self, **answers):
+        j = self.open(2025, consent=consent())
+        j.triage({**TRIAGE, "t_household": "alone", "t_withheld": "yes", "t_permit": "foreign_other", "t_gross_over": "no",
+                  "t_home_office_commute": "none"})
+        j.session.answer("quellensteuer", True, change=True, origin="new")
+        base = {"residence_permit": "permit_b", "civil_status_dec31": "single", "wt_spouse_status": "no_spouse",
+                "wt_gross_income": [{"employer": "Acme AG (fictional)", "amount": 60000}], "wt_untaxed": "none",
+                "wt_previous_nov": False, "wt_permit_change": "none", "wt_vst_refund": False, "self_employment": False,
+                "foreign_property": False, "wt_residence_type": "lives_zurich", "wt_months_withheld": 12}
+        for key, value in {**base, **answers}.items():
+            j.session.answer(key, value, origin="new", change=True)
+        return j
+
+    def test_from_abroad_the_route_scales_and_the_comparison_gets_the_arrival_facts(self):
+        from unittest import mock
+        j = self.start(moved_during_year=True, cross_border_move=True, wt_arrival_date="16.03.2025")
+        self.assertEqual(j.withholding_route()["status"], "decided", j.withholding_route()["missing"])
+        with mock.patch("tools.journey.compare_voluntary_nov") as compare:
+            compare.return_value.to_dict.return_value = {}
+            compare.return_value.text.return_value = "x"
+            compare.return_value.claims_used = []
+            j.run_voluntary_assessment(net_salary=50000)
+        seen = compare.call_args.kwargs
+        self.assertEqual((seen["arrived_in_year"], seen["arrival_from"], seen["entry_exit_days"]), (True, "abroad", 16))
+
+    def test_from_another_canton_and_unknown_origin(self):
+        from unittest import mock
+        j = self.start(moved_during_year=True, cross_border_move=False, wt_moved_from="canton")
+        route = j.withholding_route()
+        self.assertEqual(route["status"], "decided", route["missing"])
+        self.assertIn("wh.part_year.arrival_from_canton_whole_year", route["claims"])
+        with mock.patch("tools.journey.compare_voluntary_nov") as compare:
+            compare.return_value.to_dict.return_value = {}
+            compare.return_value.text.return_value = "x"
+            compare.return_value.claims_used = []
+            j.run_voluntary_assessment(net_salary=50000)
+        self.assertEqual((compare.call_args.kwargs["arrived_in_year"], compare.call_args.kwargs["arrival_from"]), (True, "canton"))
+
+    def test_unknown_origin_gives_the_plain_question(self):
+        unknown = self.start(moved_during_year=True)
+        asked = unknown.withholding_route()
+        self.assertEqual(asked["status"], "needs_facts")
+        self.assertIn("where you lived before", " ".join(asked["missing"]))
+
+
 class CarriedWithholdingAnswersTests(JourneyCase):
     def test_carried_tax_at_source_answers_are_dropped_when_unticked(self):
         """Reported open point: when 'tax at source' is unticked for the new year, the carried details leave the run."""
