@@ -187,6 +187,43 @@ class UserTextTests(unittest.TestCase):
             self.assertNotRegex(seen[-1], r"\d\d-[a-z]|artifact|dependenc")
         self.assertEqual(len(seen), 3)
 
+    def test_an_edited_approved_sheet_and_the_other_fill_problems_show_plain_words(self):
+        import sys as _sys
+        _sys.path.insert(0, str(ROOT / "tests"))
+        from test_end_to_end import JourneyCase, consent
+        from tools.journey import JourneyError, plain_fill_error
+
+        from tools import form_filler as ff
+
+        class Case(JourneyCase):
+            def runTest(self):
+                pass
+        case = Case()
+        case.setUp()
+        j = case.run_2025(consent())
+        sheet = j.out_dir / "entry-sheet.json"
+        original = sheet.read_text(encoding="utf-8")
+        seen = []
+
+        def attempt(label):
+            with self.assertRaises(JourneyError) as caught:
+                j.approved_plan()
+            seen.append(str(caught.exception))
+            self.assert_clean(label, seen[-1])
+            self.assertNotRegex(seen[-1], r"cannot be checked|artifact|reopened|08-filing|downstream|FillError")
+        sheet.write_text(original.replace('"chf": "', '"chf": "1'), encoding="utf-8")      # the sheet is edited by hand
+        attempt("edited sheet")
+        sheet.write_text("{ this is not json", encoding="utf-8")
+        attempt("damaged sheet")
+        sheet.unlink()
+        attempt("missing sheet")
+        self.assertGreaterEqual(len(set(seen)), 1)
+        # the messages of the filler itself, each triggered through its own check, are plain too
+        for message in ("entry sheet lists a twice", "entry sheet is malformed: x", "screen map is for a different tax year",
+                        "no screen target for approved figure(s): a", "nothing to fill", "the final entry sheet has not been approved by the taxpayer",
+                        "the entry sheet is not part of the approved files"):
+            self.assert_clean("fill message", plain_fill_error(ff.FillError(message)))
+
     def test_the_check_catches_internal_terms(self):
         for bad in ("the module list", "see the Ledger", "a predicate", "[PENDING] item", "handoff", "worker", "reviewer"):
             with self.assertRaises(AssertionError):

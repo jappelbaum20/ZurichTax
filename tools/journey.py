@@ -96,6 +96,29 @@ def plain_error(exc: Exception) -> str:
     return PLAIN_FALLBACK
 
 
+# What filling the online return says when the approved entry sheet cannot be used (messages of tools/form_filler.py).
+PLAIN_FILL_ERRORS = (
+    ("approval cannot be checked", "The entry sheet changed after you approved it, so it has to be checked and approved again. Nothing is lost."),
+    ("approved files cannot be read", "The approved entry sheet cannot be read any more. Prepare it again and approve it again."),
+    ("changed after the taxpayer approved", "The entry sheet changed after you approved it, so it has to be checked and approved again. Nothing is lost."),
+    ("has not been approved", "The entry sheet has not been approved by you yet."),
+    ("not part of the approved", "The approved entry sheet is not among the files you approved. Prepare it again and approve it again."),
+    ("different tax year", "The entry sheet and the online form are not for the same tax year."),
+    ("no screen target", "A figure in your entry sheet has no place on the online return yet. Do not fill it in until this is clear."),
+    ("nothing to fill", "There is nothing to fill in yet."),
+)
+PLAIN_FILL_FALLBACK = "The entry sheet cannot be used for filling in the return. Prepare it again and approve it again."
+
+
+def plain_fill_error(exc: Exception) -> str:
+    """The plain-language text for a problem with the approved entry sheet."""
+    text = str(exc).lower()
+    for needle, plain in PLAIN_FILL_ERRORS:
+        if needle in text:
+            return plain
+    return PLAIN_FILL_FALLBACK
+
+
 @dataclass
 class StepResult:
     """What an assistant gets back after a step. ``ok`` False means a check failed: show ``problems``."""
@@ -574,7 +597,7 @@ class Journey:
             sheet = ff.check_approval(self.session, ff.approved_artifacts(self.session))
             return ff.build_plan(sheet, smap.load(year=self.year))
         except (ff.FillError, KeyError) as exc:
-            raise JourneyError(str(exc)) from exc
+            raise JourneyError(plain_fill_error(exc)) from exc
 
     def fill_options(self) -> dict[str, Any]:
         """The dry run (no browser touched) and the click-by-click guide for a host without a browser tool."""
