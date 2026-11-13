@@ -46,7 +46,7 @@ class FictionalFixtureTests(unittest.TestCase):
 
     def test_intake_is_complete_with_real_skip_reasons_and_all_triggers(self):
         validate_intake(self.profile, self.questions, self.checklist)
-        self.assertEqual(len(self.profile["answers"]), 91)
+        self.assertEqual(len(self.profile["answers"]), 92)
         self.assertEqual(len(self.checklist["items"]), 11)
         self.assertEqual(self.profile["intake_approval"]["status"], "simulated")
         self.assertEqual(self.profile["intake_approval"]["run_kind"], "synthetic")
@@ -140,7 +140,7 @@ class ReviewedSourcesReplayTests(unittest.TestCase):
         with patch.object(run_fictional_module, "validate_rule_bundle", lambda rules, fields, src, _receipt=None: real(rules, fields, src, receipt)):
             result = run_fictional(source_dir)
         self.assertEqual(result["synthetic_refund_chf"], "500.00")
-        self.assertEqual(result["intake_questions"], 91)
+        self.assertEqual(result["intake_questions"], 92)
         self.assertEqual(result["source_rows"], 17)
         self.assertEqual(result["rule_definitions"], 19)
         self.assertEqual(result["paper_fields"], 25)
