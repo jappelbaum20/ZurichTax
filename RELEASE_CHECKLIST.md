@@ -7,7 +7,8 @@ This is a work list, not authority to publish, file a return or use private data
 - [x] Goal evidence table for G1 to G14 written and its test ids checked (`docs/GOAL-EVIDENCE.md`).
 - [x] Linux run in WSL without the PDF cache: 628 OK, 18 skipped, privacy hook blocked a staged identifier.
 - [ ] Run the full suite on Linux with Poppler and the PDF cache (locally or through CI) and record the result.
-- [ ] Independent source review of the 2025 pack and the claim files added in v2; record it, then set the pack status.
+- [x] Independent source review of the 2025 pack and its claim files (AI reviewer, not a tax professional), recorded; pack status `reviewed`.
+- [ ] Next review: clear the cosmetic items listed in `rules/2025/REVIEW-QUEUE.md`.
 - [ ] Verify the screen map against the live online form (123 fields unverified) or keep the entry guide as the only
   route.
 - [ ] Run the Notion bridge with a real assistant and Notion tools (`adapters/*/NOTION-BRIDGE.md`); it was tested with

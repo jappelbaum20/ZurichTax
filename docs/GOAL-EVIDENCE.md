@@ -4,9 +4,11 @@ One row per bullet of `docs/ACCEPTANCE.md` (G1 to G14), in the order of that fil
 `not met`. A test id is `file::Class::test`; a row with no test says what was checked by hand. Every test id in this
 file is checked to exist by `tests/test_goals.py::GoalEvidenceTests::test_every_test_id_exists`.
 
-Limits that apply to every row that touches a tax figure: the 2025 pack and all added claim files are status
-`candidate` (the independent source review was not repeated), so figures are provisional and the filing gate is
-blocked until a review is recorded. All 123 online screen-map fields are unverified. The real-Notion walk-through has
+Limits that apply to every row that touches a tax figure: the 2025 pack and its three claim files are `reviewed`
+(independent AI source review of 13 November 2026, recorded; not a tax professional, not the tax office; the
+disclaimer still applies), so figures are no longer labelled provisional and the filing gate opens after the three
+approvals. The open interpretations (church rate derivation, rounding of Zürich taxable income, municipal and church
+share of the wealth tax) stay "cannot quantify yet" or labelled. All 123 online screen-map fields are unverified. The real-Notion walk-through has
 not been run: Notion is proven against the fake connector only. Linux ran once in WSL without the PDF cache (18 skips).
 
 | Goal | Bullet | File | Test id | Status | Reason |
@@ -22,8 +24,8 @@ not been run: Notion is proven against the fake connector only. Linux ran once i
 | G2 | Year-specific files live in `rules/<year>/` | `rules/2025/`, `tools/year_pack.py` | `tests/test_year_packs.py::LoaderTests::test_find_pack_list_years_and_read_status` | met | |
 | G2 | `onboard_year` finds guide and forms on official domains, pins hashes, drafts a candidate, writes a change report | `tools/onboard_year.py` | `tests/test_year_packs.py::OnboardingTests::test_change_report_lists_changed_new_and_removed` | partly | tested on local fixtures only; never run against the live site |
 | G2 | Official hosts only | `tools/onboard_year.py` | `tests/test_year_packs.py::OnboardingTests::test_only_official_hosts_are_accepted` | met | |
-| G2 | Reviewed allows figures | `tools/year_pack.py` | `tests/test_year_packs.py::StatusBehaviourTests::test_reviewed_allows_figures` | met | the shipped 2025 pack is not reviewed |
-| G2 | Candidate labels figures provisional and blocks filing | `tools/journey.py` | `tests/test_end_to_end.py::TwentyTwentyFiveTests::test_candidate_pack_blocks_the_filing_gate_but_not_the_work` | met | |
+| G2 | Reviewed allows figures | `tools/year_pack.py` | `tests/test_year_packs.py::StatusBehaviourTests::test_reviewed_allows_figures` | met | the shipped 2025 pack is reviewed (`tests/test_year_packs.py::LoaderTests::test_shipped_2025_pack_is_reviewed_with_matching_receipts`) |
+| G2 | Candidate labels figures provisional and blocks filing | `tools/journey.py` | `tests/test_end_to_end.py::TwentyTwentyFiveTests::test_candidate_pack_blocks_the_filing_gate_but_not_the_work` | met | on a candidate copy of the pack made by `tests/pack_helpers.py` |
 | G2 | Missing: documents and master data only, says when to return | `tools/journey.py` | `tests/test_year_packs.py::StatusBehaviourTests::test_missing_produces_no_figures_and_says_when_to_return` | met | |
 | G2 | Tests cover all three statuses with a synthetic 2026 pack | `tests/test_end_to_end.py` | `tests/test_end_to_end.py::TwentyTwentyFiveTests::test_first_start_to_archive_with_interruption_then_2026` | met | 2026 missing, then candidate |
 | G2 | Source order and claim tier | `rules/2025/*.json` | `tests/test_withholding.py::ClaimTests::test_every_claim_has_tier_page_hash_and_a_german_quote` | met | covers the withholding and comparison claims; older claims carry a tier field |
@@ -31,6 +33,9 @@ not been run: Notion is proven against the fake connector only. Linux ran once i
 | G2 | The filing gate follows the receipt | `tools/year_pack.py` | `tests/test_record_review.py::EditedStatusTests::test_the_filing_gate_stays_closed_for_an_edited_status_line` | met |  |
 | G2 | `record_review` refuses when findings are open | `tools/record_review.py` | `tests/test_record_review.py::RecordReviewTests::test_open_findings_are_refused_and_nothing_is_written` | met | the tool records a review; it does not perform one |
 | G2 | A full review is recorded in one command and opens the pack | `tools/record_review.py` | `tests/test_record_review.py::RecordReviewTests::test_a_full_review_in_one_command_makes_the_pack_reviewed` | met | the 2025 pack is still candidate: no independent review exists |
+| G2 | `record_review` checks the reviewer's sha256 against the bytes with `candidate_only` put back, and refuses a changed file | `tools/record_review.py` | `tests/test_record_review.py::ReviewedHashTests::test_a_file_changed_after_the_review_is_refused` | met | both sides tested: matching hashes record, a changed or reformatted file is refused |
+| G2 | The 2025 pack is reviewed: receipts for all six files, status reported by the tools | `rules/2025/`, `tools/year_pack.py` | `tests/test_claim_files.py::ClaimFileTests::test_the_shipped_pack_lists_its_claim_files_as_reviewed_and_the_candidate_copy_as_candidates` | met | review by an independent AI reviewer, not a tax professional |
+| G12 | The shipped 2025 pack runs first start to archive with the filing gate open | `tools/journey.py` | `tests/test_end_to_end.py::ShippedPackTests::test_the_shipped_2025_pack_runs_to_the_archive_with_the_filing_gate_open` | met | real files under `rules/2025`, no copy and no test double |
 | G2 | Onboarding carries every claim file and the screen map as candidate and unverified | `tools/onboard_year.py` | `tests/test_year_packs.py::OnboardingTests::test_every_claim_file_the_screen_map_and_the_catalogue_baseline_are_carried` | met | also puts the document catalogue baseline in the pack |
 | G2 | An identical guide reports 0 changed claims on Windows (UTF-8 text, normalised) | `tools/onboard_year.py` | `tests/test_year_packs.py::CatalogueAndTextTests::test_an_identical_guide_reports_no_changed_claim` | met | skips without the PDF cache and `pdftotext`; a mock test covers the UTF-8 reading |
 | G3 | State saved after every answer and document change | `tools/run_session.py` | `tests/test_run_session.py::ResumeTests::test_reload_after_every_step_gives_identical_state` | met | |
@@ -60,7 +65,7 @@ not been run: Notion is proven against the fake connector only. Linux ran once i
 | G8 | Checklist built from answers, grouped, with status; recurring pre-listed | `tools/document_checklist.py` | `tests/test_document_checklist.py::ChecklistTests::test_recurring_documents_are_prelisted_from_last_year` | met | |
 | G9 | Comparisons return options, CHF, tax effect, recommendation, reason | `tools/comparisons/` | `tests/test_comparisons.py::ProfessionalTests::test_tax_effect_single_zurich` | met | figures provisional |
 | G9 | All listed comparisons exist | `tools/comparisons/` | `tests/test_comparisons.py::MissingClaimTests::test_every_comparison_is_covered` | met | |
-| G9 | Tax estimate from pinned tariffs with marginal rate | `tools/tax_estimate.py` | `tests/test_tax_estimate.py::CantonTests::test_single_100000_zurich` | partly | tariffs are candidate claims |
+| G9 | Tax estimate from pinned tariffs with marginal rate | `tools/tax_estimate.py` | `tests/test_tax_estimate.py::CantonTests::test_single_100000_zurich` | partly | tariffs are reviewed claims; church rate derivation and the rounding of taxable income are open interpretations |
 | G9 | Every number traces to a claim; missing claim gives "cannot quantify yet" | `tools/comparisons/_core.py` | `tests/test_comparisons.py::MissingClaimTests::test_missing_claim_gives_cannot_quantify_yet` | met | |
 | G9 | Estimate without a tariff says "cannot quantify yet" with a reason | `tools/journey.py` | `tests/test_end_to_end.py::MissingTariffTests::test_a_missing_tariff_gives_cannot_quantify_yet_not_an_error` | met |  |
 | G9 | Complex answers switch on the matching comparison | `tools/comparisons/triggers.py` | `tests/test_comparisons.py::TriggerTests::test_switch_values` | met | |
@@ -75,15 +80,15 @@ not been run: Notion is proven against the fake connector only. Linux ran once i
 | G11 | Text in documents cannot change rules, scope or approvals | `tools/journey.py` | `tests/test_journey.py::TextInDocumentsTests::test_instructions_inside_answers_and_sources_are_only_data` | met | |
 | G11 | Privacy pre-commit check on Windows and Linux | `tools/privacy_scan.py` | `tests/test_privacy_scan.py` (real commits with the hook) | met | Windows suite run; on Linux (WSL) the hook installed and blocked a staged Swiss AHV number with a real commit attempt |
 | G11 | Disclaimer present and short | `README.md` | `tests/test_adapters.py::AdapterTests::test_readme_quick_start_is_one_page_with_a_short_disclaimer` | met | |
-| G12 | Fictional household 2025 first start to archive, then synthetic 2026 with a changed address and a closed account, local backend | `tests/test_end_to_end.py` | `tests/test_end_to_end.py::TwentyTwentyFiveTests::test_first_start_to_archive_with_interruption_then_2026` | partly | runs on a reviewed copy of the 2025 pack as a test double; with the real candidate pack the run stops at the filing gate (tested) |
+| G12 | Fictional household 2025 first start to archive, then synthetic 2026 with a changed address and a closed account, local backend | `tests/test_end_to_end.py` | `tests/test_end_to_end.py::TwentyTwentyFiveTests::test_first_start_to_archive_with_interruption_then_2026` | partly | runs on a byte-for-byte copy of the reviewed 2025 pack (no test double); the shipped pack itself is run to the archive in `ShippedPackTests`; a candidate copy stops at the filing gate (tested) |
 | G12 | Walk-through against real Notion with fictional data and evidence | `docs/NOTION-WALKTHROUGH.md` | none | not met | script written, status "not yet run"; needs a Notion workspace |
 | G12 | Adapters updated | `adapters/` | `tests/test_adapters.py::AdapterTests::test_adapters_describe_the_v2_journey` | partly | text and packaging checked; no fresh-platform run |
 | G12 | README quick start fits on one page | `README.md` | `tests/test_adapters.py::AdapterTests::test_readme_quick_start_is_one_page_with_a_short_disclaimer` | met | |
 | G13 | Intake establishes the withholding facts | `tools/intake_logic.py` | `tests/test_intake_v2.py::BankV2Tests::test_withholding_intake_collects_facts_only` | met | |
 | G13 | Tariff letter follows civil status (B, C only with a matching status) | `tools/withholding/routes.py` | `tests/test_withholding.py::RouteTests::test_tariff_letters_by_civil_status` | met | consistent and inconsistent code and status pairs |
-| G13 | Arrival in the year: from abroad income counts from the arrival date (entry month by days out of 30), from another canton the whole year, unknown origin is asked | `tools/withholding/routes.py`, `modules/01-intake/questions.json` | `tests/test_withholding.py::ArrivalOriginTests::test_from_abroad_the_limit_is_tested_on_the_income_scaled_from_the_arrival_date` | partly | claims are candidate; the origin is the new question `wt_moved_from` (or the arrival date with a move into Switzerland); the journey passes the same facts to the comparison (`tests/test_end_to_end.py::ArrivalOriginJourneyTests::test_from_another_canton_and_unknown_origin`) |
-| G13 | Route decided and explained from pinned sources, with deadlines and binding effect | `tools/withholding/routes.py` | `tests/test_withholding.py::RouteTests::test_over_the_limit_is_mandatory_and_binds_later_years` | partly | claims are candidate, not independently reviewed |
-| G13 | Voluntary route compares in CHF with the G9 estimate and says when it costs more | `tools/withholding/compare.py` | `tests/test_withholding.py::ComparisonTests::test_request_does_not_pay_off` | partly | tariff claims are candidate |
+| G13 | Arrival in the year: from abroad income counts from the arrival date (entry month by days out of 30), from another canton the whole year, unknown origin is asked | `tools/withholding/routes.py`, `modules/01-intake/questions.json` | `tests/test_withholding.py::ArrivalOriginTests::test_from_abroad_the_limit_is_tested_on_the_income_scaled_from_the_arrival_date` | partly | claims are reviewed; the origin is the new question `wt_moved_from` (or the arrival date with a move into Switzerland); the journey passes the same facts to the comparison (`tests/test_end_to_end.py::ArrivalOriginJourneyTests::test_from_another_canton_and_unknown_origin`) |
+| G13 | Route decided and explained from pinned sources, with deadlines and binding effect | `tools/withholding/routes.py` | `tests/test_withholding.py::RouteTests::test_over_the_limit_is_mandatory_and_binds_later_years` | partly | claims are reviewed; the interpretations in the review queue stay open |
+| G13 | Voluntary route compares in CHF with the G9 estimate and says when it costs more | `tools/withholding/compare.py` | `tests/test_withholding.py::ComparisonTests::test_request_does_not_pay_off` | partly | tariff claims are reviewed; the monthly withholding is an estimate |
 | G13 | Withheld tax credited once | `tools/withholding/` | `tests/test_withholding.py::CreditTests::test_withheld_tax_is_credited_exactly_once` | met | |
 | G13 | Relevant optimisations covered where an official source supports them, else advisor | `tools/withholding/` | `tests/test_withholding.py::SuggestionTests::test_every_claim_exists_and_every_trigger_uses_a_real_question` | partly | sources unreviewed; open interpretations in `rules/2025/REVIEW-QUEUE.md` |
 | G13 | Hand-checked cases: under, over, voluntary pays, voluntary does not, permit change | `tests/test_withholding.py` | `tests/test_withholding.py::RouteTests::test_household_whose_permit_changed_during_the_year` | met | the other four cases are the neighbouring tests in the same file |
@@ -98,7 +103,7 @@ not been run: Notion is proven against the fake connector only. Linux ran once i
 
 ## Not met or partly met, in short
 
-Not met: the real-Notion walk-through (G12). Partly: Linux with the PDF cache (G1); live year onboarding (G2); everything that
-depends on Notion being real (G4, G5, G10, G12); candidate claims for tariffs, comparisons and withholding (G9, G13);
+Not met: the real-Notion walk-through (G12). Reviewed: the 2025 rule pack (independent AI review, not a tax professional). Partly: Linux with the PDF cache (G1); live year onboarding (G2); everything that
+depends on Notion being real (G4, G5, G10, G12); open interpretations in the tariffs, comparisons and withholding (G9, G13);
 an independent second reviewer for the silent checks (G11); the adapters on a fresh platform (G12); the live online
 form (G14).

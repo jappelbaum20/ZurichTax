@@ -1,6 +1,8 @@
 # Review queue: new 2025 claims (WP5)
 
-All entries are candidates. Pack status stays `candidate`. They live in `extension-2025.json`, listed under `claim_files` in `pack.json` with their own status (see docs/YEAR-PACKS.md); the reviewed files `zh-2025.json`, the field map, the source lock and the review receipt are unchanged, so the earlier receipt still matches them. A reviewer must read each quoted sentence on the stated PDF page, then decide whether to merge the entry into the reviewed set.
+Status update, 13 November 2026: an independent AI source review (not a tax professional, not the tax office) passed all six files and is recorded; pack status is `reviewed`. The interpretations below stay listed as interpretations; the claims table below was written before the review and its "candidate" wording is history.
+
+Original note: all entries were candidates. They live in `extension-2025.json`, listed under `claim_files` in `pack.json` with their own status (see docs/YEAR-PACKS.md); the reviewed files `zh-2025.json`, the field map, the source lock and the review receipt are unchanged, so the earlier receipt still matches them. A reviewer must read each quoted sentence on the stated PDF page, then decide whether to merge the entry into the reviewed set.
 
 ## Interpretations and the independent reviewer's verdicts
 
@@ -290,3 +292,15 @@ The table `tariff.zh.qst.2025` holds every record of type 06 of `tar25zh.txt` fo
 | wh.method.entry_exit_month_30_days | KS45 | 27 | Beginnt oder endet das Arbeitsverhältnis im Verlaufe eines Monats, sind die im Ein- oder Austrittsmonat erzielten Bruttoeinkünfte für die Ermittlung des satzbestimmenden Einkommens auf 30 Kalendertage umzurechnen. |
 | wh.method.only_periodic_converted | KS45 | 27 | Dabei werden nur die regelmässigen bzw. periodischen Lohnbestandteile umgerechnet, nicht jedoch die unregelmässigen bzw. aperiodischen Lohnbestandteile |
 | wh.method.aperiodic_added_after | KS45 | 27 | Aperiodische Lohnbestandteile sind erst nach der Umrechnung der periodischen Lohnbestandteile hinzuzurechnen. |
+
+## Known cosmetic items for the next review (13 November 2026 review; none changes a value)
+
+1. withholding-2025.json: wh.params.professional_pct: table-cell quote; use a table locator.
+2. withholding-2025.json: wh.params.municipal_avg_no_church: use a table locator.
+3. withholding-tariff-2025.json: wh.method.thirteenth_share_annual: Say '100% of a full 13th monthly salary' and add the quarterly and half-yearly cases if the engine may meet them.
+4. withholding-tariff-2025.json: documents.Q87: Optional: add source_tier 2 to the Q87 document entries.
+5. extension-2025.json: property.maintenance.flat_excludes_other: Optional: mention the DBST Zeitbauwert limitation in the description.
+6. zh-2025.json: fx.USD.annual_average: Quote the USA row instead of the Ecuador row (value unchanged).
+7. zh-2025.json: two_earner.federal.equality_boundary: Optional: note that the trailing 3 is a footnote reference so the locator is not read as 86,003.
+8. zh-2025.json: nov.other_income.threshold: Consider ['ZH','DBST'] (wealth thresholds may stay cantonal) or say in the description why the trigger is recorded as cantonal only.
+9. zh-2025.json: definitions.property_maintenance: Add 'cantonal; for DBST see property.federal.flat_rate_young/old' to the definition condition.

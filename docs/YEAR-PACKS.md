@@ -38,7 +38,7 @@ falls back to candidate. A reviewer's findings are recorded in one command, whic
     python tools/record_review.py --year N --findings findings.json
 
 (`findings.json`: reviewer, date, scope, verdict `pass`, evidence, the file names covered, `open_findings` empty.)
-Set `candidate_only` to false in the reviewed files first; the receipt holds the hash of the final bytes.
+Set `candidate_only` to false in the reviewed files first (change nothing else); the receipt holds the hash of the final bytes. If the findings file has `reviewed_sha256` (the bytes the reviewer read), the tool checks that each file with `candidate_only` put back to true hashes to it, and refuses with "changed after the review" otherwise.
 
 ## Onboarding a new year
 
