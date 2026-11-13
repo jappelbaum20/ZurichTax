@@ -1,34 +1,44 @@
 {
-  "schema_version": 1,
-  "tax_year": 2025,
-  "verdict": "pass",
-  "reviewer": "Fresh independent GPT-6.1 Sol reviewer, extra-high reasoning",
-  "reviewed_at": "2026-11-09T13:39:59Z",
-  "review_evidence": "verification/M3-source-review.md; recorded by manager from reviewer verdict, not authored by rule worker",
-  "reviewed_files": {
-    "rules/2025/zh-2025.json": "03a527f202b7675b8ae4f356a6b1ce9be4fb35f7a7d51fcfe2f2ba2dfdee0677",
-    "rules/2025/field-map-zh.json": "fcd00e65db3dfcf78e7398a7c8bec99498d910bef68d38788e6910963554e2c5",
-    "rules/2025/source-lock-2025.json": "e40abec801503e5f5eda8d253554ac1d39331bb68139ca25ea63e87f9021ebd0"
+ "schema_version": 1,
+ "tax_year": 2025,
+ "verdict": "pass",
+ "reviewer": "independent AI source reviewer (did not build or correct the pack); not a tax professional or the tax office",
+ "reviewed_at": "2026-11-13",
+ "review_evidence": "review notes kept by the owner outside the repository (findings of the first review and of the re-check)",
+ "reviewed_files": {
+  "rules/2025/zh-2025.json": "d8816837f0b2a24b7918fa2b423bfd670d36816b395832d3aef0c955a7c307cf",
+  "rules/2025/field-map-zh.json": "be8101d9a1fac3062d59f1aeac6a956172e20e25e36e1e6bb10171bdca4b94cb",
+  "rules/2025/source-lock-2025.json": "24e46a0459e09ef9a3a40f180cd9ca1cb5532d74da92a9f6d77b69ed89b8753f"
+ },
+ "reviewed_documents": {
+  "W25": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
+  "F300": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
+  "F340": "37754899b711927c52c8e8d556e859d2a841c8c0b29505dd003113d720229004",
+  "F350": "15310365b1733d10116e695201a071ce7ced1c47362eb11c8b7b798b7e95a27f",
+  "F360": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
+  "F365": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
+  "F367": "dd595ea03d3a3a7d452562f101911eec6235639952108291d767545b7bec9062",
+  "F370": "387b0d60749e2d77294cd20ac81da9b6d0ce6fb3e05ae5bdf440146c468a07a1",
+  "H32": "838bcca2739f4f10f785c1cfd40539fb849536af8de13a4771a33ba2b311f321",
+  "SO_DBST": "2fe1b3811bd6cce317d7a0e4e1ceb1348efa38c215ebb8b086b01abfbcfebd48",
+  "Q87": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
+  "FX_AVG": "9e39b3afec145855e1d9877df3fc965e21c5b4b136f816347daa03df14411bd1",
+  "FX_END": "4fba11d55945d0ca6b6d56e2cb3b4d1e3fe8a06eb7b6919a6f459275b1c340f1"
+ },
+ "amendments": [
+  {
+   "date": "2026-11-12",
+   "change": "File paths moved into rules/2025/ and the zh-2025.json hash refreshed after non-numeric source_tier metadata was added to each claim. No value, claim text or field mapping changed. This amendment was not independently re-reviewed."
   },
-  "reviewed_documents": {
-    "W25": "cb2cf2e63520d9f3afe91e33e131222b35499b53b740f842817b35039eb7c812",
-    "F300": "b3da5eb40db0b7763ad5719e34259d417a192678413f11119a40912c1e7faa38",
-    "F340": "37754899b711927c52c8e8d556e859d2a841c8c0b29505dd003113d720229004",
-    "F350": "15310365b1733d10116e695201a071ce7ced1c47362eb11c8b7b798b7e95a27f",
-    "F360": "1abe480fd287d8e7a3a801a7ea91d9211c27b43e32d4428874bd15ec08d70b23",
-    "F365": "233b189d2662841892cc41f6142fe7096457318a60afd775e6bf71537f090f85",
-    "F367": "dd595ea03d3a3a7d452562f101911eec6235639952108291d767545b7bec9062",
-    "F370": "387b0d60749e2d77294cd20ac81da9b6d0ce6fb3e05ae5bdf440146c468a07a1",
-    "H32": "838bcca2739f4f10f785c1cfd40539fb849536af8de13a4771a33ba2b311f321",
-    "SO_DBST": "2fe1b3811bd6cce317d7a0e4e1ceb1348efa38c215ebb8b086b01abfbcfebd48",
-    "Q87": "6f69d98430aaabf18cbe0ee6e1e75a3a77ebe9b45ed43e391374cad9a5bd9942",
-    "FX_AVG": "9e39b3afec145855e1d9877df3fc965e21c5b4b136f816347daa03df14411bd1",
-    "FX_END": "4fba11d55945d0ca6b6d56e2cb3b4d1e3fe8a06eb7b6919a6f459275b1c340f1"
-  },
-  "amendments": [
-    {
-      "date": "2026-11-12",
-      "change": "File paths moved into rules/2025/ and the zh-2025.json hash refreshed after non-numeric source_tier metadata was added to each claim. No value, claim text or field mapping changed. This amendment was not independently re-reviewed."
-    }
-  ]
+  {
+   "date": "2026-11-13",
+   "change": "Independently reviewed in this recorded review; amendments listed above are covered by it."
+  }
+ ],
+ "reviewed_sha256": {
+  "zh-2025.json": "c1e157f1e7eb2c038b2fa7621f316759af6beb129754040961eba851a853247f",
+  "field-map-zh.json": "fcd00e65db3dfcf78e7398a7c8bec99498d910bef68d38788e6910963554e2c5",
+  "source-lock-2025.json": "e40abec801503e5f5eda8d253554ac1d39331bb68139ca25ea63e87f9021ebd0"
+ },
+ "scope": "Every claim, table and field of the named files in rules/2025 was checked against the pinned official documents: source file present and sha256 matching, quote on the cited page, value, unit, condition, tax (cantonal or federal) and year; the withholding tariff table row by row against tar25zh.txt (24,570 records), the federal and Zurich tariff tables and municipal multipliers row by row in the first review (unchanged since); the source lock (13 documents: id, cache file, official URL host, size and sha256) and that every cited document is in the lock or a claim file's documents block with a matching hash and URL; and cross-file consistency (no claim contradicts another in subject, value or scope). Files as reviewed at commit 08895d3 (byte-identical at 7353a0d), sha256: zh-2025.json c1e157f1e7eb2c038b2fa7621f316759af6beb129754040961eba851a853247f; field-map-zh.json fcd00e65db3dfcf78e7398a7c8bec99498d910bef68d38788e6910963554e2c5; source-lock-2025.json e40abec801503e5f5eda8d253554ac1d39331bb68139ca25ea63e87f9021ebd0; extension-2025.json 9e9d5c3b27590b12aa5fe847581095d05c85fe638841064cd2ee7a69ac9f6377; withholding-2025.json fbd625b2f33ad205562e521c96928f7bca08d18ebed82a9f83ea0f211eacb8be; withholding-tariff-2025.json 025d2c4f305ae37bd2850d1503c66e90e915bec9ac54694ffc025ab87dd5a549. The only change permitted between these reviewed bytes and the bytes recorded in the receipt is setting candidate_only to false."
 }

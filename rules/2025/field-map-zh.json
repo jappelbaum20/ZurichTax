@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tax_year": 2025,
-  "candidate_only": true,
+  "candidate_only": false,
   "description": "2025 paper forms; no ZHprivateTax screen mapping has been verified.",
   "fields": {
     "income.employment.person1": {

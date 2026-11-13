@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "tax_year": 2025,
- "candidate_only": true,
+ "candidate_only": false,
  "note": "Withholding tariff, deduction and method claims (WP6 follow-up). Candidates until an independent source review passes (see REVIEW-QUEUE.md).",
  "documents": {
   "QS_BQ": {

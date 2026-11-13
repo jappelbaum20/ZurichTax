@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "tax_year": 2025,
- "candidate_only": true,
+ "candidate_only": false,
  "note": "New claims for the comparison engine and tax estimate. Kept apart from zh-2025.json so the existing independent review receipt stays valid. Every entry is a candidate until an independent source review passes (see REVIEW-QUEUE.md).",
  "documents": {
   "TAR_DBST": {

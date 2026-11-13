@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tax_year": 2025,
-  "candidate_only": true,
+  "candidate_only": false,
   "note": "Withholding tax (Quellensteuer), subsequent ordinary assessment (NOV) and foreign-national claims (WP6). Candidates until an independent source review passes (see REVIEW-QUEUE.md). Numbers that already exist as claims (nov.gross_income.threshold, nov.other_income.threshold, nov.wealth.*, nov.request.*, tax.zh.state_multiplier, pillar3a.*, education.*, debt_interest.gross_return_extra, pillar2.buyin.withdrawal_window) are reused, not repeated.",
   "documents": {
     "KS45": {
