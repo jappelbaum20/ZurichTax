@@ -329,7 +329,7 @@ class CorrectedMainFileQuoteTests(unittest.TestCase):
               "fx.USD.year_end", "fx.EUR.year_end", "fx.JPY.year_end", "wh.part_year.arrival_income_from_arrival",
               "wh.part_year.arrival_from_canton_whole_year", "wh.part_year.arrival_from_canton_declare_whole_income")
 
-    @unittest.skipUnless(CACHE and shutil.which("pdftotext"), "needs TAX_SKILL_SOURCE_DIR and pdftotext")
+    @unittest.skipUnless(CACHE and shutil.which("pdftotext"), "needs TAX_SKILL_SOURCE_DIR and pdftotext (Poppler; Windows: scoop install poppler, Linux: apt install poppler-utils)")
     def test_quotes_are_contiguous_on_the_stated_page_and_carry_no_ellipsis(self):
         def join(text):  # only line breaks and hyphenation are joined: the quote must be the printed text
             text = re.sub("\u00ad\\s*", "", unicodedata.normalize("NFC", text))
