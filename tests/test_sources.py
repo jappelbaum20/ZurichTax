@@ -126,8 +126,8 @@ class CandidateStructureTests(unittest.TestCase):
         self.assertFalse(target.exists())
 
 
-@unittest.skipUnless((SOURCE_DIR / "zh-wegleitung-2025.pdf").is_file(),
-                     "Official source cache absent; set TAX_SKILL_SOURCE_DIR to the pinned official PDF cache")
+@unittest.skipUnless((SOURCE_DIR / "zh-wegleitung-2025.pdf").is_file() and shutil.which("pdftotext"),
+                     "needs TAX_SKILL_SOURCE_DIR (the pinned official PDF cache) and pdftotext on PATH (Poppler; Windows: scoop install poppler, Linux: apt install poppler-utils)")
 class OfficialCacheTests(unittest.TestCase):
     def test_original_bytes_and_metadata_are_inspectable_without_review(self):
         report = inspect_rule_bundle(RULES, FIELDS, SOURCE_DIR)

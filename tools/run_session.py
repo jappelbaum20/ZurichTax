@@ -22,6 +22,7 @@ import json
 from pathlib import Path
 from typing import Any, Mapping
 
+from tools import choice_lists
 from tools.document_checklist import build_checklist, load_catalog_file
 from tools.intake_logic import evaluate
 from tools.pipeline_state import PipelineError, PipelineRun
@@ -106,11 +107,13 @@ class RunSession:
                  storage: Any = None, answers: dict[str, Any] | None = None,
                  documents: dict[str, Any] | None = None, pack_status: str = "",
                  triage: dict[str, Any] | None = None, pending_writes: list[dict[str, Any]] | None = None,
-                 mirrored: dict[str, Any] | None = None):
+                 mirrored: dict[str, Any] | None = None, rules_root: Any = None):
         self.pipeline = pipeline
         self.run = run
         self.state_dir = Path(state_dir)
-        self.questions = questions if questions is not None else load_bank()
+        self.rules_root = rules_root
+        # a question with a closed list (the municipality of the tax year) gets its choices from the year pack
+        self.questions = choice_lists.resolve_choices(questions if questions is not None else load_bank(), run.tax_year, rules_root)
         self.catalog = catalog if catalog is not None else load_catalog()
         self.storage = storage
         self.answers: dict[str, dict[str, Any]] = answers or {}
@@ -324,10 +327,16 @@ class RunSession:
             raise SessionError("this question is already answered")
         if status == "answered":
             kind = question["answer_type"]
+            if kind == "single_choice" and value not in question.get("options", []):
+                listed = choice_lists.match_choice(question, value)       # another spelling of a listed value
+                if listed is not None:
+                    value = listed
             ok = {"boolean": isinstance(value, bool), "text": isinstance(value, str),
                   "integer": isinstance(value, int) and not isinstance(value, bool),
                   "single_choice": value in question.get("options", [])}.get(kind, value is not None)
             if not ok:
+                if kind == "single_choice":
+                    raise SessionError("Please pick one of the answers offered for this question.")
                 raise SessionError(f"answer does not fit the question type {kind}")
         self.answers[question_id] = {"status": status, "origin": origin,
                                      **({"value": copy.deepcopy(value)} if status == "answered" else {})}

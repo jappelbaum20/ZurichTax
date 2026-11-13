@@ -42,7 +42,17 @@ class G1Tests(unittest.TestCase):
         for path in sorted((ROOT / "tests").glob("test_*.py")):
             text = path.read_text(encoding="utf-8")
             for match in re.finditer(r"skipUnless\((.*?)\n?\s*\)\s*\n\s*(?:class|def)", text, re.S):
-                self.assertIn("TAX_SKILL_SOURCE_DIR", match.group(1), f"{path.name}: skip message must name the variable")
+                if re.search(r"SOURCE_DIR|CACHE|pdftotext", match.group(1)):
+                    self.assertIn("TAX_SKILL_SOURCE_DIR", match.group(1), f"{path.name}: skip message must name the variable")
+                else:                                  # a skip for another tool must name that tool
+                    self.assertRegex(match.group(1), r"needs a POSIX sh", f"{path.name}: skip message must name the tool")
+
+    def test_a_skip_that_needs_pdftotext_names_the_variable_too(self):
+        for path in sorted((ROOT / "tests").glob("test_*.py")):
+            text = path.read_text(encoding="utf-8")
+            for match in re.finditer(r"skipUnless\((.*?)\n?\s*\)\s*\n\s*(?:class|def)", text, re.S):
+                if "pdftotext" in match.group(1):
+                    self.assertIn("TAX_SKILL_SOURCE_DIR", match.group(1), f"{path.name}: name the variable and the tool")
 
     def test_a_skip_that_needs_pdftotext_says_where_to_get_it(self):
         for path in sorted((ROOT / "tests").glob("test_*.py")):

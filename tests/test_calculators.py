@@ -6,6 +6,7 @@ or authorize a real tax result. No private tax data is used.
 
 import json
 import os
+import shutil
 import tempfile
 import unittest
 from dataclasses import replace
@@ -374,7 +375,8 @@ class RefundTests(unittest.TestCase):
             self.liability("federal", "-1")
 
 
-@unittest.skipUnless(os.environ.get("TAX_SKILL_SOURCE_DIR"), "set TAX_SKILL_SOURCE_DIR to the pinned official PDF cache")
+@unittest.skipUnless(os.environ.get("TAX_SKILL_SOURCE_DIR") and shutil.which("pdftotext"),
+                     "needs TAX_SKILL_SOURCE_DIR (the pinned official PDF cache) and pdftotext on PATH (Poppler; Windows: scoop install poppler, Linux: apt install poppler-utils)")
 class ReviewedSourceIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

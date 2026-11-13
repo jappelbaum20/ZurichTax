@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -84,6 +85,8 @@ class EditedStatusTests(Base):
 
 
 class TestDoubleTests(Base):
+    @unittest.skipUnless(os.environ.get("TAX_SKILL_SOURCE_DIR") and shutil.which("pdftotext"),
+                         "needs TAX_SKILL_SOURCE_DIR (the pinned official PDF cache) and pdftotext on PATH (Poppler; Windows: scoop install poppler, Linux: apt install poppler-utils)")
     def test_a_test_receipt_never_makes_a_pack_reviewed(self):
         import hashlib
         import os

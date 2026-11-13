@@ -173,7 +173,7 @@ class Journey:
         vault = setup_flow.create_vault(consent, folder, connector, year, **dict(notion_options or {}))
         pipeline = load_pipeline(ROOT / "orchestration" / "pipeline.json")
         state_dir = home / "state" / str(year)
-        kwargs = {"storage": vault}
+        kwargs = {"storage": vault, "rules_root": rules_root}
         if (state_dir / STATE_NAME).exists():
             session = RunSession.resume(pipeline, state_dir, **kwargs)
         else:

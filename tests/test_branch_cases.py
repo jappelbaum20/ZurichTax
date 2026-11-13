@@ -130,8 +130,8 @@ class FictionalScopeTests(unittest.TestCase):
         self.assertIn("INCONSISTENT_LOWER_EARNER_INCOME", check_case_scope(case, BRANCHES)["reasons"])
 
 
-@unittest.skipUnless((SOURCE_DIR / "zh-wegleitung-2025.pdf").is_file() and RECEIPT.is_file(),
-                     "Official source cache or independently recorded receipt absent; set TAX_SKILL_SOURCE_DIR to the pinned official PDF cache")
+@unittest.skipUnless((SOURCE_DIR / "zh-wegleitung-2025.pdf").is_file() and RECEIPT.is_file() and shutil.which("pdftotext"),
+                     "needs TAX_SKILL_SOURCE_DIR (the pinned official PDF cache) and pdftotext on PATH (Poppler; Windows: scoop install poppler, Linux: apt install poppler-utils)")
 class SourcedFictionalBranchTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
