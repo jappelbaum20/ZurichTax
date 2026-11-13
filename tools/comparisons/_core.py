@@ -34,7 +34,7 @@ class NeedsInput(ValueError):
 def dec(value: Any, name: str = "value", *, nonnegative: bool = True) -> Decimal:
     """Strict Decimal from a string, int or Decimal (floats are refused)."""
     if value is None or isinstance(value, (bool, float)) or not isinstance(value, (str, int, Decimal)):
-        raise NeedsInput(f"{name} must be given as a number (text, whole number or Decimal)")
+        raise NeedsInput(f"{name} must be given as a number")
     try:
         number = Decimal(str(value).replace("'", "").replace("’", "").strip())
     except InvalidOperation as exc:

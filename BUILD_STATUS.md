@@ -30,7 +30,9 @@ what was run, on which platform, with what result, and what is still open. Goal 
 - `pdftotext` (Poppler) is still needed by the tests that read the official PDF bytes. They skip with a message that
   names the tool and how to get it (Windows: `scoop install poppler`, Linux: `apt install poppler-utils`).
 - The Notion bridge (`tools/storage/notion_bridge.py`, `adapters/*/NOTION-BRIDGE.md`) was tested with a scripted
-  assistant only. It suits tasks that can be re-run from the start (vault creation, migration), not a whole journey.
+  assistant only. Tasks that can be re-run from the start (vault creation, migration) run through `notion_bridge`; a
+  whole journey runs call by call through `tools/storage/bridge_journey.py` (the profile folder is put back before each
+  replay). It has run end to end against the fake connector only, never against a real Notion tool.
 - The silent checks are deterministic code checks plus an optional second reviewer pass. They are not an independent
   review.
 - Fresh-platform runs of the Claude, ChatGPT and generic adapters have not been done.

@@ -244,6 +244,35 @@ class UserTextTests(unittest.TestCase):
         self.assertIn("the figure kept as filed", text)
         self.assert_clean("reconciliation", text)
 
+    def test_messages_that_come_back_from_the_calculations_are_plain_for_missing_and_odd_facts(self):
+        import sys as _sys
+        _sys.path.insert(0, str(ROOT / "tests"))
+        from test_end_to_end import consent, reviewed_rules_root
+        from tools.comparisons import REGISTRY
+        from tools.journey import Journey
+
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        folder = Path(temp.name)
+        j = Journey.open(folder / "p", 2025, consent=consent(), rules_root=reviewed_rules_root(folder), run_kind="synthetic")
+        technical = re.compile(r"Decimal|TypeError|KeyError|keyword|argument|Traceback|None|_[a-z]+_")
+        odd = [None, "", "abc", -1, [], {}, True, 3.5]
+        shown = []
+        for value in odd:
+            for estimate in (j.estimate(value), j.estimate(80000, None, value)):
+                shown.append(str(estimate.get("message") or estimate.get("reason") or "ok"))
+        for cid in REGISTRY:
+            shown.append(j.run_choice(cid, {})["text"])
+            for value in odd:
+                shown.append(j.run_choice(cid, {"public_transport_cost": value, "net_salary": value, "children": value})["text"])
+        shown.append(j.run_voluntary_assessment()["text"])
+        shown.append(j.run_voluntary_assessment(net_salary="abc")["text"])
+        shown.append(j.run_voluntary_assessment(net_salary=[])["text"])
+        for text in shown:
+            self.assertTrue(text.strip())
+            self.assert_clean("calculation message", text)
+            self.assertIsNone(technical.search(text), text)
+
     def test_the_check_catches_internal_terms(self):
         for bad in ("the module list", "see the Ledger", "a predicate", "[PENDING] item", "handoff", "worker", "reviewer"):
             with self.assertRaises(AssertionError):

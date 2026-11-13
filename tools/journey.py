@@ -20,6 +20,7 @@ Standard library only. Every year comes from the run or the year pack.
 from __future__ import annotations
 
 import functools
+import inspect
 import json
 import re
 from dataclasses import dataclass, field
@@ -53,6 +54,12 @@ AUTOMATIC_ONLY = "automatic checks only"
 SECOND_REVIEW = "second reviewer and automatic checks"
 FIGURE_MODULES = ("03-extraction", "04-valuation", "05-deductions")
 CREDENTIAL = re.compile(r"password|passwort|passcode|access code|zugangscode|\btan\b|\bpin\b|token|login code", re.I)
+
+
+def _required_facts(function: Callable[..., Any]) -> list[str]:
+    """The keyword-only arguments of a comparison that have no default (the facts it cannot do without)."""
+    return [name for name, p in inspect.signature(function).parameters.items()
+            if p.kind is inspect.Parameter.KEYWORD_ONLY and p.default is inspect.Parameter.empty and name != "book"]
 
 
 class JourneyError(ValueError):
@@ -169,21 +176,24 @@ class Journey:
              taxpayer_id: str = "taxpayer-1", run_kind: str = "real", rules_root: Any = None, source_dir: Any = None,
              notion_options: Mapping[str, Any] | None = None,
              reviewer: Callable[[str, Mapping[str, Path], "Journey"], dict[str, Any]] | None = None,
-             reviewer_id: str = INDEPENDENT_REVIEWER) -> "Journey":
+             reviewer_id: str = INDEPENDENT_REVIEWER, resume_vault: bool = False) -> "Journey":
         """Start year ``year`` the first time, or resume it. ``consent`` is needed on the very first start only.
 
         ``reviewer`` is the host's second reviewer: a function ``(step, files, journey)`` run by a separate reviewer
         session. It returns ``{"verdict": "pass" or "fail", "evidence": "..."}`` or one such entry per check. Before the
         taxpayer is asked to approve the intake summary, the choices or the entry sheet, its verdict is recorded with
         ``reviewer_id`` and the hash of what was reviewed (``review_record``). Without one, only the automatic checks
-        run and the record says so."""
+        run and the record says so.
+
+        ``resume_vault`` says the Notion vault was set up and tested earlier in this profile (the bridge runs one call
+        at a time and opens the journey for each): the ids kept in the profile folder are used, with no Notion request."""
         home = Path(home)
         folder = home / "vault"
         saved = Consent.load(folder)
         consent = saved if saved.complete() else consent
         if consent is None or not consent.complete():
             raise JourneyError("The consent screen has to be completed first: say what may go to Notion and what stays on this computer.")
-        vault = setup_flow.create_vault(consent, folder, connector, year, **dict(notion_options or {}))
+        vault = setup_flow.create_vault(consent, folder, connector, year, resume=resume_vault, **dict(notion_options or {}))
         pipeline = load_pipeline(ROOT / "orchestration" / "pipeline.json")
         state_dir = home / "state" / str(year)
         kwargs = {"storage": vault, "rules_root": rules_root}
@@ -505,7 +515,15 @@ class Journey:
         arrival = arrival_facts(facts_from_answers(self.effective_answers()), self.year)
         if arrival["arrived_in_year"]:       # the same arrival facts as the route; what the caller passes wins
             facts = {**{key: value for key, value in arrival.items() if value is not None}, **facts}
-        result = compare_voluntary_nov(**facts, book=load_withholding_book(self.year, self.rules_root, self.source_dir))
+        missing = [name.replace("_", " ") for name in _required_facts(compare_voluntary_nov) if name not in facts]
+        if missing:
+            return {"comparison": "voluntary_nov", "status": CANNOT, "recommendation": None,
+                    "text": "Cannot quantify yet. A fact is missing or unclear: still needed: " + ", ".join(missing) + "."}
+        try:
+            result = compare_voluntary_nov(**facts, book=load_withholding_book(self.year, self.rules_root, self.source_dir))
+        except (tax_estimate.NeedsInput, TypeError, ValueError, KeyError, ArithmeticError):
+            return {"comparison": "voluntary_nov", "status": CANNOT, "recommendation": None,
+                    "text": "Cannot quantify yet. A fact is missing or unclear: the facts given could not be used as they are."}
         entry = {"comparison": "voluntary_nov", **result.to_dict(), "text": result.text()}
         self._use(result.claims_used)
         self.data["choices"]["voluntary_nov"] = {"result": entry, "choice": None, "approved": False}

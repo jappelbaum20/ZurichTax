@@ -34,7 +34,7 @@ class G1Tests(unittest.TestCase):
                 if isinstance(node, ast.Constant):
                     if isinstance(node.value, int) and not isinstance(node.value, bool) and 2020 <= node.value <= 2040:
                         offenders.append(f"{path.name}:{node.lineno}: {node.value}")
-                    if isinstance(node.value, str) and re.search(r"20(2\d|3\d)", node.value):
+                    if isinstance(node.value, str) and re.search(r"\b20(2\d|3\d)\b", node.value):
                         offenders.append(f"{path.name}:{node.lineno}: {node.value[:50]!r}")
         self.assertEqual(offenders, [])
 

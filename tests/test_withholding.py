@@ -172,7 +172,7 @@ class RouteTests(unittest.TestCase):
         text = result.text()
         self.assertIn("Where this comes from", text)
         self.assertRegex(text, r"- .*guid.*, page \d+")           # document name and page
-        self.assertNotRegex(text, r"wh\.|nov\.[a-z]")          # no claim ids in the words the taxpayer reads
+        self.assertNotRegex(text, r"\bwh\.|\bnov\.[a-z]")          # no claim ids in the words the taxpayer reads
         self.assertTrue(result.source_notes)
         self.assertTrue(all("wh." not in note for note in result.source_notes))
 

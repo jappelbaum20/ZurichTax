@@ -13,9 +13,28 @@ The commands are in `tools/storage/notion_bridge.py`:
 A task (create the vault, move a local vault to Notion) is run again after every answer; answered requests are
 replayed from the file `requests.json`, so an interrupted session continues where it stopped. The consent screen and
 the AHV/IBAN guard run before a request is written, so a request never carries a value the taxpayer chose not to
-store. Before each run of a task delete `profile/notion-vault.json` unless the task has finished. Day-to-day work
-(answers, documents, choices) goes to the local vault; the move to Notion is the task above. Never put a Notion
+store. Before each run of a task delete `profile/notion-vault.json` unless the task has finished. The tasks above
+(create the vault, move a local vault to Notion) can be replayed from the start; a whole journey uses `bridge_journey` below. Never put a Notion
 password or key in a request, an answer or the chat.
+
+## A whole journey with Notion as the live store
+
+For the taxpayer's day-to-day work (every answer, document, figure, choice, approval and the archive) use
+`tools/storage/bridge_journey.py`. Each journey call is a turn: the profile folder is copied at the start of the turn,
+the call runs, and when it needs Notion the request is queued and the call stops. After you answer the request, run the
+same call again: the folder is put back to the copy, the answered requests are replayed from `requests.json`, and the
+call reaches the request that is still open. When the call finishes, its value is returned and the next call starts
+from the state it left, so nothing is done twice. Between calls nothing is waiting, so a closed session resumes from the files.
+
+    from tools.storage import bridge_journey
+    out = bridge_journey.run_turn(HOME, 2025, QUEUE, "answer", "has_prior_return", True)
+    # {"done": True, "value": ...}   or   {"done": False, "waiting_for": {"id": 3, "op": {...}, "how": {...}}}
+
+While `done` is false, perform `waiting_for` with the host's tool for that operation (listed on this page), hand back the answer
+(`notion_bridge.py result --dir QUEUE --id N ...`) and call `run_turn` again with the same method and arguments. Use a
+queue folder outside the profile folder (for example `QUEUE = HOME + "-notion-queue"`). The first call sets the vault up
+and costs many requests; later calls cost a handful. The first start needs `open_kwargs={"consent": ...}`.
+
 
 Claude's Notion connector tools for each operation (the request names the operation in `op`):
 
