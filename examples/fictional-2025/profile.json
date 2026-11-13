@@ -239,6 +239,10 @@
       "status": "not applicable",
       "reason": "No tax was taken at source."
     },
+    "wt_moved_from": {
+      "status": "not applicable",
+      "reason": "No tax was taken at source."
+    },
     "wt_departure_date": {
       "status": "not applicable",
       "reason": "No tax was taken at source."

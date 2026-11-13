@@ -3023,6 +3023,68 @@
    "free_text_reason": "A date cannot be offered as choices."
   },
   {
+   "id": "wt_moved_from",
+   "group": "withholding",
+   "section": "withholding",
+   "text": "Where did you live before you moved to the canton of Zurich this year? (Herkunft bei Zuzug)",
+   "term_de": "Herkunft bei Zuzug",
+   "example": "You lived in Bern until March and then moved to Zurich: choose the second answer.",
+   "why_it_matters": "Someone who comes from another canton is taxed in Zurich for the whole year. Someone who comes from abroad is taxed from the day of arrival.",
+   "answer_type": "single_choice",
+   "choices": [
+    {
+     "value": "same_canton",
+     "label": "In the canton of Zurich (I only changed address)"
+    },
+    {
+     "value": "canton",
+     "label": "In another Swiss canton"
+    },
+    {
+     "value": "abroad",
+     "label": "Abroad"
+    }
+   ],
+   "unsure": {
+    "offered": true,
+    "label": "Not sure",
+    "records_as": "pending",
+    "effect": "We leave this blank for now and ask again later. We do not guess where you lived before."
+   },
+   "applies_to": [
+    "standard",
+    "complex"
+   ],
+   "triggers": [
+    {
+     "target": "module:03-extraction",
+     "when": {
+      "question": "wt_moved_from",
+      "op": "answered"
+     }
+    }
+   ],
+   "skip_if": {
+    "any": [
+     {
+      "question": "quellensteuer",
+      "op": "equals",
+      "value": false
+     },
+     {
+      "question": "moved_during_year",
+      "op": "equals",
+      "value": false
+     }
+    ]
+   },
+   "options": [
+    "same_canton",
+    "canton",
+    "abroad"
+   ]
+  },
+  {
    "id": "wt_departure_date",
    "group": "withholding",
    "section": "withholding",

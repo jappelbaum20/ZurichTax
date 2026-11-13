@@ -99,7 +99,7 @@ class RouteTests(unittest.TestCase):
         result = route(gross_income=D(45000), months_liable=None, arrival_date=None, departure_date="30.09.2025")
         self.assertEqual(result.status, "decided")  # months derived from the departure date: Jan to Sep = 9
         self.assertTrue(any("9 month" in n for n in result.notes))
-        result = route(gross_income=D(45000), months_liable=None, arrival_date="01.09.2025", departure_date=None)
+        result = route(gross_income=D(45000), months_liable=None, arrival_date="01.09.2025", arrival_from="abroad", departure_date=None)
         self.assertTrue(any("4 month" in n for n in result.notes))  # September to December
 
     def test_income_not_taxed_at_source_triggers_mandatory(self):
@@ -238,6 +238,63 @@ class RouteTests(unittest.TestCase):
         answers["wt_untaxed"] = {"status": "pending"}
         self.assertIsNone(facts_from_answers(answers)["other_income"])
         self.assertEqual(decide_route(facts_from_answers(answers)).status, "needs_facts")
+
+
+class ArrivalOriginTests(unittest.TestCase):
+    """Arrival during the year: from abroad (income from the arrival date) or from another canton (the whole year)."""
+
+    def test_unknown_origin_is_asked_not_guessed(self):
+        for changes in ({"arrival_date": "01.07.2025"}, {"moved_during_year": True}):
+            result = route(months_liable=None, **changes)
+            self.assertEqual(result.status, "needs_facts", changes)
+            self.assertTrue(any("where you lived before" in m for m in result.missing))
+        # a move inside the canton, or no move, asks nothing
+        self.assertEqual(route(moved_during_year=True, moved_from="same_canton").status, "decided")
+        self.assertEqual(route(moved_during_year=False).status, "decided")
+
+    def test_from_abroad_the_limit_is_tested_on_the_income_scaled_from_the_arrival_date(self):
+        # arrived 1 July: 6 months. 59'999 x 12 / 6 = 119'998 < 120'000; 60'000 x 12 / 6 = 120'000 reaches the limit
+        base = dict(months_liable=None, arrival_date="01.07.2025", arrival_from="abroad")
+        below, at = route(gross_income=D(59999), **base), route(gross_income=D(60000), **base)
+        self.assertEqual((below.route, at.route), ("withholding_only", "mandatory_nov"))
+        self.assertIn("wh.part_year.arrival_income_from_arrival", below.claims)
+        self.assertTrue(any("6 month" in n for n in below.notes))
+
+    def test_the_entry_month_counts_by_its_days_out_of_30(self):
+        # arrived 16 March: 16 of 31 days left in March count as 16/30, plus 9 full months = 9.5333 months
+        # 95'333 x 12 / 9.5333 = 119'999.6 (below); 95'334 x 12 / 9.5333 = 120'000.8 (reaches the limit)
+        base = dict(months_liable=None, arrival_date="16.03.2025", arrival_from="abroad")
+        self.assertEqual(route(gross_income=D(95333), **base).route, "withholding_only")
+        self.assertEqual(route(gross_income=D(95334), **base).route, "mandatory_nov")
+
+    def test_from_another_canton_zurich_taxes_the_whole_year_and_nothing_is_scaled(self):
+        base = dict(months_liable=None, arrival_date="01.07.2025", arrival_from="canton")
+        # the same income that reaches the limit when scaled from abroad is below it here: the whole year counts as it is
+        result = route(gross_income=D(60000), **base)
+        self.assertEqual(result.route, "withholding_only")
+        self.assertIn("wh.part_year.arrival_from_canton_whole_year", result.claims)
+        self.assertNotIn("wh.nov.mandatory.annualise_part_year", result.claims)
+        self.assertEqual(route(gross_income=D(119999), **base).route, "withholding_only")
+        self.assertEqual(route(gross_income=D(120000), **base).route, "mandatory_nov")
+
+    def test_the_intake_answers_carry_the_origin(self):
+        abroad = facts_from_answers(answered(cross_border_move=True, wt_arrival_date="01.07.2025"))
+        self.assertEqual(abroad["arrival_from"], "abroad")
+        canton = facts_from_answers(answered(moved_during_year=True, wt_moved_from="canton"))
+        self.assertEqual(canton["arrival_from"], "canton")
+        self.assertIsNone(facts_from_answers(answered(moved_during_year=True))["arrival_from"])
+        same = facts_from_answers(answered(moved_during_year=True, wt_moved_from="same_canton", wt_arrival_date="01.07.2025"))
+        self.assertIsNone(same["arrival_date"])
+        questions = {q["id"]: q for q in QUESTIONS["questions"]}
+        self.assertEqual([c["value"] for c in questions["wt_moved_from"]["choices"]], ["same_canton", "canton", "abroad"])
+
+    def test_the_comparison_receives_the_same_arrival_facts(self):
+        from tools.withholding import arrival_facts
+        facts = {"arrival_date": "16.03.2025", "arrival_from": "abroad"}
+        self.assertEqual(arrival_facts(facts, 2025), {"arrived_in_year": True, "arrival_from": "abroad", "entry_exit_days": 16})
+        self.assertEqual(arrival_facts({"arrival_from": "canton"}, 2025), {"arrived_in_year": True, "arrival_from": "canton"})
+        self.assertEqual(arrival_facts({}, 2025), {"arrived_in_year": False, "arrival_from": None})
+        self.assertEqual(arrival_facts({"arrival_date": "01.07.2025"}, 2025)["arrival_from"], None)
 
 
 class ComparisonTests(unittest.TestCase):

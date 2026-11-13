@@ -60,6 +60,7 @@
     "wt_permit_change": null,
     "wt_permit_change_date": null,
     "wt_arrival_date": null,
+    "wt_moved_from": null,
     "wt_departure_date": null,
     "wt_previous_nov": null,
     "wt_untaxed_income_amount": null,

@@ -14,7 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from tests.receipt_helper import write_test_receipt
+from tests.pack_helpers import write_test_receipt
 from tools.calculators import (
     CalculationError, OtherProfessionalExpense, OwnershipEvidence, SourceAmount,
     TaxCredit, TaxLiability, _check_fx_claim, _check_professional_claim, _claim,

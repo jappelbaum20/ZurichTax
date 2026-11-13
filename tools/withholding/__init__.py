@@ -9,6 +9,6 @@ Standard library only. Every figure and rule comes from a claim in the year pack
 or the rest of the year pack; a missing fact or claim gives "cannot quantify yet" or "needs an advisor".
 """
 from .book import load_book
-from .routes import ROUTES, RouteDecision, decide_route, facts_from_answers
+from .routes import ROUTES, RouteDecision, arrival_facts, decide_route, facts_from_answers
 
-__all__ = ["ROUTES", "RouteDecision", "decide_route", "facts_from_answers", "load_book"]
+__all__ = ["ROUTES", "arrival_facts", "RouteDecision", "decide_route", "facts_from_answers", "load_book"]

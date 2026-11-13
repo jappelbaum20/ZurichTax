@@ -6,7 +6,7 @@ import unittest
 from decimal import Decimal
 
 import tools.run_fictional as run_fictional_module
-from tests.receipt_helper import write_test_receipt
+from tests.pack_helpers import write_test_receipt
 from unittest.mock import patch
 from tools.run_fictional import (CASE, EXPECTED, RECORDS, ROOT, SOURCES, FixtureError,
     check_expected, read_csv, read_json, reconcile_export, run_fictional,
@@ -46,7 +46,7 @@ class FictionalFixtureTests(unittest.TestCase):
 
     def test_intake_is_complete_with_real_skip_reasons_and_all_triggers(self):
         validate_intake(self.profile, self.questions, self.checklist)
-        self.assertEqual(len(self.profile["answers"]), 91)
+        self.assertEqual(len(self.profile["answers"]), 92)
         self.assertEqual(len(self.checklist["items"]), 11)
         self.assertEqual(self.profile["intake_approval"]["status"], "simulated")
         self.assertEqual(self.profile["intake_approval"]["run_kind"], "synthetic")
@@ -133,14 +133,14 @@ class FictionalFixtureTests(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("TAX_SKILL_SOURCE_DIR"), "set TAX_SKILL_SOURCE_DIR to the pinned official PDF cache")
 class ReviewedSourcesReplayTests(unittest.TestCase):
     def test_full_synthetic_replay_with_actual_source_bytes_and_review_record(self):
-        # the recorded receipt no longer matches the corrected rules file (see tests/receipt_helper.py): replay with a test receipt
+        # the recorded receipt no longer matches the corrected rules file (see tests/pack_helpers.py): replay with a test receipt
         source_dir = os.environ["TAX_SKILL_SOURCE_DIR"]
         receipt = write_test_receipt(source_dir)
         real = run_fictional_module.validate_rule_bundle
         with patch.object(run_fictional_module, "validate_rule_bundle", lambda rules, fields, src, _receipt=None: real(rules, fields, src, receipt)):
             result = run_fictional(source_dir)
         self.assertEqual(result["synthetic_refund_chf"], "500.00")
-        self.assertEqual(result["intake_questions"], 91)
+        self.assertEqual(result["intake_questions"], 92)
         self.assertEqual(result["source_rows"], 17)
         self.assertEqual(result["rule_definitions"], 19)
         self.assertEqual(result["paper_fields"], 25)

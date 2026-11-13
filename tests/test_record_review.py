@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pack_helpers import review_pack  # noqa: E402
+from pack_helpers import review_pack, write_test_receipt  # noqa: E402
 from vault_helpers import consent  # noqa: E402
 from tools import year_pack  # noqa: E402
 from tools.journey import Journey  # noqa: E402
@@ -81,6 +81,24 @@ class EditedStatusTests(Base):
         policy = year_pack.figure_policy(2025, self.root)
         self.assertEqual((policy.status, policy.filing_blocked), ("candidate", True))
         self.assertIn("changed after its review", policy.message)
+
+
+class TestDoubleTests(Base):
+    def test_a_test_receipt_never_makes_a_pack_reviewed(self):
+        import hashlib
+        import os
+        source = os.environ.get("TAX_SKILL_SOURCE_DIR")
+        if not source or not (Path(source)).is_dir():
+            self.skipTest("set TAX_SKILL_SOURCE_DIR to the pinned official sources to build a test receipt")
+        before = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT / "rules" / "2025").iterdir() if p.is_file()}
+        receipt = write_test_receipt(source)
+        self.assertNotIn(ROOT / "rules", receipt.resolve().parents)
+        manifest = jread(self.pack / "pack.json")
+        self.edit_pack(status="reviewed")
+        shutil.copy(receipt, self.pack / manifest["files"]["review_receipt"])
+        self.assertNotEqual(year_pack.load_pack(2025, self.root).status, "reviewed")
+        after = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT / "rules" / "2025").iterdir() if p.is_file()}
+        self.assertEqual(before, after)
 
 
 class RecordReviewTests(Base):

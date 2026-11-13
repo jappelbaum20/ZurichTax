@@ -39,7 +39,7 @@ from tools.run_session import STATE_NAME, RunSession, SessionError, resume_card
 from tools.storage import LocalOnlyStore, StorageError
 from tools.storage.atomic import write_atomic
 from tools.storage.consent import AHV_RE, IBAN_RE, Consent, load_sensitive_questions
-from tools.withholding import decide_route, facts_from_answers
+from tools.withholding import arrival_facts, decide_route, facts_from_answers
 from tools.withholding.compare import compare_voluntary_nov
 from tools.withholding.book import load_book as load_withholding_book
 from tools.withholding.credit import credit_withheld
@@ -462,6 +462,9 @@ class Journey:
 
     def run_voluntary_assessment(self, **facts: Any) -> dict[str, Any]:
         """For a taxpayer taxed at source: stay at source or ask for an ordinary assessment, in estimated CHF."""
+        arrival = arrival_facts(facts_from_answers(self.effective_answers()), self.year)
+        if arrival["arrived_in_year"]:       # the same arrival facts as the route; what the caller passes wins
+            facts = {**{key: value for key, value in arrival.items() if value is not None}, **facts}
         result = compare_voluntary_nov(**facts, book=load_withholding_book(self.year, self.rules_root, self.source_dir))
         entry = {"comparison": "voluntary_nov", **result.to_dict(), "text": result.text()}
         self._use(result.claims_used)

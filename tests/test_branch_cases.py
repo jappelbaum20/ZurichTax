@@ -10,7 +10,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from tests.receipt_helper import write_test_receipt
+from tests.pack_helpers import write_test_receipt
 from tools.check_case_scope import check_case_scope, load_cases
 from tools.validate_sources import validate_rule_bundle
 
@@ -136,7 +136,7 @@ class SourcedFictionalBranchTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cases = {x["id"]: x for x in load_cases(CASES)["cases"]}
-        # the recorded receipt no longer matches the corrected rules file (see tests/receipt_helper.py): use a test receipt
+        # the recorded receipt no longer matches the corrected rules file (see tests/pack_helpers.py): use a test receipt
         cls.bundle = validate_rule_bundle(ROOT / "rules" / "2025" / "zh-2025.json", ROOT / "rules" / "2025" / "field-map-zh.json", SOURCE_DIR,
                                           write_test_receipt(SOURCE_DIR))
         ids = {claim for c in cls.cases.values() for item in c["calculations"] for claim in item["claim_ids"]}
