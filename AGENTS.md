@@ -67,7 +67,10 @@ Each step is checked twice, and the two are not the same thing:
    seen the worker's reasoning), pass it to the journey as `reviewer=` (a function that returns the check results for
    the step). Only that pass may be described as independent, and only when the reviewer really was separate. A role
    switch inside the same conversation is preliminary, not independent. If the host cannot start a reviewer, say so;
-   do not claim independence.
+   do not claim independence. The entry point is `Journey.open(home, year, ..., reviewer=fn, reviewer_id="...")`: `fn`
+   runs on the three steps the taxpayer approves, before the approval is asked for, and the verdict is recorded with
+   the reviewer id and the hash of the reviewed files (`journey.review_record()`). A failed verdict is shown in plain
+   words; a pass is silent. Without `reviewer` the record says "automatic checks only".
 
 The taxpayer sees a check only when one fails. The independent source review of a year pack is a third and separate
 thing: it is recorded with `tools/record_review.py` and is what turns a pack from `candidate` to `reviewed`.

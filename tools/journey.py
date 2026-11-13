@@ -48,6 +48,9 @@ ROOT = Path(__file__).resolve().parents[1]
 JOURNEY_NAME = "journey.json"
 WORKER = "assistant"
 CHECKER = "automatic-check"
+INDEPENDENT_REVIEWER = "independent-reviewer"
+AUTOMATIC_ONLY = "automatic checks only"
+SECOND_REVIEW = "second reviewer and automatic checks"
 FIGURE_MODULES = ("03-extraction", "04-valuation", "05-deductions")
 CREDENTIAL = re.compile(r"password|passwort|passcode|access code|zugangscode|\btan\b|\bpin\b|token|login code", re.I)
 
@@ -142,7 +145,8 @@ def _money(value: Any, label: str) -> str:
 
 class Journey:
     def __init__(self, session: RunSession, vault: Any, home: Path, *, rules_root: Any = None, source_dir: Any = None,
-                 reviewer: Callable[[str, Mapping[str, Path], "Journey"], dict[str, Any]] | None = None):
+                 reviewer: Callable[[str, Mapping[str, Path], "Journey"], dict[str, Any]] | None = None,
+                 reviewer_id: str = INDEPENDENT_REVIEWER):
         self.session = session
         self.vault = vault
         self.home = Path(home)
@@ -151,7 +155,8 @@ class Journey:
         self.year = session.run.tax_year
         self.out_dir = self.home / "output" / str(self.year)
         self.pack_dir = self.home / "archive" / str(self.year)
-        self.reviewer = reviewer or self.automatic_checks
+        self.reviewer = reviewer              # the host's second reviewer (optional); the automatic checks always run
+        self.reviewer_id = reviewer_id
         self.policy = year_pack.figure_policy(self.year, rules_root)
         session.pack_status = self.policy.status
         self.data = self._load()
@@ -162,8 +167,16 @@ class Journey:
     @classmethod
     def open(cls, home: str | Path, year: int, *, consent: Consent | None = None, connector: Any = None,
              taxpayer_id: str = "taxpayer-1", run_kind: str = "real", rules_root: Any = None, source_dir: Any = None,
-             notion_options: Mapping[str, Any] | None = None) -> "Journey":
-        """Start year ``year`` the first time, or resume it. ``consent`` is needed on the very first start only."""
+             notion_options: Mapping[str, Any] | None = None,
+             reviewer: Callable[[str, Mapping[str, Path], "Journey"], dict[str, Any]] | None = None,
+             reviewer_id: str = INDEPENDENT_REVIEWER) -> "Journey":
+        """Start year ``year`` the first time, or resume it. ``consent`` is needed on the very first start only.
+
+        ``reviewer`` is the host's second reviewer: a function ``(step, files, journey)`` run by a separate reviewer
+        session. It returns ``{"verdict": "pass" or "fail", "evidence": "..."}`` or one such entry per check. Before the
+        taxpayer is asked to approve the intake summary, the choices or the entry sheet, its verdict is recorded with
+        ``reviewer_id`` and the hash of what was reviewed (``review_record``). Without one, only the automatic checks
+        run and the record says so."""
         home = Path(home)
         folder = home / "vault"
         saved = Consent.load(folder)
@@ -179,7 +192,7 @@ class Journey:
         else:
             session = RunSession.start(pipeline, state_dir, tax_year=year, run_kind=run_kind, taxpayer_id=taxpayer_id,
                                        pack_status=year_pack.pack_status(year, rules_root), **kwargs)
-        return cls(session, vault, home, rules_root=rules_root, source_dir=source_dir)
+        return cls(session, vault, home, rules_root=rules_root, source_dir=source_dir, reviewer=reviewer, reviewer_id=reviewer_id)
 
     # ---- journey state (small, saved at once) --------------------------------------------------------
     def _path(self) -> Path:
@@ -723,10 +736,11 @@ class Journey:
         except PipelineError as exc:
             raise JourneyError(plain_error(exc)) from exc
         if state == "in review":
-            checks = self.reviewer(module_id, files, self)
-            passed = session.review(module_id, reviewer_id=CHECKER, reviewer_role="reviewer", checks=checks)
+            checks, reviewer_id, mode, note = self._run_checks(module_id, files)
+            passed = session.review(module_id, reviewer_id=reviewer_id, reviewer_role="reviewer", checks=checks)
+            self._record_review(module_id, reviewer_id, mode, passed, note)
             if not passed:
-                problems = [str(c["evidence"]) for c in checks.values() if c.get("verdict") != "pass"]
+                problems = list(dict.fromkeys(str(c["evidence"]) for c in checks.values() if c.get("verdict") != "pass"))
                 return StepResult(False, module_id, problems=problems, files={k: str(v) for k, v in files.items()})
             state = "passed"
         module = next(m for m in session.pipeline["modules"] if m["id"] == module_id)
@@ -735,6 +749,44 @@ class Journey:
         if state == "passed" or state == "approved":
             session.close(module_id)
         return StepResult(True, module_id, files={k: str(v) for k, v in files.items()})
+
+    def _run_checks(self, module_id: str, files: Mapping[str, Path]) -> tuple[dict[str, Any], str, str, str]:
+        """The automatic checks, plus the host's second reviewer on the three steps the taxpayer approves."""
+        checks = self.automatic_checks(module_id, files, self)
+        module = next(m for m in self.session.pipeline["modules"] if m["id"] == module_id)
+        if self.reviewer is None or not module["requires_taxpayer_approval"]:
+            return checks, CHECKER, AUTOMATIC_ONLY, ""
+        try:
+            second = self.reviewer(module_id, files, self)
+        except Exception:                                   # a reviewer that cannot be reached is not a pass and not a block
+            return checks, CHECKER, AUTOMATIC_ONLY, "the second reviewer could not be reached"
+        if isinstance(second, Mapping) and "verdict" in second:
+            second = {cid: {"verdict": second["verdict"], "evidence": second.get("evidence", "")} for cid in module["check_ids"]}
+        if not isinstance(second, Mapping):
+            return checks, CHECKER, AUTOMATIC_ONLY, "the second reviewer gave no usable answer"
+        merged = {}
+        for cid, own in checks.items():
+            other = second.get(cid) or {"verdict": "pass", "evidence": ""}
+            failed = other.get("verdict") != "pass"
+            text = str(other.get("evidence") or "").strip()
+            if failed:
+                merged[cid] = {"verdict": "fail", "evidence": (f"A second reviewer found a problem: {text}" if text
+                                                                else "A second reviewer is not satisfied with this step.")
+                               + (f" {own['evidence']}" if own["verdict"] != "pass" else "")}
+            else:
+                merged[cid] = own
+        return merged, self.reviewer_id, SECOND_REVIEW, ""
+
+    def _record_review(self, module_id: str, reviewer_id: str, mode: str, passed: bool, note: str) -> None:
+        digest = self.session.status(module_id).get("artifact_hash")
+        self.data.setdefault("reviews", {})[module_id] = {"reviewer_id": reviewer_id, "mode": mode, "artifact_hash": digest,
+                                                          "verdict": "pass" if passed else "fail", "note": note}
+        self._save()
+
+    def review_record(self) -> dict[str, Any]:
+        """Per step: who checked it (``reviewer_id``), how (``mode``: the second reviewer and the automatic checks, or
+        ``automatic checks only``), the hash of the files that were checked and the verdict."""
+        return json.loads(json.dumps(self.data.get("reviews", {})))
 
     def automatic_checks(self, module_id: str, files: Mapping[str, Path], journey: "Journey | None" = None) -> dict[str, Any]:
         """The independent check that runs without burdening the taxpayer. ``NN-plan`` checks the content of the step;
