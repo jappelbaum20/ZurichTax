@@ -566,7 +566,7 @@ def resume_card(session: RunSession) -> dict[str, Any]:
             missing.append({"what": "Your decision on how to proceed, because two checks found problems",
                             "who": "you"})
             next_action = "Please tell us how you want to proceed with this step."
-        elif intake and state in ("not started", "in progress") and session.next_question() is not None:
+        elif intake and state in ("not started", "in progress", "changes requested") and session.next_question() is not None:
             open_n = len(session.open_questions())          # while questions are open, the next action is the next question
             if state == "in progress" or session.answers:
                 missing.append({"what": f"{open_n} answer{'s' if open_n != 1 else ''} to your intake questions",

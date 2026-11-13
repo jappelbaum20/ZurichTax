@@ -76,6 +76,20 @@ class ApprovalTests(JourneyCase):
         self.assertEqual(j.session.status("01-intake")["state"], "changes requested")
 
 
+    def test_after_an_early_submit_the_next_action_is_still_the_next_open_question(self):
+        j = self.open(2025, consent=consent())
+        j.triage(TRIAGE)
+        j.answer("has_prior_return", True)
+        waiting = j.next_question()["text"]
+        r = j.submit_intake()                                      # too early
+        self.assertFalse(r.ok)
+        self.assertTrue(any(waiting in p for p in r.problems), r.problems)   # the failure itself says what to answer next
+        card = j.card()
+        self.assertEqual(card["next_action"], f"Please answer: {j.next_question()['text']}")
+        self.assertTrue(any("answers to your intake questions" in m["what"] for m in card["missing"]), card["missing"])
+        self.assertEqual(card["status"], "waiting for you")
+
+
 class TextInDocumentsTests(JourneyCase):
     def test_instructions_inside_answers_and_sources_are_only_data(self):
         j = self.open(2025, consent=consent())

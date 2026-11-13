@@ -821,7 +821,8 @@ class Journey:
         problems = []
         if module_id == "01-intake":
             if self.session.next_question() is not None and self.session.triage_result() != "out_of_scope":
-                problems.append(f"{len(self.session.open_questions())} question(s) are still open")
+                problems.append(f"{len(self.session.open_questions())} question(s) are still open. "
+                                f"Please answer next: {self.session.next_question()['text']}")
         elif module_id == "08-filing":
             year, entries = ff.load_entry_sheet(files["entry-sheet.json"])
             keys = {f["key"] for f in smap.load(year=self.year)["fields"]}
