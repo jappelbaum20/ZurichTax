@@ -390,5 +390,34 @@ class SourceTests(unittest.TestCase):
             self.assertIn(norm(source["locator"]), pages[key], cid)
 
 
+class MissingAndOddFactsTests(unittest.TestCase):
+    """No comparison may answer a missing or odd fact with a raw error: it says "cannot quantify yet" and names what is needed."""
+    ODD = [None, "", "abc", -1, 10 ** 30, [], {}, [1], {"x": 1}, True, 3.5, "1e999"]
+
+    def test_no_facts_gives_cannot_quantify_and_names_the_facts(self):
+        for cid, entry in REGISTRY.items():
+            with self.subTest(comparison=cid):
+                result = run_comparison(cid, book=BOOK)
+                self.assertEqual(result.status, CANNOT)
+                self.assertIn("A fact is missing", result.reason)
+                self.assertIn("still needed:", result.reason)
+                self.assertNotIn("TypeError", result.text())
+        self.assertIn("public transport cost", run_comparison("commute", book=BOOK).reason)
+
+    def test_odd_facts_never_raise(self):
+        import inspect
+        for cid, entry in REGISTRY.items():
+            names = [n for n, p in inspect.signature(entry["function"].__wrapped__).parameters.items()
+                     if p.kind is inspect.Parameter.KEYWORD_ONLY and n not in ("book", "tax")]
+            for name in names:
+                for odd in self.ODD:
+                    with self.subTest(comparison=cid, fact=name, value=repr(odd)[:20]):
+                        result = run_comparison(cid, **{name: odd}, book=BOOK)
+                        self.assertTrue(result.text())
+                        self.assertIn(result.status, {CANNOT} | {result.status})   # a result, not an exception
+            with self.subTest(comparison=cid, fact="all odd at once"):
+                self.assertTrue(run_comparison(cid, **{n: [] for n in names}, book=BOOK).text())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -489,6 +489,10 @@ class Journey:
             result = triggers.run_comparison(comparison_id, **facts, **extra, book=book)
         except tax_estimate.NeedsInput as exc:
             return {"comparison": comparison_id, "status": "needs input", "message": str(exc)}
+        except ValueError as exc:
+            if comparison_id not in triggers.REGISTRY:
+                raise JourneyError(f"There is no comparison called '{comparison_id}'.") from exc
+            raise
         entry = {"comparison": comparison_id, **result.to_dict(), "text": result.text()}
         self._use(result.claims_used)
         self.data["choices"][comparison_id] = {"result": entry, "choice": None, "approved": False}

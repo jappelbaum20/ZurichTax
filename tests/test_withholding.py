@@ -160,6 +160,22 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(other.route, "needs_advisor")
         self.assertTrue(other.advisor_reason)
 
+    def test_an_event_value_that_is_not_listed_goes_to_an_advisor_not_to_a_silent_pass(self):
+        for value in ("zzz", "moved to Mars", "C_PERMIT ", 7):
+            with self.subTest(event=value):
+                result = route(event=value)
+                self.assertEqual(result.route, "needs_advisor")
+                self.assertTrue(result.advisor_reason)
+
+    def test_the_route_text_names_its_sources_in_words(self):
+        result = route(event="c_permit", event_date="15.06.2025")
+        text = result.text()
+        self.assertIn("Where this comes from", text)
+        self.assertRegex(text, r"- .*guid.*, page \d+")           # document name and page
+        self.assertNotRegex(text, r"wh\.|nov\.[a-z]")          # no claim ids in the words the taxpayer reads
+        self.assertTrue(result.source_notes)
+        self.assertTrue(all("wh." not in note for note in result.source_notes))
+
     def test_wrong_code_gives_a_recalculation_route(self):
         # code B1Y: married, one earner; but the spouse also works (spouse_withheld) and there are 2 children, not 1
         result = route(civil_status="married", spouse_status="spouse_withheld", gross_income=D(90000),

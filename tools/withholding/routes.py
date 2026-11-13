@@ -73,6 +73,7 @@ class RouteDecision:
     flags: list[str] = field(default_factory=list)
     label: str = ""
     sources_verified: bool | None = None
+    source_notes: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return {"route": self.route, "status": self.status, "title": self.title, "reason": self.reason,
@@ -80,7 +81,8 @@ class RouteDecision:
                 "binds_future_years": self.binds_future_years, "binding_note": self.binding_note,
                 "claims": list(self.claims), "triggers": list(self.triggers), "notes": list(self.notes),
                 "missing": list(self.missing), "advisor_reason": self.advisor_reason, "flags": list(self.flags),
-                "label": self.label, "sources_verified": self.sources_verified}
+                "label": self.label, "sources_verified": self.sources_verified,
+                "source_notes": list(self.source_notes)}
 
     def text(self) -> str:
         """Plain-language explanation for the intake summary."""
@@ -103,6 +105,8 @@ class RouteDecision:
         if self.binding_note:
             lines.append(self.binding_note)
         lines += self.notes
+        if self.source_notes:
+            lines += ["Where this comes from (official documents):"] + [f"- {note}" for note in self.source_notes]
         return "\n".join(lines)
 
 
@@ -299,9 +303,28 @@ def decide_route(facts: Mapping[str, Any], *, book: ClaimBook | None = None, tax
     if result.route:
         result.title = result.title or ROUTE_TITLES[result.route]
     result.claims = list(book.used)
+    result.source_notes = source_notes(book, result.claims)
     result.label = book.label
     result.sources_verified = book.verified
     return result
+
+
+def source_notes(book: ClaimBook, claim_ids: list[str]) -> list[str]:
+    """The sources of the claims used, in words: document title and page (no claim ids)."""
+    notes: list[str] = []
+    for claim_id in claim_ids:
+        try:
+            source = book.claim(claim_id)["source"]
+        except (MissingClaim, KeyError):
+            continue
+        document = book.documents.get(source.get("document_id"), {})
+        title = document.get("title") or "an official document of the tax year"
+        page = source.get("printed_page") or source.get("pdf_page")
+        where = f", page {page}" if page else ""
+        note = f"{title}{where}"
+        if note not in notes:
+            notes.append(note)
+    return notes
 
 
 def _advisor(reason: str, why_not_settled: str, book: ClaimBook, *claims: str, flags: list[str] | None = None) -> RouteDecision:
@@ -386,7 +409,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
             deadline=ded, deadline_text=f"{dtext} (the tax return is sent to you; ask for the forms if it does not arrive)",
             what_to_do=["File an ordinary return for the whole year; tax already withheld is credited."],
             binds_future_years=True, binding_note="It continues in later years until withholding ends.", notes=notes, flags=flags)
-    if event == "other":
+    if event == "other" or (event is not None and event not in EVENT_ENDS_WITHHOLDING and event not in EVENT_STARTS_WITHHOLDING):
         return _advisor("Something changed that affects your permit or marriage.",
                         "The official texts we use settle a C permit, Swiss citizenship, marriage to a Swiss citizen or C-permit holder, "
                         "divorce, separation and death, but not other changes.", book)

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import inspect
 import json
 import os
 from dataclasses import dataclass, field
@@ -285,6 +286,9 @@ class Result:
 def comparison(comparison_id: str, title: str):
     """Wrap a comparison so missing claims or facts give "cannot quantify yet", not an error."""
     def decorate(func: Callable[..., Result]) -> Callable[..., Result]:
+        required = [name for name, p in inspect.signature(func).parameters.items()
+                    if p.kind is inspect.Parameter.KEYWORD_ONLY and p.default is inspect.Parameter.empty and name != "book"]
+
         @functools.wraps(func)
         def run(*args, book: ClaimBook | None = None, **kwargs) -> Result:
             base = book or default_book()
@@ -292,6 +296,9 @@ def comparison(comparison_id: str, title: str):
             try:
                 if not used.figures_allowed:
                     raise MissingClaim("year pack")
+                missing = [name.replace("_", " ") for name in required if name not in kwargs]
+                if missing and not args:
+                    raise NeedsInput("still needed: " + ", ".join(missing))
                 result = func(*args, book=used, **kwargs)
             except MissingClaim as exc:
                 if not used.figures_allowed:
@@ -302,6 +309,11 @@ def comparison(comparison_id: str, title: str):
                 result = Result(comparison_id, title, CANNOT, reason=reason, blocked=[reason])
             except NeedsInput as exc:
                 reason = f"A fact is missing or unclear: {exc}."
+                result = Result(comparison_id, title, CANNOT, reason=reason, blocked=[reason])
+            except (TypeError, KeyError, AttributeError, ValueError, IndexError, ArithmeticError) as exc:
+                # a fact of the wrong kind (a list where a number belongs, a missing field): ask, never show an error
+                reason = ("A fact is missing or unclear: the facts given could not be used as they are"
+                          + (f" (check: {', '.join(str(k).replace('_', ' ') for k in sorted(kwargs))})" if kwargs else "") + ".")
                 result = Result(comparison_id, title, CANNOT, reason=reason, blocked=[reason])
             result.claims_used = list(used.used)
             result.label = used.label

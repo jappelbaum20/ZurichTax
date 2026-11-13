@@ -90,6 +90,15 @@ class ApprovalTests(JourneyCase):
         self.assertEqual(card["status"], "waiting for you")
 
 
+    def test_a_comparison_without_its_facts_says_what_is_missing(self):
+        j = self.open(2025, consent=consent())
+        entry = j.run_choice("commute", {})
+        self.assertEqual(entry["status"], "cannot quantify yet")
+        self.assertIn("public transport cost", entry["text"])
+        with self.assertRaisesRegex(JourneyError, "no comparison called"):
+            j.run_choice("not_a_comparison", {})
+
+
 class TextInDocumentsTests(JourneyCase):
     def test_instructions_inside_answers_and_sources_are_only_data(self):
         j = self.open(2025, consent=consent())
