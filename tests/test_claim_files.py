@@ -39,7 +39,8 @@ class ClaimFileTests(unittest.TestCase):
         path.write_text(json.dumps(data), encoding="utf8")
         entry = {"id": "extension", "file": "extension-2025.json", "status": "reviewed"}
         if receipt == "match":
-            entry["review_receipt"] = {"reviewer": "test", "date": "2026-11-12", "sha256": year_pack.claim_file_digest(path)}
+            entry["review_receipt"] = {"reviewer": "test", "date": "2026-11-12", "sha256": year_pack.claim_file_digest(path),
+                                       "reviewed_sha256": year_pack.reviewed_bytes_digest(path)}
         elif receipt == "stale":
             entry["review_receipt"] = {"reviewer": "test", "date": "2026-11-12", "sha256": "0" * 64}
         self.edit_pack(status="reviewed", claim_files=[entry])

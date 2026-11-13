@@ -135,6 +135,12 @@ def review_problems(pack: Pack) -> list[str]:
             problems.append(f"{path.name} has no entry in the review receipt")
         elif sha != claim_file_digest(path):
             problems.append(f"{path.name} changed after its review")
+        read = receipt.get("reviewed_sha256")
+        read = read.get(path.name) if isinstance(read, dict) else None
+        if read is None:
+            problems.append(f"the review receipt holds no record of the bytes the reviewer read for {path.name}")
+        elif read != reviewed_bytes_digest(path):
+            problems.append(f"{path.name} is not the file the reviewer read (only candidate_only may differ)")
     return problems
 
 
@@ -145,6 +151,16 @@ class ClaimFile:
     path: Path
     status: str          # "reviewed" or "candidate": what a figure from this file may be called
     problems: tuple[str, ...] = ()
+
+
+def reviewed_bytes_digest(path: Path) -> str:
+    """sha256 (LF line endings) of the file with its single ``candidate_only`` flag put back to true: the bytes a reviewer
+    read. Setting that flag to false after the review is the only change a receipt allows. Empty if the flag is not found."""
+    data = path.read_bytes().replace(bytes([13, 10]), bytes([10]))
+    flag, true = b'"candidate_only": false', b'"candidate_only": true'
+    if data.count(flag) != 1:
+        return ""
+    return hashlib.sha256(data.replace(flag, true)).hexdigest()
 
 
 def claim_file_digest(path: Path) -> str:
@@ -188,6 +204,10 @@ def claim_files(pack: Pack) -> list[ClaimFile]:
                 problems.append("no review receipt entry")
             elif receipt["sha256"] != claim_file_digest(path):
                 problems.append("the file changed after its review receipt")
+            elif receipt.get("reviewed_sha256") is None:
+                problems.append("the receipt holds no record of the bytes the reviewer read")
+            elif receipt["reviewed_sha256"] != reviewed_bytes_digest(path):
+                problems.append("the file is not the one the reviewer read (only candidate_only may differ)")
             if problems:
                 status = "candidate"
         out.append(ClaimFile(entry["id"], path, status, tuple(problems)))
