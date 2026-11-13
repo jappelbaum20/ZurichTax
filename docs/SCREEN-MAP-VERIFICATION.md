@@ -20,8 +20,8 @@ grouping and order are a proposal and are never relied on.
 ## During a run, page by page
 
 1. The assistant reads the page it is on (title, menu path, and per field the
-   label, the code if shown, the current value, whether it can be typed in, and
-   the heading or person it sits under) and reports it to the tool.
+   label, the code if shown, the current value, whether it can be typed in, the
+   heading or person it sits under, and any nearby text that tells it apart) and reports it to the tool.
 2. The tool matches each field to the fill list, first by code, then by
    label or synonym. It answers per field: fill with an amount, leave (the form
    calculates it), no approved figure, not on this page, or ambiguous.
@@ -42,8 +42,13 @@ grouping and order are a proposal and are never relied on.
 ## What happens next time
 
 - A verified entry of the same tax year is used directly: the field is
-  recognised by page title, label, code and its position among fields with the
-  same label, without asking again.
+  recognised by page title, label, code, heading and nearby text, without asking
+  again. A position in the page list never identifies a field: fields that the
+  form does not tell apart are asked about every time and never learned.
+- Fields with the same label that take different approved figures (the same
+  row for two persons, say) are shown to the taxpayer as a pair, with both
+  figures, for a yes before anything is typed, because a swap would not show in
+  the read-back.
 - If the live form no longer matches an entry, the tool falls back to matching
   mode. It does not stop for that.
 - In a later tax year, labels learned earlier are used as extra synonyms for

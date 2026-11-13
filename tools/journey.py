@@ -30,6 +30,7 @@ from typing import Any, Callable, Mapping
 
 from tools import archive
 from tools import form_filler as ff
+from tools import form_matching as fm
 from tools import screen_map as smap
 from tools import setup_flow, tax_estimate, year_pack
 from tools import yearly_confirmation as yc
@@ -114,7 +115,7 @@ PLAIN_FILL_ERRORS = (
     ("has not been approved", "The entry sheet has not been approved by you yet."),
     ("not part of the approved", "The approved entry sheet is not among the files you approved. Prepare it again and approve it again."),
     ("different tax year", "The entry sheet and the online form are not for the same tax year."),
-    ("no screen target", "A figure in your entry sheet has no place on the online return yet. Do not fill it in until this is clear."),
+    ("no form field", "A figure in your entry sheet has no place on the online return yet. Do not fill it in until this is clear."),
     ("nothing to fill", "There is nothing to fill in yet."),
 )
 PLAIN_FILL_FALLBACK = "The entry sheet cannot be used for filling in the return. Prepare it again and approve it again."
@@ -600,7 +601,7 @@ class Journey:
     # ---- stage 5: File and archive ---------------------------------------------------------------------
     def submit_schedule(self) -> StepResult:
         text = ("Steps to file: 1. Check the entry sheet. 2. Log in to the online tax return yourself. 3. Enter the figures "
-                "(your assistant can fill them in your own browser, screen by screen, or give you a click-by-click guide). "
+                "(your assistant can fill them in your own browser, page by page, or give you a click-by-click guide). "
                 "4. Press submit yourself. The filing deadline is on your tax return notice; it is not stored here.\n")
         return self._advance("07-schedule", {"schedule.txt": self._write("schedule.txt", text)})
 
@@ -629,26 +630,34 @@ class Journey:
                  "entry-sheet.txt": self._write("entry-sheet.txt", self.entry_sheet_text())}
         return self._advance("08-filing", files, summary=self.entry_sheet_text())
 
-    def approved_plan(self) -> dict[str, Any]:
-        """The plan for the online return, only from the entry sheet the taxpayer approved."""
+    def _learned(self, year: int) -> "fm.LearnedMap":
+        """What earlier runs confirmed on the live form: kept in the taxpayer's own folder, never in the repository."""
+        return fm.LearnedMap(self.home / fm.LEARNED_NAME, year)
+
+    def approved_fill_list(self) -> "fm.FillContext":
+        """The fill list for the online return, only from the entry sheet the taxpayer approved."""
         self._require_filing_open()
         try:
             sheet = ff.check_approval(self.session, ff.approved_artifacts(self.session))
-            return ff.build_plan(sheet, smap.load(year=self.year))
+            return fm.build_fill_list(sheet, smap.load(year=self.year), self._learned(sheet.tax_year))
         except (ff.FillError, KeyError) as exc:
             raise JourneyError(plain_fill_error(exc)) from exc
 
     def fill_options(self) -> dict[str, Any]:
-        """The dry run (no browser touched) and the click-by-click guide for a host without a browser tool."""
-        plan = self.approved_plan()
-        return {"plan": plan, "dry_run": ff.dry_run_text(plan), "guide": ff.entry_guide_text(plan)}
+        """What the taxpayer sees after approving the entry sheet: the fill list (nothing is typed yet), and the
+        click-by-click guide for a host without a browser tool."""
+        ctx = self.approved_fill_list()
+        return {"fill_list": ctx.as_json(), "listing": fm.fill_list_text(ctx), "guide": fm.entry_guide_text(ctx)}
 
-    def filler(self, driver: Any, *, confirm: Callable[[Any], bool], confirm_mode: str = "each") -> ff.FillRunner:
-        """A runner that fills the return through the host's browser tool. It stops on any mismatch and
-        never presses submit."""
-        plan = self.approved_plan()
-        progress = ff.Progress(self.session.state_dir / ff.PROGRESS_NAME, plan["run_id"], plan["sheet_sha256"])
-        return ff.FillRunner(plan, driver, progress, confirm=confirm, confirm_mode=confirm_mode)
+    def filler(self, driver: Any, *, confirm: Callable[[Any], bool], ask: Callable[[Any], Any] | None = None,
+               confirm_pairs: Callable[[Any], bool] | None = None, confirm_mode: str = "each") -> "fm.MatchingRunner":
+        """A runner that fills the return through the host's browser tool: it reads each live page, matches it to the
+        approved figures, shows a preview, reads back and stops on any mismatch. It asks when a field is
+        ambiguous (``ask`` returns an option number, or None to leave the field). It never presses submit."""
+        ctx = self.approved_fill_list()
+        session = fm.MatchSession(ctx, self.session.state_dir / fm.PAGES_NAME, self._learned(ctx.tax_year))
+        return fm.MatchingRunner(session, driver, confirm=confirm, ask=ask or (lambda _q: None),
+                                 confirm_pairs=confirm_pairs, confirm_mode=confirm_mode)
 
     def mark_filed(self, filed_on: str, *, taxpayer_submitted: bool) -> list[str]:
         """The taxpayer says they pressed submit themselves. Keeps the filed figure of every field and the date."""

@@ -29,7 +29,6 @@ import sys
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import date
-from decimal import Decimal
 from pathlib import Path
 from typing import Any, Callable, Mapping, Protocol
 
@@ -168,6 +167,32 @@ def fill_list_text(ctx: FillContext) -> str:
     return "\n".join(lines)
 
 
+def entry_guide_text(ctx: FillContext) -> str:
+    """Click-by-click guide for a taxpayer who types the values personally. Grouped by paper form,
+    in the order of the form's numbers; the online form decides the order of its own pages."""
+    lines = [f"Entry guide for your {ctx.tax_year} online tax return",
+             "Log in yourself and open your return. The online form decides the order of its pages, so follow the "
+             "form and find each figure below where it belongs. Nothing here is typed by me.", ""]
+    n = 0
+    last = None
+    for it in ctx.items.values():
+        head = f"{it['form_name']} (paper form {it['form']})"
+        if head != last:
+            n += 1
+            lines += [f"Part {n}: {head}"]
+            last = head
+        who = {"person_1": " (person 1)", "person_2": " (person 2)"}.get(it["person"], "")
+        where = f" under '{it['section']}'" if it["section"] else ""
+        if it["mode"] == "calculated":
+            lines.append(f"  - Check that '{it['label']}'{who} (code {it['code']}){where} shows CHF {it['amount']}. "
+                         "The form calculates it; do not type it.")
+        else:
+            lines.append(f"  - Click '{it['label']}'{who} (code {it['code']}){where} and type {it['amount']}.")
+    lines += ["", "Compare each value on screen with this list before you go on. When every figure matches, review "
+              "the whole return and press submit yourself."]
+    return "\n".join(lines)
+
+
 # ---- learned entries -------------------------------------------------------------
 
 class LearnedMap:
@@ -188,13 +213,15 @@ class LearnedMap:
     def _current(self, e: Mapping[str, Any]) -> bool:
         return e.get("verified") is True and e.get("tax_year") == self.tax_year
 
-    def lookup(self, page_title: str, label: str, code: str, ordinal: int = 1, of: int = 1) -> str | None:
-        """A verified entry of this year, used directly. Page title, label and code must all agree, and
-        so must the position among fields with the same label (a pair of look-alikes is never guessed)."""
+    def lookup(self, page_title: str, label: str, code: str, heading: str = "", context: str = "") -> str | None:
+        """A verified entry of this year, used directly. Page title, label, code, heading and nearby text
+        must all agree. The caller only asks for a field that nothing else on the page looks identical to:
+        a position in the page list never identifies a field."""
         t, l, c = norm(page_title), norm(label), norm_code(code)
+        h, x = norm(heading), norm(context)
         for e in self.entries:
             if self._current(e) and norm(e.get("page_title")) == t and norm(e.get("label")) == l \
-                    and norm_code(e.get("code")) == c and e.get("ordinal", 1) == ordinal and e.get("of", 1) == of:
+                    and norm_code(e.get("code")) == c and norm(e.get("heading")) == h and norm(e.get("context")) == x:
                 return e["key"]
         return None
 
@@ -206,13 +233,13 @@ class LearnedMap:
         added = 0
         for r in rows:
             entry = {"key": r["key"], "page_title": r["page_title"], "path": r.get("path", ""), "label": r["label"],
-                     "code": norm_code(r.get("code")), "ordinal": r.get("ordinal", 1), "of": r.get("of", 1),
-                     "mode": r["mode"], "verified": True,
+                     "code": norm_code(r.get("code")), "heading": r.get("heading", ""),
+                     "context": r.get("context", ""), "mode": r["mode"], "verified": True,
                      "tax_year": self.tax_year, "observed_on": today.isoformat()}
             same = [i for i, e in enumerate(self.entries)
                     if e.get("tax_year") == self.tax_year and e.get("key") == r["key"]
                     and norm(e.get("page_title")) == norm(r["page_title"]) and norm(e.get("label")) == norm(r["label"])
-                    and e.get("ordinal", 1) == r.get("ordinal", 1)]
+                    and norm(e.get("heading")) == norm(r.get("heading")) and norm(e.get("context")) == norm(r.get("context"))]
             if same:
                 self.entries[same[0]] = entry
             else:
@@ -249,14 +276,14 @@ def _narrow(keys: list[str], f: Mapping[str, Any], page_title: str, ctx: FillCon
     """Use the heading (whose figure, which section) to tell candidates apart; never a guess."""
     if len(keys) < 2:
         return keys
-    ctxt = " ".join([str(f.get("heading") or ""), str(f.get("label") or "")])
+    ctxt = " ".join([str(f.get("heading") or ""), str(f.get("context") or ""), str(f.get("label") or "")])
     who = _person_hint(ctxt)
     if who:
         by_person = [k for k in keys if ctx.universe[k]["person"] == who]
         if by_person:
             keys = by_person
     if len(keys) > 1:
-        text = norm(" ".join([str(f.get("heading") or ""), page_title]))
+        text = norm(" ".join([str(f.get("heading") or ""), str(f.get("context") or ""), page_title]))
         by_section = [k for k in keys if norm(ctx.universe[k]["section"]) and norm(ctx.universe[k]["section"]) in text]
         if len(by_section) == 1:
             keys = by_section
@@ -285,7 +312,8 @@ def clean_observation(obs: Mapping[str, Any]) -> dict[str, Any]:
             raise ff.FillError(f"field {n + 1} in the page report has no label")
         fields.append({"ref": str(raw.get("ref") or f"f{n + 1}"), "label": str(raw["label"]).strip(),
                        "code": norm_code(raw.get("code")), "value": _current_text(raw),
-                       "editable": raw.get("editable", True) is not False, "heading": str(raw.get("heading") or "")})
+                       "editable": raw.get("editable", True) is not False, "heading": str(raw.get("heading") or ""),
+                       "context": str(raw.get("context") or "")})
     if len({f["ref"] for f in fields}) != len(fields):
         raise ff.FillError("the page report lists the same field reference twice")
     title = str(obs.get("page_title") or "").strip()
@@ -302,15 +330,8 @@ def match_page(ctx: FillContext, obs: Mapping[str, Any], *, learned: LearnedMap 
     pid = page_id_of(obs)
     resolved, placed = dict(resolved or {}), dict(placed or {})
     fields = obs["fields"]
-    seen_same: dict[tuple[str, str], int] = {}
-    total_same: dict[tuple[str, str], int] = {}
-    for f in fields:
-        total_same[(norm(f["label"]), f["code"])] = total_same.get((norm(f["label"]), f["code"]), 0) + 1
-    occ: dict[str, tuple[int, int]] = {}
-    for f in fields:
-        sk = (norm(f["label"]), f["code"])
-        seen_same[sk] = seen_same.get(sk, 0) + 1
-        occ[f["ref"]] = (seen_same[sk], total_same[sk])
+    ident = {f["ref"]: (norm(f["label"]), f["code"], norm(f["heading"]), norm(f["context"])) for f in fields}
+    unique = {ref: sum(1 for i in ident.values() if i == mine) == 1 for ref, mine in ident.items()}
     cand: dict[str, list[str]] = {}
     direct: dict[str, str] = {}      # ref -> key, confirmed by the taxpayer or learned
     source: dict[str, str] = {}
@@ -327,7 +348,8 @@ def match_page(ctx: FillContext, obs: Mapping[str, Any], *, learned: LearnedMap 
             else:
                 left[ref] = "you told me to leave it"
             continue
-        key = learned.lookup(obs["page_title"] or obs["path"], f["label"], f["code"], *occ[ref]) if learned else None
+        key = (learned.lookup(obs["page_title"] or obs["path"], f["label"], f["code"], f["heading"], f["context"])
+               if learned and unique[ref] else None)
         if key and key in ctx.universe:
             direct[ref], source[ref] = key, "learned"
             continue
@@ -355,7 +377,8 @@ def match_page(ctx: FillContext, obs: Mapping[str, Any], *, learned: LearnedMap 
     def row(ref: str, action: str, key: str | None = None, **extra: Any) -> None:
         f = by_ref[ref]
         r = {"ref": ref, "label": f["label"], "code": f["code"], "current": f["value"], "editable": f["editable"],
-             "action": action, "key": key, "occurrence": occ[ref], **extra}
+             "action": action, "key": key, "heading": f["heading"], "context": f["context"],
+             "distinct": unique[ref], **extra}
         rows.append(r)
 
     for f in fields:
@@ -389,7 +412,8 @@ def match_page(ctx: FillContext, obs: Mapping[str, Any], *, learned: LearnedMap 
                     questions.append({"id": f"q{len(questions) + 1}", "kind": "figure", "key": key, "refs": rivals,
                                       "text": f"{len(rivals)} fields on this page could hold '{label_of(key)}'. Which one is it?",
                                       "options": [{"ref": r, "key": key, "label": by_ref[r]["label"]
-                                                   + (f" ({by_ref[r]['heading']})" if by_ref[r]["heading"] else "")}
+                                                   + (f" ({' / '.join(x for x in (by_ref[r]['heading'], by_ref[r]['context']) if x)})"
+                                                        if by_ref[r]["heading"] or by_ref[r]["context"] else "")}
                                                   for r in rivals]})
                 row(ref, "ambiguous", candidates=[key], reason="more than one field could hold this figure")
                 continue
@@ -411,14 +435,32 @@ def match_page(ctx: FillContext, obs: Mapping[str, Any], *, learned: LearnedMap 
             replaces = "" if _is_empty(f["value"]) else f["value"]
             row(ref, "fill", key, amount=it["amount"], replaces=replaces, matched_by=how or "code_or_label")
     seen_keys = {r["key"] for r in rows if r["action"] in ("fill", "leave_calculated")}
+    pairs = _swap_checks(rows, ctx)
     return {"page_id": pid, "page_title": obs["page_title"], "path": obs["path"], "fields": rows,
             "questions": questions[:1],   # one at a time: an answer can settle the next one "observation": obs,
-            "not_on_page": [k for k in ctx.items if k not in seen_keys and k not in placed]}
+            "not_on_page": [k for k in ctx.items if k not in seen_keys and k not in placed], "pairs": pairs}
+
+
+def _swap_checks(rows: list[dict[str, Any]], ctx: FillContext) -> list[dict[str, Any]]:
+    """Fields with the same label that take different approved figures. If the two were swapped the
+    read-back would still show the right numbers, so the taxpayer sees both before anything is typed."""
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for r in rows:
+        if r["action"] == "fill":
+            groups.setdefault(norm(r["label"]), []).append(r)
+    out = []
+    for rs in groups.values():
+        if len({r["key"] for r in rs}) > 1:
+            out.append({"label": rs[0]["label"], "refs": [r["ref"] for r in rs],
+                        "items": [{"ref": r["ref"], "key": r["key"], "amount": r["amount"], "heading": r["heading"],
+                                   "context": r["context"], "code": ctx.items[r["key"]]["code"],
+                                   "person": ctx.items[r["key"]]["person"]} for r in rs]})
+    return out
 
 
 def _narrow_rivals(refs: list[str], key: str, by_ref: Mapping[str, Any], ctx: FillContext) -> list[str]:
     who = ctx.universe[key]["person"]
-    keep = [r for r in refs if _person_hint(by_ref[r]["heading"] + " " + by_ref[r]["label"]) == who]
+    keep = [r for r in refs if _person_hint(" ".join([by_ref[r]["heading"], by_ref[r]["context"], by_ref[r]["label"]])) == who]
     return keep if keep else refs
 
 
@@ -443,6 +485,12 @@ def preview_text(decisions: Mapping[str, Any], ctx: FillContext) -> str:
         lines.append("The form calculates these. I only read them and compare:")
         for r in calc:
             lines.append(f"  - {r['label']}: should be CHF {r['amount']}")
+    for pair in decisions.get("pairs", []):
+        lines.append(f"Please check this pair. Two fields are both called '{pair['label']}':")
+        for it in pair["items"]:
+            where = " / ".join(x for x in (it["heading"], it["context"]) if x) or "no heading shown"
+            who = {"person_1": "person 1's figure", "person_2": "person 2's figure"}.get(it["person"], "figure")
+            lines.append(f"  - the field under '{where}' (code {it['code']}) gets {who}: CHF {it['amount']}")
     amb = [r for r in decisions["fields"] if r["action"] == "ambiguous"]
     if amb:
         lines.append("I need you to tell me which figure belongs to these fields, so I leave them for now:")
@@ -571,8 +619,11 @@ class MatchSession:
                 self.resolved[f"{pid}|{question['options'][option]['ref']}"] = question["key"]
         self.save()
 
-    def confirm(self, pid: str, decisions: Mapping[str, Any]) -> list[dict[str, Any]]:
+    def confirm(self, pid: str, decisions: Mapping[str, Any], *, pairs_confirmed: bool = False) -> list[dict[str, Any]]:
         """The taxpayer said yes to the preview. Returns exactly what may be typed."""
+        if decisions.get("pairs") and not pairs_confirmed:
+            raise ff.FillStop("pair_not_confirmed", "Two fields on this page have the same name. I need your yes for "
+                              "which figure goes into which one before I type anything.")
         rec = self.pages.get(pid)
         if rec is None or rec["status"] != "previewed" or rec["decisions"] != decisions_hash(decisions):
             raise ff.FillStop("not_previewed", "This page has not been shown to you in this form yet, so nothing is typed.")
@@ -608,9 +659,11 @@ class MatchSession:
             if r["action"] in ("fill", "leave_calculated") and r["key"]:
                 self.placed[r["key"]] = pid
                 self.notes.pop(r["key"], None)
+                if not r.get("distinct", True):
+                    continue   # look-alikes are told apart by the taxpayer each time; a position is never learned
                 learn_rows.append({"key": r["key"], "page_title": rec["title"] or rec["path"], "path": rec["path"],
                                    "label": r["label"], "code": r["code"],
-                                   "ordinal": r["occurrence"][0], "of": r["occurrence"][1],
+                                   "heading": r["heading"], "context": r["context"],
                                    "mode": "calculated" if r["action"] == "leave_calculated" else "enter"})
         rec["status"] = "done"
         self.last_stop = None
@@ -675,11 +728,12 @@ class MatchingRunner:
     ``ask`` the taxpayer's answer to an ambiguity question (a 0-based option, or None to leave it)."""
 
     def __init__(self, session: MatchSession, driver: Driver, *, confirm: Callable[[str], bool],
-                 ask: Callable[[Mapping[str, Any]], int | None], confirm_mode: str = "each", max_pages: int = 100):
+                 ask: Callable[[Mapping[str, Any]], int | None], confirm_pairs: Callable[[list], bool] | None = None,
+                 confirm_mode: str = "each", max_pages: int = 100):
         if confirm_mode not in ("each", "all"):
             raise ff.FillError("confirm mode must be 'each' or 'all'")
         self.s, self.driver, self.confirm, self.ask = session, driver, confirm, ask
-        self.confirm_mode, self.max_pages = confirm_mode, max_pages
+        self.confirm_mode, self.max_pages, self.confirm_pairs = confirm_mode, max_pages, confirm_pairs
         self.asked: list[str] = []
 
     def run(self) -> MatchResult:
@@ -716,7 +770,13 @@ class MatchingRunner:
             return
         if self.confirm_mode == "each" and not self.confirm(d["preview"]):
             raise ff.FillStop("not_confirmed", f"You did not confirm page '{d['page_title'] or d['path']}', so I stopped.")
-        for item in self.s.confirm(d["page_id"], d):
+        pairs_ok = False
+        if d["pairs"]:
+            pairs_ok = bool(self.confirm_pairs and self.confirm_pairs(d["pairs"]))
+            if not pairs_ok:
+                raise ff.FillStop("pair_not_confirmed", "You did not confirm which figure goes into which of the fields "
+                                  "with the same name, so nothing was typed on this page.")
+        for item in self.s.confirm(d["page_id"], d, pairs_confirmed=pairs_ok):
             self.driver.set_value(item["ref"], item["amount"])
         out = self.s.readback(self.driver.read_page())
         if not out["ok"]:
@@ -746,7 +806,7 @@ def _read_json(path: str) -> Any:
         raise ff.FillError(f"cannot read {path}: {exc}") from exc
 
 
-COMMANDS = ("fill-list", "match", "answer", "confirm-page", "check-page", "unplaced")
+COMMANDS = ("fill-list", "match", "answer", "confirm-page", "check-page", "unplaced", "guide")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -754,8 +814,8 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     args = list(sys.argv[1:] if argv is None else argv)
     if not args or args[0] not in COMMANDS:
-        print("usage: form_matching.py fill-list|match|answer|confirm-page|check-page|unplaced --state-dir DIR "
-              "[--data-dir DIR] [--page FILE] [--question ID --option N|none]")
+        print("usage: form_matching.py fill-list|match|answer|confirm-page|check-page|unplaced|guide --state-dir DIR "
+              "[--data-dir DIR] [--page FILE] [--question ID --option N|none] [--pairs-confirmed yes]")
         return 2
     command, rest = args[0], args[1:]
     opts: dict[str, Any] = {}
@@ -768,6 +828,8 @@ def main(argv: list[str] | None = None) -> int:
         if command == "fill-list":
             print(json.dumps(ctx.as_json(), indent=1, ensure_ascii=False) if opts.get("--format") == "json"
                   else fill_list_text(ctx))
+        elif command == "guide":
+            print(entry_guide_text(ctx))
         elif command == "unplaced":
             print(unplaced_text(session.unplaced()))
         else:
@@ -779,7 +841,7 @@ def main(argv: list[str] | None = None) -> int:
                 if d.get("already_done"):
                     print(json.dumps({"page_id": d["page_id"], "already_done": True}, indent=1))
                 else:
-                    out = {k: d[k] for k in ("page_id", "page_title", "path", "fields", "questions", "not_on_page")}
+                    out = {k: d[k] for k in ("page_id", "page_title", "path", "fields", "questions", "not_on_page", "pairs")}
                     out["preview"] = d["preview"]
                     out["questions_text"] = [question_text(q) for q in d["questions"]]
                     print(json.dumps(out, indent=1, ensure_ascii=False))
@@ -796,7 +858,8 @@ def main(argv: list[str] | None = None) -> int:
                 print("Noted. Run match again for this page.")
             elif command == "confirm-page":
                 d = session.peek(obs)
-                print(json.dumps({"page_id": d["page_id"], "type": session.confirm(d["page_id"], d)},
+                print(json.dumps({"page_id": d["page_id"], "type": session.confirm(
+                    d["page_id"], d, pairs_confirmed=opts.get("--pairs-confirmed") == "yes")},
                                  indent=1, ensure_ascii=False))
             else:
                 out = session.readback(obs)

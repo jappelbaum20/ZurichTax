@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from test_end_to_end import (AHV, ANSWERS, CALCULATED, DOC_SECRET, ENTRIES, IBAN, MAP, TRIAGE, Recorder,  # noqa: E402
                              consent, reviewed_rules_root)
 from tools.journey import Journey, JourneyError  # noqa: E402
-from tools.mock_online_form import MockOnlineForm  # noqa: E402
+from tools.mock_online_form import MockLiveForm  # noqa: E402
 from tools.storage import ConnectorError  # noqa: E402
 from tools.storage.bridge_journey import drive_turn, open_turn, run_turn  # noqa: E402
 from tools.storage.fake_notion import FakeNotion  # noqa: E402
@@ -93,8 +93,8 @@ class WholeJourneyThroughTheBridge(BridgeJourneyCase):
         self.assertTrue(r.ok and r.awaiting_approval, r.problems)
         self.turn("approve", "08-filing", taxpayer_said_yes=True)
         j = self.reader()                                        # the browser run is not a Notion call
-        mock = MockOnlineForm(MAP, calculated=CALCULATED)
-        result = j.filler(Recorder(mock), confirm=lambda _x: True).run()
+        mock = MockLiveForm.from_map(MAP, calculated=CALCULATED)
+        result = j.filler(Recorder(mock), confirm=lambda _x: True, confirm_pairs=lambda _p: True).run()
         self.assertEqual(result.status, "completed", result.message)
         self.assertFalse(mock.submit_pressed)
         with self.assertRaises(JourneyError):

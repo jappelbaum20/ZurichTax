@@ -20,7 +20,7 @@ from tools import archive  # noqa: E402
 from tools import screen_map as smap  # noqa: E402
 from tools import year_pack  # noqa: E402
 from tools.journey import FilingBlocked, Journey, JourneyError, PackNotReady  # noqa: E402
-from tools.mock_online_form import MockOnlineForm  # noqa: E402
+from tools.mock_online_form import MockLiveForm  # noqa: E402
 from tools.storage import Consent, LocalBackend  # noqa: E402
 from tools.storage.fake_notion import FakeNotion  # noqa: E402
 from tools.storage.consent import LocalOnlyStore  # noqa: E402
@@ -211,14 +211,14 @@ class JourneyCase(unittest.TestCase):
             self.assertNotIn(key, sheet_text)                            # internal keys stay in the machine-readable file
         self.assertIn("income.employment.person1", Path(r.files["entry-sheet.json"]).read_text(encoding="utf-8"))
         with self.assertRaises(JourneyError):                    # gate 3: no plan before the approval
-            j.approved_plan()
+            j.approved_fill_list()
         j.approve("08-filing", taxpayer_said_yes=True)
         return j
 
     def fill_and_file(self, j):
-        mock = MockOnlineForm(MAP, calculated=CALCULATED)
+        mock = MockLiveForm.from_map(MAP, calculated=CALCULATED)
         rec = Recorder(mock)
-        result = j.filler(rec, confirm=lambda _x: True).run()
+        result = j.filler(rec, confirm=lambda _x: True, confirm_pairs=lambda _p: True).run()
         self.assertEqual(result.status, "completed", result.message)
         self.assertFalse({"press_submit", "upload", "type_credential"} & set(rec.calls))
         self.assertFalse(mock.submit_pressed or mock.uploads or mock.credential_requests)
@@ -376,7 +376,7 @@ class TwentyTwentyFiveTests(JourneyCase):
         with self.assertRaises(FilingBlocked):
             real.approve("08-filing", taxpayer_said_yes=True)
         with self.assertRaises(FilingBlocked):
-            real.approved_plan()
+            real.approved_fill_list()
         self.assertNotEqual(real.card()["status"], "complete")
 
 

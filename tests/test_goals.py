@@ -12,9 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tools import form_filler as ff  # noqa: E402
+from tools import form_matching as fm  # noqa: E402
 from tools.journey import CREDENTIAL, Journey, JourneyError  # noqa: E402
-from tools.mock_online_form import MockOnlineForm  # noqa: E402
 from tools import screen_map as smap  # noqa: E402
 
 
@@ -116,9 +115,9 @@ class G11Tests(unittest.TestCase):
             self.assertNotRegex(text, r"\binput\(|getpass", f"{path.name} must not prompt")
         # the filler's driver has no way to type a credential or submit
         for name in ("press_submit", "submit", "type_credential", "upload"):
-            self.assertFalse(hasattr(ff.FillRunner, name))
-        self.assertFalse({"submit", "press_submit", "type_credential"} & set(ff.Driver.__dict__))
-        source = (ROOT / "tools" / "form_filler.py").read_text(encoding="utf-8")
+            self.assertFalse(hasattr(fm.MatchingRunner, name))
+        self.assertFalse({"submit", "press_submit", "type_credential"} & set(fm.Driver.__dict__))
+        source = (ROOT / "tools" / "form_matching.py").read_text(encoding="utf-8")
         self.assertNotIn("type_credential", source)
         self.assertNotIn("press_submit", source)
 

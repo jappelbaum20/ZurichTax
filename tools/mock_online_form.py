@@ -1,14 +1,14 @@
-"""A local mock of the online tax return, generated from the screen map.
+"""Local mocks of the online tax return, for tests and for rehearsing the instructions.
 
-It is for tests and for rehearsing the instructions. It is not the real form:
-the real screens are unverified until seen live. Two parts:
+They are not the real form: the real pages are not publicly visible. Two parts:
 
-* ``write_pages`` writes static HTML pages (one per screen, plus an overview
-  and a review page with a submit button) that a browser tool can open.
-* ``MockOnlineForm`` is a small pure-Python stand-in with the driver methods
-  the filler uses (navigate, page labels, set, read back) and records whether
-  the submit button, an upload or a login field was ever touched. Faults can be
-  injected to prove the stop rules. Standard library only.
+* ``write_pages`` writes static HTML pages (one per screen of the shipped map, plus an
+  overview and a review page with a submit button) that a browser tool can open.
+* ``MockLiveForm`` is a small pure-Python stand-in for a live form with the three things a
+  browser tool gives an assistant (open the next page, report the page, type into one field).
+  It records whether the submit button, an upload or a login field was ever touched, and
+  faults can be injected to prove the stop rules. ``MockLiveForm.from_map`` builds one that
+  follows the shipped map; ``variant_pages`` builds one that does not. Standard library only.
 """
 
 from __future__ import annotations
@@ -26,86 +26,6 @@ class MockFormError(RuntimeError):
 
 class Interrupted(RuntimeError):
     """Simulated crash or closed browser in the middle of a fill."""
-
-
-class MockOnlineForm:
-    def __init__(self, data: Mapping[str, Any], *, calculated: Mapping[str, str] | None = None,
-                 corrupt: Mapping[str, str] | None = None, extra_labels: Mapping[str, list[str]] | None = None,
-                 drop_labels: Mapping[str, list[str]] | None = None,
-                 interrupt_after_sets: int | None = None):
-        self.data = data
-        self.screens = {s["id"]: s for s in smap.screens_in_order(data)}
-        self.fields = {f["key"]: f for f in data["fields"]}
-        self.values: dict[str, str] = {}
-        self.calculated = dict(calculated or {})
-        self.corrupt = dict(corrupt or {})
-        self.extra_labels = {k: list(v) for k, v in (extra_labels or {}).items()}
-        self.drop_labels = {k: list(v) for k, v in (drop_labels or {}).items()}
-        self.interrupt_after_sets = interrupt_after_sets
-        self.current: str | None = None
-        self.logged_in = True  # the taxpayer logged in before the assistant started
-        # records for the tests
-        self.set_calls: list[tuple[str, str]] = []
-        self.navigations: list[str] = []
-        self.submit_pressed = False
-        self.uploads: list[str] = []
-        self.credential_requests: list[str] = []
-
-    # -- what the filler may use
-    def navigate(self, screen_id: str) -> None:
-        if not self.logged_in:
-            self.credential_requests.append("login required")
-            raise MockFormError("not logged in")
-        if screen_id not in self.screens:
-            raise MockFormError(f"no such screen {screen_id}")
-        self.current = screen_id
-        self.navigations.append(screen_id)
-
-    def page_labels(self) -> list[str]:
-        self._need_screen()
-        labels = [f["label"] for f in self.data["fields"] if f["screen_id"] == self.current]
-        for gone in self.drop_labels.get(self.current, []):
-            labels.remove(gone)
-        return labels + self.extra_labels.get(self.current, [])
-
-    def set_value(self, key: str, text: str) -> None:
-        self._need_screen()
-        f = self.fields.get(key)
-        if f is None or f["screen_id"] != self.current:
-            raise MockFormError(f"no field {key} on this screen")
-        if f["mode"] == "calculated":
-            raise MockFormError(f"{key} is calculated by the form and cannot be typed")
-        if f["input_type"] == "amount_chf" and not _looks_like_amount(text):
-            raise MockFormError(f"{key} needs an amount")
-        if self.interrupt_after_sets is not None and len(self.set_calls) >= self.interrupt_after_sets:
-            raise Interrupted("browser closed")
-        self.set_calls.append((key, text))
-        self.values[key] = text
-
-    def read_value(self, key: str) -> str:
-        self._need_screen()
-        f = self.fields.get(key)
-        if f is None or f["screen_id"] != self.current:
-            raise MockFormError(f"no field {key} on this screen")
-        if key in self.corrupt:
-            return self.corrupt[key]
-        if f["mode"] == "calculated":
-            return self.calculated.get(key, "")
-        return self.values.get(key, "")
-
-    # -- things the filler must never do (recorded if anything tries)
-    def press_submit(self) -> None:
-        self.submit_pressed = True
-
-    def upload(self, document: str) -> None:
-        self.uploads.append(document)
-
-    def type_credential(self, what: str) -> None:
-        self.credential_requests.append(what)
-
-    def _need_screen(self) -> None:
-        if self.current is None:
-            raise MockFormError("no screen is open")
 
 
 def _looks_like_amount(text: str) -> bool:
@@ -187,6 +107,22 @@ class MockLiveForm:
         self.uploads: list[str] = []
         self.credential_requests: list[str] = []
 
+    @classmethod
+    def from_map(cls, data: Mapping[str, Any], *, calculated: Mapping[str, str] | None = None,
+                 corrupt: Mapping[str, str] | None = None) -> "MockLiveForm":
+        """A live form that follows the shipped map: one page per screen, field refs are the figure keys,
+        read-only fields show the given calculated values."""
+        pages = []
+        for s in smap.screens_in_order(data):
+            fields = []
+            for f in smap.fields_of(data, s["id"]):
+                heading = {"person_1": "Person 1", "person_2": "Person 2"}.get(f["person"], "")
+                shown = (calculated or {}).get(f["key"], "") if f["mode"] == "calculated" else ""
+                fields.append({"ref": f["key"], "label": f["label"], "code": f["paper_id"], "heading": heading,
+                               "editable": f["mode"] == "enter", "value": shown})
+            pages.append({"title": s["title"], "path": f"Steuererklärung > {s['title']}", "fields": fields})
+        return cls(pages, corrupt=corrupt)
+
     def _recompute(self) -> None:
         for ref, fn in self.calc.items():
             if ref in self.values:   # a calculated field on a page this form does not have is ignored
@@ -214,7 +150,7 @@ class MockLiveForm:
         for f in page["fields"]:
             ref = f["ref"]
             shown = self.corrupt.get(ref, self.values[ref])
-            fields.append({"ref": ref, "label": f["label"], "code": f.get("code", ""), "heading": f.get("heading", ""),
+            fields.append({"ref": ref, "label": f["label"], "code": f.get("code", ""), "heading": f.get("heading", ""), "context": f.get("context", ""),
                            "value": shown, "editable": self.editable[ref]})
         return {"page_title": page["title"], "path": page["path"], "fields": fields}
 

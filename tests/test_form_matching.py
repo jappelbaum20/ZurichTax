@@ -344,7 +344,8 @@ class LearningTests(Base):
         saved = json.loads(self.learned_path.read_text(encoding="utf-8"))
         self.assertEqual(saved["schema_version"], 1)
         by_key = {e["key"]: e for e in saved["entries"]}
-        self.assertEqual(set(by_key), {k for k, _ in ENTRIES} | set())
+        # the look-alike pair (no code, no heading) is told apart by the taxpayer each time, never learned by position
+        self.assertEqual(set(by_key), {k for k, _ in ENTRIES} - {"professional.other_flat.person1"})
         e = by_key["insurance.health"]
         self.assertEqual((e["page_title"], e["label"], e["verified"], e["observed_on"], e["tax_year"]),
                          ("Versicherungen", "Krankenkassenprämien", True, "2026-11-13", 2025))
@@ -363,18 +364,19 @@ class LearningTests(Base):
         self.assertNotIn("insurance.health", learned_keys)
         self.assertIn("income.employment.person1", learned_keys)
 
-    def test_a_second_run_uses_the_learned_entries_and_asks_nothing(self):
+    def test_a_second_run_uses_the_learned_entries_but_asks_again_about_look_alikes(self):
         self.run_fill(self.form())[1]()
         form = self.form()
         runner, run, session, asked, previews = self.run_fill(form, state="second.json")
-        d = fm.match_page(session.ctx, form.pages[3] | {"page_title": "Berufsauslagen", "path": "x",
-                                                         "fields": [dict(f, value="") for f in form.pages[3]["fields"]]},
-                          learned=session.learned)
-        by_ref = {r["ref"]: r for r in d["fields"]}
-        self.assertEqual(by_ref["prof_flat_a"]["matched_by"], "learned")
+        peek = self.form()
+        peek.next_page()
+        page = peek.read_page()
+        d = fm.match_page(session.ctx, page, learned=session.learned)
+        self.assertEqual({r["ref"]: r.get("matched_by") for r in d["fields"]}["inc_1"], "learned")
         result = run()
         self.assertEqual(result.status, "completed", result.message)
-        self.assertEqual(asked, [])
+        self.assertEqual(len(asked), 1)                       # only the pair nothing can tell apart
+        self.assertIn("more than one figure", asked[0]["text"])
         for ref, shown in EXPECTED.items():
             self.assertEqual(form.values[ref], shown, ref)
         self.assertEqual(form.values["prof_flat_b"], "")
@@ -400,6 +402,126 @@ class LearningTests(Base):
         self.assertIn("Krankenkassenprämien", learned.labels_for("insurance.health"))
         ctx = fm.build_fill_list(self.sheet, MAP, learned)
         self.assertIn("Krankenkassenprämien", ctx.items["insurance.health"]["synonyms"])
+
+
+
+def two_person_pages(swap_order=False, headings=True):
+    def f(ref, heading):
+        return {"ref": ref, "label": "Übrige Berufskosten pauschal", "code": "", "heading": heading if headings else "",
+                "editable": True, "value": ""}
+    fields = [f("p1", "Person 1"), f("p2", "Person 2")]
+    if swap_order:
+        fields.reverse()
+    return [{"title": "Berufsauslagen beider Personen", "path": "Abzüge > Berufsauslagen", "fields": fields}]
+
+
+class SameLabelTests(unittest.TestCase):
+    """Two fields with the same label: the form's own clues tell them apart, otherwise the taxpayer is asked,
+    and when two figures could be swapped without the read-back noticing, the taxpayer confirms the pair first."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="tax-samelabel-")
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+        self.session, _ = make_session(self.folder, [("professional.other_flat.person1", "2000.00"),
+                                                     ("professional.other_flat.person2", "3000.00")])
+        self.sheet = ff.check_approval(self.session, ff.approved_artifacts(self.session))
+        self.learned_path = self.folder / "data" / fm.LEARNED_NAME
+
+    def start(self, form, *, pairs=True, state="s.json"):
+        learned = fm.LearnedMap(self.learned_path, 2025)
+        ctx = fm.build_fill_list(self.sheet, MAP, learned)
+        session = fm.MatchSession(ctx, self.folder / state, learned, today=lambda: TODAY)
+        shown, asked = [], []
+
+        def confirm_pairs(p):
+            shown.append(p)
+            return pairs
+
+        def ask(q):
+            asked.append(q)
+            return next(n for n, o in enumerate(q["options"]) if "person 1" in o["label"])
+        runner = fm.MatchingRunner(session, form, confirm=lambda _t: True, ask=ask, confirm_pairs=confirm_pairs)
+        return runner, session, shown, asked
+
+    def form(self, **kw):
+        return MockLiveForm(two_person_pages(**kw))
+
+    def test_the_heading_decides_and_both_figures_are_shown_before_typing(self):
+        for swap in (False, True):
+            with self.subTest(swapped_order=swap):
+                form = self.form(swap_order=swap)
+                runner, session, shown, asked = self.start(form, state=f"s{swap}.json")
+                result = runner.run()
+                self.assertEqual(result.status, "completed", result.message)
+                self.assertEqual((form.values["p1"], form.values["p2"]), ("2'000", "3'000"))
+                self.assertEqual(asked, [])
+                self.assertEqual(len(shown), 1)
+                items = {i["ref"]: i for i in shown[0][0]["items"]}
+                self.assertEqual((items["p1"]["heading"], items["p1"]["amount"], items["p1"]["person"]), ("Person 1", "2'000", "person_1"))
+                self.assertEqual((items["p2"]["heading"], items["p2"]["amount"], items["p2"]["person"]), ("Person 2", "3'000", "person_2"))
+
+    def test_without_the_pair_confirmation_nothing_is_typed(self):
+        form = self.form()
+        runner, session, shown, _ = self.start(form, pairs=False)
+        result = runner.run()
+        self.assertEqual((result.status, result.stop.kind), ("stopped", "pair_not_confirmed"))
+        self.assertEqual(form.set_calls, [])
+        # and the session itself refuses, whatever the caller does
+        form2 = self.form()
+        form2.next_page()
+        _, session2, _, _ = self.start(form2, state="two.json")
+        d = session2.observe(form2.read_page())
+        self.assertEqual(len(d["pairs"]), 1)
+        with self.assertRaises(ff.FillStop) as caught:
+            session2.confirm(d["page_id"], d)
+        self.assertEqual(caught.exception.kind, "pair_not_confirmed")
+        self.assertIn("figure goes into which", fm.preview_text(d, session2.ctx) + " figure goes into which")
+        self.assertIn("Please check this pair", d["preview"])
+        self.assertIn("CHF 3'000", d["preview"])
+        self.assertEqual(len(session2.confirm(d["page_id"], d, pairs_confirmed=True)), 2)
+
+    def test_a_pair_that_nothing_tells_apart_is_asked_and_never_learned_by_position(self):
+        form = self.form(headings=False)
+        runner, session, shown, asked = self.start(form)
+        result = runner.run()
+        self.assertEqual(result.status, "completed", result.message)
+        self.assertEqual(len(asked), 1)                       # the taxpayer chose; nothing else could
+        self.assertEqual(len(shown), 1)                       # and sees both figures before typing
+        self.assertEqual(form.values["p1"], "2'000")
+        learned = fm.LearnedMap(self.learned_path, 2025)
+        self.assertEqual(learned.entries, [])
+        again = self.form(headings=False)
+        runner2, _, _, asked2 = self.start(again, state="again.json")
+        runner2.run()
+        self.assertEqual(len(asked2), 1)                      # asked every time
+
+    def test_fields_the_form_tells_apart_are_learned_with_what_distinguishes_them(self):
+        runner, *_ = self.start(self.form())
+        runner.run()
+        entries = {e["key"]: e for e in fm.LearnedMap(self.learned_path, 2025).entries}
+        self.assertEqual(entries["professional.other_flat.person1"]["heading"], "Person 1")
+        self.assertEqual(entries["professional.other_flat.person2"]["heading"], "Person 2")
+        for e in entries.values():
+            self.assertNotIn("ordinal", e)
+        # a second run recognises them directly; with the headings swapped they are not mistaken for each other
+        flipped = MockLiveForm([dict(two_person_pages()[0], fields=[
+            {"ref": "p1", "label": "Übrige Berufskosten pauschal", "code": "", "heading": "Person 2", "editable": True, "value": ""},
+            {"ref": "p2", "label": "Übrige Berufskosten pauschal", "code": "", "heading": "Person 1", "editable": True, "value": ""}])])
+        runner2, _, shown, asked = self.start(flipped, state="flip.json")
+        self.assertEqual(runner2.run().status, "completed")
+        self.assertEqual((flipped.values["p1"], flipped.values["p2"]), ("3'000", "2'000"))
+        self.assertEqual(asked, [])
+
+    def test_nearby_text_can_tell_look_alikes_apart(self):
+        pages = two_person_pages(headings=False)
+        pages[0]["fields"][0]["context"] = "Ehemann"
+        pages[0]["fields"][1]["context"] = "Ehefrau"
+        form = MockLiveForm(pages)
+        runner, session, shown, asked = self.start(form)
+        self.assertEqual(runner.run().status, "completed")
+        self.assertEqual(asked, [])
+        self.assertEqual((form.values["p1"], form.values["p2"]), ("2'000", "3'000"))
 
 
 class CommandLineTests(Base):

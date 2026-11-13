@@ -207,7 +207,7 @@ class UserTextTests(unittest.TestCase):
 
         def attempt(label):
             with self.assertRaises(JourneyError) as caught:
-                j.approved_plan()
+                j.approved_fill_list()
             seen.append(str(caught.exception))
             self.assert_clean(label, seen[-1])
             self.assertNotRegex(seen[-1], r"cannot be checked|artifact|reopened|08-filing|downstream|FillError")
@@ -220,7 +220,7 @@ class UserTextTests(unittest.TestCase):
         self.assertGreaterEqual(len(set(seen)), 1)
         # the messages of the filler itself, each triggered through its own check, are plain too
         for message in ("entry sheet lists a twice", "entry sheet is malformed: x", "screen map is for a different tax year",
-                        "no screen target for approved figure(s): a", "nothing to fill", "the final entry sheet has not been approved by the taxpayer",
+                        "no form field for approved figure(s): a", "nothing to fill", "the final entry sheet has not been approved by the taxpayer",
                         "the entry sheet is not part of the approved files"):
             self.assert_clean("fill message", plain_fill_error(ff.FillError(message)))
 

@@ -5,7 +5,7 @@ Plain language. Show these as written; fill in only the bracketed parts.
 ## before_login
 
 Your entry sheet is approved. Next I can fill in your online tax return for you,
-screen by screen, in your own browser.
+page by page, in your own browser.
 
 1. Please open the online tax return and log in yourself, with your own login
    and access code. I never ask for these and never type them.
@@ -55,6 +55,15 @@ I am not sure which field is which. [question]
 
 I will not guess. Please tell me the number of the right answer, or say "none of
 these" and I leave the field for now.
+
+## confirm_pair
+
+Two fields on this page have the same name. Please check which figure goes where:
+- the field under [heading]: [amount] ([whose figure])
+- the field under [heading]: [amount] ([whose figure])
+
+If this is right, say yes and I type them. If not, tell me and I type nothing on
+this page.
 
 ## on_calculated_differs
 

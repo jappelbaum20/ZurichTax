@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -14,8 +15,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import form_filler as ff  # noqa: E402
+from tools import form_matching as fm  # noqa: E402
 from tools import screen_map as smap  # noqa: E402
-from tools.mock_online_form import Interrupted, MockOnlineForm, write_pages  # noqa: E402
+from tools.mock_online_form import Interrupted, MockLiveForm, write_pages  # noqa: E402
 from tools.pipeline_state import load_pipeline  # noqa: E402
 from tools.run_session import RunSession  # noqa: E402
 
@@ -67,14 +69,19 @@ class Base(unittest.TestCase):
         self.folder = Path(self.tmp.name)
         self.session, self.sheet = make_session(self.folder)
         self.approved = ff.check_approval(self.session, ff.approved_artifacts(self.session))
-        self.plan = ff.build_plan(self.approved, MAP)
+        self.learned = fm.LearnedMap(self.folder / "learned.json", 2025)
+        self.ctx = fm.build_fill_list(self.approved, MAP, self.learned)
+
+    def session_for(self):
+        return fm.MatchSession(self.ctx, self.folder / "progress.json", self.learned)
 
     def runner(self, mock, *, mode="each", yes=True):
-        progress = ff.Progress(self.folder / "progress.json", self.plan["run_id"], self.plan["sheet_sha256"])
-        return ff.FillRunner(self.plan, mock, progress, confirm=lambda _x: yes, confirm_mode=mode), progress
+        session = self.session_for()
+        return fm.MatchingRunner(session, mock, confirm=lambda _x: yes, ask=lambda _q: None,
+                                 confirm_pairs=lambda _p: True, confirm_mode=mode), session
 
     def mock(self, **kw):
-        return MockOnlineForm(MAP, calculated=kw.pop("calculated", CALCULATED), **kw)
+        return MockLiveForm.from_map(MAP, calculated=kw.pop("calculated", CALCULATED), **kw)
 
 
 class ScreenMapTests(unittest.TestCase):
@@ -164,7 +171,7 @@ class ApprovalTests(unittest.TestCase):
             session, _ = make_session(Path(tmp), ENTRIES + [("invented.field", "5")])
             approved = ff.check_approval(session, ff.approved_artifacts(session))
             with self.assertRaises(ff.FillError):
-                ff.build_plan(approved, MAP)
+                fm.build_fill_list(approved, MAP)
 
     def test_markdown_entry_sheet_of_the_example_is_readable(self):
         year, entries = ff.load_entry_sheet(ROOT / "examples/fictional-2025/records/entry-sheet.md")
@@ -173,33 +180,29 @@ class ApprovalTests(unittest.TestCase):
         self.assertTrue(set(entries) <= {f["key"] for f in MAP["fields"]})
 
 
-class PlanTests(Base):
-    def test_plan_orders_screens_and_only_uses_approved_figures(self):
-        titles = [s["id"] for s in self.plan["screens"]]
-        self.assertEqual(titles, ["securities", "professional", "insurance", "main-income", "main-deductions"])
-        planned = {i["key"] for s in self.plan["screens"] for i in s["fields"]}
-        self.assertEqual(planned, {k for k, _ in ENTRIES})
-        sets = {a["field"] for s in self.plan["screens"] for a in s["actions"] if a["action"] == "set"}
-        self.assertTrue(sets.isdisjoint(CALCULATED))
-        kinds = {a["action"] for s in self.plan["screens"] for a in s["actions"]}
-        self.assertEqual(kinds, {"navigate", "check_page", "set", "read_back"})
-        self.assertNotIn("submit", json.dumps(self.plan["screens"]).lower())
-
-    def test_dry_run_is_plain_and_complete(self):
-        text = ff.dry_run_text(self.plan)
+class FillListTests(Base):
+    def test_listing_is_plain_and_complete_and_uses_only_approved_figures(self):
+        self.assertEqual(set(self.ctx.items), {k for k, _ in ENTRIES})
+        text = fm.fill_list_text(self.ctx)
         self.assertIn("Nothing has been typed yet", text)
         self.assertIn("CHF 1'200", text)
         self.assertIn("rounded to whole francs from 1'200.40", text)
         self.assertIn("submit it yourself", text)
+        self.assertNotIn("Screen 1 of", text)
         for word in JARGON:
             self.assertNotIn(word, text.lower())
 
-    def test_entry_guide_follows_screen_order(self):
-        text = ff.entry_guide_text(self.plan)
-        self.assertLess(text.index("Step 1:"), text.index("Step 2:"))
+    def test_entry_guide_follows_the_forms_and_leaves_calculated_fields_to_the_form(self):
+        text = fm.entry_guide_text(self.ctx)
+        self.assertLess(text.index("Part 1:"), text.index("Part 2:"))
+        forms = [int(m) for m in re.findall(r"paper form (\d+)", text)]
+        self.assertEqual(forms, sorted(forms))
         self.assertIn("do not type it", text)
+        self.assertIn("type 1'200", text)
+        self.assertIn("submit yourself", text)
         for word in JARGON:
             self.assertNotIn(word, text.lower())
+        self.assertNotIn("screen map", text.lower())
 
 
 class FillTests(Base):
@@ -207,14 +210,13 @@ class FillTests(Base):
         mock = self.mock()
         result = self.runner(mock)[0].run()
         self.assertEqual(result.status, "completed", result.message)
-        self.assertEqual(result.screens_done, [s["id"] for s in self.plan["screens"]])
         self.assertEqual(mock.values["insurance.health"], "1'200")
         self.assertEqual(mock.values["income.employment.person1"], "60'000")
-        for item in (i for s in self.plan["screens"] for i in s["fields"] if i["mode"] == "enter"):
-            self.assertEqual(mock.values[item["key"]], item["value"])
+        for key, item in self.ctx.items.items():
+            if item["mode"] == "enter":
+                self.assertEqual(mock.values[key], item["amount"])
         self.assertFalse(mock.submit_pressed)
-        self.assertEqual(mock.uploads, [])
-        self.assertEqual(mock.credential_requests, [])
+        self.assertEqual((mock.uploads, mock.credential_requests), ([], []))
         self.assertIn("submit it yourself", result.message)
 
     def test_values_are_set_only_for_approved_fields(self):
@@ -224,72 +226,86 @@ class FillTests(Base):
 
     def test_all_mode_confirms_once(self):
         asked = []
-        progress = ff.Progress(self.folder / "p.json", self.plan["run_id"], self.plan["sheet_sha256"])
-        runner = ff.FillRunner(self.plan, self.mock(), progress, confirm=lambda x: asked.append(x) or True,
-                               confirm_mode="all")
+        session = self.session_for()
+        runner = fm.MatchingRunner(session, self.mock(), confirm=lambda x: asked.append(x) or True,
+                                   ask=lambda q: None, confirm_mode="all")
         self.assertEqual(runner.run().status, "completed")
         self.assertEqual(len(asked), 1)
 
     def test_no_confirmation_means_nothing_is_typed(self):
         mock = self.mock()
         result = self.runner(mock, yes=False)[0].run()
-        self.assertEqual(result.status, "stopped")
-        self.assertEqual(result.stop.kind, "not_confirmed")
+        self.assertEqual((result.status, result.stop.kind), ("stopped", "not_confirmed"))
         self.assertEqual(mock.set_calls, [])
 
     def test_mismatch_stops_the_run_and_names_the_field(self):
         mock = self.mock(corrupt={"insurance.savings_interest": "199"})
-        runner, progress = self.runner(mock)
+        runner, session = self.runner(mock)
         result = runner.run()
-        self.assertEqual(result.status, "stopped")
-        self.assertEqual(result.stop.kind, "mismatch")
+        self.assertEqual((result.status, result.stop.kind), ("stopped", "mismatch"))
         self.assertIn("approved 200, form shows 199", result.message)
-        self.assertNotIn("insurance", progress.done)
-        self.assertNotIn("main-income", mock.navigations)  # later screens untouched
+        self.assertEqual(mock.visited[-1].split()[0], "Versicherungsprämien")   # the stop page is the last one opened
         self.assertFalse(mock.submit_pressed)
 
-    def test_calculated_value_that_differs_stops(self):
+    def test_calculated_value_that_differs_is_shown_and_never_typed_over(self):
         mock = self.mock(calculated={**CALCULATED, "income.total": "60'100"})
         result = self.runner(mock)[0].run()
-        self.assertEqual(result.stop.kind, "mismatch")
+        self.assertEqual(result.stop.kind, "difference")
+        self.assertNotIn("income.total", [k for k, _ in mock.set_calls])
 
     def test_unreadable_value_counts_as_mismatch(self):
         mock = self.mock(corrupt={"insurance.health": ""})
         self.assertEqual(self.runner(mock)[0].run().stop.kind, "mismatch")
 
-    def test_changed_form_stops_before_typing(self):
-        for kw in ({"extra_labels": {"insurance": ["Neues Feld"]}},
-                   {"drop_labels": {"insurance": ["Krankenkassenprämien"]}}):
-            with self.subTest(kw=kw):
-                label = smap.field(MAP, "insurance.health")["label"]
-                if "drop_labels" in kw:
-                    kw = {"drop_labels": {"insurance": [label]}}
-                mock = self.mock(**kw)
-                result = self.runner(mock)[0].run()
-                self.assertEqual(result.stop.kind, "page_differs")
-                self.assertTrue(all(k.split(".")[0] != "insurance" for k, _ in mock.set_calls))
+    def test_a_form_that_differs_from_the_shipped_map_does_not_stop_the_run(self):
+        pages = MockLiveForm.from_map(MAP, calculated=CALCULATED).pages
+        insurance = next(p for p in pages if p["title"].startswith("Versicherungspr"))
+        insurance["fields"].append({"ref": "new", "label": "Neues Feld", "code": "", "heading": "", "editable": True, "value": "5"})
+        insurance["fields"] = [f for f in insurance["fields"] if f["ref"] != "insurance.life"]
+        mock = MockLiveForm(pages)
+        result = self.runner(mock)[0].run()
+        self.assertEqual(result.status, "completed", result.message)
+        self.assertEqual(mock.values["new"], "5")                       # unexpected field untouched
+        self.assertEqual(mock.values["insurance.health"], "1'200")
 
-    def test_resume_after_interruption_skips_finished_screens(self):
-        mock = self.mock(interrupt_after_sets=1)
-        runner, progress = self.runner(mock)
+    def test_figure_the_form_does_not_show_is_listed_not_invented(self):
+        pages = MockLiveForm.from_map(MAP, calculated=CALCULATED).pages
+        for p in pages:
+            p["fields"] = [f for f in p["fields"] if f["ref"] != "insurance.savings_interest"]
+        mock = MockLiveForm(pages)
+        result = self.runner(mock)[0].run()
+        self.assertIn("insurance.savings_interest", {r["key"] for r in result.unplaced})
+        self.assertNotIn("insurance.savings_interest", [k for k, _ in mock.set_calls])
+
+    def test_resume_after_interruption_skips_finished_pages(self):
+        mock = self.mock()
+        original = mock.set_value
+        count = {"n": 0}
+
+        def flaky(ref, text):
+            count["n"] += 1
+            if count["n"] == 2:
+                raise Interrupted("browser closed")
+            original(ref, text)
+        mock.set_value = flaky
+        runner, session = self.runner(mock)
         with self.assertRaises(Interrupted):
             runner.run()
-        self.assertEqual(progress.done, ["securities"])
-        mock.interrupt_after_sets = None
+        self.assertEqual(len(session.done), 1)
+        mock.set_value = original
         mock.set_calls.clear()
-        mock.navigations.clear()
-        runner2, progress2 = self.runner(mock)  # fresh runner reads the saved progress file
-        self.assertEqual(progress2.done, ["securities"])
+        mock.visited.clear()
+        mock.position = -1
+        runner2, session2 = self.runner(mock)                   # a fresh runner reads the saved file
+        self.assertEqual(session2.done, session.done)
         self.assertEqual(runner2.run().status, "completed")
-        self.assertNotIn("securities", mock.navigations)
         self.assertNotIn("securities.tax_value", [k for k, _ in mock.set_calls])
         self.assertFalse(mock.submit_pressed)
 
     def test_progress_is_discarded_when_the_sheet_changes(self):
-        runner, progress = self.runner(self.mock())
-        runner.run()
-        other = ff.Progress(self.folder / "progress.json", self.plan["run_id"], "different")
-        self.assertEqual(other.done, [])
+        self.runner(self.mock())[0].run()
+        other = fm.FillContext(self.ctx.tax_year, self.ctx.items, self.ctx.universe, self.ctx.run_id, "different")
+        self.assertEqual(fm.MatchSession(other, self.folder / "progress.json", self.learned).done, [])
 
     def test_upload_needs_separate_explicit_confirmation(self):
         mock = self.mock()
@@ -302,17 +318,22 @@ class FillTests(Base):
         ff.request_upload(mock, "a.pdf", {"explicit": True, "document": "a.pdf"})
         self.assertEqual(mock.uploads, ["a.pdf"])
 
-    def test_credentials_are_never_requested_or_planned(self):
+    def test_credentials_are_never_requested_or_listed(self):
         mock = self.mock()
         self.runner(mock)[0].run()
         self.assertEqual(mock.credential_requests, [])
-        blob = json.dumps(self.plan, ensure_ascii=False).lower()
+        blob = json.dumps(self.ctx.as_json(), ensure_ascii=False).lower()
         for word in ("passwort", "password", "zugangscode", "agov", "ahv-nummer"):
             self.assertNotIn(word, blob)
 
     def test_driver_has_no_submit(self):
         for name in ("press_submit", "submit", "upload", "type_credential"):
-            self.assertNotIn(name, ff.Driver.__dict__)
+            self.assertNotIn(name, fm.Driver.__dict__)
+
+    def test_the_old_screen_by_screen_path_is_gone(self):
+        for name in ("build_plan", "FillRunner", "check_page", "Progress", "dry_run_text", "entry_guide_text"):
+            self.assertFalse(hasattr(ff, name), name)
+        self.assertNotIn("page differs", (ROOT / "tools" / "form_matching.py").read_text(encoding="utf-8"))
 
 
 class MockPageTests(unittest.TestCase):
@@ -330,25 +351,22 @@ class MockPageTests(unittest.TestCase):
 class CommandLineTests(Base):
     def run_cli(self, *args):
         return subprocess.run([sys.executable, str(ROOT / "tools/form_filler.py"), *args,
-                               "--state-dir", str(self.folder / "state")], capture_output=True, text=True,
-                              encoding="utf-8")
+                               "--state-dir", str(self.folder / "state"), "--data-dir", str(self.folder / "data")],
+                              capture_output=True, text=True, encoding="utf-8")
 
-    def test_dry_run_guide_and_verify(self):
+    def test_dry_run_guide_and_unplaced(self):
         out = self.run_cli("dry-run")
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("Nothing has been typed yet", out.stdout)
         self.assertIn("CHF 10'338", out.stdout)
-        self.assertEqual(self.run_cli("guide").returncode, 0)
-        readback = self.folder / "rb.json"
-        readback.write_text(json.dumps({"securities.tax_value": "10'338"}), encoding="utf-8")
-        ok = self.run_cli("verify", "--screen", "securities", "--readback", str(readback))
-        self.assertEqual(ok.returncode, 0, ok.stdout)
-        status = json.loads(self.run_cli("status").stdout)
-        self.assertEqual(status["done"], ["securities"])
-        readback.write_text(json.dumps({"securities.tax_value": "10'000"}), encoding="utf-8")
-        bad = self.run_cli("verify", "--screen", "securities", "--readback", str(readback))
-        self.assertEqual(bad.returncode, 1)
-        self.assertIn("approved 10'338, form shows 10'000", bad.stdout)
+        guide = self.run_cli("guide")
+        self.assertEqual(guide.returncode, 0)
+        self.assertIn("Part 1:", guide.stdout)
+        self.assertIn("not placed yet", self.run_cli("unplaced").stdout)
+
+    def test_removed_commands_are_not_offered(self):
+        for command in ("plan", "verify", "status"):
+            self.assertEqual(self.run_cli(command).returncode, 2)
 
     def test_cli_refuses_without_approval(self):
         with tempfile.TemporaryDirectory() as tmp:
