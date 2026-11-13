@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pack_helpers import review_pack  # noqa: E402
+from pack_helpers import candidate_pack, review_pack  # noqa: E402
 from tools import year_pack  # noqa: E402
 from tools.comparisons import ClaimBook, compare_pillar_3a, compare_professional_expenses  # noqa: E402
 from tools.tax_estimate import estimate_income_tax  # noqa: E402
@@ -22,7 +22,7 @@ class ClaimFileTests(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.root = self.tmp / "rules"
-        shutil.copytree(ROOT / "rules" / "2025", self.root / "2025")
+        candidate_pack(self.root)
         self.pack_path = self.root / "2025" / "pack.json"
 
     def edit_pack(self, **changes):
@@ -44,9 +44,10 @@ class ClaimFileTests(unittest.TestCase):
             entry["review_receipt"] = {"reviewer": "test", "date": "2026-11-12", "sha256": "0" * 64}
         self.edit_pack(status="reviewed", claim_files=[entry])
 
-    def test_the_real_pack_lists_the_extension_as_a_candidate(self):
-        pack = year_pack.load_pack(2025)
-        files = year_pack.claim_files(pack)
+    def test_the_shipped_pack_lists_its_claim_files_as_reviewed_and_the_candidate_copy_as_candidates(self):
+        files = year_pack.claim_files(year_pack.load_pack(2025))
+        self.assertEqual([(f.id, f.status) for f in files], [("extension", "reviewed"), ("withholding", "reviewed"), ("withholding-tariff", "reviewed")])
+        files = year_pack.claim_files(year_pack.load_pack(2025, self.root))
         self.assertEqual([(f.id, f.status) for f in files], [("extension", "candidate"), ("withholding", "candidate"), ("withholding-tariff", "candidate")])
 
     def test_figure_from_a_candidate_file_is_provisional_even_if_the_pack_is_reviewed(self):

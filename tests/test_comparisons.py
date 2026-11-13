@@ -295,7 +295,8 @@ class MissingClaimTests(unittest.TestCase):
             self.assertIn(run_comparison(name, **facts).status, ("ok", "partial"), name)
 
     def test_results_are_labelled_provisional(self):
-        self.assertIn("PROVISIONAL", compare_pillar_3a(contributed=0, has_pension_fund=True, book=BOOK).label)
+        self.assertIn("PROVISIONAL", compare_pillar_3a(contributed=0, has_pension_fund=True, book=EMPTY).label)   # a candidate book
+        self.assertNotIn("PROVISIONAL", compare_pillar_3a(contributed=0, has_pension_fund=True, book=BOOK).label)  # the shipped, reviewed pack
 
 
 class PlainTextTests(unittest.TestCase):
@@ -357,9 +358,10 @@ class SourceTests(unittest.TestCase):
             self.assertRegex(doc["url"], r"^https://[a-z.]*(zh\.ch|admin\.ch)/", cid)
             self.assertEqual(source.get("sha256", doc["sha256"]), doc["sha256"], cid)
 
-    def test_pack_stays_a_candidate(self):
+    def test_pack_is_reviewed_with_a_receipt(self):
         pack = json.loads((ROOT / "rules/2025/pack.json").read_text(encoding="utf8"))
-        self.assertEqual(pack["status"], "candidate")
+        self.assertEqual(pack["status"], "reviewed")
+        self.assertTrue(all(e["status"] == "reviewed" and e["review_receipt"] for e in pack["claim_files"]))
 
     def test_review_queue_lists_every_new_claim(self):
         queue = (ROOT / "rules/2025/REVIEW-QUEUE.md").read_text(encoding="utf8")

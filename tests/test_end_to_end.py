@@ -79,14 +79,13 @@ def consent(backend="local", **choices):
     return c
 
 
-from pack_helpers import review_pack  # noqa: E402
+from pack_helpers import candidate_pack  # noqa: E402
 
 
 def reviewed_rules_root(folder: Path) -> Path:
-    """A copy of the 2025 pack as it would look once an independent source review is recorded (a test double)."""
-    target = folder / "rules" / "2025"
-    shutil.copytree(ROOT / "rules" / "2025", target)
-    review_pack(folder / "rules", 2025)
+    """A byte-for-byte copy of the shipped 2025 pack (reviewed, with its recorded receipt), so a test can add a 2026 pack
+    next to it or damage a file without touching the shipped rules. No review is faked."""
+    shutil.copytree(ROOT / "rules" / "2025", folder / "rules" / "2025")
     return folder / "rules"
 
 
@@ -347,7 +346,9 @@ class TwentyTwentyFiveTests(JourneyCase):
         self.assertTrue(j.session.answers["residence_address"]["value"].startswith("Neuweg"))
 
     def test_candidate_pack_blocks_the_filing_gate_but_not_the_work(self):
-        real = Journey.open(self.home, 2025, consent=consent(), run_kind="synthetic")  # the real, candidate pack
+        shutil.rmtree(self.rules / "2025")
+        candidate_pack(self.rules)                              # the pack as it stood before its review was recorded
+        real = Journey.open(self.home, 2025, consent=consent(), run_kind="synthetic", rules_root=self.rules)
         self.assertEqual(real.mode, "provisional")
         self.assertIn("PROVISIONAL", real.label())
         ok, why = real.filing_gate()
@@ -379,6 +380,18 @@ class TwentyTwentyFiveTests(JourneyCase):
         self.assertNotEqual(real.card()["status"], "complete")
 
 
+class ShippedPackTests(JourneyCase):
+    def test_the_shipped_2025_pack_runs_to_the_archive_with_the_filing_gate_open(self):
+        self.rules = None                                       # the real files under rules/2025, no copy and no double
+        j = self.run_2025(consent())
+        self.assertEqual(j.mode, "full")
+        self.assertNotIn("PROVISIONAL", j.label())
+        self.assertEqual(j.filing_gate()[0], True)
+        self.fill_and_file(j)
+        self.assertEqual(j.card()["status"], "complete")
+        self.assertEqual(json.loads((j.pack_dir / "sources.json").read_text(encoding="utf-8"))["pack_status"], "reviewed")
+
+
 class NotionRunTests(JourneyCase):
     def test_2025_journey_against_fake_notion_keeps_local_values_local(self):
         fake = FakeNotion()
@@ -403,7 +416,7 @@ class NotionRunTests(JourneyCase):
 
 class WithholdingCase(JourneyCase):
     def test_taxed_at_source_over_120000_goes_to_the_entry_sheet(self):
-        j = self.open(2025, consent=consent(), rules_root=None)        # the real, candidate pack
+        j = self.open(2025, consent=consent(), rules_root=None)        # the shipped pack, reviewed
         j.triage({**TRIAGE, "t_household": "alone", "t_withheld": "yes", "t_permit": "foreign_other", "t_gross_over": "yes",
                   "t_home_office_commute": "none"})
         self.assertEqual(j.session.triage_result(), "complex")
@@ -444,7 +457,7 @@ class WithholdingCase(JourneyCase):
         self.assertTrue(sheet.ok and sheet.awaiting_approval)
         entries = json.loads(Path(sheet.files["entry-sheet.json"]).read_text(encoding="utf-8"))["entries"]
         self.assertEqual({e["field"] for e in entries}, {"income.employment.person1", "income.total"})
-        self.assertIn("PROVISIONAL", Path(sheet.files["entry-sheet.txt"]).read_text(encoding="utf-8"))  # real pack: candidate
+        self.assertNotIn("PROVISIONAL", Path(sheet.files["entry-sheet.txt"]).read_text(encoding="utf-8"))  # shipped pack: reviewed
 
 
 class ArrivalOriginJourneyTests(JourneyCase):

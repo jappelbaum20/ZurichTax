@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import unicodedata
 import unittest
 from decimal import Decimal as D
@@ -17,6 +18,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
+from pack_helpers import candidate_pack  # noqa: E402
 from tools.calculators import CalculationError  # noqa: E402
 from tools.comparisons import CANNOT  # noqa: E402
 from tools.intake_logic import evaluate  # noqa: E402
@@ -221,8 +224,12 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(result.route, "voluntary_nov")
         self.assertEqual(result.deadline, "2025-09-30")
 
-    def test_figures_are_labelled_provisional_while_the_pack_is_a_candidate(self):
-        self.assertIn("PROVISIONAL", route().label.upper())
+    def test_figures_are_labelled_provisional_only_while_the_pack_is_a_candidate(self):
+        self.assertNotIn("PROVISIONAL", route().label.upper())            # the shipped pack is reviewed
+        with tempfile.TemporaryDirectory() as tmp:
+            candidate_pack(Path(tmp))
+            book = load_book(2025, Path(tmp))
+            self.assertIn("PROVISIONAL", decide_route({**BASE}, book=book).label.upper())
 
     def test_facts_from_answers(self):
         answers = answered(residence_permit="permit_b", quellensteuer=True, civil_status_dec31="single", wt_gross_income=[{"amount": 50000}, {"amount": 40000}],
@@ -322,7 +329,7 @@ class ComparisonTests(unittest.TestCase):
         # the three options, the correction alternative has no amount and says why
         self.assertEqual([o.id for o in result.options], ["stay", "voluntary_nov", "tariff_correction"])
         self.assertIsNone(result.option("tariff_correction").tax_effect["total"])
-        self.assertIn("provisional", result.text().lower())
+        self.assertNotIn("provisional", result.text().lower())             # the shipped pack is reviewed
         self.assertIn("cannot take the request back", result.text())
 
     def test_request_does_not_pay_off(self):
@@ -463,11 +470,14 @@ class SuggestionTests(unittest.TestCase):
 
 class ClaimTests(unittest.TestCase):
     def test_candidate_status_and_labels(self):
-        self.assertTrue(WH["candidate_only"])
+        self.assertFalse(WH["candidate_only"])
         pack = json.loads((ROOT / "rules/2025/pack.json").read_text(encoding="utf8"))
         entry = next(e for e in pack["claim_files"] if e["file"] == "withholding-2025.json")
-        self.assertEqual(entry["status"], "candidate")
-        self.assertIn("PROVISIONAL", BOOK.fresh().label.upper() or "PROVISIONAL")
+        self.assertEqual(entry["status"], "reviewed")
+        self.assertNotIn("PROVISIONAL", BOOK.fresh().label.upper())
+        with tempfile.TemporaryDirectory() as tmp:                           # the candidate behaviour, on a candidate copy
+            candidate_pack(Path(tmp))
+            self.assertIn("PROVISIONAL", load_book(2025, Path(tmp)).fresh().label.upper())
 
     def test_every_claim_has_tier_page_hash_and_a_german_quote(self):
         for cid, item in WH["claims"].items():
