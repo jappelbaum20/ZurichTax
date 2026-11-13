@@ -6,7 +6,7 @@ import unittest
 from decimal import Decimal
 
 import tools.run_fictional as run_fictional_module
-from tests.receipt_helper import write_test_receipt
+from tests.pack_helpers import write_test_receipt
 from unittest.mock import patch
 from tools.run_fictional import (CASE, EXPECTED, RECORDS, ROOT, SOURCES, FixtureError,
     check_expected, read_csv, read_json, reconcile_export, run_fictional,
@@ -133,7 +133,7 @@ class FictionalFixtureTests(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("TAX_SKILL_SOURCE_DIR"), "set TAX_SKILL_SOURCE_DIR to the pinned official PDF cache")
 class ReviewedSourcesReplayTests(unittest.TestCase):
     def test_full_synthetic_replay_with_actual_source_bytes_and_review_record(self):
-        # the recorded receipt no longer matches the corrected rules file (see tests/receipt_helper.py): replay with a test receipt
+        # the recorded receipt no longer matches the corrected rules file (see tests/pack_helpers.py): replay with a test receipt
         source_dir = os.environ["TAX_SKILL_SOURCE_DIR"]
         receipt = write_test_receipt(source_dir)
         real = run_fictional_module.validate_rule_bundle
