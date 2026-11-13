@@ -586,6 +586,10 @@ class Journey:
                 "4. Press submit yourself. The filing deadline is on your tax return notice; it is not stored here.\n")
         return self._advance("07-schedule", {"schedule.txt": self._write("schedule.txt", text)})
 
+    @staticmethod
+    def _form_code(field: Mapping[str, Any]) -> str:
+        return f"Form {field['form']}, no. {field['paper_id']}" if field.get("form") else "see the form"
+
     def entry_sheet_text(self) -> str:
         """The sheet the taxpayer reads: the German field label and the form code. Internal keys stay in the JSON file."""
         fields = {f["key"]: f for f in smap.load(year=self.year)["fields"]}
@@ -593,7 +597,7 @@ class Journey:
                  "Nr | Field on the form | Form code | Figure (CHF) | Where it comes from"]
         for n, (key, fig) in enumerate(sorted(self.data["figures"].items()), 1):
             field = fields.get(key, {})
-            code = f"Form {field['form']}, no. {field['paper_id']}" if field.get("form") else "see the form"
+            code = self._form_code(field)
             lines.append(f"{n} | {field.get('label') or 'unnamed field'} | {code} | {fig['chf']} | {fig['source']}")
         return "\n".join(lines) + "\n"
 
@@ -643,10 +647,13 @@ class Journey:
     def submit_reconciliation(self) -> StepResult:
         filed = archive.results_for(self.vault, self.year)
         lines = [f"Check that the filed figures match your records, tax year {self.year}"]
+        fields = {f["key"]: f for f in smap.load(year=self.year)["fields"]}
         for key, fig in sorted(self.data["figures"].items()):
             kept = filed.get(key, {}).get("filed")
             same = kept is not None and Decimal(fig["chf"]) == kept
-            lines.append(f"- {key}: CHF {fig['chf']} {'matches' if same else 'DOES NOT MATCH'} the figure kept as filed")
+            field = fields.get(key, {})
+            lines.append(f"- {field.get('label') or 'unnamed field'} ({self._form_code(field)}): CHF {fig['chf']} "
+                         f"{'matches' if same else 'DOES NOT MATCH'} the figure kept as filed")
         return self._advance("09-reconciliation", {"reconciliation.txt": self._write("reconciliation.txt", "\n".join(lines) + "\n")})
 
     def archive_year(self, lessons: list[str] = (), reminders: list[str] = ()) -> StepResult:

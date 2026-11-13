@@ -224,6 +224,26 @@ class UserTextTests(unittest.TestCase):
                         "the entry sheet is not part of the approved files"):
             self.assert_clean("fill message", plain_fill_error(ff.FillError(message)))
 
+    def test_the_reconciliation_names_fields_like_the_entry_sheet(self):
+        import sys as _sys
+        _sys.path.insert(0, str(ROOT / "tests"))
+        from test_end_to_end import ENTRIES, JourneyCase, consent
+
+        class Case(JourneyCase):
+            def runTest(self):
+                pass
+        case = Case()
+        case.setUp()
+        j = case.run_2025(consent())
+        result = j.submit_reconciliation()
+        text = Path(result.files["reconciliation.txt"]).read_text(encoding="utf-8")
+        self.assertIn("Form ", text)
+        self.assertIn(", no. ", text)
+        for key in ENTRIES:
+            self.assertNotIn(key, text)                       # internal keys stay in the files
+        self.assertIn("the figure kept as filed", text)
+        self.assert_clean("reconciliation", text)
+
     def test_the_check_catches_internal_terms(self):
         for bad in ("the module list", "see the Ledger", "a predicate", "[PENDING] item", "handoff", "worker", "reviewer"):
             with self.assertRaises(AssertionError):
