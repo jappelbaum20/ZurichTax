@@ -15,11 +15,12 @@ unverified sources or unavailable documents.
   approves the required gates, logs in to the online tax return personally and
   presses the final submit button personally. After the final entry sheet is
   approved, the skill may fill the online return in the taxpayer's own logged-in
-  browser session (`tools/form_filler.py`, `rules/<year>/screen-map.json`); it
+  browser session (`tools/form_filler.py`, `tools/form_matching.py`); it
   never asks for, stores or types credentials or access codes, never presses
   final submit, and never uploads a document without a separate explicit
-  confirmation. It stops on any mismatch or when the form differs from the
-  screen map. This is not tax
+  confirmation. It reads the live form itself and matches fields to approved figures
+  by code, then label; it asks when a field is ambiguous and stops on any
+  mismatch. This is not tax
   advice. Escalate uncertain or exceptional cases to the Steueramt or a
   qualified advisor.
 - Use rules only for their stated tax year and verify each relevant rule against

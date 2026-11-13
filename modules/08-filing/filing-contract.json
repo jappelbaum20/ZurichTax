@@ -25,21 +25,23 @@
     "unmapped schedule line",
     "unmatched attachment",
     "missing taxpayer confirmation",
-    "page differs from the screen map",
+    "ambiguous field match not settled by the taxpayer",
     "read-back mismatch"
   ],
   "online_fill": {
     "tool": "tools/form_filler.py",
     "screen_map": "rules/YYYY/screen-map.json",
+    "mode": "matching: the assistant reads the live page, tools/form_matching.py matches fields to approved figures by code, then label",
+    "learned_entries": "profile/screen-map-learned.json (taxpayer's data folder, not the repository pack)",
     "entry_sheet_file": "entry-sheet.json",
     "requires": [
       "taxpayer approval record matching the artifact hash",
-      "verified or taxpayer-confirmed screen map entries for every screen filled"
+      "a preview of each page shown to the taxpayer before anything is typed on it"
     ],
     "stop_on": [
-      "page differs from the screen map",
+      "ambiguous field: two figures or two fields could fit",
       "read-back differs from the entry sheet",
-      "field not in the plan",
+      "a calculated field whose value differs from the approved figure",
       "any request for credentials or codes"
     ],
     "never": [

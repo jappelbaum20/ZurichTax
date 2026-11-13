@@ -476,5 +476,26 @@ class CommandLineTests(Base):
             self.assertIn("not been approved", out.stdout)
 
 
+class TextTests(unittest.TestCase):
+    FILES = ("modules/08-filing/INSTRUCTIONS.md", "modules/08-filing/USER-TEXTS.md", "adapters/claude/BROWSER.md",
+             "adapters/chatgpt/BROWSER.md", "adapters/generic/BROWSER.md", "docs/SCREEN-MAP-VERIFICATION.md",
+             "tools/form_matching.py", "tools/mock_online_form.py")
+
+    def test_texts_describe_matching_and_keep_local_paths_out_of_the_repository(self):
+        for name in self.FILES:
+            text = (ROOT / name).read_text(encoding="utf-8")
+            self.assertNotRegex(text, r"[A-Z]:\(?!\)", name)
+            self.assertNotIn("D:/", text, name)
+        instructions = (ROOT / "modules/08-filing/INSTRUCTIONS.md").read_text(encoding="utf-8")
+        for command in fm.COMMANDS:
+            self.assertIn(command, instructions)
+        self.assertNotIn("differs from the screen map", instructions)
+        texts = (ROOT / "modules/08-filing/USER-TEXTS.md").read_text(encoding="utf-8")
+        for section in ("ask_which_field", "on_calculated_differs", "on_unexpected_fields", "unplaced_list"):
+            self.assertIn(f"## {section}", texts)
+        acceptance = (ROOT / "docs/ACCEPTANCE.md").read_text(encoding="utf-8")
+        self.assertIn("asks when a field is ambiguous or a read-back differs", acceptance)
+
+
 if __name__ == "__main__":
     unittest.main()

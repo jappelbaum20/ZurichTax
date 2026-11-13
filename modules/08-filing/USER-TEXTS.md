@@ -16,26 +16,29 @@ step-by-step entry guide instead.
 
 ## preview_per_screen
 
-Screen [number] of [total]: [screen name]
+Page: [page name]
 
-Here is what I will enter:
+Here is what I will enter on this page:
 - [field name], form code [code]: CHF [amount]
 
 Some fields are calculated by the form. For those I only read the value and
-compare it. Nothing is entered until you say yes.
+compare it. Fields that are not on your list stay as they are. Nothing is
+entered until you say yes.
 
 ## choose_confirmation
 
 How would you like to confirm?
 
-1. One screen at a time. I show each screen first and wait for your yes.
-2. All screens at once. You confirm the whole list once and I go through the
-   screens without asking again. I still stop if anything looks different.
+1. One page at a time. I show each page first and wait for your yes.
+2. All at once. You confirm the whole list once and I go through the pages
+   without waiting for a yes on each. I still show every page, I still ask when
+   I cannot tell which field is which, and I still stop if a value differs.
 
 ## after_each_screen
 
-Screen [screen name] is filled. I read every value back from the form and it
-matches your approved entry sheet.
+Page [page name] is filled. I read every value back from the form and it
+matches your approved entry sheet. I have saved what I learned about this page
+on your computer, so the next time goes faster.
 
 ## on_mismatch
 
@@ -46,13 +49,38 @@ sheet:
 Nothing further was entered. You can tell me to try the screen again, enter the
 value yourself, or leave it for now. I do not change an approved figure.
 
-## on_page_differs
+## ask_which_field
 
-I stopped. The screen in front of me does not look the way I expected:
-[what is missing or new]
+I am not sure which field is which. [question]
 
-The online form may have changed. Please tell me which field is which, or enter
-this screen yourself. I only continue once you have confirmed what I see.
+I will not guess. Please tell me the number of the right answer, or say "none of
+these" and I leave the field for now.
+
+## on_calculated_differs
+
+I stopped. The form calculated a value that is different from your approved
+figure:
+- [field name], form code [code]: approved [amount], the form shows [amount]
+
+I did not change anything. Please check the figures that feed this value. I do
+not type over a value the form calculates and I do not change an approved figure.
+
+## on_unexpected_fields
+
+These fields on the page are not on your list, so I left them as they are:
+- [field name]
+
+If one of them should hold a figure, please tell me which one, or fill it in
+yourself.
+
+## unplaced_list
+
+These approved figures are not placed in the form yet. I have not entered
+anything for them:
+- [field name], form [number], code [code]: CHF [amount] ([reason])
+
+You can open the page where each belongs and I carry on, or enter them
+yourself.
 
 ## documents
 
@@ -61,21 +89,22 @@ tell me, for that one document, to go ahead.
 
 ## finish
 
-All screens are filled in and every value matches your approved entry sheet.
+Every approved figure is placed in the form and every value matches your approved entry sheet.
 
 I have not submitted your return and I will not. Please look through the whole
 return yourself, and press submit when you are satisfied.
 
 ## no_browser
 
-I cannot work in your browser here, so here is a step-by-step guide in screen
-order. Type the values yourself and tick off each screen as you go. When all
-screens match, check the whole return and submit it yourself.
+I cannot work in your browser here, so here is a step-by-step guide. Type the
+values yourself and tick off each page as you go. The form decides the order of
+its pages, so follow the form. When everything matches, check the whole return
+and submit it yourself.
 
 ## resume
 
-We stopped earlier. These screens are already done and checked: [screens].
-I continue with [next screen]. I will not type the finished screens again.
+We stopped earlier. These pages are already done and checked: [pages].
+I continue with the next page you open. I will not type the finished pages again.
 
 ## nov_request_deadline
 
