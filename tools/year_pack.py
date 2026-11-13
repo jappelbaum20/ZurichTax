@@ -197,11 +197,18 @@ def claim_files(pack: Pack) -> list[ClaimFile]:
 CATALOGUE_PATH = "modules/02-documents/document-catalog.json"
 
 
-def catalogue_reference(root=None) -> dict:
-    """The document catalogue baseline a pack was built with: file and sha256 (line endings normalised)."""
+def catalogue_reference(root=None, year=None) -> dict:
+    """The document catalogue baseline a pack was built with: file and sha256 (line endings normalised).
+
+    With ``year`` it also names the snapshot file ``document-catalogue-<year>.json`` that the pack keeps next to its
+    rules, so the baseline itself (not only a hash) is part of the pack.
+    """
     path = (Path(root) if root is not None else ROOT) / CATALOGUE_PATH
-    return {"file": CATALOGUE_PATH, "sha256": claim_file_digest(path),
-            "note": "Document catalogue used as the baseline for this tax year's document checklist."}
+    ref = {"file": CATALOGUE_PATH, "sha256": claim_file_digest(path),
+           "note": "Document catalogue used as the baseline for this tax year's document checklist."}
+    if year is not None:
+        ref["snapshot"] = f"document-catalogue-{year}.json"
+    return ref
 
 
 def catalogue_problems(pack: Pack, root=None) -> list[str]:
@@ -209,10 +216,18 @@ def catalogue_problems(pack: Pack, root=None) -> list[str]:
     ref = pack.manifest.get("document_catalogue")
     if not isinstance(ref, dict) or not {"file", "sha256"} <= set(ref):
         return ["the pack names no document catalogue baseline"]
+    problems = []
+    snapshot = ref.get("snapshot")
+    if not isinstance(snapshot, str) or Path(snapshot).name != snapshot:
+        problems.append("the pack keeps no copy of its document catalogue baseline")
+    elif not (pack.directory / snapshot).is_file():
+        problems.append(f"the document catalogue baseline copy {snapshot} is missing from the pack")
+    elif claim_file_digest(pack.directory / snapshot) != ref["sha256"]:
+        problems.append(f"the document catalogue baseline copy {snapshot} does not match the hash the pack recorded")
     now = catalogue_reference(root)
     if ref["file"] != now["file"] or ref["sha256"] != now["sha256"]:
-        return ["the document catalogue changed since this pack recorded its baseline"]
-    return []
+        problems.append("the document catalogue changed since this pack recorded its baseline")
+    return problems
 
 
 def latest_year(root=None) -> int:

@@ -70,6 +70,7 @@
  "document_catalogue": {
   "file": "modules/02-documents/document-catalog.json",
   "sha256": "699fb2559a039ff9794a8ec0aa95f18d068382de6695acb470917216ec36bb85",
+  "snapshot": "document-catalogue-2025.json",
   "note": "Document catalogue used as the baseline for the tax year 2025 document checklist (issuers and arrival times are guidance, not rules)."
  }
 }

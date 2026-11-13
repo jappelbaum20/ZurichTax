@@ -23,6 +23,7 @@ import json
 import re
 import subprocess
 import sys
+import shutil
 import tempfile
 import unicodedata
 from pathlib import Path
@@ -154,6 +155,106 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
+def _pick_url(doc_id: str, doc: dict, found: dict, prev_year: int) -> tuple[str | None, str]:
+    """The year-N counterpart of a year-N-1 document: (url, how). ``url`` is None when it cannot be found."""
+    url0, number = doc["url"], _number(doc["url"])
+    zh = urlparse(url0).hostname == "www.zh.ch"
+    if number == "305" and doc_id.startswith("W"):
+        return found["guide"], "matched"
+    if zh and number in found["forms"] and f"/{prev_year}/" in url0:
+        return found["forms"][number], "matched"
+    if zh and number in found["independent"] and str(prev_year) in unquote(url0):
+        return found["independent"][number], "matched"
+    if str(prev_year) in unquote(urlparse(url0).path) or f"/{prev_year}/" in url0:
+        return None, "unavailable"          # annual document not discoverable for the new year
+    return url0, "carried"                  # year-independent source: same URL, hash re-pinned
+
+
+_FIGURE = re.compile(r"chf\s*\d|\d\s*%|\d{1,3}(?:'\d{3})+")
+
+
+def _value_forms(value) -> set[str]:
+    """The ways a claim's value is likely to be printed: as stored and with apostrophe thousands."""
+    forms = {_norm(str(value))}
+    try:
+        number = float(str(value))
+    except ValueError:
+        return forms
+    if number == int(number):
+        forms.add(f"{int(number):,}".replace(",", "'"))
+        forms.add(str(int(number)))
+    return forms
+
+
+def new_claim_candidates(pages: dict[str, list[str]], known_claims: list[dict]) -> list[dict]:
+    """Sentences with an amount or a percentage that no existing claim explains: candidates for NEW claims.
+
+    ``pages`` maps a document id to its normalised page texts. The text of every cited phrase and every known value is
+    removed first; what is left and still carries a figure is listed for the reviewer. A heuristic, never a claim.
+    """
+    needles = sorted({_norm(c["locator"]) for c in known_claims if c.get("locator")}, key=len, reverse=True)
+    known = set()
+    for c in known_claims:
+        known |= {f for f in _value_forms(c.get("value", "")) if len(f) > 1}
+    out = []
+    for doc_id, doc_pages in pages.items():
+        for number, text in enumerate(doc_pages, 1):
+            for needle in needles:
+                text = text.replace(needle, " | ")
+            for fragment in re.split(r"(?<=[.;:!?])\s+|\|", text):
+                shown = fragment.strip()
+                for form in sorted(known, key=len, reverse=True):
+                    fragment = re.sub(rf"(?<![\w']){re.escape(form)}(?![\w'])", " ", fragment)
+                if len(shown) > 8 and _FIGURE.search(fragment):
+                    out.append({"document_id": doc_id, "pdf_page": number, "text": shown[:240]})
+    return out[:300]
+
+
+def _compare_claim_files(prev_year, year, prev_dir, manifest0, found, id_map, docs, texts, pdf_dir, cache):
+    """Locator check for the claims and tables of every additional claim file (not only the main file)."""
+    rows, states, extra_pages, sources = [], {}, {}, []
+    if prev_dir is None:
+        return rows, states, extra_pages, sources
+    for entry in manifest0.get("claim_files", []):
+        data = _read(prev_dir / entry["file"])
+        own = {}
+        for doc_id, doc in data.get("documents", {}).items():
+            url, _how = _pick_url(doc_id, doc, found, prev_year)
+            got = _fetch_pdf(url, _bump(doc["cache_filename"], prev_year, year), pdf_dir, cache) if url else None
+            if got is None:
+                own[doc_id] = None
+                continue
+            pages = [_norm(page) for page in extract_pages(got[1])]
+            own[doc_id] = (hashlib.sha256(got[0]).hexdigest() == doc["sha256"], pages)
+            extra_pages[f"{entry['id']}:{doc_id}"] = pages
+        for kind in ("claims", "tables"):
+            for key, item in data.get(kind, {}).items():
+                src = item.get("source", {})
+                doc_id = src.get("document_id")
+                needle = _norm(src.get("locator", ""))
+                if doc_id in id_map:
+                    new_id = id_map[doc_id]
+                    same = new_id in docs and docs[new_id]["sha256"] == src.get("sha256")
+                    pages = texts.get(new_id)
+                elif own.get(doc_id):
+                    same, pages = own[doc_id]
+                else:
+                    same, pages = False, None
+                if pages is None:
+                    state = "source_unavailable"
+                elif not needle:
+                    state = "no_locator"
+                elif any(needle in page for page in pages):
+                    state = "found"
+                else:
+                    state = "unchanged_document" if same else "not_found"
+                states[(entry["id"], kind, key)] = state
+                rows.append({"id": f"{entry['id']}:{key}", "file": entry["file"], "kind": kind[:-1], "value": item.get("value"),
+                             "locator_check": state, "source_document_unchanged": bool(same) and pages is not None})
+                sources.append({"locator": src.get("locator"), "value": item.get("value", "")})
+    return rows, states, extra_pages, sources
+
+
 # --- main logic ----------------------------------------------------------------
 
 def onboard(year: int, *, index_html: str, index_url: str = INDEX_URL, rules_root=None,
@@ -190,20 +291,9 @@ def _draft(year, prev_year, found, rules0, fields0, lock0, manifest0, out_dir, p
     # 1. match each N-1 document to a year N counterpart and pin its hash
     docs, report_docs, texts, id_map = {}, [], {}, {}
     for doc_id, doc in lock0["documents"].items():
-        url0, number = doc["url"], _number(doc["url"])
         new_id = _bump(doc_id, prev_year, year) if re.fullmatch(r"W\d\d", doc_id) else doc_id
         id_map[doc_id] = new_id
-        zh = urlparse(url0).hostname == "www.zh.ch"
-        if number == "305" and doc_id.startswith("W"):
-            url, how = found["guide"], "matched"
-        elif zh and number in found["forms"] and f"/{prev_year}/" in url0:
-            url, how = found["forms"][number], "matched"
-        elif zh and number in found["independent"] and str(prev_year) in unquote(url0):
-            url, how = found["independent"][number], "matched"
-        elif str(prev_year) in unquote(urlparse(url0).path) or f"/{prev_year}/" in url0:
-            url, how = None, "unavailable"          # annual document not discoverable for the new year
-        else:
-            url, how = url0, "carried"              # year-independent source: same URL, hash re-pinned
+        url, how = _pick_url(doc_id, doc, found, prev_year)
         name = _bump(doc["cache_filename"], prev_year, year)
         got = _fetch_pdf(url, name, pdf_dir, cache) if url is not None else None
         if got is None:
@@ -281,11 +371,20 @@ def _draft(year, prev_year, found, rules0, fields0, lock0, manifest0, out_dir, p
                       "review_receipt": f"source-review-{year}.json"},
             "source_tiers": manifest0.get("source_tiers", year_pack.SOURCE_TIERS), "document_tiers": tiers}
     out_dir.mkdir(parents=True, exist_ok=True)
-    extras = _carry_extras(year, prev_year, prev_dir, manifest0, out_dir)
+    file_rows, file_states, extra_pages, file_sources = _compare_claim_files(
+        prev_year, year, prev_dir, manifest0, found, id_map, docs, texts, pdf_dir, cache)
+    extras = _carry_extras(year, prev_year, prev_dir, manifest0, out_dir, file_states)
     if extras["claim_files"]:
         pack["claim_files"] = extras["claim_files"]
-    pack["document_catalogue"] = year_pack.catalogue_reference()
-    counts = {"claims_total": len(claim_rows),
+    pack["document_catalogue"] = year_pack.catalogue_reference(year=year)
+    shutil.copyfile(year_pack.ROOT / year_pack.CATALOGUE_PATH, out_dir / f"document-catalogue-{year}.json")
+    known = [{"locator": c["source"].get("locator"), "value": c["value"]} for c in rules["claims"].values()] + file_sources
+    fresh = new_claim_candidates({**texts, **extra_pages}, known)
+    counts = {"claims_total": len(claim_rows), "claim_file_items_total": len(file_rows),
+              "claim_file_items_locator_found": sum(r["locator_check"] == "found" for r in file_rows),
+              "claim_file_items_changed_or_moved": sum(r["locator_check"] in {"not_found", "no_locator"} for r in file_rows),
+              "claim_file_items_removed_source_unavailable": sum(r["locator_check"] == "source_unavailable" for r in file_rows),
+              "new_claim_candidates": len(fresh),
               "claims_locator_found": sum(r["locator_check"] == "found" for r in claim_rows),
               "claims_changed_or_moved": sum(r["locator_check"] in {"not_found", "no_locator"} for r in claim_rows),
               "claims_unchanged_document": sum(r["locator_check"] == "unchanged_document" for r in claim_rows),
@@ -293,11 +392,13 @@ def _draft(year, prev_year, found, rules0, fields0, lock0, manifest0, out_dir, p
               "claims_unverified": len(claim_rows)}
     report = {"year": year, "compared_with": prev_year, "generated": today, "documents": report_docs,
               "new_documents_without_claims": new_docs, "counts": counts, "claims": claim_rows,
+              "claim_file_items": file_rows, "new_claim_candidates": fresh,
               "definitions": def_rows, "notes": found["notes"] + extras["notes"],
               "carried_files": extras["carried"],
               "limits": "Values are copied from the previous year and were not checked against the new guide. "
                         "'Found' only means the cited German phrase still occurs in the new document; "
-                        "new claims are never created by this tool."}
+                        "new claims are never created by this tool; sentences with a figure that no claim explains are listed "
+                        "as candidates for new claims."}
     out_dir.mkdir(parents=True, exist_ok=True)
     _write(out_dir / f"zh-{year}.json", rules)
     _write(out_dir / "field-map-zh.json", fields)
@@ -324,7 +425,7 @@ def _unverify(node) -> None:
             _unverify(item)
 
 
-def _carry_extras(year: int, prev_year: int, prev_dir, manifest0: dict, out_dir: Path) -> dict:
+def _carry_extras(year: int, prev_year: int, prev_dir, manifest0: dict, out_dir: Path, states=None) -> dict:
     """Carry the additional claim files and the screen map into the draft, as candidate and unverified."""
     out = {"claim_files": [], "carried": [], "notes": []}
     if prev_dir is None:
@@ -336,9 +437,11 @@ def _carry_extras(year: int, prev_year: int, prev_dir, manifest0: dict, out_dir:
         data["note"] = (f"Carried from tax year {prev_year} on {year} onboarding: every claim and table is an unverified "
                         f"candidate and needs an independent source review. {data.get('note', '')}").strip()
         for kind in ("claims", "tables"):
-            for item in data.get(kind, {}).values():
+            for key, item in data.get(kind, {}).items():
                 item["tax_year"] = year
                 item["status"], item["carried_from_tax_year"] = "unverified_candidate", prev_year
+                if states and (entry["id"], kind, key) in states:
+                    item["locator_check"] = states[(entry["id"], kind, key)]
         for doc in data.get("documents", {}).values():
             doc["carried_from_tax_year"] = prev_year
         _write(out_dir / name, data)
@@ -382,11 +485,23 @@ def render_report(r: dict) -> str:
               f"- changed or moved (cited phrase not found): {c['claims_changed_or_moved']}",
               f"- document is byte-identical, so nothing changed (cited phrase is not a verbatim quote): {c.get('claims_unchanged_document', 0)}",
               f"- removed (source document not available): {c['claims_removed_source_unavailable']}",
-              "- new claims: none created; new documents above need review", ""]
+              f"- new claims: none created; {c.get('new_claim_candidates', 0)} candidate sentence(s) with a figure no claim explains, and new documents, need review", ""]
+    files = r.get("claim_file_items", [])
+    if files:
+        lines += [f"- claims and tables in the additional claim files: {c.get('claim_file_items_total', len(files))} "
+                  f"(phrase found: {c.get('claim_file_items_locator_found', 0)}; changed or moved: "
+                  f"{c.get('claim_file_items_changed_or_moved', 0)}; removed: {c.get('claim_file_items_removed_source_unavailable', 0)})", ""]
     for label, keys in (("Changed or moved", {"not_found", "no_locator"}), ("Removed", {"source_unavailable"})):
-        rows = [x["id"] for x in r["claims"] if x["locator_check"] in keys]
+        rows = [x["id"] for x in r["claims"] + files if x["locator_check"] in keys]
         if rows:
             lines += [f"### {label}", ""] + [f"- {i}" for i in rows] + [""]
+    fresh = r.get("new_claim_candidates", [])
+    if fresh:
+        lines += ["### New figures that no claim explains (candidates for new claims; a heuristic list)", ""]
+        lines += [f"- {x['document_id']} page {x['pdf_page']}: {x['text']}" for x in fresh[:60]]
+        if len(fresh) > 60:
+            lines.append(f"- ... and {len(fresh) - 60} more in the JSON report")
+        lines.append("")
     if r.get("carried_files"):
         lines += ["## Carried over as candidate and unverified", ""] + [f"- {n}" for n in r["carried_files"]] + [""]
     lines += [f"Note: {n}" for n in r["notes"]]
