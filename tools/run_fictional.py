@@ -17,6 +17,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
+from tools import choice_lists
 from tools.check_case_scope import default_tax_year
 from tools.year_pack import figure_policy, load_pack
 from tools.calculators import (CalculationError, OtherProfessionalExpense, OwnershipEvidence,
@@ -71,7 +72,7 @@ def number(value: Any, label: str) -> Decimal:
 def validate_intake(profile: dict[str, Any], question_bank: dict[str, Any], checklist: dict[str, Any],
                     tax_year: int = TAX_YEAR) -> None:
     answers = profile.get("answers", {})
-    questions = question_bank["questions"]
+    questions = choice_lists.resolve_choices(question_bank["questions"], tax_year)   # closed lists of the year
     if profile.get("tax_year") != tax_year or set(answers) != {item["id"] for item in questions}:
         raise FixtureError("intake year or question coverage is incomplete")
     triggers: set[str] = set()
@@ -92,7 +93,7 @@ def validate_intake(profile: dict[str, Any], question_bank: dict[str, Any], chec
                 or (answer_type == "integer" and type(value) is not int)
                 or (answer_type in {"list", "money_list", "account_list"} and not isinstance(value, list))
                 or (answer_type in {"text", "single_choice"} and (not isinstance(value, str) or not value.strip()))
-                or (answer_type == "single_choice" and value not in item["options"])):
+                or (answer_type == "single_choice" and value not in item.get("options", []))):
             raise FixtureError("intake answer has an incompatible type or option")
         for trigger in item["triggers"]:
             outcome = evaluate(trigger["when"], answers)

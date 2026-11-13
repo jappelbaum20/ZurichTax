@@ -27,7 +27,7 @@ ANSWERS = {
     "children_details": ["Mia Muster (fictional)"], "childcare": True, "supported_persons": False,
     "date_of_birth": "01.01.1980", "ahv_number": AHV, "nationality": "Switzerland",
     "residence_permit": "swiss_citizen", "church_membership": True, "confession": "reformed",
-    "refund_iban": IBAN, "resident_canton": "ZH", "municipality_dec31": "Zuerich",
+    "refund_iban": IBAN, "resident_canton": "ZH", "municipality_dec31": "Zürich",
     "residence_address": "Beispielweg 1, Zuerich", "moved_during_year": False, "cross_border_move": False,
     "home_tenure": "rented", "rooms": 4, "employed": True, "employer_name": "Acme AG (fictional)",
     "employers_periods": ["Acme AG (fictional): 1 January to 31 December"],
