@@ -149,13 +149,15 @@ def _notion_backend(consent: Consent, local_folder: str | Path, connector: Any, 
 
 
 def create_vault(consent: Consent, local_folder: str | Path, connector: Any = None,
-                 year: int | None = None, name: str = VAULT_NAME, **options: Any) -> VaultStorage:
+                 year: int | None = None, name: str = VAULT_NAME, *, resume: bool = False, **options: Any) -> VaultStorage:
     """Create the vault in one step on the backend the taxpayer chose.
 
     Notion needs a connector (the assistant's connection); it is tested with a
     write-then-read page first. Declining Notion uses the local folder. The ids
     of the Notion page and tables are kept in the local folder, so the vault is
-    found again without searching. ``options`` (``sleep``, ``retries``) go to the Notion backend.
+    found again without searching. ``options`` (``sleep``, ``retries``) go to the Notion backend. ``resume`` says the
+    vault was already created and its connection tested in this profile, so the connection test and the yearly
+    views are not repeated (a session that runs one call at a time through the bridge opens the vault for every call).
     """
     if not consent.complete():
         raise StorageError("the consent screen must be completed first")
@@ -168,10 +170,13 @@ def create_vault(consent: Consent, local_folder: str | Path, connector: Any = No
         return vault
     if connector is None:
         raise ConnectorError("Notion is not connected to the assistant yet")
-    verify_connection(connector)
+    if not resume:
+        verify_connection(connector)
     vault = _notion_backend(consent, local_folder, connector, **options)
+    if resume and vault.resume_from_config():            # type: ignore[attr-defined]
+        return vault
     vault.create_vault(name)
-    if year is not None:
+    if year is not None and not resume:
         vault.add_year_views(year)  # type: ignore[attr-defined]
     return vault
 

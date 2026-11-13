@@ -1170,8 +1170,113 @@
    "term_de": "Wohnkanton",
    "example": "Zurich.",
    "why_it_matters": "This assistant only prepares returns for the canton of Zurich.",
-   "answer_type": "text",
-   "choices": null,
+   "answer_type": "single_choice",
+   "choices": [
+    {
+     "value": "AG",
+     "label": "Aargau (AG)"
+    },
+    {
+     "value": "AI",
+     "label": "Appenzell Inner Rhodes / Appenzell Innerrhoden (AI)"
+    },
+    {
+     "value": "AR",
+     "label": "Appenzell Outer Rhodes / Appenzell Ausserrhoden (AR)"
+    },
+    {
+     "value": "BE",
+     "label": "Bern (BE)"
+    },
+    {
+     "value": "BL",
+     "label": "Basel-Landschaft (BL)"
+    },
+    {
+     "value": "BS",
+     "label": "Basel-Stadt (BS)"
+    },
+    {
+     "value": "FR",
+     "label": "Fribourg / Freiburg (FR)"
+    },
+    {
+     "value": "GE",
+     "label": "Geneva / Genf (GE)"
+    },
+    {
+     "value": "GL",
+     "label": "Glarus (GL)"
+    },
+    {
+     "value": "GR",
+     "label": "Grisons / Graubünden (GR)"
+    },
+    {
+     "value": "JU",
+     "label": "Jura (JU)"
+    },
+    {
+     "value": "LU",
+     "label": "Lucerne / Luzern (LU)"
+    },
+    {
+     "value": "NE",
+     "label": "Neuchâtel / Neuenburg (NE)"
+    },
+    {
+     "value": "NW",
+     "label": "Nidwalden (NW)"
+    },
+    {
+     "value": "OW",
+     "label": "Obwalden (OW)"
+    },
+    {
+     "value": "SG",
+     "label": "St. Gallen (SG)"
+    },
+    {
+     "value": "SH",
+     "label": "Schaffhausen (SH)"
+    },
+    {
+     "value": "SO",
+     "label": "Solothurn (SO)"
+    },
+    {
+     "value": "SZ",
+     "label": "Schwyz (SZ)"
+    },
+    {
+     "value": "TG",
+     "label": "Thurgau (TG)"
+    },
+    {
+     "value": "TI",
+     "label": "Ticino / Tessin (TI)"
+    },
+    {
+     "value": "UR",
+     "label": "Uri (UR)"
+    },
+    {
+     "value": "VD",
+     "label": "Vaud / Waadt (VD)"
+    },
+    {
+     "value": "VS",
+     "label": "Valais / Wallis (VS)"
+    },
+    {
+     "value": "ZG",
+     "label": "Zug (ZG)"
+    },
+    {
+     "value": "ZH",
+     "label": "Zurich / Zürich (ZH)"
+    }
+   ],
    "unsure": {
     "offered": true,
     "label": "Not sure",
@@ -1200,8 +1305,7 @@
     }
    ],
    "skip_if": null,
-   "input_hint": "Write the canton's name.",
-   "free_text_reason": "Only one answer is expected, and the triage questions already checked for Zurich.",
+   "options": ["AG", "AI", "AR", "BE", "BL", "BS", "FR", "GE", "GL", "GR", "JU", "LU", "NE", "NW", "OW", "SG", "SH", "SO", "SZ", "TG", "TI", "UR", "VD", "VS", "ZG", "ZH"],
    "master_data": {
     "reusable": true,
     "item": "resident_canton",
@@ -1215,9 +1319,10 @@
    "section": "home",
    "text": "In which municipality did you live on 31 December? (Wohngemeinde per 31. Dezember)",
    "term_de": "Wohngemeinde per 31. Dezember",
-   "example": "Winterthur, Uster or Zurich.",
+   "example": "Pick Winterthur, Uster or Zürich from the list.",
    "why_it_matters": "Your municipality tells us which local tax office handles your return.",
-   "answer_type": "text",
+   "answer_type": "single_choice",
+   "choices_from": "municipalities",
    "choices": null,
    "unsure": {
     "offered": true,
@@ -1247,8 +1352,8 @@
     }
    ],
    "skip_if": null,
-   "input_hint": "Write the name of the municipality.",
-   "free_text_reason": "There are too many municipalities for a short list of choices.",
+   "input_hint": "Pick your municipality from the list; each one is in the official municipal list of the tax year.",
+   "free_text_reason": "Only used when the official municipal list of the tax year is not available yet; then write the name.",
    "master_data": {
     "reusable": true,
     "item": "municipality_dec31",

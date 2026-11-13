@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -40,7 +41,11 @@ class Base(unittest.TestCase):
     def findings(self, files, **changes):
         data = {"reviewer": "A. Reviewer (fictional)", "date": "2026-12-01", "scope": "rules and field map vs. the guide",
                 "verdict": "pass", "evidence": "notes kept by the reviewer", "files": files, "open_findings": []}
-        data.update(changes)
+        if "reviewed_sha256" not in changes:        # the reviewer's hashes of the bytes read, taken from the files now
+            data["reviewed_sha256"] = {n: year_pack.reviewed_bytes_digest(self.pack / n) for n in files if (self.pack / n).is_file()}
+        data.update({k: v for k, v in changes.items() if v is not None})
+        if changes.get("reviewed_sha256", 0) is None:
+            data.pop("reviewed_sha256", None)
         path = self.tmp / "findings.json"
         path.write_text(json.dumps(data), encoding="utf-8")
         return path
@@ -84,6 +89,8 @@ class EditedStatusTests(Base):
 
 
 class TestDoubleTests(Base):
+    @unittest.skipUnless(os.environ.get("TAX_SKILL_SOURCE_DIR") and shutil.which("pdftotext"),
+                         "needs TAX_SKILL_SOURCE_DIR (the pinned official PDF cache) and pdftotext on PATH (Poppler; Windows: scoop install poppler, Linux: apt install poppler-utils)")
     def test_a_test_receipt_never_makes_a_pack_reviewed(self):
         import hashlib
         import os
@@ -148,6 +155,63 @@ class ReviewedHashTests(Base):
         self.unflag(*self.NAMES)                                                      # json.dumps: a reformatted file
         with self.assertRaises(ReviewRefused):
             record_review(2025, self.findings(self.NAMES, reviewed_sha256=read), self.root)
+
+
+class HandEditedReceiptTests(Base):
+    """A receipt is an unsigned record inside the repository. The gate compares the hash in the receipt with the file and,
+    since this round, the hash of the bytes the reviewer read with the file as it stands (only candidate_only may differ)."""
+    def reviewed(self):
+        names = ReviewedHashTests.NAMES
+        for name in names:
+            data = (self.pack / name).read_bytes()
+            (self.pack / name).write_bytes(data.replace(b'"candidate_only": true', b'"candidate_only": false'))
+        self.assertEqual(record_review(2025, self.findings(names), self.root)["status"], "reviewed")
+
+    def test_the_review_tool_refuses_findings_without_the_reviewers_hashes(self):
+        names = ReviewedHashTests.NAMES
+        for name in names:
+            data = (self.pack / name).read_bytes()
+            (self.pack / name).write_bytes(data.replace(b'"candidate_only": true', b'"candidate_only": false'))
+        before = (self.pack / "pack.json").read_bytes()
+        with self.assertRaisesRegex(ReviewRefused, "reviewed_sha256 is required"):
+            record_review(2025, self.findings(names, reviewed_sha256=None), self.root)
+        self.assertEqual((self.pack / "pack.json").read_bytes(), before)
+
+    def test_editing_a_rule_and_its_receipt_hash_by_hand_no_longer_opens_the_gate(self):
+        self.reviewed()
+        self.assertEqual(year_pack.figure_policy(2025, self.root).status, "reviewed")
+        path = self.pack / "zh-2025.json"
+        path.write_bytes(path.read_bytes().replace(b"claims", b"Claims", 1))
+        receipt = jread(self.pack / "source-review-2025.json")
+        receipt["reviewed_files"]["rules/2025/zh-2025.json"] = year_pack.claim_file_digest(path)   # the hand edit of one hash
+        (self.pack / "source-review-2025.json").write_text(json.dumps(receipt, indent=1), encoding="utf-8", newline=chr(10))
+        policy = year_pack.figure_policy(2025, self.root)
+        self.assertEqual((policy.status, policy.filing_blocked), ("candidate", True))
+        self.assertIn("not the file the reviewer read", policy.message)
+
+    def test_a_claim_file_edited_with_its_receipt_hash_is_a_candidate_too(self):
+        self.reviewed()
+        path = self.pack / "withholding-2025.json"
+        path.write_bytes(path.read_bytes().replace(b"claims", b"Claims", 1))
+        manifest = jread(self.pack / "pack.json")
+        for entry in manifest["claim_files"]:
+            if entry["file"] == path.name:
+                entry["review_receipt"]["sha256"] = year_pack.claim_file_digest(path)
+        (self.pack / "pack.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline=chr(10))
+        files = {f.id: f for f in year_pack.claim_files(year_pack.load_pack(2025, self.root))}
+        self.assertEqual(files["withholding"].status, "candidate")
+        self.assertTrue(any("not the one the reviewer read" in p for p in files["withholding"].problems))
+
+    def test_rewriting_both_hashes_is_not_detected_because_the_receipt_is_unsigned(self):
+        """The honest limit, written down as a test: someone who rewrites the file and both hashes passes the gate."""
+        self.reviewed()
+        path = self.pack / "zh-2025.json"
+        path.write_bytes(path.read_bytes().replace(b"claims", b"Claims", 1))
+        receipt = jread(self.pack / "source-review-2025.json")
+        receipt["reviewed_files"]["rules/2025/zh-2025.json"] = year_pack.claim_file_digest(path)
+        receipt["reviewed_sha256"]["zh-2025.json"] = year_pack.reviewed_bytes_digest(path)
+        (self.pack / "source-review-2025.json").write_text(json.dumps(receipt, indent=1), encoding="utf-8", newline=chr(10))
+        self.assertEqual(year_pack.figure_policy(2025, self.root).status, "reviewed")
 
 
 class RecordReviewTests(Base):

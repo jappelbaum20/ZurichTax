@@ -20,6 +20,7 @@ Standard library only. Every year comes from the run or the year pack.
 from __future__ import annotations
 
 import functools
+import inspect
 import json
 import re
 from dataclasses import dataclass, field
@@ -48,8 +49,17 @@ ROOT = Path(__file__).resolve().parents[1]
 JOURNEY_NAME = "journey.json"
 WORKER = "assistant"
 CHECKER = "automatic-check"
+INDEPENDENT_REVIEWER = "independent-reviewer"
+AUTOMATIC_ONLY = "automatic checks only"
+SECOND_REVIEW = "second reviewer and automatic checks"
 FIGURE_MODULES = ("03-extraction", "04-valuation", "05-deductions")
 CREDENTIAL = re.compile(r"password|passwort|passcode|access code|zugangscode|\btan\b|\bpin\b|token|login code", re.I)
+
+
+def _required_facts(function: Callable[..., Any]) -> list[str]:
+    """The keyword-only arguments of a comparison that have no default (the facts it cannot do without)."""
+    return [name for name, p in inspect.signature(function).parameters.items()
+            if p.kind is inspect.Parameter.KEYWORD_ONLY and p.default is inspect.Parameter.empty and name != "book"]
 
 
 class JourneyError(ValueError):
@@ -96,6 +106,29 @@ def plain_error(exc: Exception) -> str:
     return PLAIN_FALLBACK
 
 
+# What filling the online return says when the approved entry sheet cannot be used (messages of tools/form_filler.py).
+PLAIN_FILL_ERRORS = (
+    ("approval cannot be checked", "The entry sheet changed after you approved it, so it has to be checked and approved again. Nothing is lost."),
+    ("approved files cannot be read", "The approved entry sheet cannot be read any more. Prepare it again and approve it again."),
+    ("changed after the taxpayer approved", "The entry sheet changed after you approved it, so it has to be checked and approved again. Nothing is lost."),
+    ("has not been approved", "The entry sheet has not been approved by you yet."),
+    ("not part of the approved", "The approved entry sheet is not among the files you approved. Prepare it again and approve it again."),
+    ("different tax year", "The entry sheet and the online form are not for the same tax year."),
+    ("no screen target", "A figure in your entry sheet has no place on the online return yet. Do not fill it in until this is clear."),
+    ("nothing to fill", "There is nothing to fill in yet."),
+)
+PLAIN_FILL_FALLBACK = "The entry sheet cannot be used for filling in the return. Prepare it again and approve it again."
+
+
+def plain_fill_error(exc: Exception) -> str:
+    """The plain-language text for a problem with the approved entry sheet."""
+    text = str(exc).lower()
+    for needle, plain in PLAIN_FILL_ERRORS:
+        if needle in text:
+            return plain
+    return PLAIN_FILL_FALLBACK
+
+
 @dataclass
 class StepResult:
     """What an assistant gets back after a step. ``ok`` False means a check failed: show ``problems``."""
@@ -119,7 +152,8 @@ def _money(value: Any, label: str) -> str:
 
 class Journey:
     def __init__(self, session: RunSession, vault: Any, home: Path, *, rules_root: Any = None, source_dir: Any = None,
-                 reviewer: Callable[[str, Mapping[str, Path], "Journey"], dict[str, Any]] | None = None):
+                 reviewer: Callable[[str, Mapping[str, Path], "Journey"], dict[str, Any]] | None = None,
+                 reviewer_id: str = INDEPENDENT_REVIEWER):
         self.session = session
         self.vault = vault
         self.home = Path(home)
@@ -128,7 +162,8 @@ class Journey:
         self.year = session.run.tax_year
         self.out_dir = self.home / "output" / str(self.year)
         self.pack_dir = self.home / "archive" / str(self.year)
-        self.reviewer = reviewer or self.automatic_checks
+        self.reviewer = reviewer              # the host's second reviewer (optional); the automatic checks always run
+        self.reviewer_id = reviewer_id
         self.policy = year_pack.figure_policy(self.year, rules_root)
         session.pack_status = self.policy.status
         self.data = self._load()
@@ -139,24 +174,35 @@ class Journey:
     @classmethod
     def open(cls, home: str | Path, year: int, *, consent: Consent | None = None, connector: Any = None,
              taxpayer_id: str = "taxpayer-1", run_kind: str = "real", rules_root: Any = None, source_dir: Any = None,
-             notion_options: Mapping[str, Any] | None = None) -> "Journey":
-        """Start year ``year`` the first time, or resume it. ``consent`` is needed on the very first start only."""
+             notion_options: Mapping[str, Any] | None = None,
+             reviewer: Callable[[str, Mapping[str, Path], "Journey"], dict[str, Any]] | None = None,
+             reviewer_id: str = INDEPENDENT_REVIEWER, resume_vault: bool = False) -> "Journey":
+        """Start year ``year`` the first time, or resume it. ``consent`` is needed on the very first start only.
+
+        ``reviewer`` is the host's second reviewer: a function ``(step, files, journey)`` run by a separate reviewer
+        session. It returns ``{"verdict": "pass" or "fail", "evidence": "..."}`` or one such entry per check. Before the
+        taxpayer is asked to approve the intake summary, the choices or the entry sheet, its verdict is recorded with
+        ``reviewer_id`` and the hash of what was reviewed (``review_record``). Without one, only the automatic checks
+        run and the record says so.
+
+        ``resume_vault`` says the Notion vault was set up and tested earlier in this profile (the bridge runs one call
+        at a time and opens the journey for each): the ids kept in the profile folder are used, with no Notion request."""
         home = Path(home)
         folder = home / "vault"
         saved = Consent.load(folder)
         consent = saved if saved.complete() else consent
         if consent is None or not consent.complete():
             raise JourneyError("The consent screen has to be completed first: say what may go to Notion and what stays on this computer.")
-        vault = setup_flow.create_vault(consent, folder, connector, year, **dict(notion_options or {}))
+        vault = setup_flow.create_vault(consent, folder, connector, year, resume=resume_vault, **dict(notion_options or {}))
         pipeline = load_pipeline(ROOT / "orchestration" / "pipeline.json")
         state_dir = home / "state" / str(year)
-        kwargs = {"storage": vault}
+        kwargs = {"storage": vault, "rules_root": rules_root}
         if (state_dir / STATE_NAME).exists():
             session = RunSession.resume(pipeline, state_dir, **kwargs)
         else:
             session = RunSession.start(pipeline, state_dir, tax_year=year, run_kind=run_kind, taxpayer_id=taxpayer_id,
                                        pack_status=year_pack.pack_status(year, rules_root), **kwargs)
-        return cls(session, vault, home, rules_root=rules_root, source_dir=source_dir)
+        return cls(session, vault, home, rules_root=rules_root, source_dir=source_dir, reviewer=reviewer, reviewer_id=reviewer_id)
 
     # ---- journey state (small, saved at once) --------------------------------------------------------
     def _path(self) -> Path:
@@ -453,6 +499,10 @@ class Journey:
             result = triggers.run_comparison(comparison_id, **facts, **extra, book=book)
         except tax_estimate.NeedsInput as exc:
             return {"comparison": comparison_id, "status": "needs input", "message": str(exc)}
+        except ValueError as exc:
+            if comparison_id not in triggers.REGISTRY:
+                raise JourneyError(f"There is no comparison called '{comparison_id}'.") from exc
+            raise
         entry = {"comparison": comparison_id, **result.to_dict(), "text": result.text()}
         self._use(result.claims_used)
         self.data["choices"][comparison_id] = {"result": entry, "choice": None, "approved": False}
@@ -465,7 +515,15 @@ class Journey:
         arrival = arrival_facts(facts_from_answers(self.effective_answers()), self.year)
         if arrival["arrived_in_year"]:       # the same arrival facts as the route; what the caller passes wins
             facts = {**{key: value for key, value in arrival.items() if value is not None}, **facts}
-        result = compare_voluntary_nov(**facts, book=load_withholding_book(self.year, self.rules_root, self.source_dir))
+        missing = [name.replace("_", " ") for name in _required_facts(compare_voluntary_nov) if name not in facts]
+        if missing:
+            return {"comparison": "voluntary_nov", "status": CANNOT, "recommendation": None,
+                    "text": "Cannot quantify yet. A fact is missing or unclear: still needed: " + ", ".join(missing) + "."}
+        try:
+            result = compare_voluntary_nov(**facts, book=load_withholding_book(self.year, self.rules_root, self.source_dir))
+        except (tax_estimate.NeedsInput, TypeError, ValueError, KeyError, ArithmeticError):
+            return {"comparison": "voluntary_nov", "status": CANNOT, "recommendation": None,
+                    "text": "Cannot quantify yet. A fact is missing or unclear: the facts given could not be used as they are."}
         entry = {"comparison": "voluntary_nov", **result.to_dict(), "text": result.text()}
         self._use(result.claims_used)
         self.data["choices"]["voluntary_nov"] = {"result": entry, "choice": None, "approved": False}
@@ -546,6 +604,10 @@ class Journey:
                 "4. Press submit yourself. The filing deadline is on your tax return notice; it is not stored here.\n")
         return self._advance("07-schedule", {"schedule.txt": self._write("schedule.txt", text)})
 
+    @staticmethod
+    def _form_code(field: Mapping[str, Any]) -> str:
+        return f"Form {field['form']}, no. {field['paper_id']}" if field.get("form") else "see the form"
+
     def entry_sheet_text(self) -> str:
         """The sheet the taxpayer reads: the German field label and the form code. Internal keys stay in the JSON file."""
         fields = {f["key"]: f for f in smap.load(year=self.year)["fields"]}
@@ -553,7 +615,7 @@ class Journey:
                  "Nr | Field on the form | Form code | Figure (CHF) | Where it comes from"]
         for n, (key, fig) in enumerate(sorted(self.data["figures"].items()), 1):
             field = fields.get(key, {})
-            code = f"Form {field['form']}, no. {field['paper_id']}" if field.get("form") else "see the form"
+            code = self._form_code(field)
             lines.append(f"{n} | {field.get('label') or 'unnamed field'} | {code} | {fig['chf']} | {fig['source']}")
         return "\n".join(lines) + "\n"
 
@@ -574,7 +636,7 @@ class Journey:
             sheet = ff.check_approval(self.session, ff.approved_artifacts(self.session))
             return ff.build_plan(sheet, smap.load(year=self.year))
         except (ff.FillError, KeyError) as exc:
-            raise JourneyError(str(exc)) from exc
+            raise JourneyError(plain_fill_error(exc)) from exc
 
     def fill_options(self) -> dict[str, Any]:
         """The dry run (no browser touched) and the click-by-click guide for a host without a browser tool."""
@@ -603,10 +665,13 @@ class Journey:
     def submit_reconciliation(self) -> StepResult:
         filed = archive.results_for(self.vault, self.year)
         lines = [f"Check that the filed figures match your records, tax year {self.year}"]
+        fields = {f["key"]: f for f in smap.load(year=self.year)["fields"]}
         for key, fig in sorted(self.data["figures"].items()):
             kept = filed.get(key, {}).get("filed")
             same = kept is not None and Decimal(fig["chf"]) == kept
-            lines.append(f"- {key}: CHF {fig['chf']} {'matches' if same else 'DOES NOT MATCH'} the figure kept as filed")
+            field = fields.get(key, {})
+            lines.append(f"- {field.get('label') or 'unnamed field'} ({self._form_code(field)}): CHF {fig['chf']} "
+                         f"{'matches' if same else 'DOES NOT MATCH'} the figure kept as filed")
         return self._advance("09-reconciliation", {"reconciliation.txt": self._write("reconciliation.txt", "\n".join(lines) + "\n")})
 
     def archive_year(self, lessons: list[str] = (), reminders: list[str] = ()) -> StepResult:
@@ -700,10 +765,11 @@ class Journey:
         except PipelineError as exc:
             raise JourneyError(plain_error(exc)) from exc
         if state == "in review":
-            checks = self.reviewer(module_id, files, self)
-            passed = session.review(module_id, reviewer_id=CHECKER, reviewer_role="reviewer", checks=checks)
+            checks, reviewer_id, mode, note = self._run_checks(module_id, files)
+            passed = session.review(module_id, reviewer_id=reviewer_id, reviewer_role="reviewer", checks=checks)
+            self._record_review(module_id, reviewer_id, mode, passed, note)
             if not passed:
-                problems = [str(c["evidence"]) for c in checks.values() if c.get("verdict") != "pass"]
+                problems = list(dict.fromkeys(str(c["evidence"]) for c in checks.values() if c.get("verdict") != "pass"))
                 return StepResult(False, module_id, problems=problems, files={k: str(v) for k, v in files.items()})
             state = "passed"
         module = next(m for m in session.pipeline["modules"] if m["id"] == module_id)
@@ -712,6 +778,44 @@ class Journey:
         if state == "passed" or state == "approved":
             session.close(module_id)
         return StepResult(True, module_id, files={k: str(v) for k, v in files.items()})
+
+    def _run_checks(self, module_id: str, files: Mapping[str, Path]) -> tuple[dict[str, Any], str, str, str]:
+        """The automatic checks, plus the host's second reviewer on the three steps the taxpayer approves."""
+        checks = self.automatic_checks(module_id, files, self)
+        module = next(m for m in self.session.pipeline["modules"] if m["id"] == module_id)
+        if self.reviewer is None or not module["requires_taxpayer_approval"]:
+            return checks, CHECKER, AUTOMATIC_ONLY, ""
+        try:
+            second = self.reviewer(module_id, files, self)
+        except Exception:                                   # a reviewer that cannot be reached is not a pass and not a block
+            return checks, CHECKER, AUTOMATIC_ONLY, "the second reviewer could not be reached"
+        if isinstance(second, Mapping) and "verdict" in second:
+            second = {cid: {"verdict": second["verdict"], "evidence": second.get("evidence", "")} for cid in module["check_ids"]}
+        if not isinstance(second, Mapping):
+            return checks, CHECKER, AUTOMATIC_ONLY, "the second reviewer gave no usable answer"
+        merged = {}
+        for cid, own in checks.items():
+            other = second.get(cid) or {"verdict": "pass", "evidence": ""}
+            failed = other.get("verdict") != "pass"
+            text = str(other.get("evidence") or "").strip()
+            if failed:
+                merged[cid] = {"verdict": "fail", "evidence": (f"A second reviewer found a problem: {text}" if text
+                                                                else "A second reviewer is not satisfied with this step.")
+                               + (f" {own['evidence']}" if own["verdict"] != "pass" else "")}
+            else:
+                merged[cid] = own
+        return merged, self.reviewer_id, SECOND_REVIEW, ""
+
+    def _record_review(self, module_id: str, reviewer_id: str, mode: str, passed: bool, note: str) -> None:
+        digest = self.session.status(module_id).get("artifact_hash")
+        self.data.setdefault("reviews", {})[module_id] = {"reviewer_id": reviewer_id, "mode": mode, "artifact_hash": digest,
+                                                          "verdict": "pass" if passed else "fail", "note": note}
+        self._save()
+
+    def review_record(self) -> dict[str, Any]:
+        """Per step: who checked it (``reviewer_id``), how (``mode``: the second reviewer and the automatic checks, or
+        ``automatic checks only``), the hash of the files that were checked and the verdict."""
+        return json.loads(json.dumps(self.data.get("reviews", {})))
 
     def automatic_checks(self, module_id: str, files: Mapping[str, Path], journey: "Journey | None" = None) -> dict[str, Any]:
         """The independent check that runs without burdening the taxpayer. ``NN-plan`` checks the content of the step;
@@ -746,7 +850,8 @@ class Journey:
         problems = []
         if module_id == "01-intake":
             if self.session.next_question() is not None and self.session.triage_result() != "out_of_scope":
-                problems.append(f"{len(self.session.open_questions())} question(s) are still open")
+                problems.append(f"{len(self.session.open_questions())} question(s) are still open. "
+                                f"Please answer next: {self.session.next_question()['text']}")
         elif module_id == "08-filing":
             year, entries = ff.load_entry_sheet(files["entry-sheet.json"])
             keys = {f["key"] for f in smap.load(year=self.year)["fields"]}

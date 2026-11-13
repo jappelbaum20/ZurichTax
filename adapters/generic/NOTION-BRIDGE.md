@@ -22,5 +22,24 @@ For each operation (`op` in the request) use the host's equivalent tool and answ
 - `update_row`: change only the listed columns. Answer `{}`.
 - `query_rows`: rows where `filter.column` equals `filter.equals` (at most 100, with `next_cursor`). Answer `{"rows": [{"row_id": "...", "properties": {...}}], "next_cursor": null}`.
 
+## A whole journey with Notion as the live store
+
+For the taxpayer's day-to-day work (every answer, document, figure, choice, approval and the archive) use
+`tools/storage/bridge_journey.py`. Each journey call is a turn: the profile folder is copied at the start of the turn,
+the call runs, and when it needs Notion the request is queued and the call stops. After you answer the request, run the
+same call again: the folder is put back to the copy, the answered requests are replayed from `requests.json`, and the
+call reaches the request that is still open. When the call finishes, its value is returned and the next call starts
+from the state it left, so nothing is done twice. Between calls nothing is waiting, so a closed session resumes from the files.
+
+    from tools.storage import bridge_journey
+    out = bridge_journey.run_turn(HOME, 2025, QUEUE, "answer", "has_prior_return", True)
+    # {"done": True, "value": ...}   or   {"done": False, "waiting_for": {"id": 3, "op": {...}, "how": {...}}}
+
+While `done` is false, perform `waiting_for` with the host's tool for that operation (listed on this page), hand back the answer
+(`notion_bridge.py result --dir QUEUE --id N ...`) and call `run_turn` again with the same method and arguments. Use a
+queue folder outside the profile folder (for example `QUEUE = HOME + "-notion-queue"`). The first call sets the vault up
+and costs many requests; later calls cost a handful. The first start needs `open_kwargs={"consent": ...}`.
+
+
 A host with no Notion tool cannot use the Notion vault; the local vault in `profile/` holds the same records.
 The bridge has been tested with a scripted assistant over the fake connector only.

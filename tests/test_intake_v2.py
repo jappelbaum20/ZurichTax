@@ -39,12 +39,16 @@ class BankV2Tests(unittest.TestCase):
                 unsure = q["unsure"]
                 self.assertEqual((unsure["offered"], unsure["label"], unsure["records_as"]), (True, "Not sure", "pending"))
                 self.assertTrue(unsure["effect"].strip())
-                if q["answer_type"] in ("boolean", "single_choice"):
+                if q.get("choices_from"):                     # a closed list taken from the year pack (see tools/choice_lists.py)
+                    self.assertEqual(q["answer_type"], "single_choice")
+                    self.assertIsNone(q["choices"])
+                    self.assertTrue(q["input_hint"] and q["free_text_reason"])
+                elif q["answer_type"] in ("boolean", "single_choice"):
                     self.assertGreaterEqual(len(q["choices"]), 2)
                 else:
                     self.assertIsNone(q["choices"])
                     self.assertTrue(q["input_hint"] and q["free_text_reason"])
-                if q["answer_type"] == "single_choice":
+                if q["answer_type"] == "single_choice" and not q.get("choices_from"):
                     self.assertEqual([c["value"] for c in q["choices"]], q["options"])
 
     def test_sections_are_contiguous_and_ordered(self):

@@ -249,7 +249,7 @@ def view_operation(database_ref: Any, collection: str, view: dict[str, Any], yea
 
 
 def year_view_operations(database_ids: dict[str, Any], year: int) -> list[dict[str, Any]]:
-    """The saved views that exist once per tax year (for example "Confirm for 2026")."""
+    """The saved views that exist once per tax year (for example "Confirm for <year>")."""
     ops = []
     for collection in COLLECTIONS:
         for view in load_mapping()["databases"][collection]["views"]:
@@ -515,6 +515,17 @@ class NotionBackend(VaultStorage):
         self._remember(out["page_id"], out.get("body") or "", out.get("databases") or {})
         return self._found
 
+    def resume_from_config(self) -> bool:
+        """Use the ids kept in the local folder without asking Notion (the vault was set up and checked earlier).
+        False when the folder holds no complete set of ids; then the vault is created or checked in the usual way."""
+        config = self._load_config()
+        titles = {self._mapping["databases"][c]["title"] for c in COLLECTIONS}
+        if config and config.get("page_id") and titles <= set(config.get("databases") or {}):
+            self._found = {"found": True, "page_id": config["page_id"], "body": config.get("body", ""),
+                           "databases": dict(config["databases"])}
+            return True
+        return False
+
     def _db(self, collection: str) -> str:
         vault = self._vault()
         if vault is None:
@@ -714,7 +725,7 @@ class NotionBackend(VaultStorage):
 
     # -- year views
     def add_year_views(self, year: int) -> None:
-        """Create the saved views that exist once per tax year, for example "Confirm for 2026" (once)."""
+        """Create the saved views that exist once per tax year, for example "Confirm for <year>" (once)."""
         self._require()
         for operation in year_view_operations(self.database_ids(), year):
             have = self._call({"op": "describe_database", "database_id": operation["database_id"]})["views"]

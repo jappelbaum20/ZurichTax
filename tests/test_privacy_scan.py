@@ -13,6 +13,8 @@ import unittest
 
 
 SOURCE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SOURCE / "tests"))
+from tool_finder import SH  # noqa: E402
 
 
 def synthetic_ahv() -> str:
@@ -57,6 +59,8 @@ class Sandbox:
         shutil.copy2(SOURCE / ".gitignore", root / ".gitignore")
 
     def run(self, *args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
+        if args and args[0] == "sh" and SH:
+            args = (SH, *args[1:])               # the shell Git for Windows ships, when none is on PATH
         return subprocess.run(args, cwd=cwd or self.root, env=self.env,
                               text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
@@ -109,6 +113,7 @@ class DigestTests(unittest.TestCase):
         self.assertIn("IBAN", identifier_kinds('"sha256": "' + digest + '" ' + synthetic_iban()))
 
 
+@unittest.skipUnless(SH, "needs a POSIX sh to install and run the hook (Windows: Git for Windows, its usr/bin/sh.exe is found next to git.exe; Linux: sh)")
 class RealCommitTests(unittest.TestCase):
     def test_real_commits_block_every_identifier_even_in_examples(self):
         examples = (

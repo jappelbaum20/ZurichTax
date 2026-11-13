@@ -78,7 +78,7 @@
       "confirmed_for_target_year": false
     },
     "resident_canton": {
-      "prior_value": "Zürich",
+      "prior_value": "ZH",
       "source": "profile.json answers.resident_canton",
       "confirmed_for_target_year": false
     },

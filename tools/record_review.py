@@ -8,9 +8,10 @@ The findings file is written by the reviewer, not by the person who built the ru
      "evidence": "where the review notes are", "files": ["zh-N.json", "extension-N.json"],
      "open_findings": [], "reviewed_sha256": {"zh-N.json": "<sha256 of the bytes the reviewer read>"}}
 
-``reviewed_sha256`` is optional. When it is given, it must name every file in ``files``, and the tool checks each one
-itself: the current bytes with ``candidate_only`` put back to true (the only change allowed after a review) must hash
-to the reviewer's value, otherwise it refuses ("the file changed after the review"). The map is stored in the receipt.
+``reviewed_sha256`` is required. It must name every file in ``files``, and the tool checks each one itself: the
+current bytes with ``candidate_only`` put back to true (the only change allowed after a review) must hash to the
+reviewer's value, otherwise it refuses ("the file changed after the review"). The map is stored in the receipt, and the
+year pack gate checks it again every time the pack is loaded.
 
 The command refuses while any finding is open, when the verdict is not "pass", when a named file still says
 ``candidate_only`` (set it to false after the review, then record: the receipt holds the sha256 of the final bytes),
@@ -40,16 +41,7 @@ def _write(path: Path, data) -> None:
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
-CRLF, LF = bytes([13, 10]), bytes([10])
-
-
-def reviewed_bytes_digest(path: Path) -> str:
-    """sha256 (line endings as LF) of the file with its single ``candidate_only`` flag put back to true."""
-    data = path.read_bytes().replace(CRLF, LF)
-    flag, true = b'"candidate_only": false', b'"candidate_only": true'
-    if data.count(flag) != 1:
-        return ""
-    return hashlib.sha256(data.replace(flag, true)).hexdigest()
+reviewed_bytes_digest = year_pack.reviewed_bytes_digest
 
 
 def record_review(year: int, findings_path, root=None) -> dict:
@@ -69,9 +61,9 @@ def record_review(year: int, findings_path, root=None) -> dict:
     if not isinstance(names, list) or not names or not all(isinstance(n, str) for n in names):
         raise ReviewRefused("the findings file must list the files it covers")
     reviewed = findings.get("reviewed_sha256")
-    if reviewed is not None:
-        if not isinstance(reviewed, dict) or set(reviewed) != set(names):
-            raise ReviewRefused("reviewed_sha256 must name exactly the files the review covers")
+    if not isinstance(reviewed, dict) or set(reviewed) != set(names):
+        raise ReviewRefused("reviewed_sha256 is required and must name exactly the files the review covers "
+                            "(the sha256 of the bytes the reviewer read)")
     pack = year_pack.load_pack(year, root)
     if pack.status == "missing":
         raise ReviewRefused(f"there is no pack for {year}")
@@ -85,7 +77,7 @@ def record_review(year: int, findings_path, root=None) -> dict:
         if data.get("candidate_only") is not False:
             raise ReviewRefused(f"{name} still says candidate_only; set it to false after the review, then record")
     for name in names:
-        if reviewed is not None and reviewed_bytes_digest(pack.directory / name) != reviewed[name]:
+        if reviewed_bytes_digest(pack.directory / name) != reviewed[name]:
             raise ReviewRefused(f"{name} changed after the review: with candidate_only put back to true it does not hash to "
                                 "the value the reviewer read")
     receipt_path = pack.file("review_receipt")
@@ -94,13 +86,12 @@ def record_review(year: int, findings_path, root=None) -> dict:
         sha = year_pack.claim_file_digest(pack.directory / name)
         if name in main:
             receipt.setdefault("reviewed_files", {})[f"rules/{year}/{name}"] = sha
-            if reviewed is not None:
-                receipt.setdefault("reviewed_sha256", {})[name] = reviewed[name]
+            receipt.setdefault("reviewed_sha256", {})[name] = reviewed[name]
         else:
             claim[name]["status"] = "reviewed"
             claim[name]["review_receipt"] = {"reviewer": findings["reviewer"], "date": findings["date"],
                                              "sha256": sha, "scope": findings["scope"],
-                                             **({"reviewed_sha256": reviewed[name]} if reviewed is not None else {})}
+                                             "reviewed_sha256": reviewed[name]}
     if any(name in main for name in names):
         receipt.update({"verdict": "pass", "reviewer": findings["reviewer"], "reviewed_at": findings["date"],
                         "scope": findings["scope"], "review_evidence": findings["evidence"]})

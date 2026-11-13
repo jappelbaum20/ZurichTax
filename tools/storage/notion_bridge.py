@@ -18,8 +18,8 @@ carries a value the taxpayer chose not to store in Notion.
 Use it for a task that can be run again from the start without side effects other than the vault: creating the vault
 (``tools/setup_flow.create_vault``), moving a local vault to Notion (``migrate_to_notion``), or a script that saves
 and reads records. A task is one run to completion; ``reset`` before the next task, because replayed answers are
-old answers. The bridge is NOT a way to run a whole journey step by step: the journey changes local state that a
-re-run would repeat.
+old answers. A whole journey is run with ``tools/storage/bridge_journey.py``: each journey call is a turn whose local
+state is put back before every replay, so nothing is repeated and Notion is the live store.
 
 Commands (all take ``--dir``, the queue folder, which is ignored by Git and holds only vault content)::
 

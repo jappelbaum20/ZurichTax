@@ -53,3 +53,10 @@ First start asks "Do you have Notion?". Yes: the taxpayer connects it in the pro
 works. A consent screen then asks, for the AHV number, IBAN and policy numbers: store, store masked or keep local.
 Offer every multiple-choice question as selectable options where the product has them (Claude and ChatGPT do), and
 as a numbered list otherwise. Original documents never go to Notion.
+
+Second reviewer in the journey runner: where you can start a separate reviewer (a fresh session that has not seen the
+worker's reasoning), pass it as `Journey.open(..., reviewer=fn)`. `fn(step, files, journey)` returns
+`{"verdict": "pass" or "fail", "evidence": "one plain sentence"}`. It runs on the intake summary, the choices and the
+entry sheet before the taxpayer is asked to approve; the journey records reviewer id, files hash and verdict
+(`journey.review_record()`). A failed verdict is shown to the taxpayer in plain words, a pass stays silent. Without a
+separate reviewer leave `reviewer` out: the record then says "automatic checks only", and you do not call that independent.

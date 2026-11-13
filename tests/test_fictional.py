@@ -2,6 +2,7 @@
 
 import copy
 import os
+import shutil
 import unittest
 from decimal import Decimal
 
@@ -130,7 +131,8 @@ class FictionalFixtureTests(unittest.TestCase):
         self.assertTrue(all(item["confirmed_for_target_year"] is False for item in carry["candidates"].values()))
 
 
-@unittest.skipUnless(os.environ.get("TAX_SKILL_SOURCE_DIR"), "set TAX_SKILL_SOURCE_DIR to the pinned official PDF cache")
+@unittest.skipUnless(os.environ.get("TAX_SKILL_SOURCE_DIR") and shutil.which("pdftotext"),
+                     "needs TAX_SKILL_SOURCE_DIR (the pinned official PDF cache) and pdftotext on PATH (Poppler; Windows: scoop install poppler, Linux: apt install poppler-utils)")
 class ReviewedSourcesReplayTests(unittest.TestCase):
     def test_full_synthetic_replay_with_actual_source_bytes_and_review_record(self):
         # the recorded receipt no longer matches the corrected rules file (see tests/pack_helpers.py): replay with a test receipt

@@ -25,6 +25,11 @@ independent review of the build itself has taken place. What exists besides is t
   tool checked that before recording.
 - A coordinator review of this branch found 12 code-fixable items; they were fixed with tests (see `BUILD_STATUS.md`
   and `docs/GOAL-EVIDENCE.md`). That is still the work package's own checking, not an independent review.
+- The receipt is an unsigned record inside the repository. It protects against accidental drift (a rule file edited
+  after the review, a hash edited on its own), not against deliberate rewriting of both receipt and file. The loader now
+  also checks the reviewer's own hash (`reviewed_sha256`, required by `tools/record_review.py`) against each file.
+- The review covered the six rule files against the pinned official documents, by an independent AI reviewer. It did
+  not cover the screen map, the question bank or the code, and it is not a tax professional's sign-off.
 - Open interpretations are in `rules/2025/REVIEW-QUEUE.md`.
 
 The paper field numbers are not verified screen identifiers of the online return; all 123 screen-map entries are

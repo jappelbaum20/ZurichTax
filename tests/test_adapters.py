@@ -129,9 +129,9 @@ class AdapterTests(unittest.TestCase):
             output = write_bundle(root)
             self.assertEqual(output, root / 'output' / OUTPUT_NAME)
             self.assertEqual(output.read_text(encoding='utf-8'), result)
-        check = subprocess.run(['git', 'check-ignore', '-q', '--', 'output/' + OUTPUT_NAME],
-                               cwd=ROOT, capture_output=True, check=False)
-        if (ROOT / '.git').exists():
+        if (ROOT / '.git').exists() and shutil.which('git'):      # an exported copy or a machine without git has nothing to ask
+            check = subprocess.run(['git', 'check-ignore', '-q', '--', 'output/' + OUTPUT_NAME],
+                                   cwd=ROOT, capture_output=True, check=False)
             self.assertEqual(check.returncode, 0)
 
     def test_bundle_rejects_symlinked_public_sources_and_destinations(self):

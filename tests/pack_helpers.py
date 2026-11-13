@@ -29,8 +29,9 @@ def review_pack(rules_root: Path, year: int, *, claim_files: bool = True, review
         data["candidate_only"] = False
         path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     findings = directory / "findings-test.json"
+    read = {name: year_pack.reviewed_bytes_digest(directory / name) for name in names}
     findings.write_text(json.dumps({"reviewer": reviewer, "date": "2026-11-12", "scope": "test copy", "verdict": "pass",
-                                    "evidence": "test", "files": names, "open_findings": []}), encoding="utf-8")
+                                    "evidence": "test", "files": names, "open_findings": [], "reviewed_sha256": read}), encoding="utf-8")
     try:
         return record_review(year, findings, rules_root)
     finally:

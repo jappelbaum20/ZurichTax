@@ -38,11 +38,21 @@ falls back to candidate. A reviewer's findings are recorded in one command, whic
     python tools/record_review.py --year N --findings findings.json
 
 (`findings.json`: reviewer, date, scope, verdict `pass`, evidence, the file names covered, `open_findings` empty.)
-Set `candidate_only` to false in the reviewed files first (change nothing else); the receipt holds the hash of the final bytes. If the findings file has `reviewed_sha256` (the bytes the reviewer read), the tool checks that each file with `candidate_only` put back to true hashes to it, and refuses with "changed after the review" otherwise.
+Set `candidate_only` to false in the reviewed files first (change nothing else); the receipt holds the hash of the final bytes. `reviewed_sha256` is required: it names, for every covered file, the sha256 of the bytes the reviewer read. The tool checks that each file with `candidate_only` put back to true hashes to it and refuses with "changed after the review" otherwise. The loader checks the same thing every time the pack is opened, so editing a rule and the one receipt hash that sits next to it no longer opens the gate (that was the gap: the gate used to compare only the shipped-bytes hash).
+
+### What a receipt guarantees, and what it does not
+
+- The receipt is an unsigned record inside the repository. Anyone who can change the repository can rewrite a rule file
+  and both hashes in the receipt together, and the gate cannot tell. A test (`test_rewriting_both_hashes_is_not_detected_because_the_receipt_is_unsigned`) states that limit.
+- It protects against accidental drift (a file edited, reformatted or regenerated after the review), not against
+  deliberate rewriting of both receipt and file. Tamper resistance needs a signature or a protected branch outside this repository.
+- What was reviewed: the six rule files under `rules/2025` (rules, field map, source lock, and the three claim files)
+  against the pinned official documents, by an independent AI reviewer.
+- What was not reviewed: the screen map, the question bank, the code and the texts. It is not a tax professional's sign-off.
 
 ## Onboarding a new year
 
 `tools/onboard_year.py --year N` carries the rules, the field map, every claim file listed in `claim_files` and the
 screen map into the draft as candidate and unverified, records the document catalogue baseline (`document_catalogue`:
-file and sha256) and writes a change report. A guide whose bytes did not change reports no changed claim; a claim
+file, sha256 and a copy `document-catalogue-N.json` in the pack, which a test compares with the hash) and writes a change report. The report compares the claims and tables of every claim file as well as the main file, and lists sentences with a figure that no claim explains as candidates for new claims (a heuristic list for the reviewer). A guide whose bytes did not change reports no changed claim; a claim
 whose cited phrase is not a verbatim quote in an unchanged guide is listed as such, not as changed.

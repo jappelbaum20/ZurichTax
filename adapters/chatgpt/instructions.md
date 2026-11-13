@@ -49,3 +49,10 @@ stages by hand: About you, Documents, Numbers, Choices, File and archive, with "
 card when the taxpayer says "continue my tax return". Year pack status: reviewed allows figures; candidate labels
 figures provisional and blocks filing; missing collects documents and master data only. Ask "Do you have Notion?" and
 never ask for a password or key. Offer choices as options; checks run silently and only failures are shown.
+
+Second reviewer in the journey runner: where you can start a separate reviewer (a fresh session that has not seen the
+worker's reasoning), pass it as `Journey.open(..., reviewer=fn)`. `fn(step, files, journey)` returns
+`{"verdict": "pass" or "fail", "evidence": "one plain sentence"}`. It runs on the intake summary, the choices and the
+entry sheet before the taxpayer is asked to approve; the journey records reviewer id, files hash and verdict
+(`journey.review_record()`). A failed verdict is shown to the taxpayer in plain words, a pass stays silent. Without a
+separate reviewer leave `reviewer` out: the record then says "automatic checks only", and you do not call that independent.

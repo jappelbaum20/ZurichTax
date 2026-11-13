@@ -100,7 +100,7 @@ class IntakeBankTests(unittest.TestCase):
                 self.assertTrue({"id", "text", "why_it_matters", "answer_type", "triggers", "skip_if"} <= set(item))
                 self.assertTrue(item["text"] and item["why_it_matters"] and item["triggers"])
                 self.assertIn(item["answer_type"], {"boolean", "single_choice", "text", "integer", "list", "account_list", "money_list"})
-                if item["answer_type"] == "single_choice":
+                if item["answer_type"] == "single_choice" and not item.get("choices_from"):   # such a list comes from the year pack
                     self.assertGreaterEqual(len(item["options"]), 2)
                 if item["skip_if"] is not None:
                     for leaf in predicate_leaves(item["skip_if"]):

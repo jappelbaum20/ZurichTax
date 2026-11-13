@@ -380,6 +380,75 @@ class TwentyTwentyFiveTests(JourneyCase):
         self.assertNotEqual(real.card()["status"], "complete")
 
 
+class SecondReviewerTests(JourneyCase):
+    """The host's second reviewer pass, wired through the documented entry point (``Journey.open(reviewer=...)``)."""
+
+    def setUp(self):
+        super().setUp()
+        self.seen = []
+        self.fail_step = None
+
+    def reviewer(self, step, files, journey):
+        self.seen.append((step, sorted(files)))
+        if step == self.fail_step:
+            return {"verdict": "fail", "evidence": "the summary says two employers but only one is listed"}
+        return {"verdict": "pass", "evidence": "read the files and found nothing wrong"}
+
+    def open(self, year=2025, **kw):
+        if getattr(self, "use_reviewer", True):
+            kw.setdefault("reviewer", self.reviewer)
+        return super().open(year, **kw)
+
+    def test_a_passing_second_reviewer_is_recorded_and_stays_silent(self):
+        j = self.run_2025(consent())
+        self.assertEqual([s for s, _ in self.seen], ["01-intake", "06-optimization", "08-filing"])   # only the approval steps
+        record = j.review_record()
+        for step in ("01-intake", "06-optimization", "08-filing"):
+            self.assertEqual((record[step]["mode"], record[step]["verdict"], record[step]["reviewer_id"]),
+                             ("second reviewer and automatic checks", "pass", "independent-reviewer"))
+            self.assertEqual(record[step]["artifact_hash"], j.session.status(step)["artifact_hash"])    # what was reviewed
+        for step in ("02-documents", "03-extraction"):
+            self.assertNotEqual(record.get(step, {}).get("mode"), "second reviewer and automatic checks")
+
+    def test_a_failing_second_reviewer_is_shown_in_plain_words_and_blocks_the_approval(self):
+        self.fail_step = "01-intake"
+        j = self.open(2025, consent=consent())
+        j.triage(TRIAGE)
+        answer_all(j)
+        r = j.submit_intake()
+        self.assertFalse(r.ok)
+        self.assertFalse(r.awaiting_approval)
+        self.assertEqual(len(r.problems), 1)
+        self.assertIn("A second reviewer found a problem: the summary says two employers", r.problems[0])
+        self.assertNotRegex(" ".join(r.problems), r"01-intake|artifact|module|ledger")
+        with self.assertRaises(JourneyError):
+            j.approve("01-intake", taxpayer_said_yes=True)
+        self.assertEqual(j.review_record()["01-intake"]["verdict"], "fail")
+        self.fail_step = None                                      # fixed: the next pass is silent and the step can be approved
+        r = j.submit_intake()
+        self.assertTrue(r.ok and r.awaiting_approval and not r.problems)
+
+    def test_without_a_reviewer_the_record_says_automatic_checks_only(self):
+        self.use_reviewer = False
+        j = self.open(2025, consent=consent())
+        j.triage(TRIAGE)
+        answer_all(j)
+        self.assertTrue(j.submit_intake().ok)
+        self.assertEqual(j.review_record()["01-intake"]["mode"], "automatic checks only")
+        self.assertEqual(self.seen, [])
+
+    def test_a_reviewer_that_cannot_be_reached_is_recorded_not_trusted(self):
+        def broken(step, files, journey):
+            raise RuntimeError("no session")
+        j = self.open(2025, consent=consent(), reviewer=broken)
+        j.triage(TRIAGE)
+        answer_all(j)
+        self.assertTrue(j.submit_intake().ok)
+        record = j.review_record()["01-intake"]
+        self.assertEqual(record["mode"], "automatic checks only")
+        self.assertIn("could not be reached", record["note"])
+
+
 class ShippedPackTests(JourneyCase):
     def test_the_shipped_2025_pack_runs_to_the_archive_with_the_filing_gate_open(self):
         self.rules = None                                       # the real files under rules/2025, no copy and no double

@@ -203,6 +203,54 @@ class OnboardingTests(TempRules):
         files = year_pack.claim_files(year_pack.load_pack(2026, self.root))
         self.assertEqual([(f.id, f.status) for f in files], [("extra", "candidate")])
 
+    def test_change_report_covers_claim_files_and_lists_new_figures(self):
+        """A synthetic guide adds, changes and removes a claim, in the main file and in a claim file."""
+        base = self.root / "2025"
+        source = {"document_id": "W25", "url": "u", "sha256": "0" * 64, "tax_year": 2025, "pdf_page": 1}
+        (base / "extra-2025.json").write_text(json.dumps({"schema_version": 1, "tax_year": 2025, "candidate_only": False,
+            "claims": {
+                "x.kept": {"value": "5", "unit": "rule_flag", "source": dict(source, locator="FIKTIV Mindestbetrag")},
+                "x.changed": {"value": "7", "unit": "rule_flag", "source": dict(source, locator="FIKTIV Spezialabzug alt")},
+                "x.removed": {"value": "9", "unit": "rule_flag", "source": dict(source, document_id="F365", locator="FIKTIV Versicherung")}},
+            "tables": {"x.table": {"source": dict(source, locator="FIKTIV Tabelle alt"), "rows": {}}}, "documents": {}}), encoding="utf8")
+        manifest = json.loads((base / "pack.json").read_text(encoding="utf8"))
+        manifest["claim_files"] = [{"id": "extra", "file": "extra-2025.json", "status": "candidate", "review_receipt": None}]
+        (base / "pack.json").write_text(json.dumps(manifest), encoding="utf8")
+        guide = self.pdf_dir / "fictional-guide-2026.txt"
+        guide.write_text(guide.read_text(encoding="utf8") + chr(10) + "FIKTIV Neuer Abzug von CHF 1'500 fuer Beispielkosten.", encoding="utf8")
+        self.run_onboarding()
+        report = json.loads((self.root / "2026" / "change-report-vs-2025.json").read_text(encoding="utf8"))
+        main = {r["id"]: r["locator_check"] for r in report["claims"]}
+        files = {r["id"]: r["locator_check"] for r in report["claim_file_items"]}
+        self.assertEqual(main["nov.gross_income.threshold"], "not_found")                 # main file: changed
+        self.assertEqual(main["professional.other.minimum"], "found")                     # main file: kept
+        self.assertEqual(main["fx.USD.annual_average"], "source_unavailable")             # main file: removed
+        self.assertEqual(files["extra:x.kept"], "found")                                  # claim file: kept
+        self.assertEqual(files["extra:x.changed"], "not_found")                           # claim file: changed
+        self.assertEqual(files["extra:x.table"], "not_found")                             # claim file table: changed
+        self.assertEqual(files["extra:x.removed"], "source_unavailable")                  # claim file: removed
+        texts = [c["text"] for c in report["new_claim_candidates"]]
+        self.assertTrue(any("neuer abzug von chf 1'500" in t for t in texts), texts)      # added figure is listed
+        self.assertEqual(len(texts), 1)                                                   # known claims are not reported as new
+        self.assertEqual(report["counts"]["claim_file_items_changed_or_moved"], 2)
+        self.assertEqual(report["counts"]["new_claim_candidates"], 1)
+        text = (self.root / "2026" / "change-report-vs-2025.md").read_text(encoding="utf8")
+        for word in ("extra:x.changed", "extra:x.removed", "New figures that no claim explains", "1'500"):
+            self.assertIn(word, text)
+        carried = json.loads((self.root / "2026" / "extra-2026.json").read_text(encoding="utf8"))
+        self.assertEqual(carried["claims"]["x.changed"]["locator_check"], "not_found")
+
+    def test_the_catalogue_baseline_is_copied_into_the_new_pack(self):
+        self.run_onboarding()
+        new = self.root / "2026"
+        pack = year_pack.load_pack(2026, self.root)
+        self.assertEqual(pack.manifest["document_catalogue"]["snapshot"], "document-catalogue-2026.json")
+        self.assertEqual(year_pack.catalogue_problems(pack), [])
+        (new / "document-catalogue-2026.json").write_text("{}", encoding="utf8")
+        self.assertTrue(any("does not match" in p for p in year_pack.catalogue_problems(pack)))
+        (new / "document-catalogue-2026.json").unlink()
+        self.assertTrue(any("missing" in p for p in year_pack.catalogue_problems(pack)))
+
     def test_existing_pack_is_not_overwritten(self):
         self.run_onboarding()
         with self.assertRaises(onboard_year.OnboardError):
@@ -224,6 +272,10 @@ class OnboardingTests(TempRules):
 class CatalogueAndTextTests(unittest.TestCase):
     def test_the_real_2025_pack_names_its_document_catalogue_baseline(self):
         self.assertEqual(year_pack.catalogue_problems(year_pack.load_pack(2025)), [])
+        pack = year_pack.load_pack(2025)
+        snapshot = pack.directory / pack.manifest["document_catalogue"]["snapshot"]
+        self.assertEqual(year_pack.claim_file_digest(snapshot), year_pack.claim_file_digest(ROOT / year_pack.CATALOGUE_PATH))
+        # the baseline itself, not only a hash
         manifest = {"year": 2025, "status": "candidate", "files": {}, "document_catalogue": {"file": "x", "sha256": "0" * 64}}
         self.assertTrue(year_pack.catalogue_problems(year_pack.Pack(2025, "candidate", Path("."), manifest)))
 
