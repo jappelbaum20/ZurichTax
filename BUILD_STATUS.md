@@ -22,7 +22,11 @@ what was run, on which platform, with what result, and what is still open. Goal 
   rate derivation, rounding of Zürich taxable income, municipal and church share of the wealth tax) are not settled by
   it: they stay "cannot quantify yet" or labelled as before. The reviewer's cosmetic notes are in
   `rules/2025/REVIEW-QUEUE.md` for the next review.
-- All 123 online screen-map fields are unverified; the form filler has only run against the local mock.
+- The online return is filled in matching mode: the assistant reads the live page and `tools/form_matching.py` matches what it
+  sees to the approved figures by form code, then by label; each confirmed match is saved as a verified entry in the
+  taxpayer's own data folder (`profile/`, ignored by Git). The 123 fields in `rules/2025/screen-map.json` stay unverified
+  and need no separate verification session. It has only run against the local mock, including a variant with other pages,
+  order and labels (scripted assistant); no live form has been read.
 - The real-Notion walk-through (`docs/NOTION-WALKTHROUGH.md`) has not been run. Notion is tested against a fake
   connector only.
 - Linux was run once locally (WSL Ubuntu, see the table) without the PDF cache and without Poppler, so 18 tests skipped.

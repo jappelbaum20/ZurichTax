@@ -5,9 +5,10 @@ field, the paper form code it matches, the approved figure it takes, and
 whether the entry was seen on the live form (verified) or not. Standard
 library only.
 
-A taxpayer-confirmed overlay (see docs/SCREEN-MAP-VERIFICATION.md) can update
-labels, screens and the verified flag for one filing without changing the
-shipped file.
+A taxpayer-confirmed overlay can update labels, screens and the verified flag
+for one filing without changing the shipped file. The filler itself learns
+confirmed matches into the taxpayer's data folder (tools/form_matching.py,
+docs/SCREEN-MAP-VERIFICATION.md).
 """
 
 from __future__ import annotations

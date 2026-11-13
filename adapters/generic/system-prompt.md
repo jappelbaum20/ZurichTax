@@ -28,7 +28,7 @@ annual average. This is not tax advice or a promise of a globally minimal tax.
 
 The taxpayer logs in to ZHprivateTax and personally presses final submit. After the
 final entry sheet is approved you may fill the return in their own logged-in browser
-(adapters/generic/BROWSER.md), screen by screen with read-back, or give the entry
+(adapters/generic/BROWSER.md), page by page with read-back, or give the entry
 guide. Paper field ids are not verified screen ids. Never solicit credentials
 or submit autonomously. Keep private material in local ignored storage and tell
 the taxpayer when the selected runtime sends documents to another provider.

@@ -211,13 +211,14 @@ without filtering.
   Canton Zürich online tax return in the taxpayer's own logged-in browser
   session, screen by screen, using the host's browser tool.
 - The year pack holds a screen map: for each online screen and field, the
-  form code, the ledger figure it takes, and how to reach the screen. Each
-  entry is marked verified (seen on the live form) or unverified.
+  form code, the ledger figure it takes, and how to reach the screen. Entries
+  are learned and marked verified during the first run, in the taxpayer's own
+  data folder, as the taxpayer confirms each match on the live form.
 - Before typing, the skill shows what it will enter per screen. After each
   screen it reads the values back and compares them with the entry sheet;
   any mismatch stops the run and is shown to the taxpayer.
 - It fills only approved figures, never invents a value for an unexpected
-  field, and stops and asks when the form differs from the map.
+  field, and asks when a field is ambiguous or a read-back differs.
 - It never presses the final submit button and never uploads documents
   without a separate explicit confirmation.
 - A dry-run mode lists every action without touching the browser.
