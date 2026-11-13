@@ -100,7 +100,7 @@ class PackTests(ArchiveBase):
         self.assertEqual(docs[0]["sha256_of_original"], ar.sha256_file(original))
         self.assertFalse(any(p.name == "salary.pdf" for p in out.rglob("*")))        # referenced, never copied
         sources = json.loads((out / "sources.json").read_text(encoding="utf-8"))
-        self.assertEqual(sources["pack_status"], "candidate")
+        self.assertEqual(sources["pack_status"], "reviewed")
         self.assertTrue(sources["official_sources"] and sources["claims_used"] == ["x.claim"])
         with self.assertRaises(PermissionError):
             (out / "choices.json").write_text("changed", encoding="utf-8")

@@ -32,14 +32,14 @@ or insurer becomes a new version and the old one stays; a closed account is mark
 in one year (a move, a marriage, an inheritance) is asked in one "What happened in the new year?" checklist.
 If the official guide for the new year is not published yet, the skill only collects documents and confirms your
 details, and tells you when to return. Until the rules of a year have had their independent source review, figures
-are marked provisional and filing stays blocked.
+are marked provisional and filing stays blocked. The 2025 rules have that review (see BUILD_STATUS.md).
 
 **Where your data lives.** In Notion (if you chose it) and in `profile/`, `documents/` and `output/` on your
 computer. Both are ignored by Git. Original documents are never uploaded to Notion. Values you chose to keep local
 (`profile/vault/local-only.json`) never leave the computer. Your read-only yearly pack is in `profile/archive/<year>/`.
 
-**Status.** Read [BUILD_STATUS.md](BUILD_STATUS.md) before trusting any figure: the 2025 rules are candidates, not
-yet independently reviewed, and the online form map is unverified.
+**Status.** Read [BUILD_STATUS.md](BUILD_STATUS.md) before trusting any figure: the 2025 rules passed an independent AI source
+review (not a tax professional, not the tax office), and the online form map is unverified.
 
 **More.** [docs/SETUP.md](docs/SETUP.md) (setup and method), [docs/JOURNEY.md](docs/JOURNEY.md) (the runner),
 [docs/STORAGE.md](docs/STORAGE.md), [docs/YEAR-PACKS.md](docs/YEAR-PACKS.md), [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md),

@@ -16,8 +16,12 @@ what was run, on which platform, with what result, and what is still open. Goal 
 
 ## Known limits
 
-- The 2025 pack and every added claim file are status `candidate`: the independent source review was not repeated
-  after the claims were added. Figures are provisional and the filing gate is blocked until a review is recorded.
+- The 2025 pack is `reviewed`: all six files (rules, field map, source lock, extension, withholding, withholding tariff)
+  carry a recorded review of 13 November 2026. The review was done by an independent AI reviewer against the pinned official documents. It was not done by a tax professional or the tax office, and the disclaimer still applies. Figures are no longer labelled provisional and the
+  filing gate opens after the three approvals. A taxpayer's own facts, the screen map and open interpretations (church
+  rate derivation, rounding of Zürich taxable income, municipal and church share of the wealth tax) are not settled by
+  it: they stay "cannot quantify yet" or labelled as before. The reviewer's cosmetic notes are in
+  `rules/2025/REVIEW-QUEUE.md` for the next review.
 - All 123 online screen-map fields are unverified; the form filler has only run against the local mock.
 - The real-Notion walk-through (`docs/NOTION-WALKTHROUGH.md`) has not been run. Notion is tested against a fake
   connector only.
@@ -47,12 +51,19 @@ what was run, on which platform, with what result, and what is still open. Goal 
 
 Without the PDF cache the tests that need the official bytes skip, and each skip message names `TAX_SKILL_SOURCE_DIR`.
 
+## Promotion of the 2025 pack (13 November 2026)
+
+The only change between the reviewed bytes and the shipped bytes is `candidate_only` set to false in the six files. The
+check that each file hashes to the reviewer's sha256 with that one value put back is kept in the owner's evidence
+folder; `tools/record_review.py` repeats it before it records anything and refuses with "changed after the review"
+otherwise. The pack status, as reported by `tools/year_pack.py`, is `reviewed` with the filing gate not blocked.
+
 ## Milestones
 
 | Milestone | Status |
 | --- | --- |
 | M1 to M3 (skeleton, module contracts, rules and templates) | Locally accepted in v1 after independent review |
 | v2 build (packs, storage, intake, comparisons, withholding, form filler, journey, archive) | Implemented and tested locally; not independently reviewed |
-| Independent source review of the 2025 pack | Not done; required before filing is unblocked |
+| Independent source review of the 2025 pack | Passed 13 November 2026 by an independent AI reviewer; recorded with `tools/record_review.py` (`rules/2025/source-review-2025.json`) |
 | Real-Notion walk-through | Not run |
 | Private benchmark and release | Not started |

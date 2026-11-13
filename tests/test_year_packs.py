@@ -64,9 +64,10 @@ class LoaderTests(TempRules):
         with self.assertRaises(year_pack.YearPackError):
             year_pack.load_pack(2026, self.root)
 
-    def test_shipped_2025_pack_is_honestly_candidate(self):
+    def test_shipped_2025_pack_is_reviewed_with_matching_receipts(self):
         pack = year_pack.load_pack(2025)
-        self.assertEqual(pack.status, "candidate")
+        self.assertEqual((pack.status, pack.problems), ("reviewed", ()))
+        self.assertEqual(year_pack.review_problems(pack), [])
         for kind in year_pack.FILE_KINDS:
             self.assertTrue(pack.file(kind).is_file(), kind)
         claims = json.loads(pack.file("rules").read_text(encoding="utf8"))["claims"]

@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pack_helpers import review_pack, write_test_receipt  # noqa: E402
+from pack_helpers import candidate_pack, review_pack, write_test_receipt  # noqa: E402
 from vault_helpers import consent  # noqa: E402
 from tools import year_pack  # noqa: E402
 from tools.journey import Journey  # noqa: E402
@@ -29,7 +29,7 @@ class Base(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
         self.root = self.tmp / "rules"
-        shutil.copytree(ROOT / "rules" / "2025", self.root / "2025")
+        candidate_pack(self.root)
         self.pack = self.root / "2025"
 
     def edit_pack(self, **changes):
@@ -99,6 +99,55 @@ class TestDoubleTests(Base):
         self.assertNotEqual(year_pack.load_pack(2025, self.root).status, "reviewed")
         after = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT / "rules" / "2025").iterdir() if p.is_file()}
         self.assertEqual(before, after)
+
+
+class ReviewedHashTests(Base):
+    """The reviewer's sha256 is checked by the tool: the bytes with candidate_only put back to true must hash to it."""
+    NAMES = ["zh-2025.json", "field-map-zh.json", "source-lock-2025.json", "extension-2025.json",
+             "withholding-2025.json", "withholding-tariff-2025.json"]
+
+    def flip(self, *names):
+        """The only change a review allows: candidate_only true to false, byte for byte (no reformatting)."""
+        for name in names:
+            data = (self.pack / name).read_bytes()
+            self.assertEqual(data.count(b'"candidate_only": true'), 1)
+            (self.pack / name).write_bytes(data.replace(b'"candidate_only": true', b'"candidate_only": false'))
+
+    def digests(self):
+        import hashlib
+        return {name: hashlib.sha256((self.pack / name).read_bytes().replace(bytes([13, 10]), bytes([10]))).hexdigest() for name in self.NAMES}
+
+    def test_the_reviewers_hashes_are_checked_stored_and_the_pack_becomes_reviewed(self):
+        read = self.digests()
+        self.flip(*self.NAMES)
+        result = record_review(2025, self.findings(self.NAMES, reviewed_sha256=read), self.root)
+        self.assertEqual(result["status"], "reviewed")
+        self.assertEqual(jread(self.pack / "source-review-2025.json")["reviewed_sha256"], {k: read[k] for k in self.NAMES[:3]})
+        self.assertEqual(jread(self.pack / "pack.json")["claim_files"][0]["review_receipt"]["reviewed_sha256"], read[self.NAMES[3]])
+
+    def test_a_file_changed_after_the_review_is_refused(self):
+        read = self.digests()
+        self.flip(*self.NAMES)
+        path = self.pack / "zh-2025.json"
+        path.write_bytes(path.read_bytes().replace(b"claims", b"Claims", 1))          # one more byte changed than the flag
+        before = (self.pack / "pack.json").read_bytes()
+        with self.assertRaises(ReviewRefused) as caught:
+            record_review(2025, self.findings(self.NAMES, reviewed_sha256=read), self.root)
+        self.assertIn("changed after the review", str(caught.exception))
+        self.assertEqual((self.pack / "pack.json").read_bytes(), before)
+
+    def test_a_wrong_hash_and_an_incomplete_map_are_refused(self):
+        read = self.digests()
+        self.flip(*self.NAMES)
+        for bad in ({**read, "zh-2025.json": "0" * 64}, {k: v for k, v in read.items() if k != "zh-2025.json"}):
+            with self.subTest(map=len(bad)), self.assertRaises(ReviewRefused):
+                record_review(2025, self.findings(self.NAMES, reviewed_sha256=bad), self.root)
+
+    def test_a_file_that_was_reformatted_is_refused_even_if_the_flag_is_right(self):
+        read = self.digests()
+        self.unflag(*self.NAMES)                                                      # json.dumps: a reformatted file
+        with self.assertRaises(ReviewRefused):
+            record_review(2025, self.findings(self.NAMES, reviewed_sha256=read), self.root)
 
 
 class RecordReviewTests(Base):
