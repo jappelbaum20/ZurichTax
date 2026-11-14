@@ -36,6 +36,7 @@ Every write needs the taxpayer's completed consent (see ``StoragePolicy``).
 
 from __future__ import annotations
 
+import copy
 import json
 import time
 from functools import lru_cache
@@ -464,6 +465,8 @@ class NotionBackend(VaultStorage):
         operation may have worked before the connection dropped.
         """
         self._guard(operation)
+        if operation.get("op") != "query_rows":
+            self._last_row = None            # a write may change the row that was looked up last
         delay = 0.5
         for attempt in range(self._retries + 1):
             try:
@@ -562,8 +565,15 @@ class NotionBackend(VaultStorage):
             seen.add(cursor)
 
     def _row(self, collection: str, record_id: str) -> dict[str, Any] | None:
+        """The row of one record. Saving a record looks the same row up twice in a row (once to compare, once to
+        write); the second lookup is answered from the first, as long as nothing was written in between."""
+        last = getattr(self, "_last_row", None)
+        if last is not None and last[0] == (collection, record_id):
+            return copy.deepcopy(last[1])
         rows = self._rows(collection, self._mapping["databases"][collection]["fields"]["id"]["column"], record_id)
-        return rows[0] if rows else None
+        row = rows[0] if rows else None
+        self._last_row = ((collection, record_id), copy.deepcopy(row))
+        return row
 
     def _pushdown(self, collection: str, filters: dict[str, Any]) -> tuple[str, Any, str] | None:
         """One filter the connector can apply itself: (column, value, field)."""

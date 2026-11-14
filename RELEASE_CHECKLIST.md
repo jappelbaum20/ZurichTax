@@ -13,7 +13,9 @@ This is a work list, not authority to publish, file a return or use private data
   route.
 - [ ] Run the Notion bridge with a real assistant and Notion tools (`adapters/*/NOTION-BRIDGE.md`); it was tested with
   a scripted assistant only.
-- [ ] Run `docs/NOTION-WALKTHROUGH.md` against a real Notion workspace with fictional data and keep the evidence.
+- [x] Real Notion, fictional data: vault setup, five records and read-back through the bridge (14 November 2026).
+- [ ] Run the rest of `docs/NOTION-WALKTHROUGH.md` (whole journey, stop and resume, roll-over) against a real Notion
+  workspace and keep the evidence.
 - [ ] Fresh-platform runs of the Claude, ChatGPT and generic adapters on the fictional household.
 - [ ] Resolve or accept each open interpretation in `rules/2025/REVIEW-QUEUE.md`.
 - [ ] Review the exact staged material for private data; run the privacy hook.

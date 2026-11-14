@@ -27,6 +27,7 @@ Commands (all take ``--dir``, the queue folder, which is ignored by Git and hold
     python tools/storage/notion_bridge.py next   --dir DIR            # the oldest open request as JSON
     python tools/storage/notion_bridge.py result --dir DIR --id N --file answer.json   # or --json '{...}'
     python tools/storage/notion_bridge.py result --dir DIR --id N --error "what Notion said"
+    python tools/storage/notion_bridge.py result --dir DIR --id N --connector-rows rows.json   # query_rows: the tool's own output
     python tools/storage/notion_bridge.py reset  --dir DIR            # start a new task (drops the log)
 """
 from __future__ import annotations
@@ -51,8 +52,11 @@ LOG_NAME = "requests.json"
 TOOL_HINTS: dict[str, dict[str, Any]] = {
     "find_vault": {
         "claude_tools": ["notion-search", "notion-fetch"],
-        "do": "Search for a top-level page with this exact title (or fetch page_id if it is given). Fetch it and its child databases.",
-        "return": {"found": "bool", "page_id": "id of the page", "body": "the page text", "databases": "{database title: database id}"}},
+        "do": "Search for a top-level page with this exact title (or fetch page_id if it is given). Search is fuzzy: compare the "
+              "title yourself, character by character, and answer found=false when no page matches exactly. Fetch the page and its "
+              "child databases. If the host gives a database two ids, see create_database.",
+        "return": {"found": "bool", "page_id": "id of the page", "body": "the page text", "databases": "{database title: database id}",
+                   "database_page_ids": "optional {database id: second id}, see create_database"}},
     "create_page": {
         "claude_tools": ["notion-create-pages"],
         "do": "Create one page with this title and body text (under parent_id if given, otherwise at the top level of the page the taxpayer shared).",
@@ -63,20 +67,27 @@ TOOL_HINTS: dict[str, dict[str, Any]] = {
         "return": {"title": "text", "body": "text"}},
     "archive_page": {
         "claude_tools": ["notion-delete-pages"],
-        "do": "Move the page to the trash (only the temporary test page is ever archived).",
+        "do": "Move the page to the trash (only the temporary test page is ever archived). If the host trashes a page only after "
+              "the taxpayer confirms it, ask them once; if they decline or you cannot ask, hand back --error. The test page is "
+              "then left in place, which is harmless; tell the taxpayer its title so they can remove it.",
         "return": {}},
     "create_database": {
         "claude_tools": ["notion-create-database"],
         "do": "Create a database on the parent page with this title. The title column is title_column; add the listed properties "
               "(types text, number, select with the listed options, checkbox, date).",
-        "return": {"database_id": "id of the new database (its data source)"}},
+        "return": {"database_id": "id of the new database: where the host gives two ids (a database page and a data source), "
+                                  "the data source id, which rows and queries use",
+                   "database_page_id": "optional: the other id (the database page). Later requests for this database then "
+                                       "carry both under 'context'"}},
     "add_relation": {
         "claude_tools": ["notion-update-data-source"],
         "do": "Add a relation property with this column name to the database, pointing at target_database_id.",
         "return": {}},
     "create_view": {
         "claude_tools": ["notion-create-view"],
-        "do": "Create a view with this name, the listed filter, sort and visible columns on the database.",
+        "do": "Create a table view with this name, the listed filter, sort and visible columns on the database. Filter ops: "
+              "equals, does_not_equal, is_empty, is_not_empty, is_checked (checkbox is true), is_unchecked (checkbox is false); "
+              "several filters all apply (AND). The host may add the title column to the view; that is fine.",
         "return": {"view_id": "id of the new view"}},
     "describe_database": {
         "claude_tools": ["notion-fetch"],
@@ -92,7 +103,10 @@ TOOL_HINTS: dict[str, dict[str, Any]] = {
         "return": {}},
     "query_rows": {
         "claude_tools": ["notion-query-data-sources"],
-        "do": "Query the database for rows (filter: column equals value, if given). Return at most 100 rows and a cursor if there are more.",
+        "do": "Query the database for rows (filter: column equals value, if given). Return at most 100 rows and a cursor if there "
+              "are more. Hand back every value exactly as stored. If the host's tool returns rows as flat objects with "
+              "Markdown-escaped text (a backslash before _ * [ ] { }), do not retype them: save the tool's output to a file and "
+              "use 'result --id N --connector-rows FILE', which converts it.",
         "return": {"rows": "[{row_id, properties: {column: value as Notion returns it}}]", "next_cursor": "text or null"}},
 }
 REQUIRED = {"find_vault": ("found",), "create_page": ("page_id",), "read_page": ("title", "body"), "create_database": ("database_id",),
@@ -124,21 +138,42 @@ class BridgeConnector:
         self.dir = Path(queue_dir)
         self.dir.mkdir(parents=True, exist_ok=True)
         self.cursor = 0
+        self._entries: list[dict[str, Any]] | None = None     # the log as last read or written by this connector
 
     @property
     def path(self) -> Path:
         return self.dir / LOG_NAME
 
     def log(self) -> list[dict[str, Any]]:
-        if not self.path.exists():
-            return []
-        try:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
-        except (OSError, ValueError) as exc:
-            raise BridgeError("the request log cannot be read; run reset to start the task again") from exc
-        return data["requests"]
+        """The request log. One connector serves one run, so the file is read once and then kept in memory:
+        a replay of many answered requests does not read the file again for each of them."""
+        if self._entries is None:
+            if not self.path.exists():
+                return []
+            try:
+                data = json.loads(self.path.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                raise BridgeError("the request log cannot be read; run reset to start the task again") from exc
+            self._entries = data["requests"]
+        return self._entries
+
+    @staticmethod
+    def _context(operation: dict[str, Any], entries: list[dict[str, Any]]) -> dict[str, Any]:
+        """Extra ids the assistant reported earlier for the database this request is about (see create_database)."""
+        database_id = operation.get("database_id")
+        if database_id is None:
+            return {}
+        for entry in entries:
+            result = entry.get("result") or {}
+            kind = entry["op"].get("op")
+            if kind == "create_database" and result.get("database_id") == database_id and result.get("database_page_id"):
+                return {"database_page_id": result["database_page_id"]}
+            if kind == "find_vault" and database_id in (result.get("database_page_ids") or {}):
+                return {"database_page_id": result["database_page_ids"][database_id]}
+        return {}
 
     def _save(self, entries: list[dict[str, Any]]) -> None:
+        self._entries = entries
         write_atomic(self.path, json.dumps({"format": "notion-bridge", "version": 1, "requests": entries}, indent=1,
                                            ensure_ascii=False))
 
@@ -157,6 +192,9 @@ class BridgeConnector:
             return json.loads(json.dumps(entry["result"]))
         entry = {"id": seq, "key": key, "op": operation, "status": "pending",
                  "how": TOOL_HINTS.get(operation.get("op"), {})}
+        context = self._context(operation, entries)
+        if context:
+            entry["context"] = context
         self._save(entries + [entry])
         raise BridgeWaiting(entry)
 
@@ -189,6 +227,61 @@ class BridgeConnector:
         if self.path.exists():
             self.path.unlink()
         self.cursor = 0
+        self._entries = None
+
+
+_BACKSLASH = chr(92)
+
+
+def unescape_markdown(text: str) -> str:
+    """Take out the backslash a Markdown-writing tool puts before punctuation (before an underscore, a star, a bracket).
+    A backslash before a letter, a digit or a space is kept."""
+    out, i = [], 0
+    while i < len(text):
+        nxt = text[i + 1] if i + 1 < len(text) else ""
+        if text[i] == _BACKSLASH and nxt and nxt.isascii() and not nxt.isalnum() and not nxt.isspace():
+            out.append(nxt)
+            i += 2
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def _row_id_from_url(url: str) -> str:
+    tail = url.rstrip("/").rsplit("/", 1)[-1].split("?")[0].rsplit("-", 1)[-1]
+    if len(tail) == 32 and all(c in "0123456789abcdefABCDEF" for c in tail):
+        return f"{tail[:8]}-{tail[8:12]}-{tail[12:16]}-{tail[16:20]}-{tail[20:]}".lower()
+    raise BridgeError(f"no row id can be read from '{url}'")
+
+
+def rows_from_connector(result: dict[str, Any]) -> dict[str, Any]:
+    """The answer for ``query_rows`` from the output of a Notion tool that returns flat rows.
+
+    Such a tool (the Claude Notion connector in its rows mode) returns ``{"results": [{column: value, "url": ...}],
+    "has_more": bool, "next_cursor": ...}`` with Markdown-escaped text, checkboxes as ``__YES__``/``__NO__`` and a date
+    column split into ``date:<column>:start`` (and ``:end``, ``:is_datetime``). The row id is the id in ``url``."""
+    if not isinstance(result, dict) or not isinstance(result.get("results"), list):
+        raise BridgeError("the tool output must be a JSON object with a 'results' list")
+    rows = []
+    for raw in result["results"]:
+        if not isinstance(raw, dict) or not isinstance(raw.get("url"), str):
+            raise BridgeError("every row must be an object with its 'url'")
+        properties: dict[str, Any] = {}
+        for name, value in raw.items():
+            if name in ("url", "createdTime"):
+                continue
+            if name.startswith("date:"):
+                column, _, part = name[len("date:"):].rpartition(":")
+                if part == "start":
+                    properties[column] = value or None
+                continue
+            if isinstance(value, str):
+                value = unescape_markdown(value)
+                value = True if value == "__YES__" else False if value == "__NO__" else value
+            properties[name] = value
+        rows.append({"row_id": _row_id_from_url(raw["url"]), "properties": properties})
+    return {"rows": rows, "next_cursor": result.get("next_cursor") if result.get("has_more") else None}
 
 
 def run(program: Callable[[BridgeConnector], Any], queue_dir: str | Path,
@@ -231,6 +324,7 @@ def main(argv=None) -> int:
     parser.add_argument("--file")
     parser.add_argument("--json")
     parser.add_argument("--error")
+    parser.add_argument("--connector-rows", help="for query_rows: a file with the Notion tool's own output (flat rows)")
     args = parser.parse_args(argv)
     bridge = BridgeConnector(args.dir)
     try:
@@ -248,10 +342,14 @@ def main(argv=None) -> int:
             if args.error is not None:
                 bridge.answer(args.id, error=args.error)
             else:
-                text = Path(args.file).read_text(encoding="utf-8") if args.file else args.json
-                if text is None:
-                    raise BridgeError("give the answer with --file or --json, or the failure with --error")
-                bridge.answer(args.id, json.loads(text))
+                if args.connector_rows:
+                    answer = rows_from_connector(json.loads(Path(args.connector_rows).read_text(encoding="utf-8")))
+                else:
+                    text = Path(args.file).read_text(encoding="utf-8") if args.file else args.json
+                    if text is None:
+                        raise BridgeError("give the answer with --file, --json or --connector-rows, or the failure with --error")
+                    answer = json.loads(text)
+                bridge.answer(args.id, answer)
             print(f"Answer for request {args.id} saved.")
     except (BridgeError, OSError, ValueError) as exc:
         print(f"Refused: {exc}", file=sys.stderr)

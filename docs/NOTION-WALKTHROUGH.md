@@ -1,7 +1,7 @@
 # Notion walk-through (real workspace, fictional data)
 
-**Status: not yet run.** This is a script. Nobody has carried it out against a real Notion workspace, and nothing in
-this repository claims a result for it. The automated test `tests/test_end_to_end.py` runs the same journey only
+**Status: partly run on 14 November 2026: the vault setup (steps 2 to 4, with the identifier choices of step 3), five records and their read-back were run against a real Notion workspace with fictional data. Steps 1 and 5 to 17 have not been run.**
+The rest of this page is a script, and nothing in this repository claims a result for the steps not listed as run. The automated test `tests/test_end_to_end.py` runs the same journey only
 against a fake Notion connector. Fill in the results table at the end when you run it, and change the status line
 above to the date and who ran it.
 
@@ -56,12 +56,12 @@ Record B1 to B3 in the notes column of steps 4 and 7.
 | # | Done (yes/no) | Matches expected (yes/no) | Evidence file | Notes |
 | --- | --- | --- | --- | --- |
 | 1 |  |  |  |  |
-| 2 |  |  |  |  |
-| 3 |  |  |  |  |
-| 4 |  |  |  |  |
+| 2 | yes | yes, except the trash step | kept outside the repository | The Notion tool trashes a page only after the taxpayer confirms it; the test page was left in place. |
+| 3 | choices only | yes | kept outside the repository | AHV kept on the computer, IBAN masked, policy number stored. The screen text itself was not shown in a chat. |
+| 4 | yes | yes | kept outside the repository | 7 tables, 7 relation columns, 18 views. B1: 70 requests, 69 done, 1 failed (trash), 0 pending. B2 not tested. B3: no AHV number and no full IBAN in `requests.json`. Notion added the title column to some views. |
 | 5 |  |  |  |  |
 | 6 |  |  |  |  |
-| 7 |  |  |  |  |
+| 7 | in part | yes | kept outside the repository | Not the intake: three master records, one answer and one document were written and read back. AHV number absent from Notion, IBAN as last four characters, both returned in full from the local store. |
 | 8 |  |  |  |  |
 | 9 |  |  |  |  |
 | 10 |  |  |  |  |
@@ -73,4 +73,4 @@ Record B1 to B3 in the notes column of steps 4 and 7.
 | 16 |  |  |  |  |
 | 17 |  |  |  |  |
 
-Run by: ____  Date: ____  Assistant and version: ____  Overall: ____
+Run by: the build assistant (steps 2 to 4 and part of 7)  Date: 14 November 2026  Assistant: Claude with its Notion connector  Overall: partly run; the findings are in `adapters/*/NOTION-BRIDGE.md` under "What a real Notion showed"

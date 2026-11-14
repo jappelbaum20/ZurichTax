@@ -242,6 +242,7 @@ and the task is run again; answered requests are replayed from `requests.json`, 
 The mapping of each operation to the Claude Notion connector tools, and generic instructions for other hosts, are in
 `adapters/*/NOTION-BRIDGE.md`. It suits tasks that can be run again from the start (creating the vault, moving a local
 vault to Notion); day-to-day work stays on the local vault. Tested with a scripted assistant over the fake connector
-(`tests/test_notion_bridge.py`: the setup and round-trip tests run through the queue); not yet run against real Notion
-(`docs/NOTION-WALKTHROUGH.md`, status "not yet run").
+(`tests/test_notion_bridge.py`: the setup and round-trip tests run through the queue). Vault creation and a few
+records were also run once against a real Notion with fictional data (`docs/NOTION-WALKTHROUGH.md`); what that run
+showed is in each adapter's `NOTION-BRIDGE.md`.
 

@@ -199,6 +199,120 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(json.loads(self.cli("status", "--dir", temp).stdout)["requests"], 0)
 
 
+class RealConnectorShapeTests(unittest.TestCase):
+    """What the first run against a real Notion connector showed (fictional data): flat rows with Markdown-escaped
+    text, two ids per database, a trash step that may be refused."""
+    B = chr(92)
+
+    def flat(self):
+        b = self.B
+        return {"results": [{
+            "Record ID": f"2025:has{b}_children", "Name": f"has{b}_children (2025)", "Tax year": 2025,
+            "Identifier value": f"{b}*{b}*{b}*{b}* {b}*234 5", "Current version": "__YES__", "Ended": "__NO__",
+            "Empty values (technical)": f'{b}{{"absent": {b}["master{b}_item{b}_id"{b}]{b}}}', "Details": "",
+            "date:Valid from:start": "2025-01-01", "date:Valid from:end": None, "date:Valid from:is_datetime": 0,
+            "Path": f"C:{b}temp", "createdTime": "2026-01-01T00:00:00Z",
+            "url": "https://app.notion.com/p/Some-title-41810b7628a281b5a05ed5fbf0a8bc85?pvs=204"}], "has_more": False}
+
+    def test_flat_rows_become_the_answer_the_backend_reads(self):
+        from tools.storage.notion_bridge import rows_from_connector
+        answer = rows_from_connector(self.flat())
+        row = answer["rows"][0]
+        self.assertEqual(row["row_id"], "41810b76-28a2-81b5-a05e-d5fbf0a8bc85")
+        props = row["properties"]
+        self.assertEqual(props["Record ID"], "2025:has_children")
+        self.assertEqual(props["Identifier value"], "**** *234 5")
+        self.assertEqual(json.loads(props["Empty values (technical)"]), {"absent": ["master_item_id"]})
+        self.assertIs(props["Current version"], True)
+        self.assertIs(props["Ended"], False)
+        self.assertEqual(props["Valid from"], "2025-01-01")
+        self.assertEqual(props["Path"], f"C:{self.B}temp")          # a backslash before a letter is kept
+        self.assertNotIn("url", props)
+        self.assertNotIn("createdTime", props)
+        self.assertFalse(any(name.startswith("date:") for name in props))
+        self.assertIsNone(answer["next_cursor"])
+        more = rows_from_connector({"results": [], "has_more": True, "next_cursor": "c2"})
+        self.assertEqual(more, {"rows": [], "next_cursor": "c2"})
+
+    def test_malformed_tool_output_is_refused(self):
+        from tools.storage.notion_bridge import rows_from_connector
+        for bad in ([], {"rows": []}, {"results": [{"Name": "x"}]}, {"results": [{"url": "https://app.notion.com/p/short"}]}):
+            with self.assertRaises(BridgeError):
+                rows_from_connector(bad)
+
+    def test_the_command_line_takes_the_tool_output_as_it_is(self):
+        query = {"op": "query_rows", "database_id": "d-1"}
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaises(BridgeWaiting):
+                BridgeConnector(temp).execute(query)
+            source = Path(temp) / "rows.json"
+            source.write_text(json.dumps(self.flat()), encoding="utf-8")
+            done = subprocess.run([sys.executable, str(ROOT / "tools" / "storage" / "notion_bridge.py"), "result", "--dir", temp,
+                                   "--id", "0", "--connector-rows", str(source)], capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            rows = BridgeConnector(temp).execute(query)["rows"]
+            self.assertEqual(rows[0]["properties"]["Record ID"], "2025:has_children")
+
+    def test_a_second_database_id_travels_with_later_requests(self):
+        create = {"op": "create_database", "parent_id": "p", "title": "Answers", "title_column": "Name", "properties": {}}
+        view = {"op": "create_view", "database_id": "source-1", "name": "This year", "filter": [], "sort": [], "columns": []}
+        other = {"op": "create_view", "database_id": "source-2", "name": "This year", "filter": [], "sort": [], "columns": []}
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaises(BridgeWaiting):
+                BridgeConnector(temp).execute(create)
+            BridgeConnector(temp).answer(0, {"database_id": "source-1", "database_page_id": "page-1"})
+            bridge = BridgeConnector(temp)
+            bridge.execute(create)
+            with self.assertRaises(BridgeWaiting) as waiting:
+                bridge.execute(view)
+            self.assertEqual(waiting.exception.request["context"], {"database_page_id": "page-1"})
+            BridgeConnector(temp).answer(1, {"view_id": "v-1"})
+            bridge = BridgeConnector(temp)
+            bridge.execute(create)
+            bridge.execute(view)
+            with self.assertRaises(BridgeWaiting) as waiting:
+                bridge.execute(other)
+            self.assertNotIn("context", waiting.exception.request)       # nothing was reported for that database
+
+    def test_the_log_is_read_once_per_run(self):
+        page = {"op": "create_page", "title": "t", "body": "b"}
+        with tempfile.TemporaryDirectory() as temp:
+            for index in range(3):
+                with self.assertRaises(BridgeWaiting):
+                    replay = BridgeConnector(temp)
+                    for done in range(index):
+                        replay.execute({**page, "title": f"t{done}"})
+                    replay.execute({**page, "title": f"t{index}"})
+                BridgeConnector(temp).answer(index, {"page_id": f"p{index}"})
+            bridge = BridgeConnector(temp)
+            with mock.patch.object(Path, "read_text", autospec=True, side_effect=Path.read_text) as read:
+                self.assertEqual([bridge.execute({**page, "title": f"t{i}"})["page_id"] for i in range(3)], ["p0", "p1", "p2"])
+            self.assertEqual(read.call_count, 1)
+
+    def test_saving_a_record_looks_its_row_up_once(self):
+        fake = FakeNotion()
+        seen = []
+        original = fake.execute
+        fake.execute = lambda operation: (seen.append(operation), original(operation))[1]
+        with tempfile.TemporaryDirectory() as temp:
+            vault = NotionBackend(fake, StoragePolicy(consent("notion"), LocalOnlyStore(temp)))
+            vault.create_vault("Fictional vault")
+            seen.clear()
+            vault.upsert("master_data", {"id": "emp@v1", "item_id": "emp", "version": 1, "kind": "employer",
+                                         "label": "Acme AG (fictional)", "identifier_name": None, "identifier_value": None,
+                                         "valid_from_year": 2025, "ended_year": None, "last_confirmed_year": None,
+                                         "supersedes": None})
+            lookups = [op for op in seen if op["op"] == "query_rows" and op.get("filter", {}).get("equals") == "emp@v1"]
+            self.assertEqual(len(lookups), 1)
+            self.assertEqual(vault.get("master_data", "emp@v1")["label"], "Acme AG (fictional)")   # read after the write
+
+    def test_the_adapters_say_what_the_real_run_showed(self):
+        for adapter in ("claude", "chatgpt", "generic"):
+            text = (ROOT / "adapters" / adapter / "NOTION-BRIDGE.md").read_text(encoding="utf-8")
+            for needle in ("--connector-rows", "database_page_id", "exactly", "confirm"):
+                self.assertIn(needle, text, f"{adapter}: {needle}")
+
+
 class MappingDocumentationTests(unittest.TestCase):
     def test_every_operation_has_a_tool_mapping_in_the_code_and_in_every_adapter(self):
         operations = {name[4:] for name in dir(FakeNotion) if name.startswith("_op_")}
