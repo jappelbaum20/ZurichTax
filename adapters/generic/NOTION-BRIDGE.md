@@ -42,4 +42,25 @@ and costs many requests; later calls cost a handful. The first start needs `open
 
 
 A host with no Notion tool cannot use the Notion vault; the local vault in `profile/` holds the same records.
-The bridge has been tested with a scripted assistant over the fake connector only.
+The bridge is tested with a scripted assistant over the fake connector. Against a real Notion it has run once, on another host, for vault creation and a few records.
+
+## What a real Notion showed (run with fictional data)
+
+These points come from the first run against a real Notion workspace. Follow them; they are not optional.
+
+- **Find the page exactly.** Notion's search is fuzzy. For `find_vault` compare the title yourself and answer
+  `{"found": false}` unless a top-level page is titled exactly "Zurich Tax".
+- **Two ids per database.** Notion gives a database a page id and a data source id. Answer `create_database` with the
+  data source id as `database_id` and add `"database_page_id": "<the other id>"`. Every later request for that database
+  then carries both: `database_id` in `op` and `database_page_id` under `context`. For `find_vault` add
+  `"database_page_ids": {"<database id>": "<page id>"}` in the same way.
+- **Rows come back escaped.** A Notion tool may return rows as flat objects with a backslash before `_ * [ ] { }`, with
+  checkboxes as `__YES__` or `__NO__` and a date as `date:<column>:start`. Do not retype such rows. Save the tool's own
+  output to a file and hand it back with `result --dir QUEUE --id N --connector-rows rows.json`; the tool converts it.
+  A masked IBAN and the technical columns are read wrongly otherwise.
+- **The trash step may need the taxpayer.** If your host moves a page to the trash only after the taxpayer confirms
+  it, ask them once to confirm the test page. If they decline, hand back `--error "not confirmed"`; the connection test
+  still passes and the test page stays, so tell them its title.
+- **Views.** The filter operations are `equals`, `does_not_equal`, `is_empty`, `is_not_empty`, `is_checked` and
+  `is_unchecked`; several filters all apply. Notion may add the title column to a view.
+- **Cost.** Setting the records up takes about 50 requests; saving one record takes one lookup and one write.

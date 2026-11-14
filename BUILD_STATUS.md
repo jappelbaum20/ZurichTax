@@ -27,8 +27,10 @@ what was run, on which platform, with what result, and what is still open. Goal 
   taxpayer's own data folder (`profile/`, ignored by Git). The 123 fields in `rules/2025/screen-map.json` stay unverified
   and need no separate verification session. It has only run against the local mock, including a variant with other pages,
   order and labels (scripted assistant); no live form has been read.
-- The real-Notion walk-through (`docs/NOTION-WALKTHROUGH.md`) has not been run. Notion is tested against a fake
-  connector only.
+- The real-Notion walk-through (`docs/NOTION-WALKTHROUGH.md`) was run in part on 14 November 2026 with fictional
+  data: connection test, vault creation (7 tables, 18 views), five records and their read-back, through the bridge
+  with a real Notion connector. A whole journey, stop and resume during setup, changes to existing rows and the
+  roll-over to the next year have not been run against a real Notion; those are tested against a fake connector only.
 - Linux was run once locally (WSL Ubuntu, see the table) without the PDF cache and without Poppler, so 18 tests skipped.
   The CI workflow has never run because nothing has been pushed.
 - `pdftotext` (Poppler) is still needed by the tests that read the official PDF bytes. They skip with a message that
@@ -36,7 +38,8 @@ what was run, on which platform, with what result, and what is still open. Goal 
 - The Notion bridge (`tools/storage/notion_bridge.py`, `adapters/*/NOTION-BRIDGE.md`) was tested with a scripted
   assistant only. Tasks that can be re-run from the start (vault creation, migration) run through `notion_bridge`; a
   whole journey runs call by call through `tools/storage/bridge_journey.py` (the profile folder is put back before each
-  replay). It has run end to end against the fake connector only, never against a real Notion tool.
+  replay). `notion_bridge` has run against a real Notion tool for vault creation and a few records (see above);
+  `bridge_journey` has run against the fake connector only.
 - The silent checks are deterministic code checks plus an optional second reviewer pass. They are not an independent
   review.
 - Fresh-platform runs of the Claude, ChatGPT and generic adapters have not been done.
@@ -71,5 +74,5 @@ otherwise. The pack status, as reported by `tools/year_pack.py`, is `reviewed` w
 | M1 to M3 (skeleton, module contracts, rules and templates) | Locally accepted in v1 after independent review |
 | v2 build (packs, storage, intake, comparisons, withholding, form filler, journey, archive) | Implemented and tested locally; not independently reviewed |
 | Independent source review of the 2025 pack | Passed 13 November 2026 by an independent AI reviewer; recorded with `tools/record_review.py` (`rules/2025/source-review-2025.json`) |
-| Real-Notion walk-through | Not run |
+| Real-Notion walk-through | Partly run 14 November 2026 (setup, five records, read-back); the rest not run |
 | Private benchmark and release | Not started |
