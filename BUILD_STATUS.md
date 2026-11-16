@@ -27,6 +27,10 @@ what was run, on which platform, with what result, and what is still open. Goal 
   taxpayer's own data folder (`profile/`, ignored by Git). The 123 fields in `rules/2025/screen-map.json` stay unverified
   and need no separate verification session. It has only run against the local mock, including a variant with other pages,
   order and labels (scripted assistant); no live form has been read.
+- Explanations of terms (`tools/explain.py`, `rules/2025/glossary-2025.json`, 33 terms): each entry's quote is
+  machine-checked on its cited page of the pinned 2025 guide, and amounts are read from the reviewed claims. The
+  wording of the explanations has had no independent source review. For a term outside the glossary the assistant is
+  instructed to answer from official sources only; that is an instruction, and no test can enforce it in a live chat.
 - The real-Notion walk-through (`docs/NOTION-WALKTHROUGH.md`) was run in part on 14 November 2026 with fictional
   data: connection test, vault creation (7 tables, 18 views), five records and their read-back, through the bridge
   with a real Notion connector. A whole journey, stop and resume during setup, changes to existing rows and the

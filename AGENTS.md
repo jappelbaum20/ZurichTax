@@ -48,6 +48,23 @@ unverified sources or unavailable documents.
 - The core method is model-neutral. Platform adapters may map generic actions
   to available tools without adding platform-specific requirements to modules.
 
+## Answering the taxpayer's questions
+
+The taxpayer may ask what a term means or whether something is deductible at any point; answer, then return to the
+step that was open. Every such answer follows this order and names its source:
+
+1. Look the term up first: `python tools/explain.py --year <year> <term>` (or `Journey.explain(term)`). Show the
+   explanation, its amounts and the page of the year's official guide as returned. Do not add an amount of your own.
+2. If the glossary does not have it, answer only from the year's official guide (the Wegleitung in the source lock) or
+   another official source: the cantonal tax office (zh.ch) or the federal tax administration (estv.admin.ch). Name
+   the document and the page or the address. Blogs, forums, comparison sites and your own memory are not sources.
+3. If no official source covers it, say so in one sentence and refer the taxpayer to the tax office (Steueramt) or an
+   advisor. Do not guess.
+4. State the tax year the answer is for. Never use another year's guide or amount for this year.
+
+An explanation says what a term means. It does not decide the taxpayer's case: whether a deduction applies is decided
+in the stage that handles it, from their documents.
+
 ## Where data goes
 
 First start asks whether the taxpayer has Notion (the vault, default) and shows a consent screen: what goes to Notion,
