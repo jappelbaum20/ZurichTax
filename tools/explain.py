@@ -5,9 +5,9 @@ the page of a pinned official document where the term is treated. The explanatio
 shown is read from the year's claims, with its own page. A term that is not in the glossary gets no explanation
 from this file; the answer then says how the assistant must go on (official sources only, named, or "not covered").
 
-    python tools/explain.py --year 2025 Eigenmietwert
-    python tools/explain.py --year 2025 --list
-    python tools/explain.py --year 2025 --verify          # needs TAX_SKILL_SOURCE_DIR and pdftotext
+    python tools/explain.py --year YEAR Eigenmietwert
+    python tools/explain.py --year YEAR --list
+    python tools/explain.py --year YEAR --verify          # needs TAX_SKILL_SOURCE_DIR and pdftotext
 
 Standard library only.
 """

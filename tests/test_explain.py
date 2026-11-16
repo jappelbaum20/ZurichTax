@@ -133,7 +133,7 @@ class InstructionTests(unittest.TestCase):
 
 
 @unittest.skipUnless((SOURCE_DIR / "zh-wegleitung-2025.pdf").is_file() and shutil.which("pdftotext"),
-                     "needs TAX_SKILL_SOURCE_DIR (the pinned official PDF cache) and pdftotext on PATH")
+                     "needs TAX_SKILL_SOURCE_DIR (the pinned official PDF cache) and pdftotext on PATH (Poppler; Windows: scoop install poppler, Linux: apt install poppler-utils)")
 class GlossarySourceTests(unittest.TestCase):
     def test_every_quote_is_on_its_cited_page_of_the_pinned_guide(self):
         self.assertEqual(ex.source_problems(2025, SOURCE_DIR), [])
