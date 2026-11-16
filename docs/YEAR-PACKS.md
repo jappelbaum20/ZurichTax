@@ -50,6 +50,16 @@ Set `candidate_only` to false in the reviewed files first (change nothing else);
   against the pinned official documents, by an independent AI reviewer.
 - What was not reviewed: the screen map, the question bank, the code and the texts. It is not a tax professional's sign-off.
 
+## The glossary of a year
+
+`rules/<year>/glossary-<year>.json` explains the terms a taxpayer meets, each with a page of a pinned official document
+and a short quote from that page. `python tools/explain.py --year <year> --verify` checks that the pinned file has the
+bytes of the source lock and that every quote is on its page. The explanations hold no amounts; amounts come from the
+year's claims. The wording of the explanations has had no independent source review, and the file is not part of the
+pack's review receipt. Onboarding does not carry the glossary into a new year, because pages move between editions:
+a new year has no glossary until one is written and verified against that year's guide, and until then the assistant
+answers from the official guide directly.
+
 ## Onboarding a new year
 
 `tools/onboard_year.py --year N` carries the rules, the field map, every claim file listed in `claim_files` and the

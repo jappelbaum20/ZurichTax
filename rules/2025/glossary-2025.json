@@ -1,0 +1,321 @@
+{
+ "schema_version": 1,
+ "tax_year": 2025,
+ "status": "machine_checked",
+ "note": "Plain-language explanations of terms a taxpayer meets in the 2025 return. Every entry names the page of a pinned official document where the term is treated, with a short quote that tools/explain.py --verify finds on that page. The explanations carry no amounts: every amount is read from the year's claims (claim_ids) when the entry is shown. The wording of the explanations is the build's own summary and has not had an independent source review; it is not a tax rule.",
+ "entries": [
+  {
+   "id": "quellensteuer",
+   "term": "Quellensteuer",
+   "also": ["tax at source", "withholding tax", "tax taken from salary", "nachträgliche ordentliche Veranlagung", "NOV"],
+   "plain": "Tax that the employer takes straight from the salary and pays to the tax office. People taxed this way normally do not file a regular return. In some cases they must file one anyway and declare all income and wealth, and in others they may ask for one.",
+   "source": {"document_id": "W25", "pdf_page": 6, "locator": "Quellensteuerpflichtige Personen unterliegen"},
+   "figures": [{"claim_id": "nov.gross_income.threshold", "label": "Gross salary from which a regular return is made afterwards"}]
+  },
+  {
+   "id": "saeule-3a",
+   "term": "Säule 3a",
+   "also": ["pillar 3a", "third pillar", "gebundene Selbstvorsorge", "3a"],
+   "plain": "A tied private pension account or policy. What you paid in during the year can be deducted up to a limit. The limit depends on whether you belong to a pension fund (2. Säule). The provider's certificate goes with the return.",
+   "source": {"document_id": "W25", "pdf_page": 15, "locator": "der gebundenen Selbstvorsorge"},
+   "figures": [
+    {"claim_id": "pillar3a.covered.maximum", "label": "Limit with a pension fund"},
+    {"claim_id": "pillar3a.uncovered.rate", "label": "Limit without a pension fund, share of earned income"},
+    {"claim_id": "pillar3a.uncovered.maximum", "label": "Limit without a pension fund, upper bound"}
+   ]
+  },
+  {
+   "id": "berufsauslagen",
+   "term": "Berufsauslagen",
+   "also": ["professional expenses", "work expenses", "job costs", "Berufskosten"],
+   "plain": "Costs you had because of your job and that your employer did not pay: travel to work, meals away from home and other job costs. Employees list them on the form «Berufsauslagen», which goes with the return.",
+   "source": {"document_id": "W25", "pdf_page": 13, "locator": "Formular «Berufsauslagen» beizulegen"},
+   "figures": [
+    {"claim_id": "professional.other.rate", "label": "Flat rate for other job costs, share of net salary"},
+    {"claim_id": "professional.other.minimum", "label": "Flat rate for other job costs, at least"},
+    {"claim_id": "professional.other.maximum", "label": "Flat rate for other job costs, at most"}
+   ]
+  },
+  {
+   "id": "fahrkosten",
+   "term": "Fahrkosten",
+   "also": ["commute", "commuting costs", "travel to work", "Arbeitsweg", "Fahrkostenabzug"],
+   "plain": "The cost of travelling between home and work. With public transport it is the cost of the season ticket you need. The deduction has an upper limit, which differs between cantonal and federal tax. Employees with a company car cannot deduct travel costs.",
+   "source": {"document_id": "W25", "pdf_page": 13, "locator": "Fahrkosten zwischen Wohn- und Arbeitsstätte"},
+   "figures": [
+    {"claim_id": "commute.cap.zh", "label": "Upper limit"},
+    {"claim_id": "commute.cap.dbst", "label": "Upper limit"},
+    {"claim_id": "commute.bicycle.flat", "label": "Bicycle or small moped"},
+    {"claim_id": "commute.car.rate", "label": "Private car"}
+   ]
+  },
+  {
+   "id": "verpflegung",
+   "term": "Mehrkosten der Verpflegung",
+   "also": ["meals", "meal costs", "lunch deduction", "Verpflegungsabzug", "Verpflegung"],
+   "plain": "The extra cost of eating away from home on working days. It is a fixed amount per day with a yearly limit, and it is lower when the employer subsidises meals.",
+   "source": {"document_id": "W25", "pdf_page": 13, "locator": "Mehrkosten der Verpflegung"},
+   "figures": [
+    {"claim_id": "meals.unsupported.daily", "label": "Per working day, no subsidy"},
+    {"claim_id": "meals.unsupported.annual_cap", "label": "Per year, no subsidy"},
+    {"claim_id": "meals.subsidized.daily", "label": "Per working day, subsidised meals"},
+    {"claim_id": "meals.subsidized.annual_cap", "label": "Per year, subsidised meals"}
+   ]
+  },
+  {
+   "id": "arbeitszimmer",
+   "term": "Privates Arbeitszimmer",
+   "also": ["home office", "workroom", "home office room", "Homeoffice"],
+   "plain": "A room at home used for work. The guide lists it among the other job costs, next to tools, specialist books and membership fees of professional associations, which are covered by one flat rate.",
+   "source": {"document_id": "W25", "pdf_page": 14, "locator": "privates Arbeitszimmer"},
+   "figures": [
+    {"claim_id": "professional.other.rate", "label": "Flat rate for other job costs, share of net salary"},
+    {"claim_id": "professional.other.minimum", "label": "Flat rate for other job costs, at least"},
+    {"claim_id": "professional.other.maximum", "label": "Flat rate for other job costs, at most"}
+   ]
+  },
+  {
+   "id": "schuldzinsen",
+   "term": "Schuldzinsen",
+   "also": ["debt interest", "mortgage interest", "loan interest", "Hypothekarzinsen"],
+   "plain": "Interest you paid on debts, for example on a mortgage or a loan. Repayments of the debt itself and leasing instalments are not deductible. Several items are listed in a separate statement that goes with the return.",
+   "source": {"document_id": "W25", "pdf_page": 14, "locator": "Wenn sich die Schuldzinsen aus mehreren Positionen zusammensetzen"},
+   "figures": []
+  },
+  {
+   "id": "versicherungspraemien",
+   "term": "Versicherungsprämien und Zinsen von Sparkapitalien",
+   "also": ["insurance premiums", "health insurance deduction", "Krankenkassenprämien", "Versicherungsabzug", "Versicherungsprämien"],
+   "plain": "A deduction for health, accident and life insurance premiums and for interest on savings. It is worked out on the form «Versicherungsprämien»: what you paid is set against a fixed maximum and the lower amount counts.",
+   "source": {"document_id": "W25", "pdf_page": 15, "locator": "Der zulässige Abzug für Versicherungsprämien und Sparzinsen"},
+   "figures": [
+    {"claim_id": "insurance.other.covered.zh", "label": "Maximum for a single person with pension contributions"},
+    {"claim_id": "insurance.other.covered.dbst", "label": "Maximum for a single person with pension contributions"},
+    {"claim_id": "insurance.married.covered.zh", "label": "Maximum for a married couple with pension contributions"},
+    {"claim_id": "insurance.married.covered.dbst", "label": "Maximum for a married couple with pension contributions"}
+   ]
+  },
+  {
+   "id": "unterhaltsbeitraege",
+   "term": "Unterhaltsbeiträge",
+   "also": ["alimony", "child support", "maintenance payments", "Alimente"],
+   "plain": "Maintenance payments. Payments meant for a child can be deducted by the person paying up to and including the month in which the child turns 18. After that the paying parent may have the child deduction instead.",
+   "source": {"document_id": "W25", "pdf_page": 15, "locator": "Für Kinder bestimmte Unterhaltsbeiträge (Alimente)"},
+   "figures": []
+  },
+  {
+   "id": "einkauf-2-saeule",
+   "term": "Einkauf in die 2. Säule",
+   "also": ["pension fund buy-in", "pillar 2 buy-in", "Einkaufsbeiträge", "Pensionskasse", "2. Säule", "second pillar"],
+   "plain": "A voluntary extra payment into your pension fund. It can be deducted where it has not already been taken off the salary. The amount comes from the pension fund's certificate, which goes with the return.",
+   "source": {"document_id": "W25", "pdf_page": 16, "locator": "geleistete Zahlungen an Pensionskassen (2. Säule)"},
+   "figures": []
+  },
+  {
+   "id": "weiterbildung",
+   "term": "Berufsorientierte Aus- und Weiterbildungskosten",
+   "also": ["further education", "training costs", "education costs", "Weiterbildung", "Weiterbildungskosten", "Umschulung"],
+   "plain": "Costs of job-related education, further training and retraining that you paid yourself, after taking off what an employer or others contributed. There is an upper limit, and the costs of a first qualification do not count. A form goes with the return.",
+   "source": {"document_id": "W25", "pdf_page": 16, "locator": "Berufsorientierte Aus- und Weiterbildungskosten"},
+   "figures": [
+    {"claim_id": "education.cap.zh", "label": "Upper limit"},
+    {"claim_id": "education.cap.dbst", "label": "Upper limit"}
+   ]
+  },
+  {
+   "id": "vermoegensverwaltung",
+   "term": "Vermögensverwaltungskosten",
+   "also": ["asset management fees", "custody fees", "bank fees", "Depotgebühren", "Kosten für die Verwaltung des beweglichen Privatvermögens"],
+   "plain": "What a third party, usually the bank, charged for managing your private securities and accounts. Costs of buying or selling, or of increasing the value of assets, are not deductible. You can claim a flat rate or the actual costs.",
+   "source": {"document_id": "W25", "pdf_page": 16, "locator": "Kosten für die Verwaltung des beweglichen Privatvermögens"},
+   "figures": [
+    {"claim_id": "asset_management.flat_rate", "label": "Flat rate, share of the tax value of the securities"},
+    {"claim_id": "asset_management.flat_cap", "label": "Flat rate, at most"}
+   ]
+  },
+  {
+   "id": "behinderungskosten",
+   "term": "Behinderungsbedingte Kosten",
+   "also": ["disability costs", "disability-related costs"],
+   "plain": "Costs caused by a disability. To claim them you fill in the form «Aufstellung über behinderungsbedingte Kosten». The cantonal tax office's leaflet ZStB 32.1 gives the details.",
+   "source": {"document_id": "W25", "pdf_page": 17, "locator": "Behinderungsbedingte Kosten"},
+   "figures": []
+  },
+  {
+   "id": "kinderbetreuung",
+   "term": "Abzug für fremdbetreute Kinder",
+   "also": ["childcare", "childcare costs", "daycare", "Kita", "Kinderdrittbetreuungskosten", "Betreuungskosten"],
+   "plain": "The proven cost of having a child looked after by others, up to a limit per child. It applies to younger children who live in your household, and the limit differs between cantonal and federal tax.",
+   "source": {"document_id": "W25", "pdf_page": 18, "locator": "Abzug für fremdbetreute Kinder"},
+   "figures": [
+    {"claim_id": "childcare.cap.zh", "label": "Upper limit per child"},
+    {"claim_id": "childcare.cap.dbst", "label": "Upper limit per child"}
+   ]
+  },
+  {
+   "id": "zweiverdienerabzug",
+   "term": "Sonderabzug bei Erwerbstätigkeit beider Ehegatten",
+   "also": ["two-earner deduction", "dual income deduction", "Zweiverdienerabzug", "both spouses work"],
+   "plain": "A deduction for married couples living together when both spouses earn. It can be claimed once and is worked out from the lower of the two earned incomes after job costs and pension contributions.",
+   "source": {"document_id": "W25", "pdf_page": 18, "locator": "Sonderabzug bei Erwerbstätigkeit beider Ehegatten"},
+   "figures": [
+    {"claim_id": "two_earner.zh.maximum", "label": "At most"},
+    {"claim_id": "two_earner.federal.minimum", "label": "At least"},
+    {"claim_id": "two_earner.federal.maximum", "label": "At most"}
+   ]
+  },
+  {
+   "id": "nettoeinkommen",
+   "term": "Nettoeinkommen",
+   "also": ["net income", "Ziffer 21"],
+   "plain": "Your income after the deductions made so far in the return (line 21). It is an in-between result: the limits for medical costs and donations are measured against it.",
+   "source": {"document_id": "W25", "pdf_page": 19, "locator": "Hier werden die bisher errechneten Abzüge (Ziffer 18) von den Einkünften abgezogen"},
+   "figures": []
+  },
+  {
+   "id": "krankheitskosten",
+   "term": "Krankheits- und Unfallkosten",
+   "also": ["medical costs", "medical expenses", "health costs", "dentist", "Arztkosten", "Krankheitskosten", "Unfallkosten"],
+   "plain": "Costs of illness and accidents that you paid yourself, for you or for people you support. Only the part above your own share counts, and that share is a percentage of your net income.",
+   "source": {"document_id": "W25", "pdf_page": 19, "locator": "Abzugsberechtigt sind Krankheits- und Unfallkosten"},
+   "figures": [{"claim_id": "medical.threshold.rate", "label": "Own share, percentage of net income"}]
+  },
+  {
+   "id": "spenden",
+   "term": "Gemeinnützige Zuwendungen",
+   "also": ["donations", "charity", "Spenden", "Zuwendungen"],
+   "plain": "Voluntary gifts of money or other assets to the Confederation, cantons, municipalities and to tax-exempt organisations based in Switzerland. They count from a minimum per year and up to a share of your net income.",
+   "source": {"document_id": "W25", "pdf_page": 19, "locator": "Gemeinnützige Zuwendungen"},
+   "figures": [
+    {"claim_id": "donations.minimum", "label": "Minimum per year"},
+    {"claim_id": "donations.maximum_rate", "label": "At most, share of net income"}
+   ]
+  },
+  {
+   "id": "kinderabzug",
+   "term": "Kinderabzug",
+   "also": ["child deduction", "children", "Abzug für Kinder"],
+   "plain": "A fixed deduction for each child you support. The guide sets out the conditions, including who may claim it when parents live apart.",
+   "source": {"document_id": "W25", "pdf_page": 20, "locator": "Abzug für Kinder (Kinderabzug)"},
+   "figures": [
+    {"claim_id": "child.full.zh", "label": "Per child"},
+    {"claim_id": "child.full.dbst", "label": "Per child"}
+   ]
+  },
+  {
+   "id": "unterstuetzungsabzug",
+   "term": "Unterstützungsabzug",
+   "also": ["support deduction", "supported person", "dependent", "Abzug für unterstützungsbedürftige Personen"],
+   "plain": "A deduction for supporting a person in financial need who cannot work, or can work only to a limited extent, because of physical or mental infirmity or for other objective reasons. The support must be proven.",
+   "source": {"document_id": "W25", "pdf_page": 21, "locator": "Abzug für unterstützungsbedürftige Personen"},
+   "figures": [
+    {"claim_id": "dependent.support.zh", "label": "Per supported person"},
+    {"claim_id": "dependent.support.dbst", "label": "Per supported person"}
+   ]
+  },
+  {
+   "id": "schulden",
+   "term": "Schulden",
+   "also": ["debts", "liabilities", "mortgage", "Schuldenverzeichnis", "Hypothek"],
+   "plain": "Debts you had at the end of the year, such as a mortgage or a loan. If you declare debts, a complete list goes with the return, naming each creditor with the address and the interest rate.",
+   "source": {"document_id": "W25", "pdf_page": 22, "locator": "ein vollständiges Schuldenverzeichnis"},
+   "figures": []
+  },
+  {
+   "id": "wertschriftenverzeichnis",
+   "term": "Wertschriftenverzeichnis",
+   "also": ["securities list", "securities and accounts", "list of accounts", "Wertschriften- und Guthabenverzeichnis", "Wertschriften"],
+   "plain": "The form that lists your bank accounts, securities and other balances in Switzerland and abroad, together with the gross income they produced during the year.",
+   "source": {"document_id": "W25", "pdf_page": 24, "locator": "In- und ausländische Guthaben, Wertschriften usw. sind in diesem Formular aufzuführen"},
+   "figures": []
+  },
+  {
+   "id": "esteuerauszug",
+   "term": "eSteuerauszug",
+   "also": ["e-tax statement", "electronic tax statement", "tax statement", "Steuerauszug"],
+   "plain": "A tax statement from a Swiss bank with a barcode that holds all its details. It can be imported into the online return, so the entries need not be typed into the securities list.",
+   "source": {"document_id": "W25", "pdf_page": 24, "locator": "eSteuerauszug Schweizer Banken"},
+   "figures": []
+  },
+  {
+   "id": "verrechnungssteuer",
+   "term": "Verrechnungssteuer",
+   "also": ["Swiss withholding tax on interest and dividends", "anticipatory tax"],
+   "plain": "A tax deducted from some interest and dividends before they are paid out. In the securities list, gross income is entered in column A or column B depending on whether this tax was deducted; the column headings on the form say which.",
+   "source": {"document_id": "W25", "pdf_page": 24, "locator": "ob die Verrechnungssteuer abgezogen"},
+   "figures": []
+  },
+  {
+   "id": "kryptowaehrungen",
+   "term": "Kryptowährungen",
+   "also": ["crypto", "cryptocurrency", "bitcoin", "wallet"],
+   "plain": "Cryptocurrencies are declared as wealth at their value at the end of the year. For common ones the federal tax administration publishes a year-end rate; others are declared at the closing rate of the most usual trading platform. A wallet statement as at the end of the year is the proof.",
+   "source": {"document_id": "W25", "pdf_page": 25, "locator": "Kryptowährungen publiziert die ESTV"},
+   "figures": []
+  },
+  {
+   "id": "eigenmietwert",
+   "term": "Eigenmietwert",
+   "also": ["imputed rental value", "rental value of own home", "own home"],
+   "plain": "An amount counted as income because you live in a home you own. For a single-family house or a flat you own it is set by the canton's rules; for your own flat in an apartment building you own it is based on the rent a third party would pay.",
+   "source": {"document_id": "W25", "pdf_page": 28, "locator": "Als Eigenmietwert der selbst genutzten Wohnung"},
+   "figures": []
+  },
+  {
+   "id": "liegenschaftsunterhalt",
+   "term": "Liegenschaftenunterhalt",
+   "also": ["property maintenance", "maintenance costs", "renovation", "Unterhaltskosten", "Pauschalabzug Liegenschaft"],
+   "plain": "For private property you can deduct maintenance costs, insurance premiums and the cost of management by third parties. For each property you choose between a flat rate and the actual costs. The flat rate is not allowed for property used mainly for business.",
+   "source": {"document_id": "W25", "pdf_page": 28, "locator": "zwischen dem Abzug der tatsächlichen Kosten und"},
+   "figures": [{"claim_id": "property.maintenance.flat_rate", "label": "Flat rate, share of the gross yield"}]
+  },
+  {
+   "id": "unternutzungsabzug",
+   "term": "Unternutzungsabzug",
+   "also": ["under-use deduction", "Einschlag auf dem Eigenmietwert", "Unternutzung"],
+   "plain": "A reduction of the rental value of your own home, granted in exceptional cases when you now use only part of it because you need less living space, for example after the children have moved out.",
+   "source": {"document_id": "W25", "pdf_page": 28, "locator": "Einschlag auf dem Eigenmietwert bei tatsächlicher Unternutzung"},
+   "figures": []
+  },
+  {
+   "id": "fristerstreckung",
+   "term": "Fristerstreckung",
+   "also": ["deadline extension", "extension", "more time to file", "Frist"],
+   "plain": "More time to hand in the return, which you ask for before the deadline runs out. A reminder deadline cannot be extended.",
+   "source": {"document_id": "W25", "pdf_page": 7, "locator": "Mahnfristen sind nicht erstreckbar"},
+   "figures": []
+  },
+  {
+   "id": "provisorische-steuerrechnung",
+   "term": "Provisorische Steuerrechnung",
+   "also": ["provisional tax bill", "provisional invoice", "advance payment", "Vorauszahlungen", "provisorischer Steuerbezug"],
+   "plain": "A bill for the current year that is sent before the tax is finally assessed. It is usually based on your last return, the last assessment or the expected tax, and is settled against the final bill later.",
+   "source": {"document_id": "W25", "pdf_page": 9, "locator": "erhalten Sie die provisorische Steuerrechnung"},
+   "figures": []
+  },
+  {
+   "id": "lohnausweis",
+   "term": "Lohnausweis",
+   "also": ["salary certificate", "wage statement", "salary statement"],
+   "plain": "The yearly certificate from your employer showing your salary and what was taken off it. It goes with the return, and the net salary on it is the basis for several deductions.",
+   "source": {"document_id": "W25", "pdf_page": 10, "locator": "Ihre Lohnausweise der Steuererklärung beizulegen"},
+   "figures": []
+  },
+  {
+   "id": "zuzug",
+   "term": "Zuzug",
+   "also": ["moving to Zurich", "arrival", "moved from abroad", "moved from another canton", "Zuzug aus dem Ausland"],
+   "plain": "Moving into the canton during the year. The guide treats a move from another canton and a move from abroad differently. This skill does not work out part-year cases on its own: it keeps them open for the tax office or an advisor.",
+   "source": {"document_id": "W25", "pdf_page": 5, "locator": "Es ist zu unterscheiden, ob der Zuzug erfolgt ist"},
+   "figures": []
+  },
+  {
+   "id": "direkte-bundessteuer",
+   "term": "Direkte Bundessteuer",
+   "also": ["federal tax", "direct federal tax", "Bundessteuer", "Staatssteuer", "cantonal tax"],
+   "plain": "The federal income tax. It is assessed with the same return as the cantonal and municipal taxes (Staats- und Gemeindesteuern), but several deductions have different amounts for the two, which is why many lines have two columns.",
+   "source": {"document_id": "W25", "pdf_page": 4, "locator": "wird auch die direkte Bundessteuer veranlagt"},
+   "figures": []
+  }
+ ]
+}

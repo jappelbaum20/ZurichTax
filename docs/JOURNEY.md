@@ -23,6 +23,11 @@ year. `home` is the ignored `profile/` folder: `vault/`, `state/<year>/`, `outpu
 
 Later: `record_assessment`, `record_final_bill`.
 
+At any stage: `explain(term)` answers "what does this mean?" from the year's glossary
+(`rules/<year>/glossary-<year>.json`, `tools/explain.py`): a plain explanation, the year's amounts read from the
+claims, and the page of the official guide. It changes nothing in the run. For a term that is not in the glossary it
+returns `found: False` and the rule for answering (official sources only, named; see `AGENTS.md`).
+
 ## Rules the runner enforces
 
 - **Pack status** (`mode`): `full` (reviewed), `provisional` (candidate: every figure labelled provisional, and

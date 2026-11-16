@@ -245,6 +245,14 @@ class Journey:
         """The label every figure carries ('' for a reviewed pack)."""
         return self.policy.label if self.policy.status != "reviewed" else ""
 
+    def explain(self, term: str) -> dict[str, Any]:
+        """A term explained from this year's official guide, with the page (``tools/explain.py``). Works at every
+        stage and changes nothing. ``found`` False means: answer from an official source and name it, or say it is
+        not covered."""
+        from tools.explain import explain
+        book = ClaimBook.load(self.year, self.rules_root, self.source_dir)
+        return explain(term, self.year, root=self.rules_root, book=book)
+
     def filing_gate(self) -> tuple[bool, str]:
         """``(open, reason)``. Closed while the pack or any claim file a figure used is a candidate."""
         if not self.policy.figures_allowed:

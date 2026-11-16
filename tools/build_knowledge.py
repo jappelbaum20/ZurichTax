@@ -49,7 +49,7 @@ PUBLIC_CORE_FILES = (
     'modules/08-filing/USER-TEXTS.md', 'modules/10-archive/USER-TEXTS.md', 'modules/01-intake/USER-TEXTS.md', 'modules/06-optimization/USER-TEXTS.md',
     'modules/01-intake/guidance/triage.json', 'modules/01-intake/guidance/stages.json',
     'rules/FORMULAS.md', f'rules/{TAX_YEAR}/pack.json', f'rules/{TAX_YEAR}/zh-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/field-map-zh.json', f'rules/{TAX_YEAR}/screen-map.json', f'rules/{TAX_YEAR}/online-form-sources.json',
-    *_claim_file_paths(), f'rules/{TAX_YEAR}/REVIEW-QUEUE.md', f'rules/{TAX_YEAR}/document-catalogue-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/source-lock-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/source-review-{TAX_YEAR}.json',
+    *_claim_file_paths(), f'rules/{TAX_YEAR}/REVIEW-QUEUE.md', f'rules/{TAX_YEAR}/document-catalogue-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/glossary-{TAX_YEAR}.json',f'rules/{TAX_YEAR}/source-lock-{TAX_YEAR}.json', f'rules/{TAX_YEAR}/source-review-{TAX_YEAR}.json',
     *(f'templates/{name}' for name in TEMPLATE_FILES),
 )
 OUTPUT_NAME = 'zurich-tax-public-core.md'
