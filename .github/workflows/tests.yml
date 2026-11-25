@@ -20,7 +20,8 @@ concurrency:
 jobs:
   pytest:
     if: github.event_name == 'push' || github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
+    # Keep fork pull requests on hosted runners if fork workflows are enabled.
+    runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && 'personal-vps' || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
