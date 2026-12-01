@@ -124,7 +124,7 @@ These ideas were found only on non-official pages, on zh.ch HTML pages that are 
 
 ## Claims
 
-| Claim id | Document | PDF page | Quoted sentence |
+| Claim id | Document | PDF page | Quoted sentence or table cell |
 |---|---|---|---|
 | wh.liable.resident_without_c | KS45 | 9 | Arbeitnehmer ohne Niederlassungsbewilligung (Ausweis C), die in der Schweiz ansässig sind, unterliegen der Quellensteuer für Einkünfte aus ihrer unselbstständigen Erwerbstätigkeit. |
 | wh.liable.spouse_swiss_or_c_exempt | KS45 | 9 | Eheleute, die in ungetrennter Ehe leben, sind nicht quellensteuerpflichtig, wenn eine der beiden Personen Schweizer Staatsbürger ist oder die Niederlassungsbewilligung besitzt. |
@@ -146,11 +146,11 @@ These ideas were found only on non-official pages, on zh.ch HTML pages that are 
 | wh.tariff.taxpayer_must_report_changes | KS45 | 63 | Zivilstand bzw. Zivilstandsänderungen, Aufnahme oder Aufgabe einer zusätzlichen Erwerbstätigkeit, Anzahl Kinder, Konfession |
 | wh.tariff.cross_border_codes | Q87 | 2 | Tarif L: bei Grenzgängerinnen und Grenzgängern nach dem Abkommen vom 11. August |
 | wh.params.flat_deductions_in_tariff | ZH_QS25 | 1 | Berufskosten: |
-| wh.params.professional_pct | ZH_QS25 | 1 | Allgemein 10% |
+| wh.params.professional_pct | ZH_QS25 | 1 | Berufskosten → Allgemein, Kanton column, 10% |
 | wh.params.professional_min | ZH_QS25 | 1 | (mind. Fr. 6’600/ |
 | wh.params.professional_max | ZH_QS25 | 1 | max. Fr. 12‘400) |
 | wh.params.child_deduction_zh | ZH_QS25 | 1 | Kinderabzug (pro Kind): Fr. 9‘300 Fr. 6‘800 |
-| wh.params.municipal_avg_no_church | ZH_QS25 | 2 | Ohne Kirchensteuer 109.90% |
+| wh.params.municipal_avg_no_church | ZH_QS25 | 2 | Steuerfüsse → Gewogenes Mittel der Gemeindesteuerfüsse → Ohne Kirchensteuer, Kanton column, 109.90% |
 | wh.params.municipal_avg_church | ZH_QS25 | 2 | Mit Kirchensteuer 116.30% |
 | wh.nov.mandatory.threshold_reached | Q87 | 4 | den Schwellenwert von Fr. 120'000 erreichen oder übersteigen. |
 | wh.nov.mandatory.whole_income_and_wealth | Q87 | 3 | Eine nachträgliche ordentliche Veranlagung wird für das gesamte Einkommen und Vermögen durchgeführt |
@@ -295,12 +295,14 @@ The table `tariff.zh.qst.2025` holds every record of type 06 of `tar25zh.txt` fo
 
 ## Known cosmetic items for the next review (13 November 2026 review; none changes a value)
 
-1. withholding-2025.json: wh.params.professional_pct: table-cell quote; use a table locator.
-2. withholding-2025.json: wh.params.municipal_avg_no_church: use a table locator.
+The two proposed `zh-2025.json` edits below require a new independent review receipt covering the edited file. The current receipt covers the existing bytes.
+
+1. `wh.params.professional_pct` uses the Berufskosten → Allgemein row and Kanton column on ZH_QS25 PDF p. 1. The value is 10%.
+2. `wh.params.municipal_avg_no_church` uses the Steuerfüsse → Gewogenes Mittel der Gemeindesteuerfüsse → Ohne Kirchensteuer row and Kanton column on ZH_QS25 PDF p. 2. The table shows 109.90%, stored as 109.9.
 3. withholding-tariff-2025.json: wh.method.thirteenth_share_annual: Say '100% of a full 13th monthly salary' and add the quarterly and half-yearly cases if the engine may meet them.
 4. withholding-tariff-2025.json: documents.Q87: Optional: add source_tier 2 to the Q87 document entries.
 5. extension-2025.json: property.maintenance.flat_excludes_other: Optional: mention the DBST Zeitbauwert limitation in the description.
-6. zh-2025.json: fx.USD.annual_average: Quote the USA row instead of the Ecuador row (value unchanged).
-7. zh-2025.json: two_earner.federal.equality_boundary: Optional: note that the trailing 3 is a footnote reference so the locator is not read as 86,003.
+6. For `fx.USD.annual_average` in `zh-2025.json`, replace `Ecuador Dollar USD 1 0.83065179` with `USA Dollar USD 1 0.83065179`. Both appear on FX_AVG PDF p. 1 under Amerika. Aargau’s copy of the ESTV PDF matches the source-lock hash.
+7. For `two_earner.federal.equality_boundary` in `zh-2025.json`, use the contiguous locator `übersteigen, kann der Betrag vollumfänglich abgezogen werden.` On SO_DBST PDF p. 3, § 5, superscript 3 after CHF 8’600 identifies the footnote confirming tax year 2025. Record that context in the claim description.
 8. zh-2025.json: nov.other_income.threshold: Consider ['ZH','DBST'] (wealth thresholds may stay cantonal) or say in the description why the trigger is recorded as cantonal only.
 9. zh-2025.json: definitions.property_maintenance: Add 'cantonal; for DBST see property.federal.flat_rate_young/old' to the definition condition.

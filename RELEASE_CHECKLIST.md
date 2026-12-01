@@ -22,3 +22,23 @@ This is a work list, not authority to publish, file a return or use private data
 - [ ] Obtain the owner's license decision and add the chosen terms.
 - [ ] The owner runs the private benchmark locally and signs off; private documents never enter the repository.
 - [ ] Obtain explicit owner authorization for any publication or release tag.
+
+
+## Linux source-byte verification, 1 December 2026
+
+The [latest main CI run](https://github.com/jappelbaum20/ZurichTax/actions/runs/45536805007/job/138945301394)
+passed 723 tests with 22 skips and 1,926 passing subtests. The workflow calls pytest without configuring
+`TAX_SKILL_SOURCE_DIR` or provisioning Poppler. Its result leaves the source-byte checklist item open.
+
+On Debian 13 with Python 3.13.5, pytest 9.2.0 and Poppler 25.03.0, the local public cache
+contained 22 of 24 distinct pinned files. The ESTV annual-average PDF republished by Aargau
+matches its pin. The ICTax year-end PDF download returned HTTP 403, and the available
+year-end copies had different hashes. The current Zürich municipal CSV also had a
+different hash. The two missing pins were left out of the cache.
+
+With `TAX_SKILL_SOURCE_DIR` set, the 22 source-dependent tests yielded 6 passed, 9 failed,
+7 setup errors and 0 skipped. The missing year-end PDF caused six failures and all
+seven setup errors. The missing municipal CSV caused one failure. Two existing
+quote assertions failed on the pinned guide and Form 360 because Poppler extracted
+different whitespace. The six passing tests covered the glossary, the unchanged-guide
+comparison, the raw withholding records and the withholding-tariff source quotes.
