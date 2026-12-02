@@ -26,6 +26,7 @@ from typing import Any, Iterable, Mapping
 from tools import year_pack
 from tools.storage.atomic import write_atomic
 from tools.storage.base import VaultStorage
+from tools.storage.schema import validate_record
 
 KINDS = ("filed", "estimate", "assessment", "final_bill")
 KIND_TEXT = {"filed": "Filed", "estimate": "Estimate", "assessment": "Assessment", "final_bill": "Final bill"}
@@ -84,14 +85,18 @@ def record_results(vault: VaultStorage, year: int, kind: str, figures: Mapping[s
         raise ArchiveError(f"unknown kind of result: {kind}")
     if not figures:
         raise ArchiveError("no figures to record")
-    written = []
+    records = []
+    day = _date(recorded_on, "date") if recorded_on else None
     for field, value in figures.items():
         rec = {"id": result_id(year, kind, field), "tax_year": year, "field": field, "kind": kind,
                "amount_chf": _amount(value, field), "source": source or None,
-               "recorded_on": _date(recorded_on, "date") if recorded_on else None}
+               "recorded_on": day}
+        validate_record("results", rec)
+        vault._check_outgoing("results", rec)
+        records.append(rec)
+    for rec in records:
         vault.upsert("results", rec)
-        written.append(rec["id"])
-    return written
+    return [rec["id"] for rec in records]
 
 
 def record_estimate(vault: VaultStorage, year: int, figures: Mapping[str, Any], *, source: str = "tax estimate") -> list[str]:
