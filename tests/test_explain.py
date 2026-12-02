@@ -8,6 +8,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -52,6 +54,20 @@ class GlossaryStructureTests(unittest.TestCase):
 
 
 class ExplainTests(unittest.TestCase):
+    def test_journey_loads_claims_only_when_the_answer_uses_figures(self):
+        from tools.journey import Journey
+        journey = SimpleNamespace(year=2025, rules_root=None, source_dir=None)
+        with patch.object(ClaimBook, "load", wraps=ClaimBook.load) as load:
+            self.assertFalse(Journey.explain(journey, "unknown topic")["found"])
+            self.assertTrue(Journey.explain(journey, "Schuldzinsen")["source"]["url"])
+            load.assert_not_called()
+            self.assertTrue(Journey.explain(journey, "pillar 3a")["figures"])
+            load.assert_called_once_with(2025, None, None)
+
+    def test_claims_from_another_year_cannot_supply_an_answer(self):
+        with self.assertRaises(ex.GlossaryError):
+            ex.explain("pillar 3a", 2025, book=ClaimBook.load(2031))
+
     def test_a_term_is_found_by_its_german_name_its_english_name_and_without_umlauts(self):
         for term in ("Säule 3a", "pillar 3a", "saeule 3a", "SAULE-3A", "third pillar"):
             self.assertEqual(ex.explain(term, 2025)["id"], "saeule-3a", term)
