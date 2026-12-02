@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from decimal import Decimal
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -70,6 +71,20 @@ class OutputTests(ArchiveBase):
             ar.record_filing(vault, 2025, "15.03.2026", {"a": 1})
         with self.assertRaises(ar.ArchiveError):
             ar.record_estimate(vault, 2025, {"a": "abc"})
+
+    def test_batch_correction_validates_before_writing_and_can_be_retried(self):
+        vault = self.local()
+        ids = ar.record_estimate(vault, 2025, {"a": 1, "b": 2})
+        before = vault.export()["collections"]["results"]
+        with patch.object(vault, "upsert", wraps=vault.upsert) as upsert:
+            with self.assertRaises(ar.ArchiveError):
+                ar.record_estimate(vault, 2025, {"a": 3, "b": "invalid"})
+            upsert.assert_not_called()
+            self.assertEqual(vault.export()["collections"]["results"], before)
+
+            self.assertEqual(ar.record_estimate(vault, 2025, {"a": 3, "b": 4}), ids)
+            self.assertEqual([call.args[1]["id"] for call in upsert.call_args_list], ids)
+        self.assertEqual(ar.results_for(vault, 2025), {"a": {"estimate": 3}, "b": {"estimate": 4}})
 
     def test_nothing_to_compare_says_so(self):
         vault = self.local()
