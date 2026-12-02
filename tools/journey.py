@@ -250,8 +250,7 @@ class Journey:
         stage and changes nothing. ``found`` False means: answer from an official source and name it, or say it is
         not covered."""
         from tools.explain import explain
-        book = ClaimBook.load(self.year, self.rules_root, self.source_dir)
-        return explain(term, self.year, root=self.rules_root, book=book)
+        return explain(term, self.year, root=self.rules_root, source_dir=self.source_dir)
 
     def filing_gate(self) -> tuple[bool, str]:
         """``(open, reason)``. Closed while the pack or any claim file a figure used is a candidate."""
