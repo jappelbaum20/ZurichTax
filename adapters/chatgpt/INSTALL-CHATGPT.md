@@ -10,7 +10,7 @@
 
 ## Install as a plugin
 
-In ChatGPT, a workspace administrator with upload access can open **Admin console → Plugins → Add → Upload plugin** and select **zurich-tax-plugin.zip**. An administrator can also import the public GitHub marketplace `jappelbaum20/ZurichTax` at its repository root. Each user connects their own Notion account if they choose that storage option. [Plugin uploads](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) · [GitHub marketplace imports](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github)
+In ChatGPT, a workspace administrator with upload access can open **Admin console → Plugins → Add → Upload plugin** and select [zurich-tax-chatgpt-plugin.zip](https://github.com/jappelbaum20/ZurichTax/releases/latest/download/zurich-tax-chatgpt-plugin.zip). An administrator can also import the public GitHub marketplace `jappelbaum20/ZurichTax` at its repository root. Each user connects their own Notion account if they choose that storage option. [Plugin uploads](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) · [GitHub marketplace imports](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github)
 
 In Codex CLI, run `codex plugin marketplace add jappelbaum20/ZurichTax` followed by `codex plugin add zurich-tax@zurich-tax-tools`. Restart Codex and use the opening prompt above.
 

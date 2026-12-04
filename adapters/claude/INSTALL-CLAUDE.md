@@ -12,7 +12,7 @@
 
 ## Install as a plugin
 
-In Claude, open **Customize → Plugins** and use the custom plugin upload option when available. Choose **zurich-tax-plugin.zip**. If only Skills uploads are available, use the skill ZIP in step 1. [Claude plugin guide](https://support.claude.com/en/articles/13837440-use-plugins-in-claude)
+In Claude, open **Customize → Plugins** and use the custom plugin upload option when available. Choose [zurich-tax-claude-plugin.zip](https://github.com/jappelbaum20/ZurichTax/releases/latest/download/zurich-tax-claude-plugin.zip). If only Skills uploads are available, use the skill ZIP in step 1. [Claude plugin guide](https://support.claude.com/en/articles/13837440-use-plugins-in-claude)
 
 In Claude Code, add the marketplace with `/plugin marketplace add jappelbaum20/ZurichTax` and install with `/plugin install zurich-tax@zurich-tax-tools`. Reload plugins or restart Claude Code, then use the opening prompt above.
 

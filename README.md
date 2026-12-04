@@ -7,7 +7,7 @@ Prepare a Canton Zürich individual tax return in Claude or ChatGPT. Build a doc
 | Where you want to use it | What to install |
 | --- | --- |
 | ChatGPT or Claude personal Skills | [Download the skill ZIP](https://github.com/jappelbaum20/ZurichTax/releases/latest/download/zurich-tax-skill.zip) and upload it in Skills. |
-| ChatGPT workspace or Claude Plugins | [Download the plugin ZIP](https://github.com/jappelbaum20/ZurichTax/releases/latest/download/zurich-tax-plugin.zip) and use the plugin upload option. |
+| ChatGPT workspace or Claude Plugins | Use the plugin upload option with the [ChatGPT plugin ZIP](https://github.com/jappelbaum20/ZurichTax/releases/latest/download/zurich-tax-chatgpt-plugin.zip) or [Claude plugin ZIP](https://github.com/jappelbaum20/ZurichTax/releases/latest/download/zurich-tax-claude-plugin.zip). |
 | Claude Code | `/plugin install zurich-tax --marketplace jappelbaum20/ZurichTax` |
 | Codex CLI | `codex plugin marketplace add jappelbaum20/ZurichTax`, then `codex plugin add zurich-tax@zurich-tax-tools` |
 

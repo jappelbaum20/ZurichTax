@@ -20,14 +20,20 @@ class PluginPackageTests(unittest.TestCase):
                 archive.comment = revision
                 archive.writestr(entry, "test skill")
                 archive.writestr(source, "test public source")
-            build_plugin(skill, plugin)
-            with ZipFile(plugin) as archive:
-                self.assertEqual(revision, archive.comment)
-                self.assertEqual(archive.read("skills/" + entry), b"test skill")
-                self.assertEqual(archive.read("skills/" + source), b"test public source")
-                versions = set()
-                for path in ("plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json"):
-                    manifest = json.loads(archive.read(path))
-                    self.assertEqual("zurich-tax", manifest["name"])
-                    versions.add(manifest["version"])
-                self.assertEqual(1, len(versions))
+            versions = set()
+            for host, manifests in (
+                ("claude", {".claude-plugin/plugin.json"}),
+                ("chatgpt", {"plugin.json", ".codex-plugin/plugin.json"}),
+            ):
+                with self.subTest(host=host):
+                    build_plugin(skill, plugin, host)
+                    with ZipFile(plugin) as archive:
+                        self.assertEqual(revision, archive.comment)
+                        self.assertEqual(archive.read("skills/" + entry), b"test skill")
+                        self.assertEqual(archive.read("skills/" + source), b"test public source")
+                        self.assertEqual(manifests, {n for n in archive.namelist() if n.endswith("plugin.json")})
+                        for path in manifests:
+                            manifest = json.loads(archive.read(path))
+                            self.assertEqual("zurich-tax", manifest["name"])
+                            versions.add(manifest["version"])
+            self.assertEqual(1, len(versions))
