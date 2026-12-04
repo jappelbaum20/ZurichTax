@@ -1,0 +1,19 @@
+{
+  "name": "zurich-tax",
+  "version": "2025.2.0",
+  "description": "Prepare a Canton Zürich individual tax return with a document checklist, sourced deductions and a filing entry sheet.",
+  "repository": "https://github.com/jappelbaum20/ZurichTax",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Zürich Tax Return Assistant",
+    "shortDescription": "Prepare a Canton Zürich individual tax return.",
+    "longDescription": "Prepare a Canton Zürich individual tax return with a document checklist, sourced deductions and a filing entry sheet.",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "Help me start my Zürich tax return. Ask which tax year I need."
+    ]
+  },
+  "author": {
+    "name": "jappelbaum20"
+  }
+}

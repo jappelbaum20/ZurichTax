@@ -80,7 +80,7 @@ files only; it cannot guarantee that arbitrary edited public files are anonymous
 
 ## Install the skill
 
-Get the ready-to-upload ZIP and the individual [Claude](../adapters/claude/INSTALL-CLAUDE.md) and [ChatGPT](../adapters/chatgpt/INSTALL-CHATGPT.md) instructions from the [private 2025.1 release](https://github.com/jappelbaum20/ZurichTax/releases/tag/tax-2025.1). Its skill ZIP includes all 24 checksum-verified 2025 public files. For a local checkout, unpack the separate source ZIP at the repository root. [Sources and provenance](2025-PUBLIC-SOURCES.md)
+Get the ready-to-upload ZIP and the individual [Claude](../adapters/claude/INSTALL-CLAUDE.md) and [ChatGPT](../adapters/chatgpt/INSTALL-CHATGPT.md) instructions from the [2025.1 release](https://github.com/jappelbaum20/ZurichTax/releases/tag/tax-2025.1). Its skill ZIP includes all 24 checksum-verified 2025 public files. For a local checkout, unpack the separate source ZIP at the repository root. [Sources and provenance](2025-PUBLIC-SOURCES.md)
 To make the install files yourself, use a terminal (Git Bash on Windows) with Python 3 and Git.
 Start in a clean checkout of this private repository. From the repository root run the command below.
 The ZIP contains the committed skill, Python runner and year packs. The Markdown file is the
@@ -164,3 +164,7 @@ python3 -m unittest discover -s tests -v
 Some source tests require the local official cache (`TAX_SKILL_SOURCE_DIR`);
 without it those tests skip. The build evidence and remaining
 release steps are in [REVIEW.md](../REVIEW.md) and [RELEASE_CHECKLIST.md](../RELEASE_CHECKLIST.md).
+
+## Public source cache for marketplace installs
+
+The skill and plugin ZIPs include the reviewed public documents. A GitHub marketplace install contains the committed code and year packs. For 2025, download the [official source cache](https://github.com/jappelbaum20/ZurichTax/releases/download/tax-2025.1/zurich-tax-2025-sources.zip) and extract into a new folder on your device. Set `TAX_SKILL_SOURCE_DIR` to the absolute path of its `documents/official` subfolder for the runner. From the plugin root, run `python tools/validate_sources.py --year 2025 --source-dir "$TAX_SKILL_SOURCE_DIR" --accept --review-receipt rules/2025/source-review-2025.json`. In a hosted workspace without an external source cache, install the self-contained release ZIP to use the reviewed figures.

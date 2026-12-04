@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "zurich-tax",
+  "version": "2025.2.0",
+  "description": "Prepare a Canton Zürich individual tax return with a document checklist, sourced deductions and a filing entry sheet.",
+  "repository": "https://github.com/jappelbaum20/ZurichTax",
+  "author": {
+    "name": "jappelbaum20"
+  }
+}

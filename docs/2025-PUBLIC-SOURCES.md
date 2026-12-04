@@ -1,6 +1,6 @@
 # Public sources included with the 2025 skill
 
-The private 2025.1 release contains the 24 public files referenced by the core source lock and the three additional claim files. Each file was checked against its recorded byte count and SHA-256 digest. The installable skill includes them under `zurich-tax-skill/documents/official/`. For an existing checkout, extract the separate **zurich-tax-2025-sources.zip** at the repository root. [Download the release](https://github.com/jappelbaum20/ZurichTax/releases/tag/tax-2025.1)
+The 2025.1 release contains the 24 public files referenced by the core source lock and the three additional claim files. Each file was checked against its recorded byte count and SHA-256 digest. The installable skill includes them under `zurich-tax-skill/documents/official/`. For an existing checkout, extract the separate **zurich-tax-2025-sources.zip** at the repository root. [Download the release](https://github.com/jappelbaum20/ZurichTax/releases/tag/tax-2025.1)
 
 ## Where the seven missing copies came from
 

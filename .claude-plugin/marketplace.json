@@ -1,0 +1,16 @@
+{
+  "name": "zurich-tax-tools",
+  "owner": {
+    "name": "jappelbaum20"
+  },
+  "plugins": [
+    {
+      "name": "zurich-tax",
+      "source": "./",
+      "description": "Prepare a Canton Zürich individual tax return with a document checklist, sourced deductions and a filing entry sheet."
+    }
+  ],
+  "metadata": {
+    "description": "Skills for preparing individual tax returns in Canton Zürich."
+  }
+}

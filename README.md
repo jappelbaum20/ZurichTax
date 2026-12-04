@@ -1,20 +1,30 @@
-# Zurich Tax Skill
+# Zürich Tax Return Assistant for Claude and ChatGPT
 
-A model-neutral skill that guides a Canton Zürich taxpayer through a tax return with an AI assistant, year after year.
+Prepare a Canton Zürich individual tax return in Claude or ChatGPT. Build a document checklist, review deductions and prepare the figures to enter in your return. The 2025 downloads include 24 verified public tax documents.
+
+## Install
+
+| Where you want to use it | What to install |
+| --- | --- |
+| ChatGPT or Claude personal Skills | [Download the skill ZIP](https://github.com/jappelbaum20/ZurichTax/releases/latest/download/zurich-tax-skill.zip) and upload it in Skills. |
+| ChatGPT workspace or Claude Plugins | [Download the plugin ZIP](https://github.com/jappelbaum20/ZurichTax/releases/latest/download/zurich-tax-plugin.zip) and use the plugin upload option. |
+| Claude Code | `/plugin install zurich-tax --marketplace jappelbaum20/ZurichTax` |
+| Codex CLI | `codex plugin marketplace add jappelbaum20/ZurichTax`, then `codex plugin add zurich-tax@zurich-tax-tools` |
+
+Share the [latest release](https://github.com/jappelbaum20/ZurichTax/releases/latest) with your assistant and say **“Help me install Zürich Tax Return Assistant for this app.”** Hosted uploads require permission in your workspace. [Claude setup](adapters/claude/INSTALL-CLAUDE.md) · [ChatGPT and Codex setup](adapters/chatgpt/INSTALL-CHATGPT.md)
 
 ## Quick start
 
 **What it is.** Instructions, small Python tools (standard library only) and a year pack of sourced rules in
 `rules/<year>/`. Your assistant asks short questions, builds your document checklist, reads your figures, compares
-deduction options, prepares the entry sheet and saves your records. You see five stages: About you, Documents,
-Numbers, Choices, File and archive. It always shows "step n of N" and where you left off.
+deduction options, prepares the entry sheet and saves your records. The assistant shows your progress at each stage.
 
 **What it does not do.** It does not give tax advice, log in for you, hold or type your passwords or access codes,
 press the final submit button, or upload your documents. You approve three things yourself: the summary of your
 answers, your deduction choices and the final entry sheet. It does not promise the lowest possible tax.
 
 **First start.**
-1. Download the [ready-to-upload skill](https://github.com/jappelbaum20/ZurichTax/releases/download/tax-2025.1/zurich-tax-skill.zip) and follow the [Claude](adapters/claude/INSTALL-CLAUDE.md) or [ChatGPT](adapters/chatgpt/INSTALL-CHATGPT.md) instructions. For a local run, open the checkout in Claude Code or a repository-capable assistant and run `./tools/install-hooks.sh` once.
+1. Download the [ready-to-upload skill](https://github.com/jappelbaum20/ZurichTax/releases/latest/download/zurich-tax-skill.zip) and follow the [Claude](adapters/claude/INSTALL-CLAUDE.md) or [ChatGPT](adapters/chatgpt/INSTALL-CHATGPT.md) instructions. For a local run, open the checkout in Claude Code or a repository-capable assistant and run `./tools/install-hooks.sh` once.
 2. Say **“Use the Zürich Tax Skill to start my 2025 Zürich return. Ask me one question at a time.”** Substitute the tax year you actually need.
 3. Answer "Do you have Notion?". Yes: connect it in the assistant's own settings (never type a password or key into
    the chat). For local storage, run the skill on your device and keep the ignored `profile/` folder between sessions.
@@ -23,8 +33,7 @@ answers, your deduction choices and the final entry sheet. It does not promise t
 
 **Coming back later.** Say "continue my tax return". You get a "Where you left off" card: tax year, stage and step,
 what is done, what is missing and who must supply it, and one next action. Nothing you answered is asked again.
-Months after filing, tell the assistant when the assessment and the final bill arrive; it shows the difference
-against what you filed.
+When the assessment and final bill arrive, the assistant compares them with the filed figures.
 
 **Next year.** You see "Confirm for the new year": tick "Still correct" or write the new value. A changed address
 or insurer becomes a new version and the old one stays; a closed account is marked ended, not deleted. What happened

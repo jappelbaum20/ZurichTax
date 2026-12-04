@@ -1,0 +1,20 @@
+{
+  "name": "zurich-tax-tools",
+  "interface": {
+    "displayName": "Zürich Tax Tools"
+  },
+  "plugins": [
+    {
+      "name": "zurich-tax",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

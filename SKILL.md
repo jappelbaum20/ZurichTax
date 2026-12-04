@@ -1,9 +1,9 @@
 ---
 name: zurich-tax-skill
-description: Guide a Canton Zürich taxpayer through setup, intake, documents, numbers, deduction choices, filing and archive, year after year, with sourced rules, independent checks and taxpayer-controlled filing.
+description: Help prepare or resume a Canton Zürich individual tax return. Use for Swiss tax documents, municipal rates, deductions, withholding tax or a filing entry sheet. Check the requested tax year before using figures.
 ---
 
-# Zurich Tax Skill entry point
+# Zürich Tax Return Assistant
 
 Resolve resource paths relative to this SKILL.md. Read `AGENTS.md` first; it is the canonical, model-neutral
 method. Follow its module order, reviewer and taxpayer gates, source validation,

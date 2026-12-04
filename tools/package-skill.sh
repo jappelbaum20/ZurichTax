@@ -19,5 +19,7 @@ if [ "$#" -eq 2 ]; then
     python3 -m tools.package_sources "$2" "$stage/skill.zip" "$stage/sources.zip" "${TAX_SKILL_SOURCE_DIR:-documents/official}"
     mv -f "$stage/sources.zip" "output/zurich-tax-$2-sources.zip"
 fi
+python3 -m tools.package_plugin "$stage/skill.zip" "$stage/plugin.zip"
+mv -f "$stage/plugin.zip" output/zurich-tax-plugin.zip
 mv -f "$stage/skill.zip" output/zurich-tax-skill.zip
 echo "Created output/zurich-tax-skill.zip"
