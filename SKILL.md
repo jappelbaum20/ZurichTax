@@ -1,6 +1,6 @@
 ---
 name: zurich-tax-skill
-description: Help prepare or resume a Canton Zürich individual tax return. Use for Swiss tax documents, municipal rates, deductions, withholding tax or a filing entry sheet. Check the requested tax year before using figures.
+description: Prepare or resume a Canton Zürich individual tax return. Use for document checklists, municipal rates, deductions, withholding and a filing entry sheet for the requested tax year.
 ---
 
 # Zürich Tax Return Assistant

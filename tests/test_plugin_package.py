@@ -10,6 +10,16 @@ from tools.package_plugin import build_plugin
 
 
 class PluginPackageTests(unittest.TestCase):
+    def test_skill_descriptions_fit_claude_upload_and_match(self):
+        root = Path(__file__).resolve().parents[1]
+        descriptions = []
+        for file in ("SKILL.md", "skills/zurich-tax-skill/SKILL.md"):
+            lines = (root / file).read_text(encoding="utf-8").splitlines()
+            description = next(line.removeprefix("description: ") for line in lines if line.startswith("description: "))
+            self.assertTrue(0 < len(description) <= 200, file)
+            descriptions.append(description)
+        self.assertEqual(*descriptions)
+
     def test_release_plugin_wraps_the_complete_skill_and_versioned_manifests(self):
         revision = check_output(["git", "rev-parse", "HEAD"]).strip()
         with tempfile.TemporaryDirectory() as tmp:

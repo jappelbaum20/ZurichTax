@@ -23,5 +23,6 @@ for host in chatgpt claude; do
     python3 -m tools.package_plugin "$stage/skill.zip" "$stage/$host.zip" "$host"
     mv -f "$stage/$host.zip" "output/zurich-tax-$host-plugin.zip"
 done
+cp output/zurich-tax-claude-plugin.zip output/zurich-tax-claude.plugin
 mv -f "$stage/skill.zip" output/zurich-tax-skill.zip
 echo "Created output/zurich-tax-skill.zip"

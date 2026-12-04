@@ -7,8 +7,8 @@ Prepare a Canton Zürich individual tax return in Claude or ChatGPT. Build a doc
 | Where you want to use it | What to install |
 | --- | --- |
 | ChatGPT or Claude personal Skills | [Download the skill ZIP](https://github.com/jappelbaum20/ZurichTax/releases/latest/download/zurich-tax-skill.zip) and upload it in Skills. |
-| ChatGPT workspace or Claude Plugins | Use the plugin upload option with the [ChatGPT plugin ZIP](https://github.com/jappelbaum20/ZurichTax/releases/latest/download/zurich-tax-chatgpt-plugin.zip) or [Claude plugin ZIP](https://github.com/jappelbaum20/ZurichTax/releases/latest/download/zurich-tax-claude-plugin.zip). |
-| Claude Code | `/plugin install zurich-tax --marketplace jappelbaum20/ZurichTax` |
+| ChatGPT workspace or Claude Plugins | Use the plugin upload option with the [ChatGPT plugin ZIP](https://github.com/jappelbaum20/ZurichTax/releases/latest/download/zurich-tax-chatgpt-plugin.zip) or [Claude plugin file](https://github.com/jappelbaum20/ZurichTax/releases/latest/download/zurich-tax-claude.plugin). |
+| Claude Code | `/plugin marketplace add jappelbaum20/ZurichTax`, then `/plugin install zurich-tax@zurich-tax-tools` |
 | Codex CLI | `codex plugin marketplace add jappelbaum20/ZurichTax`, then `codex plugin add zurich-tax@zurich-tax-tools` |
 
 Share the [latest release](https://github.com/jappelbaum20/ZurichTax/releases/latest) with your assistant and say **“Help me install Zürich Tax Return Assistant for this app.”** Hosted uploads require permission in your workspace. [Claude setup](adapters/claude/INSTALL-CLAUDE.md) · [ChatGPT and Codex setup](adapters/chatgpt/INSTALL-CHATGPT.md)
