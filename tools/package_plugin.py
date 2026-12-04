@@ -20,6 +20,7 @@ def build_plugin(skill_path: Path, plugin_path: Path, host: str) -> None:
             plugin.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
         for member in skill.infolist():
             info = ZipInfo("skills/" + member.filename, member.date_time)
+            info.create_system = member.create_system
             info.external_attr = member.external_attr
             plugin.writestr(info, skill.read(member), compress_type=member.compress_type)
 
