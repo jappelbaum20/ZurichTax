@@ -10,7 +10,7 @@ Logic lives in `tools/setup_flow.py`; the Notion tables are described in
 Ask the question `ask_notion`. Three answers are possible: uses Notion; does
 not use Notion but would like to; wants everything on the computer.
 
-- Wants everything on the computer: go to step 4 with the local folder. Say
+- Wants everything on the computer: go to step 3 to record consent and the three identifier choices, then create the local folder in step 4. Say
   that moving to Notion later is possible.
 - Would like to: show `create_account` and `connect_notion`, then wait.
   Show only the note for the assistant the taxpayer is using

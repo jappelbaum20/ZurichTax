@@ -32,3 +32,16 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt pytest
       - run: python -m pytest -q -p no:cacheprovider
+      - name: Package the tested skill
+        if: github.event_name == 'push'
+        run: ./tools/package-skill.sh
+      - name: Save Claude and ChatGPT install files
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: zurich-tax-install-files
+          path: |
+            output/zurich-tax-skill.zip
+            output/zurich-tax-public-core.md
+            adapters/chatgpt/instructions.md
+          if-no-files-found: error

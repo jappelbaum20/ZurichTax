@@ -105,7 +105,7 @@ class ClaimBook:
 
     # -- loading
     @classmethod
-    def load(cls, year: int, root=None, source_dir=None) -> "ClaimBook":
+    def load(cls, year: int, root=None, source_dir=None, *, require_sources: bool = False) -> "ClaimBook":
         policy = year_pack.figure_policy(year, root)
         if not policy.figures_allowed:
             return cls(year, {}, {}, {}, status=policy.status, label=policy.label, figures_allowed=False,
@@ -131,12 +131,15 @@ class ClaimBook:
         book = cls(year, claims, tables, documents, status=policy.status, label=policy.label,
                    figures_allowed=True, provisional_note=policy.message, origin=origin, file_status=file_status)
         directory = source_dir or os.environ.get("TAX_SKILL_SOURCE_DIR")
+        if require_sources and not directory:
+            directory = year_pack.ROOT / "documents" / "official"
         if directory:
             book.verified, book.problems = book.verify_sources(directory)
             mismatches = [p for p in book.problems if "does not match" in p]
-            if mismatches:   # a changed official file stops every figure from this pack
+            blockers = list(book.problems) if require_sources and policy.status == "reviewed" else mismatches
+            if blockers:
                 return cls(year, {}, {}, {}, status=policy.status, label=policy.label, figures_allowed=False,
-                           provisional_note=f"Figures for tax year {year} are stopped: " + "; ".join(mismatches),
+                           provisional_note=f"Figures for tax year {year} are stopped: " + "; ".join(blockers),
                            verified=False, problems=book.problems)
         return book
 

@@ -43,7 +43,6 @@ from tools.storage.atomic import write_atomic
 from tools.storage.consent import AHV_RE, IBAN_RE, Consent, load_sensitive_questions
 from tools.withholding import arrival_facts, decide_route, facts_from_answers
 from tools.withholding.compare import compare_voluntary_nov
-from tools.withholding.book import load_book as load_withholding_book
 from tools.withholding.credit import credit_withheld
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -159,6 +158,7 @@ class Journey:
         self.vault = vault
         self.home = Path(home)
         self.rules_root = rules_root
+        self.require_sources = session.run.run_kind == "real"
         self.source_dir = source_dir
         self.year = session.run.tax_year
         self.out_dir = self.home / "output" / str(self.year)
@@ -239,7 +239,10 @@ class Journey:
 
     def book(self) -> ClaimBook:
         self.require_figures()
-        return ClaimBook.load(self.year, self.rules_root, self.source_dir)
+        return self._claim_book()
+
+    def _claim_book(self) -> ClaimBook:
+        return ClaimBook.load(self.year, self.rules_root, self.source_dir, require_sources=self.require_sources)
 
     def label(self) -> str:
         """The label every figure carries ('' for a reviewed pack)."""
@@ -250,7 +253,7 @@ class Journey:
         stage and changes nothing. ``found`` False means: answer from an official source and name it, or say it is
         not covered."""
         from tools.explain import explain
-        return explain(term, self.year, root=self.rules_root, source_dir=self.source_dir)
+        return explain(term, self.year, root=self.rules_root, source_dir=self.source_dir, require_sources=self.require_sources)
 
     def filing_gate(self) -> tuple[bool, str]:
         """``(open, reason)``. Closed while the pack or any claim file a figure used is a candidate."""
@@ -260,7 +263,9 @@ class Journey:
         if self.policy.filing_blocked:
             reasons.append(self.policy.message)
         else:
-            book = ClaimBook.load(self.year, self.rules_root, self.source_dir)
+            book = self._claim_book()
+            if not book.figures_allowed:
+                return False, book.provisional_note
             for claim_id in self.data["claims_used"]:      # replay what the figures used, then read the label
                 try:
                     book.claim(claim_id)
@@ -268,7 +273,7 @@ class Journey:
                     try:
                         book.table(claim_id)
                     except MissingClaim:
-                        pass
+                        reasons.append(f"A rule used for a figure is missing from this year’s pack: {claim_id}.")
             if "provisional" in book.label.lower():
                 reasons.append(f"Some figures rest on rules that have not been reviewed yet: {book.label}.")
         return (not reasons, " ".join(reasons))
@@ -385,7 +390,7 @@ class Journey:
         answers = self.effective_answers()
         if answers.get("quellensteuer", {}).get("value") is not True:
             return None
-        decision = decide_route(facts_from_answers(answers), book=load_withholding_book(self.year, self.rules_root, self.source_dir),
+        decision = decide_route(facts_from_answers(answers), book=self._claim_book(),
                                 tax_year=self.year)
         self._use(decision.claims)
         self._save()
@@ -528,7 +533,7 @@ class Journey:
             return {"comparison": "voluntary_nov", "status": CANNOT, "recommendation": None,
                     "text": "Cannot quantify yet. A fact is missing or unclear: still needed: " + ", ".join(missing) + "."}
         try:
-            result = compare_voluntary_nov(**facts, book=load_withholding_book(self.year, self.rules_root, self.source_dir))
+            result = compare_voluntary_nov(**facts, book=self._claim_book())
         except (tax_estimate.NeedsInput, TypeError, ValueError, KeyError, ArithmeticError):
             return {"comparison": "voluntary_nov", "status": CANNOT, "recommendation": None,
                     "text": "Cannot quantify yet. A fact is missing or unclear: the facts given could not be used as they are."}

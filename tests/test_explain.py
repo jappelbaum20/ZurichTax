@@ -56,13 +56,13 @@ class GlossaryStructureTests(unittest.TestCase):
 class ExplainTests(unittest.TestCase):
     def test_journey_loads_claims_only_when_the_answer_uses_figures(self):
         from tools.journey import Journey
-        journey = SimpleNamespace(year=2025, rules_root=None, source_dir=None)
+        journey = SimpleNamespace(year=2025, rules_root=None, source_dir=None, require_sources=False)
         with patch.object(ClaimBook, "load", wraps=ClaimBook.load) as load:
             self.assertFalse(Journey.explain(journey, "unknown topic")["found"])
             self.assertTrue(Journey.explain(journey, "Schuldzinsen")["source"]["url"])
             load.assert_not_called()
             self.assertTrue(Journey.explain(journey, "pillar 3a")["figures"])
-            load.assert_called_once_with(2025, None, None)
+            load.assert_called_once_with(2025, None, None, require_sources=False)
 
     def test_claims_from_another_year_cannot_supply_an_answer(self):
         with self.assertRaises(ex.GlossaryError):

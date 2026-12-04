@@ -7,12 +7,12 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
-import unicodedata
 import unittest
 from decimal import Decimal as D
 from pathlib import Path
+
+from pdf_quotes import page_contains
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -370,10 +370,6 @@ class SourceTests(unittest.TestCase):
 
     @unittest.skipUnless(CACHE and shutil.which("pdftotext"), "needs TAX_SKILL_SOURCE_DIR and pdftotext (Poppler; Windows: scoop install poppler, Linux: apt install poppler-utils)")
     def test_cached_files_match_hashes_and_quotes_are_on_the_stated_page(self):
-        def norm(text):
-            text = re.sub(r"\u00ad\s*", "", unicodedata.normalize("NFC", text)).replace("\u2019", "'")
-            return re.sub(r"\s+", " ", re.sub(r"-\s*\n\s*", "", text)).strip()
-        pages: dict = {}
         for doc_id, doc in self.EXT["documents"].items():
             path = Path(self.CACHE) / doc["cache_filename"]
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), doc["sha256"], doc_id)
@@ -382,12 +378,8 @@ class SourceTests(unittest.TestCase):
             if source["pdf_page"] == 0:     # the municipal rates come from a CSV, not a PDF
                 continue
             doc = BOOK.documents[source["document_id"]]
-            key = (doc["cache_filename"], source["pdf_page"])
-            if key not in pages:
-                out = subprocess.run(["pdftotext", "-enc", "UTF-8", "-f", str(key[1]), "-l", str(key[1]), "-raw",
-                                      str(Path(self.CACHE) / key[0]), "-"], capture_output=True, check=True)
-                pages[key] = norm(out.stdout.decode("utf8", "replace"))
-            self.assertIn(norm(source["locator"]), pages[key], cid)
+            path = Path(self.CACHE) / doc["cache_filename"]
+            self.assertTrue(page_contains(path, source["pdf_page"], source["locator"]), cid)
 
 
 class MissingAndOddFactsTests(unittest.TestCase):

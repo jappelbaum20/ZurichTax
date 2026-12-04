@@ -41,7 +41,9 @@ def _claim_file_paths() -> list[str]:
 
 
 PUBLIC_CORE_FILES = (
-    'AGENTS.md',
+    'AGENTS.md', 'docs/JOURNEY.md', 'docs/STORAGE.md', 'BUILD_STATUS.md',
+    *(f'adapters/{host}/{guide}.md' for host in ('claude', 'chatgpt')
+      for guide in ('BROWSER', 'NOTION-SETUP', 'NOTION-BRIDGE')),
     *(f'modules/00-setup/{name}' for name in ('GOAL.md', 'INSTRUCTIONS.md', 'USER-TEXTS.md')),
     'orchestration/roles.md', 'orchestration/pipeline.json', 'orchestration/handoff-template.md',
     *(f'modules/{module}/{name}' for module, companion in MODULE_COMPANIONS.items()
@@ -91,7 +93,7 @@ def build_bundle(root: Path) -> str:
         'This deterministic bundle contains only the explicitly listed public method '
         'files. Each source path and SHA-256 identifies its original bytes; hashes '
         'alone do not prove review or accuracy. No taxpayer profile, personal '
-        'documents, output, source PDFs, review receipt, tools, examples or Git '
+        'documents, output, source PDFs, executable tools, examples or Git '
         'metadata are included. Use the repository for those referenced resources '
         'and current build status. Official source validation and taxpayer-specific '
         'review remain required.\n'

@@ -5,6 +5,8 @@ canonical method. Preserve the repository tree so the wrapper can actually
 reach the modules, rules and orchestration files. Availability, upload controls
 and file limits depend on the Claude product and account.
 
+For the uploadable ZIP and Claude menu steps, see [Install the skill](../../docs/SETUP.md#install-the-skill).
+
 ## Claude Code
 
 Place a copy of the complete repository in a supported project skill location,
@@ -31,15 +33,14 @@ but a role switch alone does not establish independence. If no distinct
 reviewer is available, leave the review pending; an unverified check fails.
 The taxpayer must approve gates 01, 06 and 08 and personally file.
 
-The knowledge bundle intentionally excludes official PDFs, review receipts and
-code. Run source validation locally as described in the root README. If the
+The knowledge bundle includes the recorded review receipt. Official PDFs and executable tools require the repository or skill package and a separate source cache. Run source validation locally as described in the root README. If the
 runtime cannot verify that a result is bound to the exact reviewed rules,
 sources and receipt, keep the affected result pending. This setup is documented
 but has not yet passed the required fresh-platform fictional-run test.
 
 ## Guided journey (v2)
 
-Drive the work with `tools/journey.py` (`docs/JOURNEY.md`), not by hand. The taxpayer sees five stages (About you,
+When Python and the skill tree are available, drive the work with `tools/journey.py` (see `docs/JOURNEY.md`). With Project knowledge alone, use the bundled guide for intake and checklists, offer a resume card, and keep calculations pending. The taxpayer sees five stages (About you,
 Documents, Numbers, Choices, File and archive), "step n of N" and, when coming back, the "Where you left off" card
 (say "continue my tax return"). Year rules come from `rules/<year>/`: reviewed (figures allowed), candidate (figures
 labelled provisional, filing blocked until an independent source review passes) or missing (documents and master data
