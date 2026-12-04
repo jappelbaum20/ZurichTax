@@ -33,6 +33,7 @@ returns `found: False` and the rule for answering (official sources only, named;
 - **Pack status** (`mode`): `full` (reviewed), `provisional` (candidate: every figure labelled provisional, and
   `approve("08-filing")` and `fill_options` raise `FilingBlocked` until a source review passes) or `collect_only`
   (missing: documents and master data only; figure steps raise `PackNotReady`; the card says when to return).
+- For a real return using a reviewed pack, the runner checks the source cache before returning rule amounts or opening the filing gate. Supply `source_dir`, set `TAX_SKILL_SOURCE_DIR`, or use the repository’s `documents/official/` folder. Missing or changed pins leave the figures pending. Intake and document collection remain available.
 - **Approvals** are the pipeline gates. A later step cannot begin before the earlier one is closed, an approval is
   bound to the exact files, and a changed file cancels it. `approve` needs the literal `True`.
 - **Silent checks.** Each step is checked by `automatic_checks` (reviewer id `automatic-check`): deterministic code

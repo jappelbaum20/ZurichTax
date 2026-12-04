@@ -55,7 +55,7 @@ entry in the taxpayer's own data folder (see `docs/SCREEN-MAP-VERIFICATION.md`).
    private paths, but is local, can be bypassed, and cannot recognize every
    sensitive fact. Independently review all material before sharing.
 4. For the 2025 year pack (`rules/2025/`, status in its `pack.json`), inspect the pinned official-source list and
-   explicitly fetch the official PDFs into ignored local storage, then validate
+   fetch the pinned core PDFs and additional claim sources (PDFs, a CSV and a tariff file) into ignored local storage, then validate
    those exact bytes and the existing independent review record:
 
    ```sh
@@ -78,6 +78,20 @@ needed, consider the provider's available no-training settings, and choose what
 to upload deliberately. The generated knowledge bundle contains public method
 files only; it cannot guarantee that arbitrary edited public files are anonymous.
 
+## Install the skill
+
+Download and unpack **zurich-tax-install-files** from the successful main-branch test run for your version in the repository’s Actions tab. The installable ZIP is inside `output/`. To build the same files from a clean Git checkout, run the following at its root.
+The ZIP contains the committed skill, Python runner and year packs. The Markdown file is the
+knowledge-only alternative for a Project. Review the files before uploading either to a provider.
+
+```sh
+./tools/package-skill.sh
+```
+
+- **Claude:** Open **Customize → Skills**, choose **+ → Create skill**, upload the ZIP and enable it. In Claude Code you can also use the checkout directly. [Claude instructions](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+- **ChatGPT:** In a workspace with skill uploads, open **Plugins → Skills → Add → Upload from your computer**. Follow the upload and review prompts. A Project can use the Markdown file and the instructions below. [ChatGPT instructions](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)
+- **First conversation:** Say “Use the Zürich Tax Skill to start my 2025 Zürich return.” The first question offers Notion or your own computer. Choose the tax year you need. For the own-computer option, use a local checkout with persistent storage. A hosted chat with knowledge alone can guide intake and provide a checklist and a resume card. Source-validated figures require the runner and the pinned official files.
+
 ## Five-minute platform setup
 
 Prepare the repository and official sources first. Product capabilities and
@@ -92,7 +106,7 @@ platform run has succeeded.
 2. For Claude.ai Projects, build the single public-core bundle with
    `python3 tools/build_knowledge.py` and add the reviewed output as Project
    knowledge, or use the product's supported skill packaging where available.
-3. Ask the session to read `AGENTS.md`, then start module 01. Where native
+3. Ask the session to read `AGENTS.md`, then start with the storage and consent questions in module 00. Where native
    subagents are available, use a worker and a fresh independent reviewer.
    See [Claude setup](../adapters/claude/README.md).
 
@@ -104,9 +118,9 @@ platform run has succeeded.
    instruction field. Check current product size and retrieval limits and that
    the session can retrieve a chosen module and rule; use a repository-capable
    environment if it cannot. See [knowledge files](../adapters/chatgpt/knowledge-files.md).
-3. Start module 01 and arrange a reviewer genuinely independent from the worker;
+3. Start with storage and consent in module 00. For the review gates, arrange a reviewer genuinely independent from the worker;
    a role switch alone is only a preliminary pass. The bundle excludes official
-   PDFs, the review record and code. If the runtime cannot validate the exact
+   PDFs and executable tools. It includes the recorded review receipt. If the runtime cannot validate the exact
    reviewed sources, rules and receipt, keep affected rule-based results pending;
    a pasted status is not that validation.
 

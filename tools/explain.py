@@ -107,7 +107,7 @@ def _where(source: Mapping[str, Any], documents: Mapping[str, Mapping]) -> dict[
             "page": source["pdf_page"], "url": doc.get("url", source.get("url", ""))}
 
 
-def explain(term: str, year: int, *, root=None, book: ClaimBook | None = None, source_dir=None) -> dict[str, Any]:
+def explain(term: str, year: int, *, root=None, book: ClaimBook | None = None, source_dir=None, require_sources: bool = False) -> dict[str, Any]:
     """What the year's glossary says about a term, with its official page and the year's amounts.
 
     ``found`` is False when the year has no glossary or the term is not in it; ``text`` then tells the assistant
@@ -123,7 +123,7 @@ def explain(term: str, year: int, *, root=None, book: ClaimBook | None = None, s
     if book is not None and book.year != year:
         raise GlossaryError(f"the supplied claims are not for tax year {year}")
     if entry["figures"]:
-        book = book.fresh() if book is not None else ClaimBook.load(year, root, source_dir)
+        book = book.fresh() if book is not None else ClaimBook.load(year, root, source_dir, require_sources=require_sources)
     documents = dict(book.documents) if book is not None else {}
     if not documents:                      # a pack that allows no figures still names its documents
         pack = year_pack.load_pack(year, root)

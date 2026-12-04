@@ -14,11 +14,10 @@ press the final submit button, or upload your documents. You approve three thing
 answers, your deduction choices and the final entry sheet. It does not promise the lowest possible tax.
 
 **First start.**
-1. Use Python 3.10 or later and Git. Clone this repository and run `./tools/install-hooks.sh` once (privacy check).
-2. Give your assistant the repository (Claude Code: open it; Claude.ai or ChatGPT: see `adapters/`) and say:
-   "Read AGENTS.md and start my Zurich tax return for the latest tax year."
+1. Follow [Install on Claude or ChatGPT](docs/SETUP.md#install-the-skill) for the upload or Project instructions. For a local run, open the checkout in Claude Code or a repository-capable assistant and run `./tools/install-hooks.sh` once.
+2. Say **“Use the Zürich Tax Skill to start my 2025 Zürich return. Ask me one question at a time.”** Substitute the tax year you actually need.
 3. Answer "Do you have Notion?". Yes: connect it in the assistant's own settings (never type a password or key into
-   the chat). No: everything works on this computer in the ignored `profile/` folder.
+   the chat). For local storage, run the skill on your device and keep the ignored `profile/` folder between sessions.
 4. Read the consent screen. For the AHV number, IBAN and policy numbers choose: store, store masked, or keep local.
 5. Follow the stages. Your assistant checks its own work silently and only tells you when a check fails.
 

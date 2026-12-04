@@ -1,6 +1,6 @@
 # Build status
 
-Version 2 (guided, multi-year, Canton Zürich) is built on branch `wp8/proof` and has not been pushed. This file says
+Version 2 (guided, multi-year, Canton Zürich) is on `main`. This file says
 what was run, on which platform, with what result, and what is still open. Goal by goal evidence is in
 [docs/GOAL-EVIDENCE.md](docs/GOAL-EVIDENCE.md); the goals are in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
@@ -36,7 +36,7 @@ what was run, on which platform, with what result, and what is still open. Goal 
   with a real Notion connector. A whole journey, stop and resume during setup, changes to existing rows and the
   roll-over to the next year have not been run against a real Notion; those are tested against a fake connector only.
 - Linux was run once locally (WSL Ubuntu, see the table) without the PDF cache and without Poppler, so 18 tests skipped.
-  The CI workflow has never run because nothing has been pushed.
+  Current Linux CI results are available in the repository’s Actions tab.
 - `pdftotext` (Poppler) is still needed by the tests that read the official PDF bytes. They skip with a message that
   names the tool and how to get it (Windows: `scoop install poppler`, Linux: `apt install poppler-utils`).
 - The Notion bridge (`tools/storage/notion_bridge.py`, `adapters/*/NOTION-BRIDGE.md`) was tested with a scripted

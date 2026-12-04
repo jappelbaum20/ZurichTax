@@ -10,12 +10,12 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
-import unicodedata
 import unittest
 from decimal import Decimal as D
 from pathlib import Path
+
+from pdf_quotes import page_contains
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -75,7 +75,7 @@ class TariffLookupTests(unittest.TestCase):
         with self.assertRaises(NeedsInput):
             rate_percent(book, "Z0N", 5000)
         with self.assertRaises(NeedsInput):
-            rate_percent(book, "A0", 5000)  # the church letter decides the tariff
+            rate_percent(book, "A0", 5000)
 
     @unittest.skipUnless(RAW and RAW.exists(), "needs TAX_SKILL_SOURCE_DIR")
     def test_table_is_the_raw_file_for_every_row_of_the_codes_we_hold(self):
@@ -304,21 +304,13 @@ class TariffClaimFileTests(unittest.TestCase):
 
     @unittest.skipUnless(CACHE and shutil.which("pdftotext"), "needs TAX_SKILL_SOURCE_DIR and pdftotext (Poppler; Windows: scoop install poppler, Linux: apt install poppler-utils)")
     def test_cached_files_match_hashes_and_quotes_are_on_the_stated_page(self):
-        def norm(text):
-            text = re.sub("­\\s*", "", unicodedata.normalize("NFC", text)).replace("’", "'").replace("‘", "'")
-            return re.sub(r"\s+", " ", re.sub(r"-\s*\n\s*", "", text)).strip()
         for doc_id, doc in FILE["documents"].items():
             self.assertEqual(hashlib.sha256((Path(CACHE) / doc["cache_filename"]).read_bytes()).hexdigest(), doc["sha256"], doc_id)
-        pages: dict = {}
         for cid, claim in FILE["claims"].items():
             source = claim["source"]
             doc = FILE["documents"].get(source["document_id"]) or BOOK.documents[source["document_id"]]
-            key = (doc["cache_filename"], source["pdf_page"])
-            if key not in pages:
-                out = subprocess.run(["pdftotext", "-enc", "UTF-8", "-f", str(key[1]), "-l", str(key[1]), "-raw",
-                                      str(Path(CACHE) / key[0]), "-"], capture_output=True, check=True)
-                pages[key] = norm(out.stdout.decode("utf8", "replace"))
-            self.assertIn(norm(source["locator"]), pages[key], cid)
+            path = Path(CACHE) / doc["cache_filename"]
+            self.assertTrue(page_contains(path, source["pdf_page"], source["locator"]), cid)
 
 
 class CorrectedMainFileQuoteTests(unittest.TestCase):
@@ -331,19 +323,14 @@ class CorrectedMainFileQuoteTests(unittest.TestCase):
 
     @unittest.skipUnless(CACHE and shutil.which("pdftotext"), "needs TAX_SKILL_SOURCE_DIR and pdftotext (Poppler; Windows: scoop install poppler, Linux: apt install poppler-utils)")
     def test_quotes_are_contiguous_on_the_stated_page_and_carry_no_ellipsis(self):
-        def join(text):  # only line breaks and hyphenation are joined: the quote must be the printed text
-            text = re.sub("\u00ad\\s*", "", unicodedata.normalize("NFC", text))
-            return re.sub(r"\s+", " ", re.sub(r"-\s*\n\s*", "", text)).strip()
         main = json.loads((ROOT / "rules/2025/zh-2025.json").read_text(encoding="utf8"))["claims"]
         withholding = json.loads((ROOT / "rules/2025/withholding-2025.json").read_text(encoding="utf8"))["claims"]
         for cid in self.CLAIMS:
             claim = main.get(cid) or withholding[cid]
             src = claim["source"]
             doc = BOOK.documents[src["document_id"]]
-            out = subprocess.run(["pdftotext", "-enc", "UTF-8", "-f", str(src["pdf_page"]), "-l", str(src["pdf_page"]), "-raw",
-                                  str(Path(CACHE) / doc["cache_filename"]), "-"], capture_output=True, check=True)
             self.assertNotIn("[...]", src["locator"], cid)
-            self.assertIn(src["locator"], join(out.stdout.decode("utf8", "replace")), cid)
+            self.assertTrue(page_contains(Path(CACHE) / doc["cache_filename"], src["pdf_page"], src["locator"]), cid)
 
 
 if __name__ == "__main__":

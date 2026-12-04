@@ -67,6 +67,12 @@ in the stage that handles it, from their documents.
 
 ## Where data goes
 
+Before offering storage, identify which environment is running. A hosted chat or its temporary Python sandbox
+cannot promise storage on the taxpayer’s own computer. For the local-only choice, use a checkout on their device
+before collecting private facts. Even with Notion selected, keep full local-only or masked identifiers out of a hosted chat. Collect them only where the local store actually runs on the taxpayer’s device. In a knowledge-only Project, start with a checklist and offer a resume card the
+taxpayer can save. Only say a vault or saved run exists after the storage operation succeeds. Keep the skill’s
+installed files separate from the taxpayer’s persistent profile.
+
 First start asks whether the taxpayer has Notion (the vault, default) and shows a consent screen: what goes to Notion,
 what stays on the computer, and for each sensitive identifier (AHV number, IBAN, policy numbers) store, store masked or
 keep local. Declining Notion works end to end on the local backend. Never ask for a Notion password or token in chat.

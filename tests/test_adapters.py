@@ -84,7 +84,11 @@ class AdapterTests(unittest.TestCase):
 
     def test_public_core_allowlist_covers_method_files_once(self):
         allowed_suffixes = {'.md', '.yaml', '.json', '.csv'}
-        expected = {'AGENTS.md'}
+        guides = {'AGENTS.md', 'BUILD_STATUS.md', 'docs/JOURNEY.md', 'docs/STORAGE.md'}
+        for host in ('claude', 'chatgpt'):
+            for guide in ('BROWSER', 'NOTION-SETUP', 'NOTION-BRIDGE'):
+                guides.add(f'adapters/{host}/{guide}.md')
+        expected = guides.copy()
         for directory in ('orchestration', 'modules', 'rules', 'templates'):
             for current, subdirectories, names in os.walk(ROOT / directory, followlinks=False):
                 # Never traverse ignored user folders or symlinks during a packaging test.
@@ -98,7 +102,7 @@ class AdapterTests(unittest.TestCase):
                     and Path(name).suffix.lower() in allowed_suffixes)
         self.assertEqual(len(PUBLIC_CORE_FILES), len(set(PUBLIC_CORE_FILES)))
         self.assertEqual(set(PUBLIC_CORE_FILES), expected)
-        self.assertTrue(all(path == 'AGENTS.md' or path.split('/')[0] in
+        self.assertTrue(all(path in guides or path.split('/')[0] in
                             {'orchestration', 'modules', 'rules', 'templates'}
                             for path in PUBLIC_CORE_FILES))
 
