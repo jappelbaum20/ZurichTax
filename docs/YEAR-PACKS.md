@@ -62,6 +62,8 @@ answers from the official guide directly.
 
 ## Onboarding a new year
 
+Follow the [annual publisher list and first-use procedure](JOURNEY.md#finding-the-sources-for-a-new-tax-year) whenever someone requests a year whose rules are missing or still provisional.
+
 `tools/onboard_year.py --year N` carries the rules, the field map, every claim file listed in `claim_files` and the
 screen map into the draft as candidate and unverified, records the document catalogue baseline (`document_catalogue`:
 file, sha256 and a copy `document-catalogue-N.json` in the pack, which a test compares with the hash) and writes a change report. The report compares the claims and tables of every claim file as well as the main file, and lists sentences with a figure that no claim explains as candidates for new claims (a heuristic list for the reviewer). A guide whose bytes did not change reports no changed claim; a claim

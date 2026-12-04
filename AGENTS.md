@@ -9,6 +9,8 @@ allowed), `candidate` (figures labelled provisional, filing blocked until an ind
 verified. Do not claim to prepare, calculate, review or file a return using unsupported branches, missing rules,
 unverified sources or unavailable documents.
 
+When someone starts or resumes a return for a year without reviewed rules, follow **Finding the sources for a new tax year** in `docs/JOURNEY.md` during that session. Look up the requested year even if no maintainer has updated the skill.
+
 ## Governing principles
 
 - The skill prepares and checks; the taxpayer provides facts, makes decisions,
