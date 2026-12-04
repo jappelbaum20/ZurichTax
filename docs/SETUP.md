@@ -80,15 +80,17 @@ files only; it cannot guarantee that arbitrary edited public files are anonymous
 
 ## Install the skill
 
-If someone gave you `zurich-tax-skill.zip`, go straight to the Claude or ChatGPT instructions below.
+Get the ready-to-upload ZIP and the individual [Claude](../adapters/claude/INSTALL-CLAUDE.md) and [ChatGPT](../adapters/chatgpt/INSTALL-CHATGPT.md) instructions from the [private 2025.1 release](https://github.com/jappelbaum20/ZurichTax/releases/tag/tax-2025.1). Its skill ZIP includes all 24 checksum-verified 2025 public files. For a local checkout, unpack the separate source ZIP at the repository root. [Sources and provenance](2025-PUBLIC-SOURCES.md)
 To make the install files yourself, use a terminal (Git Bash on Windows) with Python 3 and Git.
 Start in a clean checkout of this private repository. From the repository root run the command below.
 The ZIP contains the committed skill, Python runner and year packs. The Markdown file is the
 knowledge-only alternative for a Project. Review the files before uploading either to a provider.
 
 ```sh
-./tools/package-skill.sh
+./tools/package-skill.sh --with-sources 2025
 ```
+
+For a code-only build without a local public source cache, use `./tools/package-skill.sh` with no arguments.
 
 - **Claude:** Open **Customize → Skills**, choose **+ → Create skill**, upload the ZIP and enable it. In Claude Code you can also use the checkout directly. [Claude instructions](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
 - **ChatGPT:** In a workspace with skill uploads, open **Plugins → Skills → Add → Upload from your computer**. Follow the upload and review prompts. A Project can use the Markdown file and the instructions below. [ChatGPT instructions](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)

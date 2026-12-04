@@ -4,6 +4,10 @@ Version 2 (guided, multi-year, Canton Zürich) is on `main`. This file says
 what was run, on which platform, with what result, and what is still open. Goal by goal evidence is in
 [docs/GOAL-EVIDENCE.md](docs/GOAL-EVIDENCE.md); the goals are in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
+## 2025.1 install files
+
+The private native skill ZIP includes all 24 public source files for 2025. Each matches the size and SHA-256 recorded in the reviewed year pack. The Project knowledge file supports the guided method. The native skill includes the executable runner and public source files for calculations. [Release files](https://github.com/jappelbaum20/ZurichTax/releases/tag/tax-2025.1) · [Source provenance](docs/2025-PUBLIC-SOURCES.md)
+
 ## What works
 
 - A journey runner (`tools/journey.py`, see `docs/JOURNEY.md`) for five stages: About you, Documents, Numbers, Choices,
@@ -35,8 +39,7 @@ what was run, on which platform, with what result, and what is still open. Goal 
   data: connection test, vault creation (7 tables, 18 views), five records and their read-back, through the bridge
   with a real Notion connector. A whole journey, stop and resume during setup, changes to existing rows and the
   roll-over to the next year have not been run against a real Notion; those are tested against a fake connector only.
-- Linux was run once locally (WSL Ubuntu, see the table) without the PDF cache and without Poppler, so 18 tests skipped.
-  Current Linux CI results are available in the repository’s Actions tab.
+- On 4 December 2026 the full Linux pre-release baseline passed 751 tests and 1,949 subtests with all 24 public source files and Poppler. All 22 previously cache-dependent tests passed. The release notes record verification of the final tagged package.
 - `pdftotext` (Poppler) is still needed by the tests that read the official PDF bytes. They skip with a message that
   names the tool and how to get it (Windows: `scoop install poppler`, Linux: `apt install poppler-utils`).
 - The Notion bridge (`tools/storage/notion_bridge.py`, `adapters/*/NOTION-BRIDGE.md`) was tested with a scripted
@@ -48,7 +51,7 @@ what was run, on which platform, with what result, and what is still open. Goal 
   review.
 - Fresh-platform runs of the Claude, ChatGPT and generic adapters have not been done.
 - Open interpretations of the sources are listed in `rules/2025/REVIEW-QUEUE.md`.
-- The license is undecided. No private benchmark or release has taken place.
+- The license is undecided. The owner’s private benchmark is pending. The 2025.1 install files are distributed in the private repository.
 
 ## Test runs actually performed
 
@@ -79,4 +82,4 @@ otherwise. The pack status, as reported by `tools/year_pack.py`, is `reviewed` w
 | v2 build (packs, storage, intake, comparisons, withholding, form filler, journey, archive) | Implemented and tested locally; not independently reviewed |
 | Independent source review of the 2025 pack | Passed 13 November 2026 by an independent AI reviewer; recorded with `tools/record_review.py` (`rules/2025/source-review-2025.json`) |
 | Real-Notion walk-through | Partly run 14 November 2026 (setup, five records, read-back); the rest not run |
-| Private benchmark and release | Not started |
+| Private benchmark and release | Private 2025.1 install release. Owner’s private benchmark pending. |

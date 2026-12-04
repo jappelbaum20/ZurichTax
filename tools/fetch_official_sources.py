@@ -74,7 +74,10 @@ def source_bytes(doc, opener):
     member = doc.get("container_member")
     size = doc["size_bytes"]
     limit = MAX_DOWNLOAD if member else size
-    with opener.open(doc["url"], timeout=60) as response:
+    # ICTax serves these publicly listed files through its publication download route.
+    url = doc["url"].replace("https://www.ictax.admin.ch/extern/api/download/",
+                             "https://www.ictax.admin.ch/extern/api/publication/download/", 1)
+    with opener.open(url, timeout=60) as response:
         if not allowed(response.geturl()):
             raise ValueError("unexpected download destination")
         data = response.read(limit + 1)

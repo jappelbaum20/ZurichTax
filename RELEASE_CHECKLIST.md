@@ -6,7 +6,7 @@ This is a work list, not authority to publish, file a return or use private data
 - [x] Full suite on Windows with the PDF cache: 0 failures, 0 skipped (see `BUILD_STATUS.md`).
 - [x] Goal evidence table for G1 to G14 written and its test ids checked (`docs/GOAL-EVIDENCE.md`).
 - [x] Linux run in WSL without the PDF cache: 628 OK, 18 skipped, privacy hook blocked a staged identifier.
-- [ ] Run the full suite on Linux with Poppler and the PDF cache (locally or through CI) and record the result.
+- [x] Linux with Poppler and all 24 verified public files, 4 December 2026. The full pre-release baseline passed 751 tests and 1,949 subtests with zero skips. The release notes record the suite for the final tagged build.
 - [x] Independent source review of the 2025 pack and its claim files (AI reviewer, not a tax professional), recorded; pack status `reviewed`.
 - [ ] Next review: clear the cosmetic items listed in `rules/2025/REVIEW-QUEUE.md`.
 - [ ] Verify the screen map against the live online form (123 fields unverified) or keep the entry guide as the only
@@ -21,7 +21,7 @@ This is a work list, not authority to publish, file a return or use private data
 - [ ] Review the exact staged material for private data; run the privacy hook.
 - [ ] Obtain the owner's license decision and add the chosen terms.
 - [ ] The owner runs the private benchmark locally and signs off; private documents never enter the repository.
-- [ ] Obtain explicit owner authorization for any publication or release tag.
+- [x] Owner authorized the private GitHub release of Claude and ChatGPT install files on 4 December 2026.
 
 
 ## Linux source-byte verification, 1 December 2026
