@@ -80,7 +80,9 @@ files only; it cannot guarantee that arbitrary edited public files are anonymous
 
 ## Install the skill
 
-Download and unpack **zurich-tax-install-files** from the successful main-branch test run for your version in the repository’s Actions tab. The installable ZIP is inside `output/`. To build the same files from a clean Git checkout, run the following at its root.
+If someone gave you `zurich-tax-skill.zip`, go straight to the Claude or ChatGPT instructions below.
+To make the install files yourself, use a terminal (Git Bash on Windows) with Python 3 and Git.
+Start in a clean checkout of this private repository. From the repository root run the command below.
 The ZIP contains the committed skill, Python runner and year packs. The Markdown file is the
 knowledge-only alternative for a Project. Review the files before uploading either to a provider.
 
