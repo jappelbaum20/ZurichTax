@@ -1,4 +1,6 @@
 """Candidate source-bundle tests. No test fabricates an independent pass."""
+import hashlib
+import io
 import json
 import os
 import shutil
@@ -7,6 +9,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock
+from urllib.response import addinfourl
+from zipfile import ZipFile
+
+from tools import fetch_official_sources as fetch
+from tools.year_pack import load_pack
 
 from tools.validate_sources import SourceValidationError, inspect_rule_bundle, validate_rule_bundle
 
@@ -115,6 +123,33 @@ class CandidateStructureTests(unittest.TestCase):
     def test_absent_source_cache_blocks_accepted_output(self):
         with self.assertRaises(SourceValidationError):
             validate_rule_bundle(self.rules, self.fields, self.root / "missing")
+
+    def test_year_download_includes_claim_sources(self):
+        docs = fetch.pack_documents(load_pack(2025))
+        self.assertEqual(len(docs), 24)
+        self.assertTrue(all(fetch.allowed(doc["url"]) for doc in docs.values()))
+        self.assertEqual(docs["QS_ZH"]["container_member"], "tar25zh.txt")
+        self.assertEqual(docs["ZH_STF"]["format"], "csv")
+
+    def test_tariff_download_checks_both_the_container_and_member(self):
+        body = b"fictional tariff rows"
+        archive = io.BytesIO()
+        with ZipFile(archive, "w") as z:
+            z.writestr("tariffs/table.txt", body)
+        data = archive.getvalue()
+        doc = {"url": "https://www.estv2.admin.ch/table.zip", "cache_filename": "tariff.txt",
+               "container_member": "table.txt", "container_sha256": hashlib.sha256(data).hexdigest(),
+               "sha256": hashlib.sha256(body).hexdigest(), "size_bytes": len(body)}
+
+        def read(document):
+            opener = Mock()
+            opener.open.return_value = addinfourl(io.BytesIO(data), {}, document["url"])
+            return fetch.source_bytes(document, opener)
+
+        self.assertEqual(read(doc), body)
+        for key in ("sha256", "container_sha256", "container_member"):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                read({**doc, key: "different"})
 
     def test_fetch_helper_is_dry_run_by_default(self):
         target = self.root / "not-created"

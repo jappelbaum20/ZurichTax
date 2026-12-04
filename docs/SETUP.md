@@ -55,7 +55,7 @@ entry in the taxpayer's own data folder (see `docs/SCREEN-MAP-VERIFICATION.md`).
    private paths, but is local, can be bypassed, and cannot recognize every
    sensitive fact. Independently review all material before sharing.
 4. For the 2025 year pack (`rules/2025/`, status in its `pack.json`), inspect the pinned official-source list and
-   explicitly fetch the official PDFs into ignored local storage, then validate
+   fetch the pinned core PDFs and additional claim sources (PDFs, a CSV and a tariff file) into ignored local storage, then validate
    those exact bytes and the existing independent review record:
 
    ```sh
