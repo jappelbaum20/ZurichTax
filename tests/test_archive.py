@@ -16,7 +16,9 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tools import archive as ar  # noqa: E402
 from tools.storage.fake_notion import FakeNotion  # noqa: E402
-from vault_helpers import TempCase  # noqa: E402
+from tools.storage.notion_backend import SensitiveValueError  # noqa: E402
+from tools.storage.schema import ValidationError  # noqa: E402
+from vault_helpers import FICTIONAL_AHV, TempCase, consent  # noqa: E402
 
 
 class ArchiveBase(TempCase):
@@ -85,6 +87,27 @@ class OutputTests(ArchiveBase):
             self.assertEqual(ar.record_estimate(vault, 2025, {"a": 3, "b": 4}), ids)
             self.assertEqual([call.args[1]["id"] for call in upsert.call_args_list], ids)
         self.assertEqual(ar.results_for(vault, 2025), {"a": {"estimate": 3}, "b": {"estimate": 4}})
+
+    def test_batch_with_a_later_schema_failure_writes_nothing(self):
+        vault = self.local()
+        ar.record_estimate(vault, 2025, {"a": 1})
+        before = vault.export()["collections"]["results"]
+        with patch.object(vault, "upsert", wraps=vault.upsert) as upsert:
+            with self.assertRaises(ValidationError):
+                ar.record_estimate(vault, 2025, {"a": 3, "": 4})          # the schema refuses an empty field name
+            upsert.assert_not_called()
+        self.assertEqual(vault.export()["collections"]["results"], before)
+
+    def test_batch_with_a_later_outgoing_guard_failure_writes_nothing(self):
+        fake, vault = self.notion(c=consent(ahv="local_only"))
+        ar.record_estimate(vault, 2025, {"a": 1})
+        before = json.dumps(fake.rows, sort_keys=True)
+        with patch.object(vault, "upsert", wraps=vault.upsert) as upsert:
+            with self.assertRaises(SensitiveValueError):
+                ar.record_estimate(vault, 2025, {"a": 3, f"note {FICTIONAL_AHV}": 4})
+            upsert.assert_not_called()
+        self.assertEqual(json.dumps(fake.rows, sort_keys=True), before)
+        self.assertNotIn(FICTIONAL_AHV, json.dumps(fake.calls))
 
     def test_nothing_to_compare_says_so(self):
         vault = self.local()
