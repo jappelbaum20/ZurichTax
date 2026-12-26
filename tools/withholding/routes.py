@@ -229,7 +229,10 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
         for key in ("eligible_children", "other_dependants", "eligible_children_elsewhere", "spouse_simplified_only", "spouse_worldwide_income", "previous_spouse_exempt", "living_separately"):
             if key in first:
                 facts[key] = first[key]
-        if facts.get("spouse_status") == "spouse_abroad" and "eligible_children_elsewhere" not in first:
+        if get("children") is False:
+            facts["eligible_children_elsewhere"] = 0
+        elif "eligible_children_elsewhere" not in first and (
+                facts["spouse_status"] == "spouse_abroad" or get("children") is True):
             facts["children_elsewhere_unasked"] = True
         facts["simple_rate"] = first.get("simple_rate")
         payers = [row.get("swiss_payer") if isinstance(row, Mapping) else None for row in rows]
