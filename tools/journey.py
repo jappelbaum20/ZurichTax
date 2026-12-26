@@ -658,7 +658,7 @@ class Journey:
         self._record_choice(comparison_id)
         self._save()
 
-    def estimate(self, taxable_income_cantonal: Any, taxable_income_federal: Any = None, children_federal: int = 0) -> dict[str, Any]:
+    def estimate(self, taxable_income_cantonal: Any, taxable_income_federal: Any = None, children_federal: int = 0, supported_federal: int = 0) -> dict[str, Any]:
         """Cantonal, municipal and federal income tax from the pinned tariffs; kept as the year's estimate."""
         book = self.book()
         self.data.pop("choices_submitted", None)
@@ -672,7 +672,7 @@ class Journey:
         basis = self.tax_basis(taxable_income_cantonal)
         try:
             out = tax_estimate.estimate_income_tax(**basis, taxable_income_federal=taxable_income_federal,
-                                                   children_federal=children_federal, book=book)
+                                                   children_federal=children_federal, supported_federal=supported_federal, book=book)
         except MissingClaim:
             self.data["estimate"] = {"status": CANNOT, "total_tax": None, "label": book.label, "blocked": True,
                                      "reason": f"The official figures for this estimate are not in the rules for tax year "

@@ -269,6 +269,13 @@ class RouteTests(unittest.TestCase):
                 self.assertEqual(result.route, "needs_advisor")
                 self.assertTrue(result.advisor_reason)
 
+    def test_abroad_joint_denominator_and_alternative(self):
+        for status in ("spouse_abroad", None):
+            result = route(permit="permit_g", spouse_status=status)
+            self.assertIn("both spouses", result.text())
+            self.assertIn("comparable", result.text())
+            self.assertEqual(result.deadline, "2026-03-31")
+
     def test_quasi_resident_does_not_apply_to_zurich_residents(self):
         result = route()
         self.assertIn("wh.quasi_resident.abroad_only", result.claims)
@@ -443,7 +450,7 @@ class ComparisonTests(unittest.TestCase):
         # Federal: taxable 80'000 - 2'400 - 1'800 - 7'258 = 68'542, rounded down to 68'500. Table: 819.90 at 65'000,
         #   968.40 at 70'000 -> 2.97 per 100; 35 steps -> 819.90 + 103.95 = 923.85 (tax rounded down to 0.05).
         # Ordinary total 7'283.30 + 923.85 = 8'207.15; effect 9'000 - 8'207.15 = 792.85 less with an ordinary assessment.
-        deductions = standard_deductions(BOOK.fresh(), net_salary=80000, insurance_paid=3000, pillar_3a_paid=7258)
+        deductions = standard_deductions(BOOK.fresh(), net_salary=80000, insurance_paid=3000, subsidy_remaining=0, pillar_3a_paid=7258)
         self.assertEqual([d["id"] for d in deductions], ["professional_flat_own", "insurance", "pillar_3a"])
         result = compare_voluntary_nov(net_salary=80000, withheld_tax=9000, deductions=deductions, municipality="Zürich")
         self.assertEqual(result.status, "ok")

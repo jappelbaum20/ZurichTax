@@ -400,12 +400,15 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
     if permit == "permit_g" or residence in ("cross_border", "weekly_resident", "other"):
         kind = {"weekly_resident": "a weekly resident (you live abroad and stay in Switzerland during the week)",
                 "cross_border": "a cross-border commuter (you live abroad)"}.get(residence, "living or working across the border")
-        return _advisor(f"You are {kind}.",
-                        "For people who do not live in Switzerland, the official texts we use describe who is taxed at source and "
-                        "a request that needs at least 90% of the worldwide income to be taxable in Switzerland, but they do not "
-                        "settle how your income is split between the countries. The quasi-resident request exists only for people "
-                        "living abroad.", book, "wh.liable.no_residence_for_cross_border", "wh.liable.abroad_conditions",
-                        "wh.quasi_resident.abroad_only", "wh.quasi_resident.ninety_percent", flags=["abroad"])
+        result = _advisor(f"You are {kind}.",
+                          "For the 90% test compare Swiss-taxable gross income with worldwide gross income, including "
+                          "both spouses if not separated. Ask the tax office whether your situation is comparable to "
+                          "a Swiss resident's even below 90%.", book, "wh.liable.no_residence_for_cross_border",
+                          "wh.liable.abroad_conditions", "wh.quasi_resident.abroad_only", "wh.quasi_resident.ninety_percent",
+                          flags=["abroad"])
+        result.deadline, result.deadline_text = _request_deadline(book, year)
+        result.deadline_text += " (apply electronically through ZHServices)"
+        return result
     if permit == "other":
         return _advisor("You hold a permit that is not on our list.",
                         "The official texts we use only settle permits B, C, L, F, N and S and Swiss citizens.", book,

@@ -238,10 +238,26 @@ class CompareWithTariffTests(unittest.TestCase):
             self.assertEqual(result.text().count("estimated tax is too low"), 1)
         self.assertNotIn("paid in several parts", compare_voluntary_nov(**args).text())
 
+    def test_insurance_uses_actual_contributions_net_payments_and_shares(self):
+        def insurance(**changes):
+            args = dict(net_salary=80000, insurance_paid=6000, subsidy_remaining=0, has_pension_fund=False,
+                        pension_contributions=True)
+            rows = standard_deductions(BOOK, **{**args, **changes})
+            row = next(d for d in rows if d["id"] == "insurance")
+            return row["cantonal"], row["federal"]
+
+        self.assertEqual(insurance(), (D(2900), D(1800)))  # pillar 3a only
+        self.assertEqual(insurance(pension_contributions=False), (D(4350), D(2700)))
+        self.assertEqual(insurance(half_children=1, supported_zh=1), (D(4850), D(2150)))
+        self.assertEqual(insurance(subsidy_remaining=5000), (D(1000), D(1000)))
+        for key in ("subsidy_remaining", "pension_contributions", "half_children"):
+            with self.assertRaises(NeedsInput):
+                insurance(**{key: None})
+
     def test_six_month_deductions_use_the_correct_period(self):
         args = dict(net_salary=40000, withheld_tax=3108, municipality="Zürich",
                     facts={"arrival_from": "abroad", "arrival_date": "01.04.2025", "departure_date": "30.09.2025"})
-        inputs = dict(net_salary=40000, months_liable=6, insurance_paid=3000)
+        inputs = dict(net_salary=40000, months_liable=6, insurance_paid=3000, subsidy_remaining=0, pension_contributions=True)
         regular = standard_deductions(BOOK, **inputs)
         result = compare_voluntary_nov(**args, deductions=regular)
         self.assertEqual(result.recommendation, "stay")

@@ -56,11 +56,12 @@ def item(item_id: str, label: str, cantonal, federal=None, *, recurring: bool | 
 
 def standard_deductions(book: ClaimBook, *, net_salary, spouse_net_salary=0, married: bool = False, children: int = 0,
                         has_pension_fund: bool = True, insurance_paid=0, pillar_3a_paid=0, commute_cost=0,
+                        pension_contributions=None, subsidy_remaining=None, half_children=0, supported_zh=0, supported_federal=0,
                         meals_cost=0, months_liable: int = 12, other_items: Sequence[dict] = ()) -> list[dict]:
     """The deductions the ordinary assessment gives from the official claims, plus items proven by the taxpayer.
 
     Professional costs: flat 3% of net salary (claim limits) per earning person, plus commute (capped) and meals as proven.
-    Insurance premiums: paid amount up to the cap (pension fund member or not, married or not, plus per child).
+    Insurance premiums: paid amount up to the cap (actual pillar 2 or 3a contributions, family status and eligible shares).
     Children: the child deduction per child. Married: the federal married deduction. Pillar 3a: paid, up to the cap.
     """
     if type(months_liable) is not int or not 1 <= months_liable <= 12:
@@ -82,21 +83,34 @@ def standard_deductions(book: ClaimBook, *, net_salary, spouse_net_salary=0, mar
     meals = dec(meals_cost, "meals")
     if meals > 0:
         out.append(item("meals", "Meals away from home", meals))
+    if any(type(n) is not int or n < 0 for n in (children, half_children, supported_zh, supported_federal)):
+        raise NeedsInput("confirmed numbers of full and half child allowances and eligible people supported for each tax")
+    supported = {ZH: supported_zh, FED: supported_federal}
     paid = dec(insurance_paid, "insurance premiums")
+    a3 = dec(pillar_3a_paid, "pillar 3a")
     if paid > 0:
         group = "married" if married else "other"
-        kind = "covered" if has_pension_fund else "uncovered"
+        paid = max(ZERO, paid - dec(subsidy_remaining, "premium subsidy still to subtract (zero if already net)"))
+        if not a3 and type(pension_contributions) is not bool:
+            raise NeedsInput("whether you or your employer contributed to pillar 2 or 3a")
+        kind = "covered" if pension_contributions or a3 else "uncovered"
+        shares = Decimal(children) + Decimal(half_children) / 2
         caps = {j: book.value(f"insurance.{group}.{kind}.{'zh' if j == ZH else 'dbst'}", j)
-                + children * book.value(f"insurance.dependent_increment.{'zh' if j == ZH else 'dbst'}", j) for j in (ZH, FED)}
+                + (shares + supported[j]) * book.value(f"insurance.dependent_increment.{'zh' if j == ZH else 'dbst'}", j) for j in (ZH, FED)}
         out.append(item("insurance", "Insurance premiums and savings interest", min(paid, caps[ZH] * share), min(paid, caps[FED] * share)))
     if children:
         out.append(item("children", f"Child deduction ({children})", book.value("child.full.zh", ZH) * children * share,
                         book.value("child.full.dbst", FED) * children * share))
+    if half_children:
+        out.append(item("half_children", "Half child allowances", book.value("child.half.zh", ZH) * half_children * share,
+                        book.value("child.half.dbst", FED) * half_children * share))
+    if supported_zh or supported_federal:
+        out.append(item("support", "Support allowance", book.value("dependent.support.zh", ZH) * supported_zh * share,
+                        book.value("dependent.support.dbst", FED) * supported_federal * share))
     if married:
         out.append(item("married", "Married deduction (federal tax only)", ZERO, book.value("spouse.social.dbst", FED) * share))
     for deduction in out:
         deduction.update(recurring=True, months_liable=months_liable)
-    a3 = dec(pillar_3a_paid, "pillar 3a")
     if a3 > 0:
         if not has_pension_fund:
             raise NeedsInput("pillar 3a without a pension fund depends on your earned income; add it as a separate proven amount")
@@ -214,7 +228,7 @@ def _comparison_period(year, facts, part_year, months, arrived, origin):
 
 def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence[Mapping] = (), marital: str = "single",
                           municipality: Any = None, church: str = "none", area: int | None = None,
-                          children_federal: int = 0, other_income=0, wealth=0, spouse_net_salary=0,
+                          children_federal: int = 0, supported_federal: int = 0, other_income=0, wealth=0, spouse_net_salary=0,
                           spouse_withheld_tax=0, spouse_earns: bool | None = None, spouse_part_year: bool | None = None,
                           part_year: bool | None = None,
                           tariff_mismatch: Sequence[str] = (), months_liable: int | None = None, entry_exit_days: int | None = None, one_off_pay=0,
@@ -258,7 +272,7 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
                                                        partial_days=entry_exit_days, one_off=one_off_pay, thirteenth=thirteenth)
             withheld_tax = estimated_withheld.amount
         res = _compare(book, title, dec(net_salary, "net salary"), dec(withheld_tax, "withheld tax"), deductions, marital,
-                       municipality, church, area, children_federal, dec(other_income, "income outside the salary"),
+                       municipality, church, area, children_federal, supported_federal, dec(other_income, "income outside the salary"),
                        dec(wealth, "wealth"), dec(spouse_net_salary, "spouse net salary"),
                        dec(spouse_withheld_tax, "spouse withheld tax"), spouse_earns, part_year, tariff_mismatch, months_liable,
                        tariff_code, correct_code, gross_salary, facts, estimated_withheld, entry_exit_days, one_off_pay,
@@ -277,7 +291,7 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
     return res
 
 
-def _compare(book, title, net, withheld, deductions, marital, municipality, church, area, children_federal, other,
+def _compare(book, title, net, withheld, deductions, marital, municipality, church, area, children_federal, supported_federal, other,
              wealth, spouse_net, spouse_withheld, spouse_earns, part_year, mismatch, months, tariff_code, correct_code, gross,
              facts, estimated_withheld, entry_exit_days=None, one_off_pay=0, arrived_in_year=False, arrival_from=None, thirteenth=None, *, paid_months, spouse_part_year) -> Result:
     if net <= 0:
@@ -346,7 +360,7 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
     income_f = max(ZERO, net + spouse_net + other - claims_f - extra_f) / scale
     est = tax_estimate.estimate_income_tax(taxable_income_cantonal=income_c, taxable_income_federal=income_f, marital=marital,
                                            municipality=municipality, church=church, area=area,
-                                           children_federal=children_federal, book=book)
+                                           children_federal=children_federal, supported_federal=supported_federal, book=book)
     book.flag("wh.params.flat_deductions_in_tariff")
     book.flag("wh.nov.voluntary.purpose_deductions")
     withheld_all = withheld + spouse_withheld
