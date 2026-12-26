@@ -208,7 +208,7 @@ class RouteTests(unittest.TestCase):
     def test_wrong_code_gives_a_recalculation_route(self):
         # code B1Y: married, one earner; but the spouse also works (spouse_withheld) and there are 2 children, not 1
         result = route(civil_status="married", spouse_status="spouse_withheld", gross_income=D(90000),
-                       spouse_gross_income=D(40000), tariff_code="B1Y", children_count=2, church_member=True)
+                       spouse_gross_income=D(40000), spouse_worldwide_income=True, tariff_code="B1Y", children_count=2, church_member=True)
         self.assertEqual(result.route, "tariff_correction")
         self.assertIn("wh.recalc.no_extra_deductions", result.claims)
         # a matching code does not
@@ -234,7 +234,10 @@ class RouteTests(unittest.TestCase):
         self.assertIn("How many children", route(tariff_code="A0N", children_count=1, eligible_children=2).text())
         facts = dict(civil_status="married", spouse_status="spouse_withheld", spouse_gross_income=40000, tariff_code="B0N")
         self.assertIn("Does your spouse", route(**facts, spouse_worldwide_income=False).text())
-        self.assertEqual(route(**facts, spouse_worldwide_income=None).route, "tariff_correction")
+        unsure = route(**facts, spouse_worldwide_income=None)
+        self.assertEqual(unsure.route, "withholding_only")
+        self.assertIn("Ask the tax office", unsure.text())
+        self.assertEqual(route(**facts, spouse_worldwide_income=None, spouse_simplified_only=False).route, "tariff_correction")
         self.assertNotIn("Tell payroll", route(tariff_code="A0N", event="c_permit", event_date="10.06.2025").text())
 
     def test_tariff_letters_by_civil_status(self):
@@ -253,6 +256,8 @@ class RouteTests(unittest.TestCase):
         for code, civil, spouse, kids in wrong:
             with self.subTest(code=code, civil=civil, spouse=spouse):
                 extra = {"spouse_status": spouse, "spouse_gross_income": D(40000)} if spouse else {}
+                if spouse == "spouse_withheld":
+                    extra["spouse_worldwide_income"] = True
                 result = route(civil_status=civil, tariff_code=code, children_count=kids, eligible_children=kids, church_member=False, **extra)
                 self.assertEqual(result.route, "tariff_correction")
 

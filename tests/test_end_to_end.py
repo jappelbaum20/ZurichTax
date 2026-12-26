@@ -781,6 +781,59 @@ class ArrivalOriginJourneyTests(JourneyCase):
         j.answer("wt_tariff_code", "C2N", change=True)
         self.assertEqual(self.open(2025).withholding_route()["route"], "tariff_correction")
 
+    def test_household_tariff_answers_forward_and_backward(self):
+        from tools.withholding.routes import _tariff_mismatch, facts_from_answers
+        from tools.withholding.tariff import suggest_code, tariff_questions
+
+        # B or C is settled, ? asks once, - refers an explicit unknown.
+        extras = ({}, {"spouse_worldwide_income": True}, {"spouse_worldwide_income": False},
+                  {"spouse_worldwide_income": None}, {"spouse_worldwide_income": False, "spouse_simplified_only": True})
+        statuses = (("spouse_no_income", "BCBBB"), ("spouse_withheld", "?C?-B"),
+                    ("spouse_abroad", "?CB-B"), ("spouse_ordinary", "?CB-B"))
+        children = ((False, 0, 0), (True, 2, 0), (True, 0, 2))
+        j = self.start(civil_status_dec31="married", church_membership=False)
+        book = j.book()
+        for direction in (1, -1):
+            for has_children, home, away in children[::direction]:
+                j.answer("children", has_children, change=True)
+                j.answer("wt_children_count", home, change=True)
+                for status, expected in statuses[::direction]:
+                    j.answer("wt_spouse_status", status, change=True)
+                    for extra, outcome in list(zip(extras, expected))[::direction]:
+                        with self.subTest(home=home, away=away, status=status, extra=extra, direction=direction):
+                            row = dict(amount=80000, swiss_payer=True, eligible_children=home,
+                                       eligible_children_elsewhere=away, **extra)
+                            j.answer("wt_gross_income", [row], change=True)
+                            code = f"{'C' if outcome == 'C' else 'B'}{home + away}N"
+                            j.answer("wt_tariff_code", code, change=True)
+                            facts = facts_from_answers(j.effective_answers())
+                            self.assertEqual(suggest_code(facts), code if outcome in "BC" else None)
+                            self.assertEqual(_tariff_mismatch(facts, book), [])
+                            notes = " ".join(tariff_questions(facts))
+                            self.assertEqual("?" in notes, outcome == "?")
+                            self.assertEqual("tax office" in notes, outcome == "-")
+
+    def test_withheld_spouse_can_have_only_simplified_pay_after_correction(self):
+        pay = dict(amount=80000, swiss_payer=True, simple_rate=True, taxable_gross_correct=True, rate_gross_correct=True)
+        j = self.start(civil_status_dec31="married", wt_spouse_status="spouse_no_income", children=False,
+                       wt_tariff_code="B0N", church_membership=False,
+                       wt_gross_income=[dict(pay, spouse_worldwide_income=False, spouse_simplified_only=True)])
+        j.answer("wt_spouse_status", "spouse_withheld", change=True)
+        j.answer("wt_gross_income_spouse", [{"amount": 1000}], change=True)
+        j = self.open(2025)
+        route = j.withholding_route()
+        self.assertEqual(route["route"], "withholding_only")
+        self.assertIn("only pay taxed under the simplified procedure", route["text"])
+        result = j.run_voluntary_assessment(net_salary=70000, gross_salary=80000, tariff_code="B0N",
+                                             spouse_earns=True, spouse_part_year=False, withheld_tax=5000, municipality="Zürich")
+        self.assertIsNone(result["tax_by_option_chf"]["tariff_correction"])
+        self.assertIn("simplified procedure", result["text"])
+        for answer, expected in ((None, "withholding_only"), (True, "withholding_only"), (False, "tariff_correction")):
+            j.answer("wt_gross_income", [dict(pay, spouse_simplified_only=answer)], change=True)
+            result = j.withholding_route()
+            self.assertEqual(result["route"], expected)
+            self.assertNotIn("Does your spouse", result["text"])
+
     def test_correcting_spouse_status_removes_old_income_answer(self):
         j = self.start(civil_status_dec31="married", wt_spouse_status="spouse_withheld", wt_tariff_code="B0N",
                        wt_gross_income=[dict(amount=60000, swiss_payer=True, spouse_worldwide_income=True)])

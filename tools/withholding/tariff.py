@@ -208,6 +208,10 @@ def spouse_income(facts):
     status = {"spouse_withheld": True, "spouse_no_income": False}.get(facts.get("spouse_status"))
     worldwide = facts.get("spouse_worldwide_income")
     if worldwide is None:
+        # Withholding also covers simplified pay. Confirm the exception before challenging B.
+        if (status is True and str(facts.get("tariff_code") or "").strip().upper().startswith("B")
+                and facts.get("spouse_simplified_only") is not False):
+            return None
         return status
     if worldwide is True:
         return True
@@ -223,8 +227,12 @@ def tariff_questions(facts):
         else:
             notes.append("How many children qualify at home and, for couples, how many elsewhere?")
     if facts.get("civil_status") in ("married", "registered_partnership") and spouse_income(facts) is None:
-        if "spouse_worldwide_income" in facts and facts["spouse_worldwide_income"] is None:
+        if (any(k in facts and facts[k] is None for k in ("spouse_worldwide_income", "spouse_simplified_only"))
+                or (facts.get("spouse_status") == "spouse_withheld" and facts.get("spouse_worldwide_income") is False
+                    and facts.get("spouse_simplified_only") is False)):
             notes.append("Ask the tax office how your spouse's income affects the code.")
+        elif facts.get("spouse_status") == "spouse_withheld":
+            notes.append("Does your spouse receive only pay taxed under the simplified procedure (code E)?")
         else:
             notes.append("Does your spouse have work or replacement income anywhere in the world, excluding pay taxed only under the simplified procedure?")
     return notes

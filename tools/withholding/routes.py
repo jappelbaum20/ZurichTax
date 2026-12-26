@@ -285,7 +285,7 @@ def _tariff_mismatch(facts: Mapping, book: ClaimBook) -> list[str]:
     if letter == "B" and spouse is True:
         found.append("code B is for couples where only one spouse works, but your spouse has work or replacement income")
     if letter == "C" and spouse is False:
-        found.append("code C is for couples where both spouses work, but your spouse has no income")
+        found.append("code C requires qualifying income from both spouses. Your spouse has no income that counts for this tariff")
     kids = tariff_children(facts)
     if isinstance(kids, int) and letter in "ABCH" and kids != children:
         found.append(f"your code counts {children} child(ren) but you told us {kids}")

@@ -597,7 +597,9 @@ class Journey:
                 facts = {**{key: value for key, value in arrival.items() if value is not None}, **facts}
             for key in ("payer_unasked", "swiss_payer", "event", "permit", "spouse_swiss_or_c", "living_separately", "previous_spouse_exempt", "taxable_gross_correct", "rate_gross_correct", "simple_rate", "eligible_children",
                         "other_dependants", "children_elsewhere_unasked", "eligible_children_elsewhere", "spouse_simplified_only", "spouse_worldwide_income", "children_count", "spouse_status", "church_member", "civil_status"):
-                if key in intake and (intake[key] is not None or key not in supplied or key in ("swiss_payer", "previous_spouse_exempt", "taxable_gross_correct", "rate_gross_correct")):
+                if key in intake and (intake[key] is not None or key not in supplied or key in (
+                        "swiss_payer", "previous_spouse_exempt", "taxable_gross_correct", "rate_gross_correct",
+                        "spouse_simplified_only", "spouse_worldwide_income", "eligible_children", "eligible_children_elsewhere")):
                     supplied[key] = intake[key]
             for key in ("arrival_date", "departure_date", "arrival_date_status", "departure_date_status",
                         "arrival_from", "cross_border_move", "confirm_residence_months", "months_liable", "months_withheld", "gross_irregular"):

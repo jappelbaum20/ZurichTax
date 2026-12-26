@@ -271,6 +271,7 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
         if facts and facts.get("swiss_payer", True) is not True:
             raise NeedsInput("the tax office's confirmation of the employer's withholding duty")
         if tariff_code and facts and not correct_code:
+            facts = {**facts, "tariff_code": tariff_code}
             for question in tariff_questions(facts):
                 binding += " " + question
         uncertain_pay = [label for key, label in GROSS_CHECKS.items() if facts and facts.get(key, True) is not True]
