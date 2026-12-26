@@ -69,9 +69,14 @@ class TariffLookupTests(unittest.TestCase):
         self.assertEqual(rate_percent(book, "A0N", D("4951.00")), D("5.75"))
         self.assertEqual(rate_percent(book, "A0N", D("5000.99")), D("5.75"))
         self.assertNotEqual(rate_percent(book, "A0N", D("5001.00")), D("5.75"))
-        # the last record of the file (from CHF 100'001.00, step CHF 1.00; raw rate 3154) is open-ended: 31.54 % above that
+        # the last record of the file (from CHF 100'001.00, step CHF 1.00; raw rate 3154) supports that exact amount
         self.assertEqual(rate_percent(book, "A0N", D("100001.00")), D("31.54"))
-        self.assertEqual(rate_percent(book, "A0N", 150000), D("31.54"))
+        self.assertEqual(rate_percent(book, "A0N", 100000), D("30.80"))
+        for income in (D("100000.50"), D("100001.01"), 120000, 150000, None):
+            with self.assertRaises(NeedsInput):
+                rate_percent(book, "A0N", income)
+        with self.assertRaisesRegex(NeedsInput, "statement"):
+            estimate_withholding(book, "A0N", 120000, months=1)
         with self.assertRaises(NeedsInput):
             rate_percent(book, "Z0N", 5000)
         with self.assertRaises(NeedsInput):

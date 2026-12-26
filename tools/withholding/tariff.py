@@ -51,6 +51,10 @@ def rate_percent(book: ClaimBook, code: str, monthly_income) -> Decimal:
     if segments is None:
         raise NeedsInput(f"a tariff code that exists in the Zürich table (code {name} is not in the codes we hold: A, B, C, H)")
     income = dec(monthly_income, "monthly income")
+    # QS_RF p. 8 guarantees coverage through CHF 100,000. The file also lists one final exact start.
+    final = Decimal(segments[-1][0]) / 100
+    if income > final or final - 1 < income < final:
+        raise NeedsInput("your withholding statement because this monthly rate is not confirmed by the tariff file")
     rappen = int((income * 100).to_integral_value(rounding=ROUND_DOWN))
     if rappen < 100:
         return Decimal(0)
@@ -58,9 +62,7 @@ def rate_percent(book: ClaimBook, code: str, monthly_income) -> Decimal:
         index = (rappen - start) // step
         if start <= rappen and index < len(rates):
             return Decimal(rates[index]) / 100
-    if rappen >= segments[-1][0]:  # the last record (from CHF 100,001, step 1 Franc) is open-ended
-        return Decimal(segments[-1][2][-1]) / 100
-    raise NeedsInput("a monthly income that the tariff covers")
+    raise NeedsInput("your withholding statement because the monthly rate is outside the published bands")
 
 
 @dataclass
