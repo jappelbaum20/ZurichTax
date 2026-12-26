@@ -188,14 +188,23 @@ def tariff_children(facts):
         return None
     count = facts.get("children_count")
     eligible = facts.get("eligible_children")
+    elsewhere = 0
+    if facts.get("civil_status") in ("married", "registered_partnership"):
+        if facts.get("children_elsewhere_unasked"):
+            return None
+        elsewhere = facts.get("eligible_children_elsewhere", 0)
+        if type(elsewhere) is not int or elsewhere < 0:
+            return None
     if count == 0:
-        return 0
+        return elsewhere
     if type(eligible) is not int or eligible < 0 or (type(count) is int and eligible > count):
         return None
-    return eligible
+    return eligible + elsewhere
 
 
 def spouse_income(facts):
+    if facts.get("spouse_simplified_only") is True:
+        return False
     status = {"spouse_withheld": True, "spouse_no_income": False}.get(facts.get("spouse_status"))
     worldwide = facts.get("spouse_worldwide_income")
     if worldwide is None:
@@ -206,15 +215,16 @@ def spouse_income(facts):
 def tariff_questions(facts):
     notes = []
     if tariff_children(facts) is None:
-        if facts.get("other_dependants") or ("eligible_children" in facts and facts["eligible_children"] is None):
+        if facts.get("other_dependants", False) is not False or any(
+                k in facts and facts[k] is None for k in ("eligible_children", "eligible_children_elsewhere")):
             notes.append("Ask the tax office about eligible children and other dependants.")
         else:
-            notes.append("How many children in your household do you mainly support who qualify for the tariff?")
+            notes.append("How many children qualify at home and, for couples, how many elsewhere?")
     if facts.get("civil_status") in ("married", "registered_partnership") and spouse_income(facts) is None:
         if "spouse_worldwide_income" in facts and facts["spouse_worldwide_income"] is None:
             notes.append("Ask the tax office how your spouse's income affects the code.")
         else:
-            notes.append("Does your spouse have work or replacement income anywhere in the world?")
+            notes.append("Does your spouse have work or replacement income anywhere in the world, excluding pay taxed only under the simplified procedure?")
     return notes
 
 

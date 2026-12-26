@@ -750,6 +750,17 @@ class ArrivalOriginJourneyTests(JourneyCase):
         self.assertNotEqual(result["recommendation"], "tariff_correction")
         self.assertNotIn("H1N", result["text"])
 
+    def test_married_with_children_in_germany_or_only_simplified_spouse_pay(self):
+        pay = dict(amount=80000, swiss_payer=True, eligible_children_elsewhere=2, spouse_worldwide_income=False)
+        j = self.start(civil_status_dec31="married", wt_spouse_status="spouse_abroad", wt_tariff_code="B2N",
+                       wt_gross_income=[pay], wt_children_count=0)
+        self.assertEqual(self.open(2025).withholding_route()["route"], "withholding_only")
+        j.answer("wt_spouse_status", "spouse_withheld", change=True)
+        j.answer("wt_gross_income_spouse", [{"amount": 1000}], change=True)
+        j.answer("wt_gross_income", [dict(pay, spouse_simplified_only=True)], change=True)
+        j.answer("wt_tariff_code", "C2N", change=True)
+        self.assertEqual(self.open(2025).withholding_route()["route"], "tariff_correction")
+
     def test_correcting_spouse_status_removes_old_income_answer(self):
         j = self.start(civil_status_dec31="married", wt_spouse_status="spouse_withheld", wt_tariff_code="B0N",
                        wt_gross_income=[dict(amount=60000, swiss_payer=True, spouse_worldwide_income=True)])

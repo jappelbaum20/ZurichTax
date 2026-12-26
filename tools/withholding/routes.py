@@ -226,9 +226,11 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
     if pay:
         rows = pay if isinstance(pay, list) else [pay]
         first = rows[0] if isinstance(rows[0], Mapping) else {}
-        for key in ("eligible_children", "other_dependants", "spouse_worldwide_income", "previous_spouse_exempt", "living_separately"):
+        for key in ("eligible_children", "other_dependants", "eligible_children_elsewhere", "spouse_simplified_only", "spouse_worldwide_income", "previous_spouse_exempt", "living_separately"):
             if key in first:
                 facts[key] = first[key]
+        if facts.get("spouse_status") == "spouse_abroad" and "eligible_children_elsewhere" not in first:
+            facts["children_elsewhere_unasked"] = True
         facts["simple_rate"] = first.get("simple_rate")
         payers = [row.get("swiss_payer") if isinstance(row, Mapping) else None for row in rows]
         facts["payer_unasked"] = any(not isinstance(row, Mapping) or "swiss_payer" not in row for row in rows)

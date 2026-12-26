@@ -160,6 +160,8 @@ def display_value(question: dict[str, Any], value: Any) -> str:
                  "taxable_gross_correct": "Taxable gross pay correct", "rate_gross_correct": "Gross pay for the rate correct",
                  "eligible_children": "Qualifying children at home", "other_dependants": "Other people you support",
                  "spouse_worldwide_income": "Spouse has work or replacement income",
+                 "eligible_children_elsewhere": "Qualifying children living elsewhere",
+                 "spouse_simplified_only": "Spouse paid only under the simplified procedure",
                  "previous_spouse_exempt": "Previously exempt through spouse", "living_separately": "Living separately"}
         value = [{names.get(k, k): "Not sure" if v is None else v for k, v in row.items()}
                  if isinstance(row, dict) else row for row in value]

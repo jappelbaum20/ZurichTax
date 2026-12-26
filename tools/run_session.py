@@ -355,9 +355,13 @@ class RunSession:
                      "wt_spouse_status": "spouse_worldwide_income"}.get(question_id)
         if duplicate and status == "answered" and old and old.get("value") != value:
             pay = self.answers.get("wt_gross_income", {}).get("value")
-            if isinstance(pay, list) and pay and isinstance(pay[0], dict) and duplicate in pay[0]:
+            stale = [duplicate]
+            if question_id == "wt_spouse_status":
+                stale.append("spouse_simplified_only")
+            if isinstance(pay, list) and pay and isinstance(pay[0], dict) and any(k in pay[0] for k in stale):
                 revised = copy.deepcopy(pay)
-                del revised[0][duplicate]
+                for key in stale:
+                    revised[0].pop(key, None)
                 self.answer("wt_gross_income", revised, change=True, origin="changed", sync_vault=sync_vault)
         self.answers[question_id] = {"status": status, "origin": origin,
                                      **({"value": copy.deepcopy(value)} if status == "answered" else {})}
