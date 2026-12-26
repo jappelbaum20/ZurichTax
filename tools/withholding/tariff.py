@@ -186,13 +186,36 @@ def correction_effect(book: ClaimBook, applied_code: str, correct_code: str, gro
 def tariff_children(facts):
     if facts.get("other_dependants", False) is not False:
         return None
-    return facts.get("eligible_children", 0 if facts.get("children_count") == 0 else None)
+    count = facts.get("children_count")
+    eligible = facts.get("eligible_children")
+    if count == 0:
+        return 0
+    if type(eligible) is not int or eligible < 0 or (type(count) is int and eligible > count):
+        return None
+    return eligible
 
 
 def spouse_income(facts):
-    if "spouse_worldwide_income" in facts:
-        return facts["spouse_worldwide_income"]
-    return {"spouse_withheld": True, "spouse_no_income": False}.get(facts.get("spouse_status"))
+    status = {"spouse_withheld": True, "spouse_no_income": False}.get(facts.get("spouse_status"))
+    worldwide = facts.get("spouse_worldwide_income")
+    if worldwide is None:
+        return status
+    return worldwide if status is None or status == worldwide else None
+
+
+def tariff_questions(facts):
+    notes = []
+    if tariff_children(facts) is None:
+        if facts.get("other_dependants") or ("eligible_children" in facts and facts["eligible_children"] is None):
+            notes.append("Ask the tax office about eligible children and other dependants.")
+        else:
+            notes.append("How many children in your household do you mainly support who qualify for the tariff?")
+    if facts.get("civil_status") in ("married", "registered_partnership") and spouse_income(facts) is None:
+        if "spouse_worldwide_income" in facts and facts["spouse_worldwide_income"] is None:
+            notes.append("Ask the tax office how your spouse's income affects the code.")
+        else:
+            notes.append("Does your spouse have work or replacement income anywhere in the world?")
+    return notes
 
 
 def suggest_code(facts: Mapping[str, Any]) -> str | None:

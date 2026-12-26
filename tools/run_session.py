@@ -350,6 +350,15 @@ class RunSession:
                 if kind == "single_choice":
                     raise SessionError("Please pick one of the answers offered for this question.")
                 raise SessionError(f"answer does not fit the question type {kind}")
+        # A corrected household answer supersedes an earlier follow-up on the pay row.
+        duplicate = {"children": "eligible_children", "wt_children_count": "eligible_children",
+                     "wt_spouse_status": "spouse_worldwide_income"}.get(question_id)
+        if duplicate and status == "answered" and old and old.get("value") != value:
+            pay = self.answers.get("wt_gross_income", {}).get("value")
+            if isinstance(pay, list) and pay and isinstance(pay[0], dict) and duplicate in pay[0]:
+                revised = copy.deepcopy(pay)
+                del revised[0][duplicate]
+                self.answer("wt_gross_income", revised, change=True, origin="changed", sync_vault=sync_vault)
         self.answers[question_id] = {"status": status, "origin": origin,
                                      **({"value": copy.deepcopy(value)} if status == "answered" else {})}
         if question_id == "wt_months_in_ch":

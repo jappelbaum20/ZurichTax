@@ -155,6 +155,14 @@ def display_value(question: dict[str, Any], value: Any) -> str:
     labels = {c["value"]: c["label"] for c in (question.get("choices") or []) if isinstance(c, dict)}
     if isinstance(value, (str, int)) and value in labels:
         return labels[value]
+    if question.get("id") == "wt_gross_income" and isinstance(value, list):
+        names = {"swiss_payer": "Employer subject to Swiss withholding", "simple_rate": "Single job without foreign allocation",
+                 "taxable_gross_correct": "Taxable gross pay correct", "rate_gross_correct": "Gross pay for the rate correct",
+                 "eligible_children": "Qualifying children at home", "other_dependants": "Other people you support",
+                 "spouse_worldwide_income": "Spouse has work or replacement income",
+                 "previous_spouse_exempt": "Previously exempt through spouse", "living_separately": "Living separately"}
+        value = [{names.get(k, k): "Not sure" if v is None else v for k, v in row.items()}
+                 if isinstance(row, dict) else row for row in value]
     return readable(value)
 
 

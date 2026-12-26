@@ -22,7 +22,7 @@ from tools.comparisons.deductions import check_two_earner_deduction
 
 from .book import load_book
 from .routes import GROSS_CHECKS, _date, _request_deadline
-from .tariff import correction_effect, estimate_withholding, suggest_code
+from .tariff import correction_effect, estimate_withholding, suggest_code, tariff_questions
 
 ZERO = Decimal(0)
 BINDING_CLAIMS = ("wh.nov.voluntary.irrevocable", "wh.nov.voluntary.binds_later_years", "wh.nov.voluntary.late_request_final")
@@ -270,6 +270,9 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
             raise NeedsInput("whether each employer is based in Switzerland or confirmed subject to Swiss withholding")
         if facts and facts.get("swiss_payer", True) is not True:
             raise NeedsInput("the tax office's confirmation of the employer's withholding duty")
+        if tariff_code and facts and not correct_code:
+            for question in tariff_questions(facts):
+                binding += " " + question
         uncertain_pay = [label for key, label in GROSS_CHECKS.items() if facts and facts.get(key, True) is not True]
         if uncertain_pay:
             binding += " Check " + " and ".join(uncertain_pay) + " with payroll. Ask for correction via ZHServices by the tariff correction deadline."

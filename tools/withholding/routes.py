@@ -27,7 +27,7 @@ from tools.comparisons._core import ClaimBook, MissingClaim, NeedsInput, chf, de
 from tools import year_pack
 
 from .book import load_book
-from .tariff import spouse_income, tariff_children
+from .tariff import spouse_income, tariff_children, tariff_questions
 
 ROUTES = ("ordinary", "withholding_only", "mandatory_nov", "voluntary_nov", "tariff_correction", "needs_advisor")
 ROUTE_TITLES = {
@@ -331,10 +331,8 @@ def decide_route(facts: Mapping[str, Any], *, book: ClaimBook | None = None, tax
         result = _decide(facts, book, tax_year)
         if result.route and facts.get("withheld") and facts.get("tariff_code"):
             _, due = _request_deadline(book, tax_year)
-            if tariff_children(facts) is None:
-                result.notes.append(f"Ask the tax office about eligible children and other dependants before {due}.")
-            if facts.get("civil_status") in ("married", "registered_partnership") and spouse_income(facts) is None:
-                result.notes.append(f"Check your spouse's worldwide work and replacement income before {due}, even small amounts.")
+            for question in tariff_questions(facts):
+                result.notes.append(f"{question} Check the code by {due}.")
             if result.route not in ("ordinary", "needs_advisor") and facts.get("permit") not in SWISS_OR_C and not (
                     facts.get("spouse_swiss_or_c") and facts.get("spouse_status") != "spouse_abroad" and not facts.get("living_separately")):
                 result.notes.append("Tell payroll promptly about changes in your work or replacement income or your spouse's.")

@@ -734,6 +734,28 @@ class ArrivalOriginJourneyTests(JourneyCase):
             j.session.answer(key, value, origin="new", change=True)
         return j
 
+    def test_correcting_children_removes_stale_refund_after_reopening(self):
+        pay = dict(amount=80000, swiss_payer=True, taxable_gross_correct=True, rate_gross_correct=True,
+                   simple_rate=True, eligible_children=1, spouse_worldwide_income=None)
+        j = self.start(children=True, wt_children_count=1, church_membership=False, wt_tariff_code="A0N", wt_gross_income=[pay])
+        self.assertEqual(j.withholding_route()["route"], "tariff_correction")
+        j.answer("children", False, change=True)
+        j = self.open(2025)
+        self.assertEqual(j.withholding_route()["route"], "withholding_only")
+        summary = j.intake_summary_text()
+        self.assertNotIn("Swiss payer", summary)
+        self.assertIn("Not sure", summary)
+        result = j.run_voluntary_assessment(net_salary=70000, gross_salary=80000, tariff_code="A0N",
+                                             withheld_tax=5000, municipality="Zürich")
+        self.assertNotEqual(result["recommendation"], "tariff_correction")
+        self.assertNotIn("H1N", result["text"])
+
+    def test_correcting_spouse_status_removes_old_income_answer(self):
+        j = self.start(civil_status_dec31="married", wt_spouse_status="spouse_withheld", wt_tariff_code="B0N",
+                       wt_gross_income=[dict(amount=60000, swiss_payer=True, spouse_worldwide_income=True)])
+        j.answer("wt_spouse_status", "spouse_no_income", change=True)
+        self.assertEqual(self.open(2025).withholding_route()["route"], "withholding_only")
+
     def test_married_but_separated_from_swiss_spouse(self):
         pay = dict(amount=72000, swiss_payer=True, previous_spouse_exempt=True)
         j = self.start(civil_status_dec31="married", wt_spouse_status="spouse_ordinary", wt_spouse_swiss_c=True,

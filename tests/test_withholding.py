@@ -222,6 +222,13 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(route(civil_status="married", spouse_status="spouse_abroad", tariff_code="B0N",
                                spouse_worldwide_income=True).route, "tariff_correction")
 
+    def test_conflicting_followups_do_not_set_a_code(self):
+        self.assertIn("How many children", route(tariff_code="A0N", children_count=1, eligible_children=2).text())
+        facts = dict(civil_status="married", spouse_status="spouse_withheld", spouse_gross_income=40000, tariff_code="B0N")
+        self.assertIn("Does your spouse", route(**facts, spouse_worldwide_income=False).text())
+        self.assertEqual(route(**facts, spouse_worldwide_income=None).route, "tariff_correction")
+        self.assertNotIn("Tell payroll", route(tariff_code="A0N", event="c_permit", event_date="10.06.2025").text())
+
     def test_tariff_letters_by_civil_status(self):
         # consistent: A single, B married sole earner, C married two earners, H single parent
         cases = [("A0N", "single", None, 0), ("A0N", "divorced", None, 0), ("B1N", "married", "spouse_no_income", 1),
