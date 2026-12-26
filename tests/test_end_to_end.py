@@ -496,7 +496,7 @@ class WithholdingCase(JourneyCase):
                  "wt_untaxed_income_amount": [], "wt_untaxed_wealth_amount": [], "wt_vst_refund": False,
                  "wt_foreign_tax_paid": False, "wt_wants_nov": False, "wt_children_count": 0, "wt_untaxed_details": []}
 
-    def _finish_move_intake(self, arrival, departure, *, moved=True, unknown=False, saved=False):
+    def _finish_move_intake(self, arrival, departure, *, moved=True, unknown=False, saved=False, months=6):
         j = self.open(2025, consent=consent())
         j.triage({**TRIAGE, "t_household": "alone", "t_withheld": "yes", "t_permit": "foreign_other",
                   "t_gross_over": "no", "t_home_office_commute": "none", "t_arrival_departure": "yes" if moved else "no"})
@@ -504,7 +504,8 @@ class WithholdingCase(JourneyCase):
                  "moved_during_year": moved, "move_details": ["Moved to Zürich (fictional)"],
                  "cross_border_dates": [date for date in (arrival, departure) if date and date[0].isdigit()],
                  "wt_moved_from": "canton" if arrival == "I didn't arrive this year" else "abroad",
-                 "wt_months_in_ch": 6 if moved else 12, "wt_arrival_date": arrival, "wt_departure_date": departure}
+                 "wt_months_in_ch": months if moved else 12, "wt_months_withheld": months if moved else 12,
+                 "wt_arrival_date": arrival, "wt_departure_date": departure}
         seen = set()
         while (q := j.next_question()) is not None:
             key = q["id"]
@@ -575,6 +576,36 @@ class WithholdingCase(JourneyCase):
         self.assertEqual(answers["wt_departure_date"]["value"], "")
         self.assertIn("31 March 2026", summary)
 
+    def _compare_through_archive(self, departure, expected_months):
+        self._finish_move_intake("01.04.2025", departure, saved=True, months=expected_months)
+        j = self.open(2025)
+        self.gather_documents(j)
+        self.assertTrue(j.submit_documents().ok)
+        for key in ("income.employment.person1", "income.total"):
+            j.record_figure(key, "35000.00", "fictional wage statement, page 1")
+        self.assertTrue(all(step.ok for step in j.submit_numbers()))
+        result = j.run_voluntary_assessment(net_salary=35000, withheld_tax=14000, municipality="Zürich")
+        self.assertEqual(result["status"], "ok", result["text"])
+        self.assertIn(f"liability lasted {expected_months} month", result["text"])
+        self.assertIn("wh.part_year.annualise_for_rate", result["claims_used"])
+        j.choose("voluntary_nov", "voluntary_nov")
+        choices = j.submit_choices()
+        self.assertTrue(choices.awaiting_approval, choices.problems)
+        self.assertIn(f"liability lasted {expected_months} month", choices.text)
+        j.approve("06-optimization", taxpayer_said_yes=True)
+        self.assertTrue(j.submit_schedule().ok)
+        self.assertTrue(j.submit_entry_sheet().awaiting_approval)
+        j.approve("08-filing", taxpayer_said_yes=True)
+        j.mark_filed("2026-03-15", taxpayer_submitted=True)
+        self.assertTrue(j.submit_reconciliation().ok)
+        self.assertTrue(j.archive_year().ok)
+
+    def test_april_arrival_through_archive(self):
+        self._compare_through_archive("I'm staying", 9)
+
+    def test_april_arrival_and_september_departure_through_archive(self):
+        self._compare_through_archive("30.09.2025", 6)
+
     def test_taxed_at_source_over_120000_goes_to_the_entry_sheet(self):
         j = self.open(2025, consent=consent(), rules_root=None)        # the shipped pack, reviewed
         j.triage({**TRIAGE, "t_household": "alone", "t_withheld": "yes", "t_permit": "foreign_other", "t_gross_over": "yes",
@@ -627,11 +658,38 @@ class ArrivalOriginJourneyTests(JourneyCase):
             j.session.answer(key, value, origin="new", change=True)
         return j
 
+    def test_unknown_arrival_even_when_no_house_move_was_reported(self):
+        j = self.start(moved_during_year=False, cross_border_move=True, wt_arrival_date="I don't know yet")
+        result = j.run_voluntary_assessment(net_salary=50000, withheld_tax=4000, municipality="Zürich")
+        self.assertIsNone(result["recommendation"])
+        self.assertIn("arrival date", result["text"])
+        self.assertFalse(result["tax_by_option_chf"])
+
+    def test_unknown_departure_is_not_staying(self):
+        j = self.start(moved_during_year=False, cross_border_move=False, wt_departure_date="I don't know yet")
+        result = j.run_voluntary_assessment(net_salary=50000, withheld_tax=4000, municipality="Zürich")
+        self.assertIsNone(result["recommendation"])
+        self.assertIn("departure date", result["text"])
+        self.assertFalse(result["tax_by_option_chf"])
+        j.answer("wt_departure_date", "I'm staying")
+        full = j.run_voluntary_assessment(net_salary=50000, withheld_tax=4000, municipality="Zürich")
+        self.assertEqual(full["status"], "ok")
+        self.assertNotIn("wh.part_year.annualise_for_rate", full["claims_used"])
+
+    def test_september_departure_without_an_arrival(self):
+        j = self.start(cross_border_move=True, moved_during_year=False, wt_arrival_date="I didn't arrive this year",
+                       wt_departure_date="30.09.2025", wt_months_in_ch=9, wt_months_withheld=9)
+        args = dict(net_salary=50000, withheld_tax=4000, municipality="Zürich")
+        self.assertIn("liability lasted 9 month", j.run_voluntary_assessment(**args)["text"])
+        self.assertIsNone(j.run_voluntary_assessment(**args, part_year=False)["recommendation"])
+
     def test_following_february_departure_reaches_the_comparison(self):
         j = self.start(moved_during_year=False, cross_border_move=False, wt_departure_date="15.02.2026", wt_wants_nov=True)
         self.assertEqual(j.withholding_route()["deadline"], "2026-02-15")
         result = j.run_voluntary_assessment(net_salary=50000, withheld_tax=4000, municipality="Zürich",
                                             facts={"civil_status": "single"})
+        self.assertEqual(result["status"], "ok")
+        self.assertNotIn("wh.part_year.annualise_for_rate", result["claims_used"])
         self.assertIn("15 February 2026 at the latest", result["text"])
         self.assertIn("send the request before you deregister", result["text"])
         self.assertIn("Tariff correction deadline: 31 March 2026", result["text"])

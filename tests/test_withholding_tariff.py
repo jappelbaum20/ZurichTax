@@ -219,6 +219,58 @@ class CompareWithTariffTests(unittest.TestCase):
             self.assertEqual(result.text().count("estimated tax is too low"), 1)
         self.assertNotIn("paid in several parts", compare_voluntary_nov(**args).text())
 
+    def test_calendar_period_drives_the_rate_without_a_part_year_flag(self):
+        for facts, months in [
+                ({"departure_date": "30.09.2025"}, 9),
+                ({"arrival_date": "01.04.2025", "arrival_from": "abroad"}, 9),
+                ({"arrival_date": "01.04.2025", "arrival_from": "abroad", "departure_date": "30.09.2025"}, 6),
+                ({"months_liable": 6}, 6)]:
+            with self.subTest(facts=facts):
+                args = dict(net_salary=40000, withheld_tax=3000, deductions=self.DEDUCTIONS, municipality="Zürich")
+                result = compare_voluntary_nov(**args, facts=facts)
+                expected = compare_voluntary_nov(**args, part_year=True, months_liable=months)
+                self.assertEqual(result.status, "ok")
+                self.assertEqual(result.tax_by_option, expected.tax_by_option)
+                self.assertIn(f"liability lasted {months} month", result.text())
+                if months == 6:
+                    self.assertEqual(result.tax_by_option["voluntary_nov"].quantize(CENT), D("4103.58"))
+                    self.assertEqual(result.option("voluntary_nov").deduction_cantonal, D("6279"))
+
+    def test_contradictions_and_unsettled_periods_do_not_produce_a_choice(self):
+        for args in [
+                dict(facts={"departure_date": "30.09.2025"}, part_year=False),
+                dict(facts={"departure_date": "30.09.2025"}, months_liable=12),
+                dict(facts={"months_liable": 9}, months_liable=6),
+                dict(facts={"arrival_from": "abroad", "arrival_date": "01.04.2025"}, arrived_in_year=False),
+                dict(facts={"arrival_from": "abroad", "arrival_date": "01.04.2025"}, arrival_from="canton"),
+                dict(facts={"arrival_from": "abroad", "arrival_date": "01.04.2025", "departure_date": "31.03.2025"}),
+                dict(facts={"departure_date": "15.02.2026"}, part_year=True, months_liable=9),
+                dict(facts={"departure_date": "15.09.2025"}),
+                dict(facts={"cross_border_move": True}),
+                dict(facts={"cross_border_move": False, "departure_date": "30.09.2025"}),
+                dict(facts={"deregistered_date": "25.09.2025"}),
+                dict(arrived_in_year=True, arrival_from="abroad")]:
+            with self.subTest(args=args):
+                result = compare_voluntary_nov(net_salary=40000, withheld_tax=3000, municipality="Zürich", **args)
+                self.assertEqual(result.status, CANNOT)
+                self.assertIsNone(result.recommendation)
+                self.assertFalse(result.tax_by_option)
+
+    def test_payroll_months_are_separate_from_swiss_liability(self):
+        # Six payslips at 6,666.67. A0N 7.77%, H1N 3.37%. Nine months of tax liability.
+        result = compare_voluntary_nov(net_salary=35000, gross_salary=40000, tariff_code="A0N", correct_code="H1N",
+                                       municipality="Zürich", facts={"departure_date": "30.09.2025", "months_withheld": 6})
+        self.assertEqual(result.tax_by_option["stay"], D("3108.00"))
+        self.assertEqual(result.tax_by_option["tariff_correction"], D("1348.00"))
+        self.assertIn("liability lasted 9 month", result.reason)
+
+    def test_part_year_irregular_pay_does_not_get_annualised(self):
+        result = compare_voluntary_nov(net_salary=40000, withheld_tax=3000, municipality="Zürich",
+                                       facts={"departure_date": "30.09.2025", "gross_irregular": 2000})
+        self.assertIsNone(result.recommendation)
+        self.assertIsNone(result.tax_by_option["voluntary_nov"])
+        self.assertIn("one-off net pay", result.reason)
+
     def test_part_year_comparison_is_quantified(self):
         # 6 months, actual net 40'000, deductions 6'279 (canton) / 5'729 (federal). Scaled to twelve months (x 2): net 80'000,
         # deductions 12'558 / 11'458 = the case worked in test_withholding (2'400 + 2'900 + 7'258 and 2'400 + 1'800 + 7'258):

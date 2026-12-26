@@ -164,7 +164,7 @@ def arrival_facts(facts: Mapping[str, Any], year: int) -> dict[str, Any]:
     origin = facts.get("arrival_from")
     arrived = bool(arrival and arrival.year == year) or origin in ("abroad", "canton")
     out: dict[str, Any] = {"arrived_in_year": arrived, "arrival_from": origin if arrived else None}
-    if arrived and origin == "abroad" and arrival and arrival.year == year:
+    if arrived and origin == "abroad" and arrival and arrival.year == year and arrival.day != 1:
         out["entry_exit_days"] = _entry_days(arrival)
     return out
 
@@ -192,8 +192,13 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
                              "foreign_property": get("foreign_property"), "event": get("wt_permit_change"),
                              "event_date": get("wt_permit_change_date"), "arrival_date": get("wt_arrival_date"),
                              "departure_date": get("wt_departure_date")}
+    for key in ("arrival_date", "departure_date"):
+        status = answers.get("wt_" + key, {}).get("status")
+        if status in ("pending", "not applicable"):
+            facts[key + "_status"] = status
     if get("children") is False:
         facts["children_count"] = 0
+    facts["cross_border_move"] = get("cross_border_move")
     facts["moved_during_year"] = get("moved_during_year")
     facts["moved_from"] = get("wt_moved_from")
     if get("wt_moved_from") == "same_canton":

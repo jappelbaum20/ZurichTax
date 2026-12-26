@@ -42,7 +42,7 @@ from tools.storage import LocalOnlyStore, StorageError
 from tools.storage.atomic import write_atomic
 from tools.storage.consent import AHV_RE, IBAN_RE, Consent, load_sensitive_questions
 from tools.withholding import arrival_facts, decide_route, facts_from_answers
-from tools.withholding.compare import compare_voluntary_nov
+from tools.withholding.compare import VoluntaryResult, compare_voluntary_nov
 from tools.withholding.credit import credit_withheld
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -530,20 +530,29 @@ class Journey:
 
     def run_voluntary_assessment(self, **facts: Any) -> dict[str, Any]:
         """For a taxpayer taxed at source: stay at source or ask for an ordinary assessment, in estimated CHF."""
-        intake = facts_from_answers(self.effective_answers())
-        arrival = arrival_facts(intake, self.year)
-        if arrival["arrived_in_year"]:       # the same arrival facts as the route; what the caller passes wins
-            facts = {**{key: value for key, value in arrival.items() if value is not None}, **facts}
         missing = [name.replace("_", " ") for name in _required_facts(compare_voluntary_nov) if name not in facts]
         if missing:
             return {"comparison": "voluntary_nov", "status": CANNOT, "recommendation": None,
                     "text": "Cannot quantify yet. A fact is missing or unclear: still needed: " + ", ".join(missing) + "."}
         try:
-            supplied = facts.get("facts") or {}
-            if intake.get("departure_date") and isinstance(supplied, Mapping) and not supplied.get("departure_date"):
-                facts["facts"] = {**supplied, "departure_date": intake["departure_date"]}
+            intake = facts_from_answers(self.effective_answers())
+            arrival = arrival_facts(intake, self.year)
+            if arrival["arrived_in_year"]:
+                facts = {**{key: value for key, value in arrival.items() if value is not None}, **facts}
+            supplied = dict(facts.get("facts") or {})
+            for key in ("arrival_date", "departure_date", "arrival_date_status", "departure_date_status",
+                        "arrival_from", "cross_border_move", "months_liable", "months_withheld", "gross_irregular"):
+                if intake.get(key) in (None, ""):
+                    continue
+                if supplied.get(key) not in (None, "", intake[key]):
+                    raise tax_estimate.NeedsInput(f"Please check the {key.replace('_', ' ')}. It differs from your intake answer.")
+                supplied[key] = intake[key]
+            facts["facts"] = supplied
             result = compare_voluntary_nov(**facts, book=self._claim_book())
-        except (tax_estimate.NeedsInput, TypeError, ValueError, KeyError, ArithmeticError):
+        except tax_estimate.NeedsInput as exc:
+            result = VoluntaryResult("voluntary_nov", "Stay taxed at source or ask for an ordinary assessment?",
+                                     CANNOT, reason=str(exc), blocked=[str(exc)])
+        except (TypeError, ValueError, KeyError, ArithmeticError):
             return {"comparison": "voluntary_nov", "status": CANNOT, "recommendation": None,
                     "text": "Cannot quantify yet. A fact is missing or unclear: the facts given could not be used as they are."}
         entry = {"comparison": "voluntary_nov", **result.to_dict(), "text": result.text()}
