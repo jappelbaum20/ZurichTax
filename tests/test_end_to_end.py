@@ -734,6 +734,15 @@ class ArrivalOriginJourneyTests(JourneyCase):
             j.session.answer(key, value, origin="new", change=True)
         return j
 
+    def test_married_but_separated_from_swiss_spouse(self):
+        pay = dict(amount=72000, swiss_payer=True, previous_spouse_exempt=True)
+        j = self.start(civil_status_dec31="married", wt_spouse_status="spouse_ordinary", wt_spouse_swiss_c=True,
+                       wt_permit_change="separated_or_divorced", wt_gross_income=[pay])
+        self.assertIn("living separately", j.withholding_route()["text"])
+        for answer, route in ((None, "needs_advisor"), (True, "mandatory_nov")):
+            j.answer("wt_gross_income", [dict(pay, living_separately=answer)], change=True)
+            self.assertEqual(self.open(2025).withholding_route()["route"], route)
+
     def test_saved_pay_without_payer_and_mixed_employers(self):
         j = self.start(wt_gross_income=[{"amount": 60000}])
         for amount in (60000, 130000):

@@ -226,7 +226,7 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
     if pay:
         rows = pay if isinstance(pay, list) else [pay]
         first = rows[0] if isinstance(rows[0], Mapping) else {}
-        for key in ("eligible_children", "other_dependants", "spouse_worldwide_income", "previous_spouse_exempt"):
+        for key in ("eligible_children", "other_dependants", "spouse_worldwide_income", "previous_spouse_exempt", "living_separately"):
             if key in first:
                 facts[key] = first[key]
         facts["simple_rate"] = first.get("simple_rate")
@@ -336,7 +336,7 @@ def decide_route(facts: Mapping[str, Any], *, book: ClaimBook | None = None, tax
             if facts.get("civil_status") in ("married", "registered_partnership") and spouse_income(facts) is None:
                 result.notes.append(f"Check your spouse's worldwide work and replacement income before {due}, even small amounts.")
             if result.route not in ("ordinary", "needs_advisor") and facts.get("permit") not in SWISS_OR_C and not (
-                    facts.get("spouse_swiss_or_c") and facts.get("spouse_status") != "spouse_abroad"):
+                    facts.get("spouse_swiss_or_c") and facts.get("spouse_status") != "spouse_abroad" and not facts.get("living_separately")):
                 result.notes.append("Tell payroll promptly about changes in your work or replacement income or your spouse's.")
         if facts.get("withheld") and result.route and (result.route in ("mandatory_nov", "voluntary_nov")
                                                        or any(facts.get(k, True) is not True for k in GROSS_CHECKS)):
@@ -442,9 +442,17 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
         if spouse_abroad:
             _use(book, "wh.liable.spouse_abroad_stays")
             event = None
-    if event in EVENT_STARTS_WITHHOLDING and not liable:
+    if event in EVENT_STARTS_WITHHOLDING and swiss_or_c:
         event = None
     questions, referrals = [], []
+    if event in EVENT_STARTS_WITHHOLDING:
+        liable = True
+    if event == "separated_or_divorced" and spouse_exempt and facts.get("living_separately") is not True:
+        if "living_separately" not in facts:
+            questions.append("Are you living separately even though you are still married?")
+        else:
+            referrals.append("Ask the tax office how the reported separation affects your joint assessment.")
+        event = None
     if event in EVENT_STARTS_WITHHOLDING and facts.get("previous_spouse_exempt") is not True:
         if "previous_spouse_exempt" not in facts:
             questions.append("Was your spouse Swiss or a C permit holder living in Switzerland before the change?")

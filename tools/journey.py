@@ -541,7 +541,7 @@ class Journey:
     def _full_year_basis(self) -> bool:
         try:
             facts = facts_from_answers(self.effective_answers())
-            return not _comparison_period(self.year, facts, None, None, None, None)[0]
+            return not _comparison_period(self.year, facts, None, None, None, None, voluntary=False)[0]
         except ValueError:
             return False
 
@@ -595,7 +595,7 @@ class Journey:
             arrival = arrival_facts(intake, self.year)
             if arrival["arrived_in_year"]:
                 facts = {**{key: value for key, value in arrival.items() if value is not None}, **facts}
-            for key in ("payer_unasked", "swiss_payer", "event", "permit", "previous_spouse_exempt", "taxable_gross_correct", "rate_gross_correct", "simple_rate", "eligible_children",
+            for key in ("payer_unasked", "swiss_payer", "event", "permit", "spouse_swiss_or_c", "living_separately", "previous_spouse_exempt", "taxable_gross_correct", "rate_gross_correct", "simple_rate", "eligible_children",
                         "other_dependants", "spouse_worldwide_income", "children_count", "spouse_status", "church_member", "civil_status"):
                 if key in intake and (intake[key] is not None or key not in supplied or key in ("swiss_payer", "previous_spouse_exempt", "taxable_gross_correct", "rate_gross_correct")):
                     supplied[key] = intake[key]
@@ -665,7 +665,7 @@ class Journey:
         if not self._full_year_basis():
             message = "This estimate needs a full year of Swiss residence. Check your move dates and months before using it."
             try:
-                _comparison_period(self.year, facts_from_answers(self.effective_answers()), None, None, None, None)
+                _comparison_period(self.year, facts_from_answers(self.effective_answers()), None, None, None, None, voluntary=False)
             except tax_estimate.NeedsInput as exc:
                 if self.effective_answers().get("wt_permit_change", {}).get("value") in ("spouse_died", "separated_or_divorced"):
                     message = f"Before estimating, please check {exc}."
