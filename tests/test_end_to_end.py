@@ -576,7 +576,7 @@ class WithholdingCase(JourneyCase):
         self.assertEqual(answers["wt_departure_date"]["value"], "")
         self.assertIn("31 March 2026", summary)
 
-    def _compare_through_archive(self, departure, expected_months):
+    def _ready_for_comparison(self, departure, expected_months):
         self._finish_move_intake("01.04.2025", departure, saved=True, months=expected_months)
         j = self.open(2025)
         self.gather_documents(j)
@@ -584,6 +584,10 @@ class WithholdingCase(JourneyCase):
         for key in ("income.employment.person1", "income.total"):
             j.record_figure(key, "35000.00", "fictional wage statement, page 1")
         self.assertTrue(all(step.ok for step in j.submit_numbers()))
+        return j
+
+    def _compare_through_archive(self, departure, expected_months):
+        j = self._ready_for_comparison(departure, expected_months)
         result = j.run_voluntary_assessment(net_salary=35000, withheld_tax=14000, municipality="Zürich")
         self.assertEqual(result["status"], "ok", result["text"])
         self.assertIn(f"liability lasted {expected_months} month", result["text"])
@@ -599,6 +603,54 @@ class WithholdingCase(JourneyCase):
         j.mark_filed("2026-03-15", taxpayer_submitted=True)
         self.assertTrue(j.submit_reconciliation().ok)
         self.assertTrue(j.archive_year().ok)
+
+    def test_old_chosen_result_reopens_but_needs_a_new_comparison(self):
+        j = self._ready_for_comparison("I'm staying", 9)
+        args = dict(net_salary=35000, withheld_tax=14000, municipality="Zürich")
+        j.run_voluntary_assessment(**args)
+        j.choose("voluntary_nov", "voluntary_nov")
+        self.assertTrue(j.submit_choices().awaiting_approval)
+        # Simulate the saved formats before residence-only answers and comparison bases.
+        j.session.answers["wt_months_in_ch"].pop("residence_only")
+        j.session.save()
+        j.data.pop("choice_bases", None)
+        j.data.pop("choices_submitted", None)
+        j._save()
+        j = self.open(2025)
+        self.assertEqual(j.next_question()["id"], "wt_months_in_ch")
+        with self.assertRaisesRegex(JourneyError, "new comparison"):
+            j.submit_choices()
+        with self.assertRaisesRegex(JourneyError, "new comparison"):
+            j.approve("06-optimization", taxpayer_said_yes=True)
+        j.answer("wt_months_in_ch", 9)
+        with self.assertRaisesRegex(JourneyError, "new comparison"):
+            j.submit_choices()
+        j.run_voluntary_assessment(**args)
+        j.choose("voluntary_nov", "voluntary_nov")
+        self.assertTrue(j.submit_choices().awaiting_approval)
+        j.approve("06-optimization", taxpayer_said_yes=True)
+
+    def test_changed_departure_requires_recalculation_and_resubmission(self):
+        j = self._ready_for_comparison("I'm staying", 9)
+        args = dict(net_salary=35000, withheld_tax=14000, municipality="Zürich")
+        j.run_voluntary_assessment(**args)
+        j.choose("voluntary_nov", "voluntary_nov")
+        self.assertTrue(j.submit_choices().awaiting_approval)
+        j.answer("wt_departure_date", "30.09.2025", change=True)
+        with self.assertRaisesRegex(JourneyError, "new comparison"):
+            j.submit_choices()
+        with self.assertRaisesRegex(JourneyError, "new comparison"):
+            j.approve("06-optimization", taxpayer_said_yes=True)
+        for key in ("wt_months_in_ch", "wt_months_withheld"):
+            j.answer(key, 6, change=True)
+        j.run_voluntary_assessment(**args)
+        j.choose("voluntary_nov", "voluntary_nov")
+        with self.assertRaisesRegex(JourneyError, "submit"):
+            j.approve("06-optimization", taxpayer_said_yes=True)
+        updated = j.submit_choices()
+        self.assertTrue(updated.awaiting_approval)
+        self.assertIn("liability lasted 6 months", updated.text)
+        self.open(2025).approve("06-optimization", taxpayer_said_yes=True)
 
     def test_april_arrival_through_archive(self):
         self._compare_through_archive("I'm staying", 9)
@@ -657,6 +709,46 @@ class ArrivalOriginJourneyTests(JourneyCase):
         for key, value in {**base, **answers}.items():
             j.session.answer(key, value, origin="new", change=True)
         return j
+
+    def test_changed_answers_also_invalidate_commute_and_stored_estimate(self):
+        j = self.start(cross_border_move=False, municipality_dec31="Zürich", wt_departure_date="I'm staying")
+        j.run_choice("commute", {"public_transport_cost": 1200}, taxable_income=80000)
+        j.choose("commute", "public_transport")
+        self.assertIsNotNone(j.estimate(80000)["total_tax"])
+        self.assertIn("estimated tax", j._key_results())
+        j.answer("cross_border_move", True, change=True)
+        j.answer("wt_departure_date", "30.09.2025", change=True)
+        self.assertNotIn("estimated tax", j._key_results())
+        with self.assertRaisesRegex(JourneyError, "new comparison"):
+            j.submit_choices()
+        self.assertIsNone(self.open(2025).data["estimate"])
+
+    def test_arrival_with_no_later_departure_date_can_continue(self):
+        j = self.start(cross_border_move=True, wt_arrival_date="01.04.2025", wt_departure_date="I don't know yet",
+                       wt_months_in_ch=9, wt_months_withheld=9)
+        args = dict(net_salary=40000, withheld_tax=3000, municipality="Zürich")
+        pending = j.run_voluntary_assessment(**args)
+        self.assertIsNone(pending["recommendation"])
+        self.assertIn("31 December 2025", pending["text"])
+        self.assertIn("I'm staying", pending["text"])
+        j.answer("wt_departure_date", "I'm staying")
+        current = j.run_voluntary_assessment(**args)
+        self.assertIn("liability lasted 9 months", current["text"])
+        self.assertIn("before you deregister", current["text"])
+
+    def test_unreadable_arrival_never_replaces_known_departure_with_march(self):
+        j = self.start(cross_border_move=True, moved_during_year=False, wt_arrival_date="1 April 2025",
+                       wt_departure_date="30.09.2025")
+        args = dict(net_salary=40000, withheld_tax=3000, municipality="Zürich")
+        blocked = j.run_voluntary_assessment(**args)
+        self.assertIsNone(blocked["recommendation"])
+        self.assertNotIn("31 March 2026", blocked["text"])
+        j.answer("wt_arrival_date", "01.04.2025", change=True)
+        self.assertIn("30 September 2025", j.run_voluntary_assessment(**args)["text"])
+        conflict = j.run_voluntary_assessment(**args, facts={"departure_date": "31.08.2025"})
+        self.assertNotIn("Voluntary ordinary assessment deadline", conflict["text"])
+        j.answer("wt_departure_date", "30 September 2025", change=True)
+        self.assertNotIn("31 March 2026", j.run_voluntary_assessment(**args)["text"])
 
     def test_unknown_arrival_even_when_no_house_move_was_reported(self):
         j = self.start(moved_during_year=False, cross_border_move=True, wt_arrival_date="I don't know yet")

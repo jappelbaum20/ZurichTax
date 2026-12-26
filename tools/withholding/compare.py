@@ -136,7 +136,11 @@ def _comparison_period(year, facts, part_year, months, arrived, origin):
                if facts.get(key + "_status") == "pending"
                and not (key == "departure_date" and facts.get("cross_border_move") is False)]
     if pending:
-        raise NeedsInput("please confirm your " + " and ".join(pending) + " before I compare the tax")
+        question = "please confirm your " + " and ".join(pending) + " before I compare the tax"
+        if "departure date" in pending:
+            question += (f". If you still lived in Switzerland on 31 December {year}, say \"I'm staying\". "
+                         "You can change this once you have a date")
+        raise NeedsInput(question)
     try:
         arrival = _date(facts.get("arrival_date"))
         departure = _date(facts.get("departure_date"))

@@ -20,6 +20,7 @@ Standard library only. Every year comes from the run or the year pack.
 from __future__ import annotations
 
 import functools
+import hashlib
 import inspect
 import json
 import re
@@ -501,6 +502,35 @@ class Journey:
         """The comparisons the answers switch on (``on``) or still need an answer for (``ask``)."""
         return triggers.triggered_comparisons(self.effective_answers())
 
+    def _choice_basis(self) -> str:
+        """Compare effective answers and recorded amounts without copying private answers into the choices."""
+        answers = {key: (row.get("status"), row.get("value")) for key, row in self._shareable_answers().items()}
+        amounts = {key: row["chf"] for key, row in self.data["figures"].items()}
+        return hashlib.sha256(json.dumps([answers, amounts], sort_keys=True, default=str).encode()).hexdigest()
+
+    def _save_comparison(self, key: str, entry: dict) -> None:
+        self.data["choices"][key] = {"result": entry, "choice": None, "approved": False}
+        self.data.setdefault("choice_bases", {})[key] = self._choice_basis()
+        self.data.pop("choices_submitted", None)
+        self._record_choice(key)
+        self._save()
+
+    def _estimate_current(self) -> bool:
+        return self.data.get("estimate_basis") == self._choice_basis() and self._full_year_basis()
+
+    def _check_choices(self, *, approving: bool = False) -> None:
+        if self.data.get("estimate") and not self._estimate_current():
+            self.data["estimate"] = None
+            self.data.pop("choices_submitted", None)
+            self._save()
+        basis = self._choice_basis()
+        for key, entry in self.data["choices"].items():
+            if self.data.get("choice_bases", {}).get(key) != basis:
+                title = entry["result"].get("title") or "this comparison"
+                raise JourneyError(f"Your current answers and figures need a new comparison. Please run “{title}” again before deciding.")
+        if approving and not self.data.get("choices_submitted"):
+            raise JourneyError("Please submit the current choices for checking before approving them.")
+
     def _full_year_basis(self) -> bool:
         try:
             facts = facts_from_answers(self.effective_answers())
@@ -535,17 +565,20 @@ class Journey:
             raise
         entry = {"comparison": comparison_id, **result.to_dict(), "text": result.text()}
         self._use(result.claims_used)
-        self.data["choices"][comparison_id] = {"result": entry, "choice": None, "approved": False}
-        self._record_choice(comparison_id)
-        self._save()
+        self._save_comparison(comparison_id, entry)
         return entry
 
     def run_voluntary_assessment(self, **facts: Any) -> dict[str, Any]:
         """For a taxpayer taxed at source: stay at source or ask for an ordinary assessment, in estimated CHF."""
         missing = [name.replace("_", " ") for name in _required_facts(compare_voluntary_nov) if name not in facts]
-        intake = {}
+        deadline_facts = None
         try:
             intake = facts_from_answers(self.effective_answers())
+            supplied = dict(facts.get("facts") or {})
+            # Never lose an earlier date on an error path, including a date supplied outside intake.
+            if not (intake.get("departure_date") and supplied.get("departure_date")
+                    and intake["departure_date"] != supplied["departure_date"]):
+                deadline_facts = {**supplied, "departure_date": intake.get("departure_date") or supplied.get("departure_date")}
             if missing:
                 raise tax_estimate.NeedsInput("A fact is missing or unclear: still needed: " + ", ".join(missing) + ".")
             if intake.get("civil_status") in ("married", "registered_partnership"):
@@ -555,7 +588,6 @@ class Journey:
             arrival = arrival_facts(intake, self.year)
             if arrival["arrived_in_year"]:
                 facts = {**{key: value for key, value in arrival.items() if value is not None}, **facts}
-            supplied = dict(facts.get("facts") or {})
             for key in ("arrival_date", "departure_date", "arrival_date_status", "departure_date_status",
                         "arrival_from", "cross_border_move", "confirm_residence_months", "months_liable", "months_withheld", "gross_irregular"):
                 if intake.get(key) in (None, ""):
@@ -570,17 +602,15 @@ class Journey:
             result = VoluntaryResult("voluntary_nov", "Stay taxed at source or ask for an ordinary assessment?",
                                      CANNOT, reason=reason, blocked=[reason])
             book = self._claim_book()
-            if book.figures_allowed:
+            if deadline_facts is not None and book.figures_allowed:
                 try:
-                    result.binding = _binding_with_dates(book, intake)
+                    result.binding = _binding_with_dates(book, deadline_facts)
                     result.claims_used = list(book.used)
                 except (MissingClaim, tax_estimate.NeedsInput):
                     pass
         entry = {"comparison": "voluntary_nov", **result.to_dict(), "text": result.text()}
         self._use(result.claims_used)
-        self.data["choices"]["voluntary_nov"] = {"result": entry, "choice": None, "approved": False}
-        self._record_choice("voluntary_nov")
-        self._save()
+        self._save_comparison("voluntary_nov", entry)
         return entry
 
     def credit_withheld_tax(self, cantonal_municipal_tax: Any, federal_tax: Any, statements: list[Mapping[str, Any]]) -> dict[str, Any]:
@@ -609,6 +639,7 @@ class Journey:
         ids = {o.get("id") for o in entry["result"].get("options", [])}
         if option_id not in ids:
             raise JourneyError("That is not one of the options.")
+        self.data.pop("choices_submitted", None)
         entry["choice"], entry["approved"] = option_id, False
         self._record_choice(comparison_id)
         self._save()
@@ -616,6 +647,9 @@ class Journey:
     def estimate(self, taxable_income_cantonal: Any, taxable_income_federal: Any = None, children_federal: int = 0) -> dict[str, Any]:
         """Cantonal, municipal and federal income tax from the pinned tariffs; kept as the year's estimate."""
         book = self.book()
+        self.data.pop("choices_submitted", None)
+        self.data["estimate"] = None
+        self.data["estimate_basis"] = self._choice_basis()
         if not self._full_year_basis():
             self.data["estimate"] = {"status": "needs input", "total_tax": None,
                                      "message": "This estimate needs a full year of Swiss residence. Check your move dates and months before using it."}
@@ -632,6 +666,7 @@ class Journey:
             self._save()
             return self.data["estimate"]
         except tax_estimate.NeedsInput as exc:
+            self._save()
             return {"status": "needs input", "total_tax": None, "message": str(exc)}
         self._use(out["claims_used"])
         figures = {k: out[k] for k in ("cantonal_municipal_tax", "federal_tax", "total_tax") if out.get(k) is not None}
@@ -645,6 +680,8 @@ class Journey:
     def submit_choices(self) -> StepResult:
         """Write the choices and the estimate and have them checked. The taxpayer then approves them (``approve``)."""
         self.require_figures()
+        self._check_choices()
+        pending = self.session.status("06-optimization")["state"] == "passed"
         text = ["Your choices for tax year " + str(self.year) + (f" ({self.label()})" if self.label() else "")]
         for key, entry in sorted(self.data["choices"].items()):
             res = entry["result"]
@@ -652,7 +689,13 @@ class Journey:
         files = {"deduction-choices.json": self._write("deduction-choices.json", json.dumps(self.data["choices"], indent=1, sort_keys=True, default=str)),
                  "deduction-choices.txt": self._write("deduction-choices.txt", "\n".join(text) + "\n"),
                  "estimate.json": self._write("estimate.json", json.dumps(self.data["estimate"], indent=1, sort_keys=True))}
-        return self._advance("06-optimization", files, summary="\n".join(text))
+        if pending:
+            # Saving detects replacement of checked files and reopens the step before review.
+            self.session.save()
+        result = self._advance("06-optimization", files, summary="\n".join(text))
+        self.data["choices_submitted"] = result.awaiting_approval
+        self._save()
+        return result
 
     # ---- stage 5: File and archive ---------------------------------------------------------------------
     def submit_schedule(self) -> StepResult:
@@ -758,7 +801,7 @@ class Journey:
     def _key_results(self) -> str:
         est = self.data.get("estimate") or {}
         bits = [f"Filed {self.data.get('filed_on')}"] if self.data.get("filed_on") else []
-        if est.get("total_tax"):
+        if est.get("total_tax") and self._estimate_current():
             bits.append(f"estimated tax CHF {Decimal(est['total_tax']):.0f}")
         return "; ".join(bits)
 
@@ -785,6 +828,8 @@ class Journey:
             raise JourneyError("That step does not need your approval.")
         if module_id == "08-filing":
             self._require_filing_open()
+        if module_id == "06-optimization":
+            self._check_choices(approving=True)
         self.session.approve(module_id, self.session.approval_for(module_id))
         self.session.close(module_id)
         if module_id == "06-optimization":
