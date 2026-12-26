@@ -36,6 +36,8 @@ CENT = D("0.01")
 RECORDS = {
     "A0N": "0601ZHA0N       20250101000495100000005000 0000000000000575   ",  # 4'951.00 to 5'000.99: 5.75%
     "A0Y": "0601ZHA0Y       20250101000665100000005000 0000000000000798   ",  # 6'651.00 to 6'700.99: 7.98%
+    "B3N": "0601ZHB3N       20250101000795100000005000 0300000000000155   ",  # 7'951.00 to 8'000.99: 1.55%
+    "C3N": "0601ZHC3N       20250101000795100000005000 0300000000000288   ",  # 7'951.00 to 8'000.99: 2.88%
     "B2Y": "0601ZHB2Y       20250101000830100000005000 0200000000000303   ",  # 8'301.00 to 8'350.99: 3.03%
     "C1N": "0601ZHC1N       20250101000995100000005000 0100000000000865   ",  # 9'951.00 to 10'000.99: 8.65%
     "H3Y": "0601ZHH3Y       20250101000665100000005000 0300000000000092   ",  # 6'651.00 to 6'700.99: 0.92%
@@ -381,6 +383,26 @@ class CompareWithTariffTests(unittest.TestCase):
         self.assertIn("estimate", res.text().lower())
         # neither the amount nor code and gross: cannot quantify
         self.assertEqual(compare_voluntary_nov(net_salary=40000, municipality="Zürich").status, CANNOT)
+
+    def test_suggested_married_code_prices_both_correction_directions(self):
+        # 12 x CHF 8,000. B3N: 12 x 124.00 = 1,488.00. C3N: 12 x 230.40 = 2,764.80.
+        # Positive means a refund. Only the employee's withholding is being corrected.
+        for applied, simplified, withheld, expected, corrected, refund in (
+                ("B3N", False, D("1488.00"), "C3N", D("2764.80"), D("-1276.80")),
+                ("C3N", True, D("2764.80"), "B3N", D("1488.00"), D("+1276.80"))):
+            with self.subTest(applied=applied):
+                facts = dict(civil_status="married", church_member=False, children_count=1,
+                             eligible_children=1, eligible_children_elsewhere=2, spouse_status="spouse_withheld",
+                             spouse_worldwide_income=not simplified, spouse_simplified_only=simplified,
+                             swiss_payer=True, taxable_gross_correct=True, rate_gross_correct=True, simple_rate=True)
+                result = compare_voluntary_nov(net_salary=80000, gross_salary=96000, withheld_tax=withheld,
+                                               marital="married", spouse_earns=True, spouse_part_year=False,
+                                               spouse_net_salary=0 if simplified else 30000, municipality="Zürich",
+                                               tariff_code=applied, facts=facts)
+                self.assertEqual(result.tax_by_option.get("tariff_correction"), corrected)
+                option = result.option("tariff_correction")
+                self.assertEqual(option.tax_effect["total"], refund)
+                self.assertIn(f"With code {expected} instead of {applied}", option.note)
 
     def test_correction_option_has_a_chf_amount_when_code_and_gross_are_known(self):
         res = compare_voluntary_nov(net_salary=60000, withheld_tax=6216, municipality="Zürich", tariff_code="A0N", correct_code="H1N",
