@@ -502,16 +502,23 @@ class Journey:
         """The comparisons the answers switch on (``on``) or still need an answer for (``ask``)."""
         return triggers.triggered_comparisons(self.effective_answers())
 
-    def _choice_basis(self) -> str:
+    def _choice_basis(self, *, figures: bool = True) -> str:
         """Compare effective answers and recorded amounts without copying private answers into the choices."""
         answers = {key: (row.get("status"), row.get("value")) for key, row in self._shareable_answers().items()}
-        amounts = {key: row["chf"] for key, row in self.data["figures"].items()}
+        amounts = {key: row["chf"] for key, row in self.data["figures"].items()} if figures else {}
         return hashlib.sha256(json.dumps([answers, amounts], sort_keys=True, default=str).encode()).hexdigest()
+
+    def _check_approved_request(self) -> None:
+        """A request cannot be withdrawn, so the filing steps need an approval for the current answers."""
+        if "voluntary_nov" in self.data["choices"] and self.data.get("approved_answers") != self._choice_basis(figures=False):
+            raise JourneyError("The comparison of staying at source with an ordinary assessment is not approved for your current "
+                               "answers. Please run it again, then submit and approve your choices. Do not send a request before that.")
 
     def _save_comparison(self, key: str, entry: dict) -> None:
         self.data["choices"][key] = {"result": entry, "choice": None, "approved": False}
         self.data.setdefault("choice_bases", {})[key] = self._choice_basis()
         self.data.pop("choices_submitted", None)
+        self.data.pop("approved_answers", None)
         self._record_choice(key)
         self._save()
 
@@ -640,6 +647,7 @@ class Journey:
         if option_id not in ids:
             raise JourneyError("That is not one of the options.")
         self.data.pop("choices_submitted", None)
+        self.data.pop("approved_answers", None)
         entry["choice"], entry["approved"] = option_id, False
         self._record_choice(comparison_id)
         self._save()
@@ -680,9 +688,13 @@ class Journey:
     def submit_choices(self) -> StepResult:
         """Write the choices and the estimate and have them checked. The taxpayer then approves them (``approve``)."""
         self.require_figures()
+        had_estimate = (self.data.get("estimate") or {}).get("total_tax") is not None
         self._check_choices()
-        pending = self.session.status("06-optimization")["state"] == "passed"
+        pending = self.session.status("06-optimization")["state"] in ("passed", "closed")
         text = ["Your choices for tax year " + str(self.year) + (f" ({self.label()})" if self.label() else "")]
+        if self.data.get("estimate") is None and (had_estimate or (
+                self.data.get("estimate_basis") and self.data["estimate_basis"] != self._choice_basis())):
+            text.append("I left out the previous tax estimate because I could not confirm it matches your current answers and figures.")
         for key, entry in sorted(self.data["choices"].items()):
             res = entry["result"]
             text.append(f"- {res.get('title', key)}: your choice: {entry['choice'] or 'none yet'}. {res.get('reason', '')}")
@@ -699,6 +711,7 @@ class Journey:
 
     # ---- stage 5: File and archive ---------------------------------------------------------------------
     def submit_schedule(self) -> StepResult:
+        self._check_approved_request()
         text = ("Steps to file: 1. Check the entry sheet. 2. Log in to the online tax return yourself. 3. Enter the figures "
                 "(your assistant can fill them in your own browser, page by page, or give you a click-by-click guide). "
                 "4. Press submit yourself. The filing deadline is on your tax return notice; it is not stored here.\n")
@@ -723,6 +736,7 @@ class Journey:
         """Write the final entry sheet and have it checked. Without a reviewed rule set the sheet is shown as
         provisional, but approving it and filling the online return stay blocked (``filing_gate``)."""
         self.require_figures()
+        self._check_approved_request()
         sheet = {"tax_year": self.year, "label": self.label(),
                  "entries": [{"field": k, "chf": v["chf"]} for k, v in sorted(self.data["figures"].items())]}
         files = {"entry-sheet.json": self._write("entry-sheet.json", json.dumps(sheet, indent=1, sort_keys=True)),
@@ -828,6 +842,7 @@ class Journey:
             raise JourneyError("That step does not need your approval.")
         if module_id == "08-filing":
             self._require_filing_open()
+            self._check_approved_request()
         if module_id == "06-optimization":
             self._check_choices(approving=True)
         self.session.approve(module_id, self.session.approval_for(module_id))
@@ -837,6 +852,7 @@ class Journey:
                 if entry["choice"]:
                     entry["approved"] = True
                     self._record_choice(key)
+            self.data["approved_answers"] = self._choice_basis(figures=False)
             self._save()
 
     def _require_filing_open(self) -> None:

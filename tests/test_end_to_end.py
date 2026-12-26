@@ -652,6 +652,30 @@ class WithholdingCase(JourneyCase):
         self.assertIn("liability lasted 6 months", updated.text)
         self.open(2025).approve("06-optimization", taxpayer_said_yes=True)
 
+    def test_an_approved_request_needs_a_new_approval_after_a_changed_departure(self):
+        j = self._ready_for_comparison("I'm staying", 9)
+        args = dict(net_salary=35000, withheld_tax=14000, municipality="Zürich")
+        j.run_voluntary_assessment(**args)
+        j.choose("voluntary_nov", "voluntary_nov")
+        j.submit_choices()
+        j.approve("06-optimization", taxpayer_said_yes=True)
+        self.assertTrue(j.submit_schedule().ok)
+        j.answer("wt_departure_date", "30.09.2025", change=True)
+        for key in ("wt_months_in_ch", "wt_months_withheld"):
+            j.answer(key, 6, change=True)
+        j = self.open(2025)
+        for step in (j.submit_schedule, j.submit_entry_sheet):
+            with self.assertRaisesRegex(JourneyError, "not approved for your current"):
+                step()
+        j.run_voluntary_assessment(**args)
+        j.choose("voluntary_nov", "voluntary_nov")
+        with self.assertRaisesRegex(JourneyError, "not approved for your current"):
+            j.submit_schedule()
+        self.assertTrue(j.submit_choices().awaiting_approval)     # works at the first attempt
+        j.approve("06-optimization", taxpayer_said_yes=True)
+        self.assertTrue(j.submit_schedule().ok)
+        self.assertTrue(j.submit_entry_sheet().awaiting_approval)
+
     def test_april_arrival_through_archive(self):
         self._compare_through_archive("I'm staying", 9)
 
