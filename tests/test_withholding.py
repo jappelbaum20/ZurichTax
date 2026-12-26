@@ -190,6 +190,21 @@ class RouteTests(unittest.TestCase):
         self.assertTrue(result.source_notes)
         self.assertTrue(all("wh." not in note for note in result.source_notes))
 
+    def test_matching_code_does_not_confirm_either_gross_amount(self):
+        for key in ("taxable_gross_correct", "rate_gross_correct"):
+            for answer in (True, False, None):
+                facts = dict(tariff_code="A0N", children_count=0, **{key: answer})
+                result = route(**facts)
+                self.assertEqual(result.route, "tariff_correction" if answer is False else "withholding_only")
+                comparison = compare_voluntary_nov(net_salary=50000, withheld_tax=3000, municipality="Zürich",
+                                                   tariff_code="A0N", correct_code="A0N", facts=facts)
+                self.assertEqual(comparison.status, "ok" if answer else CANNOT)
+                if not answer:
+                    self.assertIn("31 March 2026", result.text())
+                    self.assertIn("gross pay", comparison.text())
+            for extra in ({"gross_income": 130000}, {"wants_ordinary": True}):
+                self.assertIn("withholding liability, taxable gross pay", route(**extra, **{key: False}).text())
+
     def test_wrong_code_gives_a_recalculation_route(self):
         # code B1Y: married, one earner; but the spouse also works (spouse_withheld) and there are 2 children, not 1
         result = route(civil_status="married", spouse_status="spouse_withheld", gross_income=D(90000),

@@ -21,7 +21,7 @@ from tools.comparisons._core import CANNOT, FED, ZH, ClaimBook, MissingClaim, Ne
 from tools.comparisons.deductions import check_two_earner_deduction
 
 from .book import load_book
-from .routes import _date, _request_deadline
+from .routes import GROSS_CHECKS, _date, _request_deadline
 from .tariff import correction_effect, estimate_withholding, suggest_code
 
 ZERO = Decimal(0)
@@ -233,6 +233,10 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
         if not book.figures_allowed:
             raise MissingClaim("year pack")
         binding = _binding_with_dates(book, facts)
+        for key, label in GROSS_CHECKS.items():
+            if facts and facts.get(key, True) is not True:
+                raise NeedsInput(f"whether {label} is correct. Check it with payroll before comparing. "
+                                 "Ask for a correction via ZHServices by the tariff correction deadline")
         if facts and facts.get("swiss_payer", True) is not True:
             raise NeedsInput("whether each employer is subject to Swiss withholding. Please check with the tax office")
         if facts and facts.get("civil_status") in ("married", "registered_partnership") and marital != "married":
@@ -386,7 +390,7 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
         if estimated_withheld is None:
             corr_note += " " + " ".join(fix["correct"].notes)
     elif same:
-        corr_note += " Your code matches your facts, so a correction would change nothing."
+        corr_note += " The code matches. Check taxable gross pay and the gross pay used for the rate separately."
     else:
         corr_note += " The amount cannot be quantified yet: we need your tariff code, the code your facts point to, and your gross pay."
     if mismatch:

@@ -487,7 +487,7 @@ class WithholdingCase(JourneyCase):
     def _withholding_answers(self):
         return {**ANSWERS, "quellensteuer": True, "residence_permit": "permit_b", "civil_status_dec31": "single",
                  "children": False, "church_membership": False, "household_members": ["Nora Muster (fictional)"],
-                 "wt_tariff_code": "A0", "wt_gross_income": [{"employer": "Acme AG (fictional)", "swiss_payer": True, "amount": 130000}],
+                 "wt_tariff_code": "A0", "wt_gross_income": [{"employer": "Acme AG (fictional)", "swiss_payer": True, "taxable_gross_correct": True, "rate_gross_correct": True, "amount": 130000}],
                  "wt_spouse_status": "no_spouse", "wt_untaxed": "none", "wt_months_withheld": 12, "wt_months_in_ch": 12,
                  "wt_withheld_total": [{"employer": "Acme AG (fictional)", "amount": 14000}],
                  "wt_gross_income_spouse": [], "wt_gross_irregular": [], "wt_spouse_swiss_c": False,
@@ -500,7 +500,7 @@ class WithholdingCase(JourneyCase):
         j = self.open(2025, consent=consent())
         j.triage({**TRIAGE, "t_household": "alone", "t_withheld": "yes", "t_permit": "foreign_other",
                   "t_gross_over": "no", "t_home_office_commute": "none", "t_arrival_departure": "yes" if moved else "no"})
-        given = {**self._withholding_answers(), "wt_gross_income": [{"swiss_payer": True, "amount": 40000}], "wt_wants_nov": True,
+        given = {**self._withholding_answers(), "wt_gross_income": [{"swiss_payer": True, "taxable_gross_correct": True, "rate_gross_correct": True, "amount": 40000}], "wt_wants_nov": True,
                  "moved_during_year": moved, "move_details": ["Moved to Zürich (fictional)"],
                  "cross_border_dates": [date for date in (arrival, departure) if date and date[0].isdigit()],
                  "wt_moved_from": "canton" if arrival == "I didn't arrive this year" else "abroad",
@@ -727,7 +727,7 @@ class ArrivalOriginJourneyTests(JourneyCase):
                   "t_home_office_commute": "none"})
         j.session.answer("quellensteuer", True, change=True, origin="new")
         base = {"residence_permit": "permit_b", "civil_status_dec31": "single", "wt_spouse_status": "no_spouse",
-                "wt_gross_income": [{"employer": "Acme AG (fictional)", "swiss_payer": True, "amount": 60000}], "wt_untaxed": "none",
+                "wt_gross_income": [{"employer": "Acme AG (fictional)", "swiss_payer": True, "taxable_gross_correct": True, "rate_gross_correct": True, "amount": 60000}], "wt_untaxed": "none",
                 "wt_previous_nov": False, "wt_permit_change": "none", "wt_vst_refund": False, "self_employment": False,
                 "foreign_property": False, "wt_residence_type": "lives_zurich", "wt_months_withheld": 12}
         for key, value in {**base, **answers}.items():
@@ -818,7 +818,7 @@ class ArrivalOriginJourneyTests(JourneyCase):
 
     def test_legacy_work_months_are_preserved_and_reasked(self):
         j = self.start(cross_border_move=False, moved_during_year=False, wt_months_in_ch=8, wt_months_withheld=8,
-                       wt_gross_income=[{"swiss_payer": True, "amount": 85000}], wt_wants_nov=False)
+                       wt_gross_income=[{"swiss_payer": True, "taxable_gross_correct": True, "rate_gross_correct": True, "amount": 85000}], wt_wants_nov=False)
         j.session.answers["wt_months_in_ch"].pop("residence_only")
         j.session.save()
         j = self.open(2025)

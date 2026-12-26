@@ -222,6 +222,9 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
         rows = pay if isinstance(pay, list) else [pay]
         payers = [row.get("swiss_payer") if isinstance(row, Mapping) else None for row in rows]
         facts["swiss_payer"] = False if False in payers else True if all(v is True for v in payers) else None
+        for key in ("taxable_gross_correct", "rate_gross_correct"):
+            checks = [row.get(key) if isinstance(row, Mapping) else None for row in rows]
+            facts[key] = False if False in checks else True if all(v is True for v in checks) else None
     untaxed = get("wt_untaxed")
     income_amount = _money_sum(get("wt_untaxed_income_amount"))
     wealth_amount = _money_sum(get("wt_untaxed_wealth_amount"))
@@ -237,6 +240,9 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
 # ------------------------------------------------------------------------------------------ helpers
 def _months_between(start: date, end: date) -> int:
     return (end.year - start.year) * 12 + end.month - start.month + 1
+
+
+GROSS_CHECKS = {"taxable_gross_correct": "taxable gross pay", "rate_gross_correct": "gross pay used for the rate"}
 
 
 def _tariff_mismatch(facts: Mapping, book: ClaimBook) -> list[str]:
@@ -310,6 +316,13 @@ def decide_route(facts: Mapping[str, Any], *, book: ClaimBook | None = None, tax
         return RouteDecision(None, "no_rules", title="No figures yet", reason=book.provisional_note, label=book.label)
     try:
         result = _decide(facts, book, tax_year)
+        if facts.get("withheld") and result.route and (result.route in ("mandatory_nov", "voluntary_nov")
+                                                       or any(facts.get(k, True) is not True for k in GROSS_CHECKS)):
+            _use(book, "wh.recalc.zh_contest_liability", "wh.recalc.reasons_wrong_gross",
+                 "wh.recalc.reasons_wrong_rate_income", "wh.recalc.reasons_wrong_tariff", "wh.recalc.zh_electronic")
+            _, due = _request_deadline(book, tax_year)
+            result.notes.append(f"Check both gross amounts on each payslip. By {due} you can ask via ZHServices for a "
+                                "decision on withholding liability, taxable gross pay, gross pay used for the rate or the tariff.")
     except NeedsInput as exc:
         result = RouteDecision(None, "needs_facts", missing=[str(exc)])
     except MissingClaim as exc:
@@ -650,6 +663,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
     _use(book, "wh.quasi_resident.abroad_only")
     ded, dtext = _request_deadline(book, year)
     mismatches = _tariff_mismatch(facts, book)
+    mismatches.extend(label for key, label in GROSS_CHECKS.items() if facts.get(key) is False)
     signals = list(facts.get("deduction_signals") or [])
     wants = facts.get("wants_ordinary") is True
     if spouse_abroad and (signals or wants):
@@ -666,8 +680,8 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
         why = f"You have deductions that the tax at source includes only in part or not at all ({named})" if signals else \
             "You asked whether an ordinary assessment would be better for you"
         if mismatches:
-            notes.append("Your deduction code may also be wrong (" + "; ".join(mismatches) + "). A correction request cannot add "
-                         "deductions, but it can fix the code.")
+            notes.append("Your withholding may also be wrong (" + "; ".join(mismatches) + "). A correction request cannot add "
+                         "deductions, but it can fix the code or gross amounts.")
             notes.append(f"Tariff correction deadline: {dtext}.")
             _use(book, "wh.recalc.no_extra_deductions", "wh.recalc.zh_deadline")
         return RouteDecision(
@@ -686,7 +700,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
              "wh.recalc.zh_deadline", "wh.recalc.zh_electronic")
         return RouteDecision(
             "tariff_correction", "decided",
-            reason="The deduction code on your payslip may not match your situation (" + "; ".join(mismatches) + "). You can ask for the "
+            reason="The withholding on your payslip may not match your situation (" + "; ".join(mismatches) + "). You can ask for the "
                    "tax at source to be recalculated.",
             deadline=ded, deadline_text=dtext,
             what_to_do=["Tell your employer about the change so the right code applies from now on.",

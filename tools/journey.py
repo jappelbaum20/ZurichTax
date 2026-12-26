@@ -597,6 +597,9 @@ class Journey:
             arrival = arrival_facts(intake, self.year)
             if arrival["arrived_in_year"]:
                 facts = {**{key: value for key, value in arrival.items() if value is not None}, **facts}
+            for key in ("taxable_gross_correct", "rate_gross_correct"):
+                if key in intake:
+                    supplied[key] = intake[key]
             for key in ("arrival_date", "departure_date", "arrival_date_status", "departure_date_status",
                         "arrival_from", "cross_border_move", "confirm_residence_months", "months_liable", "months_withheld", "gross_irregular"):
                 if intake.get(key) in (None, ""):
