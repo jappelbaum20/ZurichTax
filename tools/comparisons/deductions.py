@@ -240,13 +240,29 @@ def check_childcare(*, children: Sequence[Mapping], tax: Mapping | None = None, 
                 raise NeedsInput(f"the childcare costs of {name} up to the 14th birthday (the deduction ends on that day)")
             cost = dec(child.get("cost_until_14th_birthday"), f"childcare cost of {name} up to the 14th birthday")
             notes.append(f"{name}: only the costs up to the 14th birthday count")
-        if child.get("same_household") is not True or child.get("linked_to_work") is not True:
-            if child.get("same_household") is None or child.get("linked_to_work") is None:
-                blocked.append(f"we need to know whether {name} lives in your household and whether the costs are linked to work or training")
-            else:
-                notes.append(f"{name}: conditions are not met")
+        conditions = ("same_household", "supported", "linked_to_work", "all_carers_unavailable")
+        if any(child.get(key) is False for key in conditions):
+            notes.append(f"{name}: conditions are not met for these costs")
             continue
+        if any(child.get(key) is not True for key in conditions):
+            raise NeedsInput(f"whether you support {name} in your household and paid only for hours when all responsible "
+                             "carers were simultaneously working, training or unable both to work and to provide care")
+        if child.get("half_share", False) is None:
+            raise NeedsInput(f"whether the childcare deduction for {name} is shared")
         half = child.get("half_share") is True
+        if half and child.get("joint_proof") is True:
+            other = dec(child.get("other_parent_cost"), f"the other parent's documented eligible costs for {name}")
+            for j, cap_id in ((ZH, "childcare.cap.zh"), (FED, "childcare.cap.dbst")):
+                cap = book.value(cap_id, j)
+                if cost + other > cap:
+                    if j == FED:
+                        raise NeedsInput(f"the tax office's federal allocation for {name} because the combined costs exceed the limit")
+                    total[j] += cost * cap / (cost + other)
+                else:
+                    total[j] += cost
+            continue
+        if half and cost > book.value("childcare.half_cap.zh", ZH) and child.get("joint_proof") is not False:
+            raise NeedsInput(f"whether both parents can document a different split of the care costs for {name}")
         for j, cap_id in ((ZH, "childcare.half_cap.zh" if half else "childcare.cap.zh"),
                           (FED, "childcare.half_cap.dbst" if half else "childcare.cap.dbst")):
             total[j] += min(cost, book.value(cap_id, j))
