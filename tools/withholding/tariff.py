@@ -183,8 +183,33 @@ def correction_effect(book: ClaimBook, applied_code: str, correct_code: str, gro
     return {"applied": applied, "correct": correct, "refund": applied.amount - correct.amount}
 
 
+def tariff_uncertainty(facts):
+    """One message for the route, code check and figures. Only absent answers get a question."""
+    if facts.get("children_unsure"):
+        return "Not sure how many children count. Ask the tax office."
+    if facts.get("children_count_missing"):
+        return "How many children live with you now?"
+    if facts.get("civil_status") not in ("married", "registered_partnership"):
+        return None
+    worldwide = facts.get("spouse_worldwide_income")
+    simplified = facts.get("spouse_simplified_only")
+    if simplified is True and worldwide is True:
+        return "The answers about your spouse's income contradict each other. Not sure which code applies. Ask the tax office."
+    code = str(facts.get("tariff_code") or "").strip().upper()
+    if code.startswith("C") and facts.get("spouse_status") == "spouse_no_income" and worldwide is None and not simplified:
+        if "spouse_worldwide_income" not in facts:
+            return "Does your spouse have work or replacement income anywhere, including abroad, apart from simplified pay?"
+        return "Not sure whether code C is right. Ask the tax office."
+    if code.startswith("B") and facts.get("spouse_status") == "spouse_withheld" and simplified is None:
+        if worldwide is not True and ("spouse_simplified_only" in facts or
+                                      ("spouse_worldwide_income" in facts and worldwide is None)):
+            return ("Not sure whether code B is right. It only applies here if your spouse has nothing but "
+                    "simplified pay. Ask the tax office.")
+    return None
+
+
 def tariff_children(facts):
-    if facts.get("other_dependants", False) is not False:
+    if facts.get("children_unsure") or facts.get("children_count_missing") or facts.get("other_dependants", False) is not False:
         return None
     count = facts.get("children_count")
     eligible = facts.get("eligible_children")
@@ -219,6 +244,9 @@ def spouse_income(facts):
 
 
 def tariff_questions(facts):
+    issue = tariff_uncertainty(facts)
+    if issue:
+        return [issue]
     notes = []
     if tariff_children(facts) is None:
         if facts.get("other_dependants", False) is not False or any(
@@ -232,7 +260,7 @@ def tariff_questions(facts):
                     and facts.get("spouse_simplified_only") is False)):
             notes.append("Ask the tax office how your spouse's income affects the code.")
         elif facts.get("spouse_status") == "spouse_withheld":
-            notes.append("Does your spouse receive only pay taxed under the simplified procedure (code E)?")
+            notes.append("Does your spouse receive only pay taxed under the simplified procedure (code E)? Your spouse’s employer can tell you.")
         else:
             notes.append("Does your spouse have work or replacement income anywhere in the world, excluding pay taxed only under the simplified procedure?")
     return notes
@@ -243,6 +271,8 @@ def suggest_code(facts: Mapping[str, Any]) -> str | None:
 
     A: single without children. H: single with children in the household. B: married, one earner. C: married, both earn.
     """
+    if tariff_uncertainty(facts):
+        return None
     civil = facts.get("civil_status")
     kids = tariff_children(facts)
     member = facts.get("church_member")

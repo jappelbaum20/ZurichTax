@@ -258,6 +258,8 @@ class RouteTests(unittest.TestCase):
                 extra = {"spouse_status": spouse, "spouse_gross_income": D(40000)} if spouse else {}
                 if spouse == "spouse_withheld":
                     extra["spouse_worldwide_income"] = True
+                elif spouse == "spouse_no_income":
+                    extra["spouse_worldwide_income"] = False
                 result = route(civil_status=civil, tariff_code=code, children_count=kids, eligible_children=kids, church_member=False, **extra)
                 self.assertEqual(result.route, "tariff_correction")
 
@@ -273,6 +275,8 @@ class RouteTests(unittest.TestCase):
             self.assertIn("31 March 2026", result.text())
 
     def test_unsettled_payer_or_spouse_cannot_hide_a_duty(self):
+        unconfirmed = route(other_income=5000, swiss_payer=None, confirmed_gross=D(0), months_liable=9, departure_date="30.09.2025")
+        self.assertNotIn("scaled your income", unconfirmed.text())
         for extra in (dict(other_income=5000), dict(self_employment=True), dict(vst_refund=True), dict(previously_in_nov=True)):
             self.assertEqual(route(swiss_payer=None, **extra).route, "mandatory_nov")
         for event in ("spouse_died", "separated_or_divorced"):

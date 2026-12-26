@@ -43,7 +43,7 @@ from tools.storage import LocalOnlyStore, StorageError
 from tools.storage.atomic import write_atomic
 from tools.storage.consent import AHV_RE, IBAN_RE, Consent, load_sensitive_questions
 from tools.withholding import arrival_facts, decide_route, facts_from_answers
-from tools.withholding.compare import VoluntaryResult, _binding_with_dates, _comparison_period, compare_voluntary_nov
+from tools.withholding.compare import UnclearTariff, VoluntaryResult, _binding_with_dates, _comparison_period, compare_voluntary_nov
 from tools.withholding.credit import credit_withheld
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -595,7 +595,7 @@ class Journey:
             arrival = arrival_facts(intake, self.year)
             if arrival["arrived_in_year"]:
                 facts = {**{key: value for key, value in arrival.items() if value is not None}, **facts}
-            for key in ("payer_unasked", "swiss_payer", "event", "permit", "spouse_swiss_or_c", "living_separately", "previous_spouse_exempt", "taxable_gross_correct", "rate_gross_correct", "simple_rate", "eligible_children",
+            for key in ("children_unsure", "children_count_missing", "tariff_code", "payer_unasked", "swiss_payer", "event", "permit", "spouse_swiss_or_c", "living_separately", "previous_spouse_exempt", "taxable_gross_correct", "rate_gross_correct", "simple_rate", "eligible_children",
                         "other_dependants", "children_elsewhere_unasked", "eligible_children_elsewhere", "spouse_simplified_only", "spouse_worldwide_income", "children_count", "spouse_status", "church_member", "civil_status"):
                 if key in intake and (intake[key] is not None or key not in supplied or key in (
                         "swiss_payer", "previous_spouse_exempt", "taxable_gross_correct", "rate_gross_correct",
@@ -669,7 +669,12 @@ class Journey:
             try:
                 _comparison_period(self.year, facts_from_answers(self.effective_answers()), None, None, None, None, voluntary=False)
             except tax_estimate.NeedsInput as exc:
-                if self.effective_answers().get("wt_permit_change", {}).get("value") in ("spouse_died", "separated_or_divorced"):
+                event = self.effective_answers().get("wt_permit_change", {}).get("value")
+                if event == "spouse_died":
+                    message = "Ask the tax office to assess the periods before and after your spouse's death."
+                elif isinstance(exc, UnclearTariff):
+                    message = str(exc)
+                elif event == "separated_or_divorced":
                     message = f"Before estimating, please check {exc}."
             except ValueError:
                 pass
