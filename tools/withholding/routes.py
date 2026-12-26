@@ -162,6 +162,8 @@ def arrival_facts(facts: Mapping[str, Any], year: int) -> dict[str, Any]:
     with a date, ``entry_exit_days`` (days of the entry month, at most 30, as the tariff counts them)."""
     arrival = _date(facts.get("arrival_date"))
     origin = facts.get("arrival_from")
+    if origin == "abroad" and arrival and arrival.year < year:
+        origin = None
     arrived = bool(arrival and arrival.year == year) or origin in ("abroad", "canton")
     out: dict[str, Any] = {"arrived_in_year": arrived, "arrival_from": origin if arrived else None}
     if arrived and origin == "abroad" and arrival and arrival.year == year and arrival.day != 1:
@@ -192,6 +194,8 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
                              "foreign_property": get("foreign_property"), "event": get("wt_permit_change"),
                              "event_date": get("wt_permit_change_date"), "arrival_date": get("wt_arrival_date"),
                              "departure_date": get("wt_departure_date")}
+    if answers.get("wt_months_in_ch", {}).get("status") == "pending":
+        facts["confirm_residence_months"] = True
     for key in ("arrival_date", "departure_date"):
         status = answers.get("wt_" + key, {}).get("status")
         if status in ("pending", "not applicable"):
@@ -457,11 +461,17 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
     needs: list[str] = []
     notes: list[str] = []
     threshold = book.value("nov.gross_income.threshold")
+    if facts.get("confirm_residence_months"):
+        raise NeedsInput("how many months you lived in Switzerland, including months without work")
     months = facts.get("months_liable")
     arrival, departure = _date(facts.get("arrival_date")), _date(facts.get("departure_date"))
+    if arrival and arrival.year < year:
+        arrival = None
     if departure and departure.year != year:
         departure = None  # A later departure can limit a request without shortening this tax year.
     origin = facts.get("arrival_from")
+    if origin == "canton" and arrival_in_year and facts.get("cross_border_move") is True:
+        raise NeedsInput("when you moved into Switzerland and when you changed cantons, so the income period can be checked")
     if origin == "canton":
         # from another canton: Zürich taxes the whole year, the income of the whole year counts, nothing is scaled
         _use(book, "wh.part_year.arrival_from_canton_whole_year", "wh.part_year.arrival_from_canton_declare_whole_income")
@@ -492,7 +502,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
         if not part_year:
             return gross
         if not isinstance(months, (int, Decimal)) or isinstance(months, bool) or not 0 < months <= 12:
-            raise NeedsInput("the number of months you lived and worked in Switzerland in the year (1 to 12)")
+            raise NeedsInput("the number of months you lived in Switzerland in the year (1 to 12)")
         _use(book, "wh.nov.mandatory.annualise_part_year", "wh.nov.mandatory.annualise_any_part_year",
              "wh.nov.mandatory.irregular_not_annualised")
         return (gross - irregular) * 12 / months + irregular

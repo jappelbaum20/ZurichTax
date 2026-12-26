@@ -42,7 +42,7 @@ from tools.storage import LocalOnlyStore, StorageError
 from tools.storage.atomic import write_atomic
 from tools.storage.consent import AHV_RE, IBAN_RE, Consent, load_sensitive_questions
 from tools.withholding import arrival_facts, decide_route, facts_from_answers
-from tools.withholding.compare import VoluntaryResult, compare_voluntary_nov
+from tools.withholding.compare import VoluntaryResult, _binding_with_dates, _comparison_period, compare_voluntary_nov
 from tools.withholding.credit import credit_withheld
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -501,6 +501,13 @@ class Journey:
         """The comparisons the answers switch on (``on``) or still need an answer for (``ask``)."""
         return triggers.triggered_comparisons(self.effective_answers())
 
+    def _full_year_basis(self) -> bool:
+        try:
+            facts = facts_from_answers(self.effective_answers())
+            return not _comparison_period(self.year, facts, None, None, None, None)[0]
+        except ValueError:
+            return False
+
     def tax_basis(self, taxable_income: Any) -> dict[str, Any]:
         answers = self.effective_answers()
         value = lambda q: answers.get(q, {}).get("value")  # noqa: E731
@@ -512,7 +519,12 @@ class Journey:
     def run_choice(self, comparison_id: str, facts: Mapping[str, Any], *, taxable_income: Any = None) -> dict[str, Any]:
         """Run one comparison with the facts the taxpayer supplied. Nothing is guessed: a missing fact says what is needed."""
         book = self.book()
-        extra = {"tax": self.tax_basis(taxable_income)} if taxable_income is not None else {}
+        extra = {}
+        if self._full_year_basis():
+            if taxable_income is not None:
+                extra["tax"] = self.tax_basis(taxable_income)
+        else:
+            facts = {k: v for k, v in facts.items() if k != "tax"}
         try:
             result = triggers.run_comparison(comparison_id, **facts, **extra, book=book)
         except tax_estimate.NeedsInput as exc:
@@ -531,17 +543,21 @@ class Journey:
     def run_voluntary_assessment(self, **facts: Any) -> dict[str, Any]:
         """For a taxpayer taxed at source: stay at source or ask for an ordinary assessment, in estimated CHF."""
         missing = [name.replace("_", " ") for name in _required_facts(compare_voluntary_nov) if name not in facts]
-        if missing:
-            return {"comparison": "voluntary_nov", "status": CANNOT, "recommendation": None,
-                    "text": "Cannot quantify yet. A fact is missing or unclear: still needed: " + ", ".join(missing) + "."}
+        intake = {}
         try:
             intake = facts_from_answers(self.effective_answers())
+            if missing:
+                raise tax_estimate.NeedsInput("A fact is missing or unclear: still needed: " + ", ".join(missing) + ".")
+            if intake.get("civil_status") in ("married", "registered_partnership"):
+                if facts.get("marital", "married") != "married":
+                    raise tax_estimate.NeedsInput("Please check your marital status against your intake answer.")
+                facts["marital"] = "married"
             arrival = arrival_facts(intake, self.year)
             if arrival["arrived_in_year"]:
                 facts = {**{key: value for key, value in arrival.items() if value is not None}, **facts}
             supplied = dict(facts.get("facts") or {})
             for key in ("arrival_date", "departure_date", "arrival_date_status", "departure_date_status",
-                        "arrival_from", "cross_border_move", "months_liable", "months_withheld", "gross_irregular"):
+                        "arrival_from", "cross_border_move", "confirm_residence_months", "months_liable", "months_withheld", "gross_irregular"):
                 if intake.get(key) in (None, ""):
                     continue
                 if supplied.get(key) not in (None, "", intake[key]):
@@ -549,12 +565,17 @@ class Journey:
                 supplied[key] = intake[key]
             facts["facts"] = supplied
             result = compare_voluntary_nov(**facts, book=self._claim_book())
-        except tax_estimate.NeedsInput as exc:
+        except (TypeError, ValueError, KeyError, ArithmeticError) as exc:
+            reason = str(exc) if isinstance(exc, tax_estimate.NeedsInput) else "Please check the facts given for this comparison."
             result = VoluntaryResult("voluntary_nov", "Stay taxed at source or ask for an ordinary assessment?",
-                                     CANNOT, reason=str(exc), blocked=[str(exc)])
-        except (TypeError, ValueError, KeyError, ArithmeticError):
-            return {"comparison": "voluntary_nov", "status": CANNOT, "recommendation": None,
-                    "text": "Cannot quantify yet. A fact is missing or unclear: the facts given could not be used as they are."}
+                                     CANNOT, reason=reason, blocked=[reason])
+            book = self._claim_book()
+            if book.figures_allowed:
+                try:
+                    result.binding = _binding_with_dates(book, intake)
+                    result.claims_used = list(book.used)
+                except (MissingClaim, tax_estimate.NeedsInput):
+                    pass
         entry = {"comparison": "voluntary_nov", **result.to_dict(), "text": result.text()}
         self._use(result.claims_used)
         self.data["choices"]["voluntary_nov"] = {"result": entry, "choice": None, "approved": False}
@@ -595,6 +616,11 @@ class Journey:
     def estimate(self, taxable_income_cantonal: Any, taxable_income_federal: Any = None, children_federal: int = 0) -> dict[str, Any]:
         """Cantonal, municipal and federal income tax from the pinned tariffs; kept as the year's estimate."""
         book = self.book()
+        if not self._full_year_basis():
+            self.data["estimate"] = {"status": "needs input", "total_tax": None,
+                                     "message": "This estimate needs a full year of Swiss residence. Check your move dates and months before using it."}
+            self._save()
+            return self.data["estimate"]
         basis = self.tax_basis(taxable_income_cantonal)
         try:
             out = tax_estimate.estimate_income_tax(**basis, taxable_income_federal=taxable_income_federal,

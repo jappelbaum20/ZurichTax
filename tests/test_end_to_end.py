@@ -665,16 +665,73 @@ class ArrivalOriginJourneyTests(JourneyCase):
         self.assertIn("arrival date", result["text"])
         self.assertFalse(result["tax_by_option_chf"])
 
-    def test_unknown_departure_is_not_staying(self):
-        j = self.start(moved_during_year=False, cross_border_move=False, wt_departure_date="I don't know yet")
+    def test_unknown_departure_depends_on_this_year_move(self):
+        j = self.start(moved_during_year=False, cross_border_move=True, wt_departure_date="I don't know yet")
         result = j.run_voluntary_assessment(net_salary=50000, withheld_tax=4000, municipality="Zürich")
         self.assertIsNone(result["recommendation"])
         self.assertIn("departure date", result["text"])
         self.assertFalse(result["tax_by_option_chf"])
-        j.answer("wt_departure_date", "I'm staying")
+        j.answer("cross_border_move", False, change=True)
         full = j.run_voluntary_assessment(net_salary=50000, withheld_tax=4000, municipality="Zürich")
         self.assertEqual(full["status"], "ok")
         self.assertNotIn("wh.part_year.annualise_for_rate", full["claims_used"])
+
+        self.assertIn("before you deregister", full["text"])
+        j.answer("wt_departure_date", "I'm staying")
+        self.assertEqual(j.run_voluntary_assessment(net_salary=50000, withheld_tax=4000, municipality="Zürich")["status"], "ok")
+
+    def test_swiss_arrival_and_cantonal_move_need_clarification(self):
+        j = self.start(cross_border_move=True, moved_during_year=True, wt_moved_from="canton",
+                       wt_arrival_date="01.04.2025", wt_months_in_ch=12)
+        self.assertEqual(j.withholding_route()["status"], "needs_facts")
+        result = j.run_voluntary_assessment(net_salary=40000, withheld_tax=2700, municipality="Zürich")
+        self.assertIsNone(result["recommendation"])
+
+    def test_prior_year_arrival_and_september_departure(self):
+        j = self.start(cross_border_move=True, moved_during_year=False, wt_arrival_date="01.11.2019",
+                       wt_departure_date="30.09.2025", wt_months_in_ch=9, wt_months_withheld=9)
+        result = j.run_voluntary_assessment(net_salary=50000, withheld_tax=4000, municipality="Zürich")
+        self.assertIn("liability lasted 9 months", result["text"])
+
+    def test_marriage_from_intake_requires_spouse_period(self):
+        j = self.start(civil_status_dec31="married", wt_spouse_status="spouse_withheld")
+        result = j.run_voluntary_assessment(net_salary=60000, spouse_net_salary=30000, spouse_earns=True,
+                                            withheld_tax=9000, municipality="Zürich")
+        self.assertIsNone(result["recommendation"])
+        self.assertIn("spouse lived", result["text"])
+
+    def test_legacy_work_months_are_preserved_and_reasked(self):
+        j = self.start(cross_border_move=False, moved_during_year=False, wt_months_in_ch=8, wt_months_withheld=8,
+                       wt_gross_income=[{"amount": 85000}], wt_wants_nov=False)
+        j.session.answers["wt_months_in_ch"].pop("residence_only")
+        j.session.save()
+        j = self.open(2025)
+        question = next(q for q in j.session.open_questions() if q["id"] == "wt_months_in_ch")
+        self.assertIn("previously gave 8", question["text"])
+        self.assertIn("worked only part", question["example"])
+        self.assertEqual(j.withholding_route()["status"], "needs_facts")
+        args = dict(net_salary=70000, withheld_tax=7000, municipality="Zürich")
+        self.assertIsNone(j.run_voluntary_assessment(**args)["recommendation"])
+        j.answer("wt_months_in_ch", 12)
+        j = self.open(2025)
+        self.assertEqual(j.session.answers["wt_months_in_ch"]["previous_months"], 8)
+        route = j.withholding_route()
+        self.assertEqual(route["status"], "decided", route["missing"])
+        self.assertNotEqual(route["route"], "mandatory_nov")
+        self.assertNotIn("wh.nov.mandatory.annualise_part_year", route["claims"])
+        full = j.run_voluntary_assessment(**args)
+        self.assertEqual(full["status"], "ok")
+        self.assertNotIn("wh.part_year.annualise_for_rate", full["claims_used"])
+
+    def test_part_year_has_no_separate_annual_estimate_or_tax_effect(self):
+        j = self.start(cross_border_move=True, wt_arrival_date="01.04.2025", wt_departure_date="30.09.2025",
+                       wt_months_in_ch=6, wt_months_withheld=6, municipality_dec31="Zürich")
+        self.assertIsNone(j.estimate(33721, 34271)["total_tax"])
+        self.assertIsNone(j.data["estimate"]["total_tax"])
+        choice = j.run_choice("commute", {"public_transport_cost": 1200}, taxable_income=33721)
+        self.assertTrue(choice["options"])
+        for option in choice["options"]:
+            self.assertIsNone((option["tax_effect_chf"] or {}).get("total"))
 
     def test_september_departure_without_an_arrival(self):
         j = self.start(cross_border_move=True, moved_during_year=False, wt_arrival_date="I didn't arrive this year",

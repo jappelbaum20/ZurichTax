@@ -45,37 +45,40 @@ class VoluntaryResult(Result):
 
     def text(self) -> str:
         base = super().text()
-        return base + ("\n" + self.binding if self.binding and self.status != CANNOT else "")
+        return base + ("\n" + self.binding if self.binding else "")
 
 
-def item(item_id: str, label: str, cantonal, federal=None) -> dict:
-    """One proven deduction for the comparison (CHF per year)."""
+def item(item_id: str, label: str, cantonal, federal=None, *, recurring: bool | None = None) -> dict:
+    """One proven deduction for the comparison (CHF for the actual period)."""
     c = dec(cantonal, label)
-    return {"id": item_id, "label": label, "cantonal": c, "federal": c if federal is None else dec(federal, label)}
+    return {"id": item_id, "recurring": recurring, "label": label, "cantonal": c, "federal": c if federal is None else dec(federal, label)}
 
 
 def standard_deductions(book: ClaimBook, *, net_salary, spouse_net_salary=0, married: bool = False, children: int = 0,
                         has_pension_fund: bool = True, insurance_paid=0, pillar_3a_paid=0, commute_cost=0,
-                        meals_cost=0, other_items: Sequence[dict] = ()) -> list[dict]:
+                        meals_cost=0, months_liable: int = 12, other_items: Sequence[dict] = ()) -> list[dict]:
     """The deductions the ordinary assessment gives from the official claims, plus items proven by the taxpayer.
 
     Professional costs: flat 3% of net salary (claim limits) per earning person, plus commute (capped) and meals as proven.
     Insurance premiums: paid amount up to the cap (pension fund member or not, married or not, plus per child).
     Children: the child deduction per child. Married: the federal married deduction. Pillar 3a: paid, up to the cap.
     """
+    if type(months_liable) is not int or not 1 <= months_liable <= 12:
+        raise NeedsInput("how many months you lived in Switzerland (1 to 12)")
+    share = Decimal(months_liable) / 12
     out: list[dict] = []
     for who, salary in (("you", net_salary), ("your spouse", spouse_net_salary)):
         salary = dec(salary, "net salary")
         if salary <= 0:
             continue
-        flat = {j: min(max(salary * book.value("professional.other.rate", j), book.value("professional.other.minimum", j)),
-                       book.value("professional.other.maximum", j)) for j in (ZH, FED)}
+        flat = {j: min(max(salary / share * book.value("professional.other.rate", j), book.value("professional.other.minimum", j)),
+                       book.value("professional.other.maximum", j)) * share for j in (ZH, FED)}
         out.append(item(f"professional_flat_{'own' if who == 'you' else 'spouse'}",
                         f"Other professional costs, flat amount ({who})", flat[ZH], flat[FED]))
     commute = dec(commute_cost, "commute")
     if commute > 0:
-        out.append(item("commute", "Commute", min(commute, book.value("commute.cap.zh", ZH)),
-                        min(commute, book.value("commute.cap.dbst", FED))))
+        out.append(item("commute", "Commute", min(commute, book.value("commute.cap.zh", ZH) * share),
+                        min(commute, book.value("commute.cap.dbst", FED) * share)))
     meals = dec(meals_cost, "meals")
     if meals > 0:
         out.append(item("meals", "Meals away from home", meals))
@@ -85,18 +88,21 @@ def standard_deductions(book: ClaimBook, *, net_salary, spouse_net_salary=0, mar
         kind = "covered" if has_pension_fund else "uncovered"
         caps = {j: book.value(f"insurance.{group}.{kind}.{'zh' if j == ZH else 'dbst'}", j)
                 + children * book.value(f"insurance.dependent_increment.{'zh' if j == ZH else 'dbst'}", j) for j in (ZH, FED)}
-        out.append(item("insurance", "Insurance premiums and savings interest", min(paid, caps[ZH]), min(paid, caps[FED])))
+        out.append(item("insurance", "Insurance premiums and savings interest", min(paid, caps[ZH] * share), min(paid, caps[FED] * share)))
     if children:
-        out.append(item("children", f"Child deduction ({children})", book.value("child.full.zh", ZH) * children,
-                        book.value("child.full.dbst", FED) * children))
+        out.append(item("children", f"Child deduction ({children})", book.value("child.full.zh", ZH) * children * share,
+                        book.value("child.full.dbst", FED) * children * share))
     if married:
-        out.append(item("married", "Married deduction (federal tax only)", ZERO, book.value("spouse.social.dbst", FED)))
+        out.append(item("married", "Married deduction (federal tax only)", ZERO, book.value("spouse.social.dbst", FED) * share))
+    for deduction in out:
+        deduction.update(recurring=True, months_liable=months_liable)
     a3 = dec(pillar_3a_paid, "pillar 3a")
     if a3 > 0:
         if not has_pension_fund:
             raise NeedsInput("pillar 3a without a pension fund depends on your earned income; add it as a separate proven amount")
         cap = book.value("pillar3a.covered.maximum")
         out.append(item("pillar_3a", "Pillar 3a payments", min(a3, cap)))
+        out[-1]["months_liable"] = months_liable
     out.extend(dict(i) for i in other_items)
     return out
 
@@ -109,10 +115,26 @@ def _binding_text(book: ClaimBook) -> str:
             "stays final for that year (Zürcher Steuerbuch Nr. 87.3, Rz 15).")
 
 
+def _binding_with_dates(book, facts):
+    binding = _binding_text(book)
+    book.claim("wh.nov.voluntary.deadline")
+    book.claim("wh.recalc.zh_deadline")
+    try:
+        _, voluntary = _request_deadline(book, book.year, voluntary_facts=facts or {})
+    except ValueError as exc:
+        raise NeedsInput("valid departure and deregistration dates") from exc
+    _, correction = _request_deadline(book, book.year)
+    binding += f" Voluntary ordinary assessment deadline: {voluntary} Tariff correction deadline: {correction}."
+    return binding
+
+
 def _comparison_period(year, facts, part_year, months, arrived, origin):
     """Resolve Swiss liability separately from the months of pay used by the monthly tariff."""
+    if facts.get("confirm_residence_months"):
+        raise NeedsInput("how many months you lived in Switzerland. If you lived here all year but worked only part of it, answer 12")
     pending = [key.replace("_", " ") for key in ("arrival_date", "departure_date")
-               if facts.get(key + "_status") == "pending"]
+               if facts.get(key + "_status") == "pending"
+               and not (key == "departure_date" and facts.get("cross_border_move") is False)]
     if pending:
         raise NeedsInput("please confirm your " + " and ".join(pending) + " before I compare the tax")
     try:
@@ -122,8 +144,13 @@ def _comparison_period(year, facts, part_year, months, arrived, origin):
     except ValueError as exc:
         raise NeedsInput("valid arrival and departure dates") from exc
     later_departure = departure and departure.year > year
-    if arrival and arrival.year != year:
+    if arrival and arrival.year > year:
+        raise NeedsInput("your arrival date, which falls after the year being compared")
+    if arrival and arrival.year < year:
         arrival = None
+        if (origin or facts.get("arrival_from")) == "abroad":
+            facts = {**facts, "arrival_from": None}
+            origin = arrived = None
     if departure and departure.year != year:
         departure = None
     if deregistered and deregistered.year == year and not departure:
@@ -155,26 +182,26 @@ def _comparison_period(year, facts, part_year, months, arrived, origin):
 
     # W25 pp. 5 and 7. A cantonal move alone does not shorten Swiss liability.
     if origin == "canton" and not departure:
-        if arrival and (part_year is True or months not in (None, 12)):
+        if arrival and (facts.get("cross_border_move") is True or part_year is True or months not in (None, 12)):
             raise NeedsInput("whether you also moved across the Swiss border. A move between cantons alone covers the full year")
         return False, 12, paid or months or 12, arrived, origin
     if origin == "canton" and departure:
-        raise NeedsInput("the tax office's allocation for a move between cantons followed by departure abroad")
+        raise NeedsInput("You moved between cantons and then left Switzerland. Ask the tax office which income belongs to each period before sending a request")
     if origin == "abroad" and departure and not arrival:
         raise NeedsInput("your arrival date in Switzerland so I can check the months before you left")
     if arrival or departure:
         if (arrival and arrival.day != 1) or (departure and departure.day != monthrange(year, departure.month)[1]):
-            raise NeedsInput("the tax office's calculation for a partial month of residence. The guide does not specify the day conversion")
+            raise NeedsInput("You lived here for only part of a month. The guide does not say how those days count, so I give no amount. Ask the tax office before sending a request")
         span = (departure.month if departure else 12) - (arrival.month if arrival else 1) + 1
         if months is not None and months != span:
             raise NeedsInput(f"the months of Swiss tax liability. Your dates cover {span} months but you gave {months}")
         months = span
     no_exit = later_departure or facts.get("departure_date_status") == "not applicable"
     if not arrived and no_exit and (part_year is True or (months and months < 12)):
-        raise NeedsInput("when your Swiss tax liability began, since you did not leave during this tax year")
+        raise NeedsInput("when you began living here. If you lived here all year but worked only part of it, answer 12 months")
     short = bool((origin == "abroad" and not arrival) or (months and months < 12))
     if (part_year is False or facts.get("cross_border_move") is False) and short:
-        raise NeedsInput("whether you were liable for only part of the year, as the dates or months contradict a full year")
+        raise NeedsInput("whether you were liable for only part of the year, as the dates or months contradict a full year. Count all months you lived here, even without work")
     short = short or part_year is True
     if short and (months is None or months == 12):
         raise NeedsInput("the number of months of Swiss tax liability for your part year")
@@ -184,7 +211,8 @@ def _comparison_period(year, facts, part_year, months, arrived, origin):
 def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence[Mapping] = (), marital: str = "single",
                           municipality: Any = None, church: str = "none", area: int | None = None,
                           children_federal: int = 0, other_income=0, wealth=0, spouse_net_salary=0,
-                          spouse_withheld_tax=0, spouse_earns: bool | None = None, part_year: bool | None = None,
+                          spouse_withheld_tax=0, spouse_earns: bool | None = None, spouse_part_year: bool | None = None,
+                          part_year: bool | None = None,
                           tariff_mismatch: Sequence[str] = (), months_liable: int | None = None, entry_exit_days: int | None = None, one_off_pay=0,
                           thirteenth: Mapping | None = None, arrived_in_year: bool | None = None, arrival_from: str | None = None,
                           tariff_code: str | None = None, correct_code: str | None = None, gross_salary=None,
@@ -196,9 +224,13 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
     ``facts`` point to). Full calendar months of liability can come from the dates or ``months_liable``; ``entry_exit_days`` (days in the entry or exit month) and ``one_off_pay`` refine the tariff estimate. For a 13th salary pass ``thirteenth`` as in ``estimate_withholding``."""
     title = "Stay taxed at source or ask for an ordinary assessment?"
     book = (book or load_book()).fresh()
+    binding = ""
     try:
         if not book.figures_allowed:
             raise MissingClaim("year pack")
+        binding = _binding_with_dates(book, facts)
+        if facts and facts.get("civil_status") in ("married", "registered_partnership") and marital != "married":
+            raise NeedsInput("please confirm the married tax tariff and your spouse's residence period")
         part_year, months_liable, paid_months, arrived_in_year, arrival_from = _comparison_period(
             book.year, facts or {}, part_year, months_liable, arrived_in_year, arrival_from)
         estimating = withheld_tax is None or (tariff_code and gross_salary is not None)
@@ -218,14 +250,15 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
                        dec(wealth, "wealth"), dec(spouse_net_salary, "spouse net salary"),
                        dec(spouse_withheld_tax, "spouse withheld tax"), spouse_earns, part_year, tariff_mismatch, months_liable,
                        tariff_code, correct_code, gross_salary, facts, estimated_withheld, entry_exit_days, one_off_pay,
-                       arrived_in_year, arrival_from, thirteenth, paid_months=paid_months)
+                       arrived_in_year, arrival_from, thirteenth, paid_months=paid_months, spouse_part_year=spouse_part_year)
     except MissingClaim as exc:
         reason = book.provisional_note if not book.figures_allowed else \
             f"The official rules for this are not in our {book.year} rule set yet (missing: {exc}), so no amount is given."
         res = VoluntaryResult("voluntary_nov", title, CANNOT, reason=reason, blocked=[reason])
     except NeedsInput as exc:
-        reason = f"A fact is missing or unclear: {exc}."
+        reason = f"{exc}." if str(exc).startswith("You ") else f"A fact is missing or unclear: {exc}."
         res = VoluntaryResult("voluntary_nov", title, CANNOT, reason=reason, blocked=[reason])
+    res.binding = binding
     res.claims_used = list(book.used)
     res.label = book.label
     res.sources_verified = book.verified
@@ -234,19 +267,18 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
 
 def _compare(book, title, net, withheld, deductions, marital, municipality, church, area, children_federal, other,
              wealth, spouse_net, spouse_withheld, spouse_earns, part_year, mismatch, months, tariff_code, correct_code, gross,
-             facts, estimated_withheld, entry_exit_days=None, one_off_pay=0, arrived_in_year=False, arrival_from=None, thirteenth=None, *, paid_months) -> Result:
+             facts, estimated_withheld, entry_exit_days=None, one_off_pay=0, arrived_in_year=False, arrival_from=None, thirteenth=None, *, paid_months, spouse_part_year) -> Result:
     if net <= 0:
         raise NeedsInput("net salary must be above zero")
     if withheld < 0:
         raise NeedsInput("withheld tax cannot be negative")
     if marital == "married" and spouse_earns is None:
         raise NeedsInput("whether your spouse also earns an income (a couple must ask together)")
-    binding = _binding_text(book)
-    book.claim("wh.nov.voluntary.deadline")
-    book.claim("wh.recalc.zh_deadline")
-    _, voluntary = _request_deadline(book, book.year, voluntary_facts=facts or {})
-    _, correction = _request_deadline(book, book.year)
-    binding += f" Voluntary ordinary assessment deadline: {voluntary} Tariff correction deadline: {correction}."
+    if marital == "married":
+        if spouse_part_year is None:
+            raise NeedsInput("whether your spouse lived in Switzerland for the whole year")
+        if spouse_part_year:
+            raise NeedsInput("a part year for a couple cannot be quantified yet. Ask the tax office before sending a request")
     target = correct_code or (suggest_code(facts) if facts else None)
     same = bool(tariff_code and target) and target.upper().replace(" ", "") == tariff_code.upper().replace(" ", "")
     fix = None
@@ -263,6 +295,13 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
                                  "counts, including the time in your former canton. The tax withheld only covers the months in Zürich.")
         else:
             book.claim("wh.part_year.arrival_income_from_arrival")
+    for deduction in deductions:
+        label = deduction.get("label", "Deduction")
+        if deduction.get("months_liable", months) != months:
+            raise NeedsInput(f"{label} must be recalculated for {months} months of residence")
+        if part_year and deduction.get("recurring") is not True:
+            raise NeedsInput(f"{label} may be a one-off payment. The guide does not scale one-off amounts up. "
+                             "Ask the tax office for the rate before sending a request")
     claims_c = sum((dec(d["cantonal"], "deduction") for d in deductions), ZERO)
     claims_f = sum((dec(d["federal"], "deduction") for d in deductions), ZERO)
     scale = Decimal(1)  # actual income = annualised income x months / 12
@@ -280,7 +319,7 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
             estimate = estimated_withheld or (fix and fix["correct"])
             if estimate:
                 reason += " " + " ".join(estimate.notes)
-            return VoluntaryResult("voluntary_nov", title, "partial", reason=reason, binding=binding,
+            return VoluntaryResult("voluntary_nov", title, "partial", reason=reason,
                                    tax_by_option={"stay": withheld, "voluntary_nov": None,
                                                   "tariff_correction": withheld - fix["refund"] if fix else None})
         scale = Decimal(months) / 12
@@ -314,7 +353,8 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
     if part_year:
         duration = "1 month" if months == 1 else f"{months} months"
         notes.append(f"Because your Swiss tax liability lasted {duration}, we scaled regular pay and recurring deductions to twelve months "
-                     "to find the rate for actual income. This estimate is our reading of the Wegleitung (p. 7). The tax office does the final calculation.")
+                     "to find the rate for actual income. Yearly fixed amounts and limits are proportional to the months in this estimate. "
+                     "The guide does not specify this detail. This estimate is our reading of the Wegleitung (p. 7). The tax office does the final calculation.")
         if wealth > 0:
             book.claim("wh.part_year.wealth_by_duration")
     if estimated_withheld is not None:
@@ -375,7 +415,7 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
         notes.append(f"Income outside your salary of {chf(other)} is included in the ordinary tax.")
     if notes:
         reason += " " + " ".join(notes)
-    return VoluntaryResult("voluntary_nov", title, status, options, pick, reason, binding=binding, tax_by_option=tax_by)
+    return VoluntaryResult("voluntary_nov", title, status, options, pick, reason, tax_by_option=tax_by)
 
 
 __all__ = ["compare_voluntary_nov", "standard_deductions", "item", "VoluntaryResult"]

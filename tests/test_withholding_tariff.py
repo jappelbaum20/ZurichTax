@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT))
 from tools.comparisons import CANNOT  # noqa: E402
 from tools.comparisons._core import NeedsInput  # noqa: E402
 from tools.withholding import load_book  # noqa: E402
-from tools.withholding.compare import compare_voluntary_nov, item  # noqa: E402
+from tools.withholding.compare import compare_voluntary_nov, item, standard_deductions  # noqa: E402
 from tools.withholding.suggestions import load_suggestions, triggered_suggestions  # noqa: E402
 from tools.withholding.tariff import correction_effect, estimate_withholding, rate_percent, suggest_code  # noqa: E402
 
@@ -196,7 +196,7 @@ class EstimateTests(unittest.TestCase):
 
 
 class CompareWithTariffTests(unittest.TestCase):
-    DEDUCTIONS = [item("all", "Proven deductions", D("6279"), D("5729"))]  # half of 2'400 + 2'900 + 7'258 and 2'400 + 1'800 + 7'258
+    DEDUCTIONS = [item("all", "Proven deductions", D("6279"), D("5729"), recurring=True)]
 
     def test_comparison_and_code_correction_use_the_same_thirteenth_salary(self):
         args = dict(net_salary=35000, gross_salary=42250, tariff_code="A0N", correct_code="A0Y", municipality="Zürich",
@@ -218,6 +218,44 @@ class CompareWithTariffTests(unittest.TestCase):
             self.assertEqual(result.text().count("paid in several parts"), 1)
             self.assertEqual(result.text().count("estimated tax is too low"), 1)
         self.assertNotIn("paid in several parts", compare_voluntary_nov(**args).text())
+
+    def test_six_month_deductions_use_the_correct_period(self):
+        args = dict(net_salary=40000, withheld_tax=3108, municipality="Zürich",
+                    facts={"arrival_from": "abroad", "arrival_date": "01.04.2025", "departure_date": "30.09.2025"})
+        inputs = dict(net_salary=40000, months_liable=6, insurance_paid=3000)
+        regular = standard_deductions(BOOK, **inputs)
+        result = compare_voluntary_nov(**args, deductions=regular)
+        self.assertEqual(result.recommendation, "stay")
+        self.assertEqual(result.option("voluntary_nov").deduction_cantonal, D(2650))
+        self.assertEqual(result.option("voluntary_nov").deduction_federal, D(2100))
+        self.assertEqual(result.tax_by_option["voluntary_nov"], D("4841.945"))
+        self.assertIn("proportional", result.text())
+        children = standard_deductions(BOOK, **inputs, children=1)
+        child = next(d for d in children if d["id"] == "children")
+        self.assertEqual((child["cantonal"], child["federal"]), (D(4650), D(3400)))
+        self.assertEqual(compare_voluntary_nov(**args, deductions=children, marital="single_parent", children_federal=1).status, "ok")
+        for deductions, label in [
+                (standard_deductions(BOOK, **inputs, pillar_3a_paid=7258), "Pillar 3a"),
+                (standard_deductions(BOOK, net_salary=40000), "6 months"),
+                ([item("buyin", "Buy-in", 30000, recurring=False)], "Buy-in"),
+                ([item("unknown", "Unclassified", 1000)], "Unclassified")]:
+            with self.subTest(label=label):
+                blocked = compare_voluntary_nov(**args, deductions=deductions)
+                self.assertIsNone(blocked.recommendation)
+                self.assertFalse(blocked.tax_by_option)
+                self.assertIn(label, blocked.text())
+                self.assertIn("30 September 2025", blocked.text())
+                self.assertIn("31 March 2026", blocked.text())
+
+    def test_both_spouses_need_a_full_year(self):
+        args = dict(marital="married", net_salary=60000, spouse_net_salary=30000, spouse_earns=True,
+                    withheld_tax=9000, municipality="Zürich")
+        for moved in (True, None):
+            blocked = compare_voluntary_nov(**args, spouse_part_year=moved)
+            self.assertEqual(blocked.status, CANNOT)
+            self.assertIsNone(blocked.recommendation)
+        self.assertEqual(compare_voluntary_nov(**args, spouse_part_year=False).status, "ok")
+        self.assertEqual(compare_voluntary_nov(**args, spouse_part_year=False, months_liable=9).status, CANNOT)
 
     def test_calendar_period_drives_the_rate_without_a_part_year_flag(self):
         for facts, months in [
@@ -247,6 +285,7 @@ class CompareWithTariffTests(unittest.TestCase):
                 dict(facts={"departure_date": "15.02.2026"}, part_year=True, months_liable=9),
                 dict(facts={"departure_date": "15.09.2025"}),
                 dict(facts={"cross_border_move": True}),
+                dict(facts={"cross_border_move": True, "arrival_from": "canton", "arrival_date": "01.04.2025"}),
                 dict(facts={"cross_border_move": False, "departure_date": "30.09.2025"}),
                 dict(facts={"deregistered_date": "25.09.2025"}),
                 dict(arrived_in_year=True, arrival_from="abroad")]:
@@ -341,7 +380,7 @@ class ArrivalOriginTests(unittest.TestCase):
 
     def test_arrival_from_abroad_scales_the_rate_and_an_unknown_origin_is_not_guessed(self):
         # From abroad: the six-month case worked above (ordinary tax 8'207.1512 x 6 / 12 = 4'103.5756; withheld 3'000 -> 1'103.58 more)
-        res = compare_voluntary_nov(net_salary=40000, withheld_tax=3000, deductions=[item("all", "Proven deductions", D("6279"), D("5729"))],
+        res = compare_voluntary_nov(net_salary=40000, withheld_tax=3000, deductions=[item("all", "Proven deductions", D("6279"), D("5729"), recurring=True)],
                                     municipality="Zürich", part_year=True, months_liable=6, arrived_in_year=True, arrival_from="abroad")
         self.assertEqual(res.option("voluntary_nov").tax_effect["total"].quantize(CENT), D("-1103.58"))
         self.assertIn("wh.part_year.arrival_income_from_arrival", res.claims_used)
