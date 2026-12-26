@@ -36,6 +36,8 @@ CENT = D("0.01")
 RECORDS = {
     "A0N": "0601ZHA0N       20250101000495100000005000 0000000000000575   ",  # 4'951.00 to 5'000.99: 5.75%
     "A0Y": "0601ZHA0Y       20250101000665100000005000 0000000000000798   ",  # 6'651.00 to 6'700.99: 7.98%
+    "B3N": "0601ZHB3N       20250101000795100000005000 0300000000000155   ",  # 7'951.00 to 8'000.99: 1.55%
+    "C3N": "0601ZHC3N       20250101000795100000005000 0300000000000288   ",  # 7'951.00 to 8'000.99: 2.88%
     "B2Y": "0601ZHB2Y       20250101000830100000005000 0200000000000303   ",  # 8'301.00 to 8'350.99: 3.03%
     "C1N": "0601ZHC1N       20250101000995100000005000 0100000000000865   ",  # 9'951.00 to 10'000.99: 8.65%
     "H3Y": "0601ZHH3Y       20250101000665100000005000 0300000000000092   ",  # 6'651.00 to 6'700.99: 0.92%
@@ -69,9 +71,14 @@ class TariffLookupTests(unittest.TestCase):
         self.assertEqual(rate_percent(book, "A0N", D("4951.00")), D("5.75"))
         self.assertEqual(rate_percent(book, "A0N", D("5000.99")), D("5.75"))
         self.assertNotEqual(rate_percent(book, "A0N", D("5001.00")), D("5.75"))
-        # the last record of the file (from CHF 100'001.00, step CHF 1.00; raw rate 3154) is open-ended: 31.54 % above that
+        # the last record of the file (from CHF 100'001.00, step CHF 1.00; raw rate 3154) supports that exact amount
         self.assertEqual(rate_percent(book, "A0N", D("100001.00")), D("31.54"))
-        self.assertEqual(rate_percent(book, "A0N", 150000), D("31.54"))
+        self.assertEqual(rate_percent(book, "A0N", 100000), D("30.80"))
+        for income in (D("100000.50"), D("100001.01"), 120000, 150000, None):
+            with self.assertRaises(NeedsInput):
+                rate_percent(book, "A0N", income)
+        with self.assertRaisesRegex(NeedsInput, "statement"):
+            estimate_withholding(book, "A0N", 120000, months=1)
         with self.assertRaises(NeedsInput):
             rate_percent(book, "Z0N", 5000)
         with self.assertRaises(NeedsInput):
@@ -170,10 +177,24 @@ class EstimateTests(unittest.TestCase):
         # Wrong way round: too little withheld -> negative
         self.assertEqual(correction_effect(BOOK.fresh(), "A0N", "A0Y", 80000)["refund"], D("-168.00"))
 
+    def test_family_and_concurrent_income_need_separate_checks(self):
+        facts = dict(civil_status="single", children_count=1, church_member=False)
+        self.assertIsNone(suggest_code(facts))
+        self.assertEqual(suggest_code(dict(facts, eligible_children=0)), "A0N")
+        self.assertIsNone(suggest_code(dict(facts, eligible_children=1, other_dependants=True)))
+        couple = dict(facts, civil_status="married", eligible_children=0, spouse_status="spouse_abroad")
+        self.assertIsNone(suggest_code(couple))
+        self.assertEqual(suggest_code(dict(couple, spouse_worldwide_income=True)), "C0N")
+        for simple in (False, None):
+            with self.assertRaises(NeedsInput):
+                estimate_withholding(BOOK, "A0N", 4000, months=1, simple_rate=simple)
+            with self.assertRaises(NeedsInput):
+                correction_effect(BOOK, "A0N", "A0Y", 4000, months=1, simple_rate=simple)
+
     def test_the_code_the_facts_point_to(self):
-        facts = {"civil_status": "single", "children_count": 1, "church_member": False}
+        facts = {"civil_status": "single", "children_count": 1, "eligible_children": 1, "church_member": False}
         self.assertEqual(suggest_code(facts), "H1N")
-        self.assertEqual(suggest_code({**facts, "children_count": 0, "church_member": True}), "A0Y")
+        self.assertEqual(suggest_code({**facts, "children_count": 0, "eligible_children": 0, "church_member": True}), "A0Y")
         self.assertEqual(suggest_code({**facts, "civil_status": "married", "spouse_status": "spouse_withheld"}), "C1N")
         self.assertEqual(suggest_code({**facts, "civil_status": "married", "spouse_status": "spouse_no_income"}), "B1N")
         self.assertIsNone(suggest_code({**facts, "civil_status": "married"}))  # whether the spouse earns is unknown
@@ -219,10 +240,26 @@ class CompareWithTariffTests(unittest.TestCase):
             self.assertEqual(result.text().count("estimated tax is too low"), 1)
         self.assertNotIn("paid in several parts", compare_voluntary_nov(**args).text())
 
+    def test_insurance_uses_actual_contributions_net_payments_and_shares(self):
+        def insurance(**changes):
+            args = dict(net_salary=80000, insurance_paid=6000, subsidy_remaining=0, has_pension_fund=False,
+                        pension_contributions=True)
+            rows = standard_deductions(BOOK, **{**args, **changes})
+            row = next(d for d in rows if d["id"] == "insurance")
+            return row["cantonal"], row["federal"]
+
+        self.assertEqual(insurance(), (D(2900), D(1800)))  # pillar 3a only
+        self.assertEqual(insurance(pension_contributions=False), (D(4350), D(2700)))
+        self.assertEqual(insurance(half_children=1, supported_zh=1), (D(4850), D(2150)))
+        self.assertEqual(insurance(subsidy_remaining=5000), (D(1000), D(1000)))
+        for key in ("subsidy_remaining", "pension_contributions", "half_children"):
+            with self.assertRaises(NeedsInput):
+                insurance(**{key: None})
+
     def test_six_month_deductions_use_the_correct_period(self):
         args = dict(net_salary=40000, withheld_tax=3108, municipality="Zürich",
                     facts={"arrival_from": "abroad", "arrival_date": "01.04.2025", "departure_date": "30.09.2025"})
-        inputs = dict(net_salary=40000, months_liable=6, insurance_paid=3000)
+        inputs = dict(net_salary=40000, months_liable=6, insurance_paid=3000, subsidy_remaining=0, pension_contributions=True)
         regular = standard_deductions(BOOK, **inputs)
         result = compare_voluntary_nov(**args, deductions=regular)
         self.assertEqual(result.recommendation, "stay")
@@ -347,6 +384,26 @@ class CompareWithTariffTests(unittest.TestCase):
         # neither the amount nor code and gross: cannot quantify
         self.assertEqual(compare_voluntary_nov(net_salary=40000, municipality="Zürich").status, CANNOT)
 
+    def test_suggested_married_code_prices_both_correction_directions(self):
+        # 12 x CHF 8,000. B3N: 12 x 124.00 = 1,488.00. C3N: 12 x 230.40 = 2,764.80.
+        # Positive means a refund. Only the employee's withholding is being corrected.
+        for applied, simplified, withheld, expected, corrected, refund in (
+                ("B3N", False, D("1488.00"), "C3N", D("2764.80"), D("-1276.80")),
+                ("C3N", True, D("2764.80"), "B3N", D("1488.00"), D("+1276.80"))):
+            with self.subTest(applied=applied):
+                facts = dict(civil_status="married", church_member=False, children_count=1,
+                             eligible_children=1, eligible_children_elsewhere=2, spouse_status="spouse_withheld",
+                             spouse_worldwide_income=not simplified, spouse_simplified_only=simplified,
+                             swiss_payer=True, taxable_gross_correct=True, rate_gross_correct=True, simple_rate=True)
+                result = compare_voluntary_nov(net_salary=80000, gross_salary=96000, withheld_tax=withheld,
+                                               marital="married", spouse_earns=True, spouse_part_year=False,
+                                               spouse_net_salary=0 if simplified else 30000, municipality="Zürich",
+                                               tariff_code=applied, facts=facts)
+                self.assertEqual(result.tax_by_option.get("tariff_correction"), corrected)
+                option = result.option("tariff_correction")
+                self.assertEqual(option.tax_effect["total"], refund)
+                self.assertIn(f"With code {expected} instead of {applied}", option.note)
+
     def test_correction_option_has_a_chf_amount_when_code_and_gross_are_known(self):
         res = compare_voluntary_nov(net_salary=60000, withheld_tax=6216, municipality="Zürich", tariff_code="A0N", correct_code="H1N",
                                     gross_salary=80000)
@@ -356,7 +413,7 @@ class CompareWithTariffTests(unittest.TestCase):
         self.assertIn("estimate", opt.note.lower())
         # facts decide the correct code: single, one child, no church -> H1N
         res = compare_voluntary_nov(net_salary=60000, withheld_tax=6216, municipality="Zürich", tariff_code="A0N", gross_salary=80000,
-                                    facts={"civil_status": "single", "children_count": 1, "church_member": False})
+                                    facts={"civil_status": "single", "children_count": 1, "eligible_children": 1, "church_member": False})
         self.assertEqual(res.option("tariff_correction").tax_effect["total"], D("3520.00"))
         # no code: still cannot quantify
         res = compare_voluntary_nov(net_salary=60000, withheld_tax=6216, municipality="Zürich")

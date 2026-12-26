@@ -51,6 +51,10 @@ def rate_percent(book: ClaimBook, code: str, monthly_income) -> Decimal:
     if segments is None:
         raise NeedsInput(f"a tariff code that exists in the Zürich table (code {name} is not in the codes we hold: A, B, C, H)")
     income = dec(monthly_income, "monthly income")
+    # QS_RF p. 8 guarantees coverage through CHF 100,000. The file also lists one final exact start.
+    final = Decimal(segments[-1][0]) / 100
+    if income > final or final - 1 < income < final:
+        raise NeedsInput("your withholding statement because this monthly rate is not confirmed by the tariff file")
     rappen = int((income * 100).to_integral_value(rounding=ROUND_DOWN))
     if rappen < 100:
         return Decimal(0)
@@ -58,9 +62,7 @@ def rate_percent(book: ClaimBook, code: str, monthly_income) -> Decimal:
         index = (rappen - start) // step
         if start <= rappen and index < len(rates):
             return Decimal(rates[index]) / 100
-    if rappen >= segments[-1][0]:  # the last record (from CHF 100,001, step 1 Franc) is open-ended
-        return Decimal(segments[-1][2][-1]) / 100
-    raise NeedsInput("a monthly income that the tariff covers")
+    raise NeedsInput("your withholding statement because the monthly rate is outside the published bands")
 
 
 @dataclass
@@ -83,7 +85,7 @@ class Estimate:
 
 
 def estimate_withholding(book: ClaimBook, code: str, gross, *, months: int = 12, partial_days: int | None = None,
-                         one_off=0, thirteenth: Mapping | None = None) -> Estimate:
+                         one_off=0, thirteenth: Mapping | None = None, simple_rate: bool | None = True) -> Estimate:
     """Estimated tax at source for ``gross`` paid over ``months`` months, by the monthly model.
 
     Regular pay is split evenly over the months. ``partial_days`` (1 to 29): the first or last month is an entry or exit
@@ -91,6 +93,8 @@ def estimate_withholding(book: ClaimBook, code: str, gross, *, months: int = 12,
     payment in ``one_off``, give ``thirteenth`` with contractual ``period_months`` (3, 6 or 12), ``covered_days`` on a
     30-day basis and, if there are both full and partial months, whether it was ``paid_in_partial_month``.
     """
+    if simple_rate is not True:
+        raise NeedsInput("the withholding statement for concurrent jobs or foreign pay. One salary cannot establish the rate")
     gross = dec(gross, "gross income")
     one_off = dec(one_off, "one-off pay")
     if gross <= 0:
@@ -168,15 +172,70 @@ def estimate_withholding(book: ClaimBook, code: str, gross, *, months: int = 12,
 
 
 def correction_effect(book: ClaimBook, applied_code: str, correct_code: str, gross, *, months: int = 12,
-                      partial_days: int | None = None, one_off=0, thirteenth: Mapping | None = None) -> dict:
+                      partial_days: int | None = None, one_off=0, thirteenth: Mapping | None = None, simple_rate: bool | None = True) -> dict:
     """What a corrected tariff code changes: tax at source with the code applied minus tax with the correct code.
 
     Positive: too much was withheld (a recalculation would refund this estimate). Negative: too little was withheld.
     """
-    kwargs = {"months": months, "partial_days": partial_days, "one_off": one_off, "thirteenth": thirteenth}
+    kwargs = {"simple_rate": simple_rate, "months": months, "partial_days": partial_days, "one_off": one_off, "thirteenth": thirteenth}
     applied = estimate_withholding(book, applied_code, gross, **kwargs)
     correct = estimate_withholding(book, correct_code, gross, **kwargs)
     return {"applied": applied, "correct": correct, "refund": applied.amount - correct.amount}
+
+
+def tariff_children(facts):
+    if facts.get("other_dependants", False) is not False:
+        return None
+    count = facts.get("children_count")
+    eligible = facts.get("eligible_children")
+    elsewhere = 0
+    if facts.get("civil_status") in ("married", "registered_partnership"):
+        if facts.get("children_elsewhere_unasked"):
+            return None
+        elsewhere = facts.get("eligible_children_elsewhere", 0)
+        if type(elsewhere) is not int or elsewhere < 0:
+            return None
+    if count == 0:
+        return elsewhere
+    if type(eligible) is not int or eligible < 0 or (type(count) is int and eligible > count):
+        return None
+    return eligible + elsewhere
+
+
+def spouse_income(facts):
+    if facts.get("spouse_simplified_only") is True:
+        return False
+    status = {"spouse_withheld": True, "spouse_no_income": False}.get(facts.get("spouse_status"))
+    worldwide = facts.get("spouse_worldwide_income")
+    if worldwide is None:
+        # Withholding also covers simplified pay. Confirm the exception before challenging B.
+        if (status is True and str(facts.get("tariff_code") or "").strip().upper().startswith("B")
+                and facts.get("spouse_simplified_only") is not False):
+            return None
+        return status
+    if worldwide is True:
+        return True
+    return None if status is True else False
+
+
+def tariff_questions(facts):
+    notes = []
+    if tariff_children(facts) is None:
+        if facts.get("other_dependants", False) is not False or any(
+                k in facts and facts[k] is None for k in ("eligible_children", "eligible_children_elsewhere")):
+            notes.append("Ask the tax office about eligible children and other dependants.")
+        else:
+            notes.append("How many children qualify at home and, for couples, how many elsewhere?")
+    if facts.get("civil_status") in ("married", "registered_partnership") and spouse_income(facts) is None:
+        if (any(k in facts and facts[k] is None for k in ("spouse_worldwide_income", "spouse_simplified_only"))
+                or (facts.get("spouse_status") == "spouse_withheld" and facts.get("spouse_worldwide_income") is False
+                    and facts.get("spouse_simplified_only") is False)):
+            notes.append("Ask the tax office how your spouse's income affects the code.")
+        elif facts.get("spouse_status") == "spouse_withheld":
+            notes.append("Does your spouse receive only pay taxed under the simplified procedure (code E)?")
+        else:
+            notes.append("Does your spouse have work or replacement income anywhere in the world, excluding pay taxed only under the simplified procedure?")
+    return notes
 
 
 def suggest_code(facts: Mapping[str, Any]) -> str | None:
@@ -185,18 +244,18 @@ def suggest_code(facts: Mapping[str, Any]) -> str | None:
     A: single without children. H: single with children in the household. B: married, one earner. C: married, both earn.
     """
     civil = facts.get("civil_status")
-    kids = facts.get("children_count")
+    kids = tariff_children(facts)
     member = facts.get("church_member")
-    if not isinstance(kids, int) or not 0 <= kids <= 9 or not isinstance(member, bool):
+    if type(kids) is not int or not 0 <= kids <= 9 or not isinstance(member, bool):
         return None
     church = "Y" if member else "N"
     if civil in ("single", "divorced", "widowed", "separated"):
         return f"{'H' if kids else 'A'}{kids}{church}"
     if civil in ("married", "registered_partnership"):
-        spouse = facts.get("spouse_status")
-        if spouse == "spouse_no_income":
+        spouse = spouse_income(facts)
+        if spouse is False:
             return f"B{kids}{church}"
-        if spouse == "spouse_withheld":
+        if spouse is True:
             return f"C{kids}{church}"
     return None
 

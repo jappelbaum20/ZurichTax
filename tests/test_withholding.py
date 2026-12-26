@@ -152,13 +152,27 @@ class RouteTests(unittest.TestCase):
         self.assertIn("wh.switch.following_month", result.claims)
         self.assertIn("July", result.reason)
         # marriage to a Swiss citizen is the same
-        self.assertEqual(route(event="married_swiss_or_c").route, "ordinary")
+        self.assertEqual(route(event="married_swiss_or_c", spouse_status="spouse_ordinary").route, "ordinary")
         # a divorce brings withholding back: mandatory NOV for the year
-        self.assertEqual(route(event="separated_or_divorced").route, "mandatory_nov")
+        self.assertEqual(route(event="separated_or_divorced", previous_spouse_exempt=True).route, "mandatory_nov")
         # an event the sources do not name goes to an advisor
         other = route(event="other")
         self.assertEqual(other.route, "needs_advisor")
         self.assertTrue(other.advisor_reason)
+
+    def test_household_changes_depend_on_continuing_liability(self):
+        for event in ("married_swiss_or_c", "spouse_got_c_or_swiss"):
+            self.assertEqual(route(event=event, spouse_status="spouse_abroad", civil_status="married").route, "withholding_only")
+            self.assertEqual(route(event=event, spouse_status="spouse_ordinary").route, "ordinary")
+            self.assertEqual(route(event=event, spouse_status=None).status, "needs_facts")
+        self.assertEqual(route(event="separated_or_divorced", permit="permit_c", withheld=False).route, "ordinary")
+        self.assertEqual(route(event="spouse_died").status, "needs_facts")
+        for day, start in (("10", "11 June"), ("30", "01 July")):
+            result = route(event="spouse_died", previous_spouse_exempt=True, event_date=f"{day}.06.2025")
+            self.assertEqual(result.route, "needs_advisor")
+            self.assertIn(start, result.text())
+            self.assertIn("01 July 2025", result.text())
+            self.assertNotIn("wh.switch.back_means_nov_whole_year", result.claims)
 
     def test_an_event_value_that_is_not_listed_goes_to_an_advisor_not_to_a_silent_pass(self):
         for value in ("zzz", "moved to Mars", "C_PERMIT ", 7):
@@ -176,16 +190,55 @@ class RouteTests(unittest.TestCase):
         self.assertTrue(result.source_notes)
         self.assertTrue(all("wh." not in note for note in result.source_notes))
 
+    def test_matching_code_does_not_confirm_either_gross_amount(self):
+        for key in ("taxable_gross_correct", "rate_gross_correct"):
+            for answer in (True, False, None):
+                facts = dict(tariff_code="A0N", children_count=0, **{key: answer})
+                result = route(**facts)
+                self.assertEqual(result.route, "tariff_correction" if answer is False else "withholding_only")
+                comparison = compare_voluntary_nov(net_salary=50000, withheld_tax=3000, municipality="Zürich",
+                                                   tariff_code="A0N", correct_code="A0N", facts=facts)
+                self.assertEqual(comparison.status, CANNOT if answer is False else "ok")
+                if not answer:
+                    self.assertIn("31 March 2026", result.text())
+                    self.assertIn("gross pay", comparison.text())
+            for extra in ({"gross_income": 130000}, {"wants_ordinary": True}):
+                self.assertIn("withholding liability, taxable gross pay", route(**extra, **{key: False}).text())
+
     def test_wrong_code_gives_a_recalculation_route(self):
         # code B1Y: married, one earner; but the spouse also works (spouse_withheld) and there are 2 children, not 1
         result = route(civil_status="married", spouse_status="spouse_withheld", gross_income=D(90000),
-                       spouse_gross_income=D(40000), tariff_code="B1Y", children_count=2, church_member=True)
+                       spouse_gross_income=D(40000), spouse_worldwide_income=True, tariff_code="B1Y", children_count=2, church_member=True)
         self.assertEqual(result.route, "tariff_correction")
         self.assertIn("wh.recalc.no_extra_deductions", result.claims)
         # a matching code does not
         ok = route(civil_status="married", spouse_status="spouse_withheld", gross_income=D(90000),
                    spouse_gross_income=D(40000), tariff_code="C2Y", children_count=2, church_member=True)
         self.assertEqual(ok.route, "withholding_only")
+
+    def test_check_support_and_spouse_income_abroad(self):
+        for eligible in (0, None):
+            self.assertEqual(route(tariff_code="A0N", children_count=1, eligible_children=eligible).route, "withholding_only")
+        self.assertEqual(route(civil_status="married", spouse_status="spouse_abroad", tariff_code="B0N",
+                               spouse_worldwide_income=True).route, "tariff_correction")
+
+    def test_worldwide_income_resolves_a_no_income_status(self):
+        facts = dict(civil_status="married", spouse_status="spouse_no_income", spouse_worldwide_income=True,
+                     children_count=0, church_member=False)
+        self.assertEqual(route(**facts, tariff_code="B0N").route, "tariff_correction")
+        correct = route(**facts, tariff_code="C0N")
+        self.assertEqual(correct.route, "withholding_only")
+        self.assertNotIn("Does your spouse", correct.text())
+
+    def test_conflicting_followups_do_not_set_a_code(self):
+        self.assertIn("How many children", route(tariff_code="A0N", children_count=1, eligible_children=2).text())
+        facts = dict(civil_status="married", spouse_status="spouse_withheld", spouse_gross_income=40000, tariff_code="B0N")
+        self.assertIn("Does your spouse", route(**facts, spouse_worldwide_income=False).text())
+        unsure = route(**facts, spouse_worldwide_income=None)
+        self.assertEqual(unsure.route, "withholding_only")
+        self.assertIn("Ask the tax office", unsure.text())
+        self.assertEqual(route(**facts, spouse_worldwide_income=None, spouse_simplified_only=False).route, "tariff_correction")
+        self.assertNotIn("Tell payroll", route(tariff_code="A0N", event="c_permit", event_date="10.06.2025").text())
 
     def test_tariff_letters_by_civil_status(self):
         # consistent: A single, B married sole earner, C married two earners, H single parent
@@ -194,7 +247,7 @@ class RouteTests(unittest.TestCase):
         for code, civil, spouse, kids in cases:
             with self.subTest(code=code, civil=civil):
                 extra = {"spouse_status": spouse, "spouse_gross_income": D(40000)} if spouse else {}
-                result = route(civil_status=civil, tariff_code=code, children_count=kids, church_member=False, **extra)
+                result = route(civil_status=civil, tariff_code=code, children_count=kids, eligible_children=kids, church_member=False, **extra)
                 self.assertEqual(result.route, "withholding_only", result.reason if hasattr(result, "reason") else "")
         # inconsistent: wrong letter for the civil status, or wrong earner pattern
         wrong = [("A0N", "married", None, 0), ("H1N", "married", None, 1), ("B1N", "single", None, 1),
@@ -203,8 +256,30 @@ class RouteTests(unittest.TestCase):
         for code, civil, spouse, kids in wrong:
             with self.subTest(code=code, civil=civil, spouse=spouse):
                 extra = {"spouse_status": spouse, "spouse_gross_income": D(40000)} if spouse else {}
-                result = route(civil_status=civil, tariff_code=code, children_count=kids, church_member=False, **extra)
+                if spouse == "spouse_withheld":
+                    extra["spouse_worldwide_income"] = True
+                result = route(civil_status=civil, tariff_code=code, children_count=kids, eligible_children=kids, church_member=False, **extra)
                 self.assertEqual(result.route, "tariff_correction")
+
+    def test_payer_and_liability_challenge_are_separate_from_filing(self):
+        challenge = route(permit="swiss_citizen")
+        self.assertIn("File your ordinary return by 31 March 2026", challenge.text())
+        for payer in (False, None, True):
+            row = {"amount": 75000}
+            row["swiss_payer"] = payer
+            facts = facts_from_answers(answered(wt_gross_income=[row]))
+            result = route(swiss_payer=facts["swiss_payer"])
+            self.assertEqual(result.route, "withholding_only" if payer else "needs_advisor")
+            self.assertIn("31 March 2026", result.text())
+
+    def test_unsettled_payer_or_spouse_cannot_hide_a_duty(self):
+        for extra in (dict(other_income=5000), dict(self_employment=True), dict(vst_refund=True), dict(previously_in_nov=True)):
+            self.assertEqual(route(swiss_payer=None, **extra).route, "mandatory_nov")
+        for event in ("spouse_died", "separated_or_divorced"):
+            self.assertEqual(route(event=event, previous_spouse_exempt=False).route, "withholding_only")
+            self.assertEqual(route(event=event).status, "needs_facts")
+            self.assertEqual(route(event=event, previous_spouse_exempt=None).route, "needs_advisor")
+            self.assertEqual(route(event=event, gross_income=130000).route, "mandatory_nov")
 
     def test_swiss_or_c_holders_are_not_taxed_at_source(self):
         self.assertEqual(route(permit="permit_c", withheld=False).route, "ordinary")
@@ -221,6 +296,13 @@ class RouteTests(unittest.TestCase):
                 result = route(**changes)
                 self.assertEqual(result.route, "needs_advisor")
                 self.assertTrue(result.advisor_reason)
+
+    def test_abroad_joint_denominator_and_alternative(self):
+        for status in ("spouse_abroad", None):
+            result = route(permit="permit_g", spouse_status=status)
+            self.assertIn("both spouses", result.text())
+            self.assertIn("comparable", result.text())
+            self.assertEqual(result.deadline, "2026-03-31")
 
     def test_quasi_resident_does_not_apply_to_zurich_residents(self):
         result = route()
@@ -244,7 +326,7 @@ class RouteTests(unittest.TestCase):
                 self.assertEqual((request.route, request.deadline), ("voluntary_nov", voluntary))
                 correction = route(**facts, tariff_code="B0N")
                 self.assertEqual((correction.route, correction.deadline), ("tariff_correction", "2026-03-31"))
-                for mandatory in (route(**facts, other_income=5000), route(**facts, event="separated_or_divorced")):
+                for mandatory in (route(**facts, other_income=5000), route(**facts, event="separated_or_divorced", previous_spouse_exempt=True)):
                     self.assertEqual((mandatory.route, mandatory.deadline), ("mandatory_nov", "2026-03-31"))
                     self.assertNotIn("wh.nov.voluntary.departure_deadline", mandatory.claims)
                 self.assertNotIn("wh.nov.voluntary.departure_deadline", correction.claims)
@@ -301,9 +383,12 @@ class RouteTests(unittest.TestCase):
         result = route(other_income=5000)
         self.assertIn("wh.nov.mandatory.request_for_other_triggers", result.claims)
         self.assertNotIn("wh.nov.voluntary.electronic_both_spouses", result.claims)
-        self.assertIn("Rz 14 (2)", result.text())
-        self.assertIn("both spouses", result.text())
-        self.assertNotIn("ZHServices", result.text())
+        request = " ".join([result.deadline_text, *result.what_to_do])
+        self.assertIn("Rz 14 (2)", request)
+        self.assertIn("both spouses", request)
+        self.assertIn("electronically", request)
+        self.assertNotIn("ZHServices", request)
+        self.assertTrue(any("ZHServices" in note and "gross pay" in note for note in result.notes))
 
     def test_figures_are_labelled_provisional_only_while_the_pack_is_a_candidate(self):
         self.assertNotIn("PROVISIONAL", route().label.upper())            # the shipped pack is reviewed
@@ -313,7 +398,7 @@ class RouteTests(unittest.TestCase):
             self.assertIn("PROVISIONAL", decide_route({**BASE}, book=book).label.upper())
 
     def test_facts_from_answers(self):
-        answers = answered(residence_permit="permit_b", quellensteuer=True, civil_status_dec31="single", wt_gross_income=[{"amount": 50000}, {"amount": 40000}],
+        answers = answered(residence_permit="permit_b", quellensteuer=True, civil_status_dec31="single", wt_gross_income=[{"swiss_payer": True, "amount": 50000}, {"swiss_payer": True, "amount": 40000}],
                            wt_untaxed="none", self_employment=False, wt_previous_nov=False, wt_vst_refund=False,
                            pillar_3a=True, children=False, wt_months_in_ch=12)
         facts = facts_from_answers(answers)
@@ -396,7 +481,7 @@ class ComparisonTests(unittest.TestCase):
         # Federal: taxable 80'000 - 2'400 - 1'800 - 7'258 = 68'542, rounded down to 68'500. Table: 819.90 at 65'000,
         #   968.40 at 70'000 -> 2.97 per 100; 35 steps -> 819.90 + 103.95 = 923.85 (tax rounded down to 0.05).
         # Ordinary total 7'283.30 + 923.85 = 8'207.15; effect 9'000 - 8'207.15 = 792.85 less with an ordinary assessment.
-        deductions = standard_deductions(BOOK.fresh(), net_salary=80000, insurance_paid=3000, pillar_3a_paid=7258)
+        deductions = standard_deductions(BOOK.fresh(), net_salary=80000, insurance_paid=3000, subsidy_remaining=0, pillar_3a_paid=7258)
         self.assertEqual([d["id"] for d in deductions], ["professional_flat_own", "insurance", "pillar_3a"])
         result = compare_voluntary_nov(net_salary=80000, withheld_tax=9000, deductions=deductions, municipality="Zürich")
         self.assertEqual(result.status, "ok")

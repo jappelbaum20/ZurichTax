@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.comparisons import ClaimBook, MissingClaim  # noqa: E402
-from tools.tax_estimate import estimate_income_tax, estimate_wealth_tax  # noqa: E402
+from tools.tax_estimate import NeedsInput, estimate_income_tax, estimate_wealth_tax  # noqa: E402
 
 BOOK = ClaimBook.load(2025)
 
@@ -44,6 +44,12 @@ class FederalTests(unittest.TestCase):
         # claim tariff.dbst.rate_above_table = 11.5 percent; the last row 950'000 -> 109'250.00 is 11.5 percent too
         self.assertEqual(self.fed(1000000), D("115000.00"))
         self.assertEqual(self.fed(950000), D("109250.00"))
+
+    def test_needy_person_credit_uses_family_tariff(self):
+        self.assertEqual(self.fed(100000, "married", supported_federal=1), D("1553.00"))
+        self.assertEqual(self.fed(100000, "single", supported_federal=1), D("2688.00"))
+        with self.assertRaises(NeedsInput):
+            self.fed(100000, "married", supported_federal=None)
 
     def test_child_credit_married_only(self):
         # 1816.00 - 2 * 263 (claim tariff.dbst.child_credit)

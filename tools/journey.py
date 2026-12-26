@@ -541,7 +541,7 @@ class Journey:
     def _full_year_basis(self) -> bool:
         try:
             facts = facts_from_answers(self.effective_answers())
-            return not _comparison_period(self.year, facts, None, None, None, None)[0]
+            return not _comparison_period(self.year, facts, None, None, None, None, voluntary=False)[0]
         except ValueError:
             return False
 
@@ -595,6 +595,12 @@ class Journey:
             arrival = arrival_facts(intake, self.year)
             if arrival["arrived_in_year"]:
                 facts = {**{key: value for key, value in arrival.items() if value is not None}, **facts}
+            for key in ("payer_unasked", "swiss_payer", "event", "permit", "spouse_swiss_or_c", "living_separately", "previous_spouse_exempt", "taxable_gross_correct", "rate_gross_correct", "simple_rate", "eligible_children",
+                        "other_dependants", "children_elsewhere_unasked", "eligible_children_elsewhere", "spouse_simplified_only", "spouse_worldwide_income", "children_count", "spouse_status", "church_member", "civil_status"):
+                if key in intake and (intake[key] is not None or key not in supplied or key in (
+                        "swiss_payer", "previous_spouse_exempt", "taxable_gross_correct", "rate_gross_correct",
+                        "spouse_simplified_only", "spouse_worldwide_income", "eligible_children", "eligible_children_elsewhere")):
+                    supplied[key] = intake[key]
             for key in ("arrival_date", "departure_date", "arrival_date_status", "departure_date_status",
                         "arrival_from", "cross_border_move", "confirm_residence_months", "months_liable", "months_withheld", "gross_irregular"):
                 if intake.get(key) in (None, ""):
@@ -652,21 +658,28 @@ class Journey:
         self._record_choice(comparison_id)
         self._save()
 
-    def estimate(self, taxable_income_cantonal: Any, taxable_income_federal: Any = None, children_federal: int = 0) -> dict[str, Any]:
+    def estimate(self, taxable_income_cantonal: Any, taxable_income_federal: Any = None, children_federal: int = 0, supported_federal: int = 0) -> dict[str, Any]:
         """Cantonal, municipal and federal income tax from the pinned tariffs; kept as the year's estimate."""
         book = self.book()
         self.data.pop("choices_submitted", None)
         self.data["estimate"] = None
         self.data["estimate_basis"] = self._choice_basis()
         if not self._full_year_basis():
-            self.data["estimate"] = {"status": "needs input", "total_tax": None,
-                                     "message": "This estimate needs a full year of Swiss residence. Check your move dates and months before using it."}
+            message = "This estimate needs a full year of Swiss residence. Check your move dates and months before using it."
+            try:
+                _comparison_period(self.year, facts_from_answers(self.effective_answers()), None, None, None, None, voluntary=False)
+            except tax_estimate.NeedsInput as exc:
+                if self.effective_answers().get("wt_permit_change", {}).get("value") in ("spouse_died", "separated_or_divorced"):
+                    message = f"Before estimating, please check {exc}."
+            except ValueError:
+                pass
+            self.data["estimate"] = {"status": "needs input", "total_tax": None, "message": message}
             self._save()
             return self.data["estimate"]
         basis = self.tax_basis(taxable_income_cantonal)
         try:
             out = tax_estimate.estimate_income_tax(**basis, taxable_income_federal=taxable_income_federal,
-                                                   children_federal=children_federal, book=book)
+                                                   children_federal=children_federal, supported_federal=supported_federal, book=book)
         except MissingClaim:
             self.data["estimate"] = {"status": CANNOT, "total_tax": None, "label": book.label, "blocked": True,
                                      "reason": f"The official figures for this estimate are not in the rules for tax year "

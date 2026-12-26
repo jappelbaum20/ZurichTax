@@ -18,7 +18,7 @@ from tools.comparisons import (CANNOT, ClaimBook, check_childcare, check_donatio
 from tools.tax_estimate import estimate_income_tax  # noqa: E402
 
 BOOK = ClaimBook.load(2025)
-CHILD = {"cost": 30000, "age_at_year_end": 5, "same_household": True, "linked_to_work": True}
+CHILD = {"cost": 30000, "age_at_year_end": 5, "same_household": True, "linked_to_work": True, "supported": True, "all_carers_unavailable": True}
 
 
 def ded(result, option_id):

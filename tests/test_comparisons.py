@@ -27,7 +27,7 @@ from tools.tax_estimate import estimate_income_tax  # noqa: E402
 
 BOOK = ClaimBook.load(2025)
 EMPTY = ClaimBook(2025, {}, {}, {}, status="candidate", label="PROVISIONAL: test", figures_allowed=True, provisional_note="")
-CHILD = {"cost": 30000, "age_at_year_end": 5, "same_household": True, "linked_to_work": True}
+CHILD = {"cost": 30000, "age_at_year_end": 5, "same_household": True, "linked_to_work": True, "supported": True, "all_carers_unavailable": True}
 
 
 def ded(result, option_id):
@@ -202,6 +202,31 @@ class DeductionTests(unittest.TestCase):
         # half share: 12500 / 12900 caps, cost 8000 below both
         half = check_childcare(children=[{**CHILD, "cost": 8000, "half_share": True}], book=BOOK)
         self.assertEqual(ded(half, "claim"), (D(8000), D(8000)))
+
+    def test_childcare_requires_support_and_overlapping_hours(self):
+        for key in ("supported", "all_carers_unavailable"):
+            self.assertEqual(check_childcare(children=[{**CHILD, key: False}], book=BOOK).recommendation, "no_claim")
+            self.assertEqual(check_childcare(children=[{**CHILD, key: None}], book=BOOK).status, CANNOT)
+        shared = dict(CHILD, half_share=True, cost=18000)
+        self.assertEqual(check_childcare(children=[shared], book=BOOK).status, CANNOT)
+        default = check_childcare(children=[dict(shared, joint_proof=False)], book=BOOK)
+        self.assertEqual(ded(default, "claim"), (D(12500), D(12900)))
+        proven = dict(shared, joint_proof=True, other_parent_cost=7000)
+        self.assertEqual(ded(check_childcare(children=[proven], book=BOOK), "claim"), (D(18000), D(18000)))
+        over = dict(proven, other_parent_cost=12000)
+        partial = check_childcare(children=[over], book=BOOK)
+        self.assertEqual(partial.status, "partial")
+        self.assertEqual(ded(partial, "claim"), (D(15000), None))
+        self.assertIsNone(partial.recommendation)
+        sole = dict(CHILD, age_at_year_end=6, cost=15000)
+        together = check_childcare(children=[over, sole], book=BOOK)
+        self.assertEqual(ded(together, "claim"), (D(30000), None))
+        self.assertIn("15", together.reason)
+        unsure = check_childcare(children=[dict(sole, all_carers_unavailable=None)], book=BOOK)
+        self.assertIn("tax office", unsure.reason)
+        del sole["all_carers_unavailable"]
+        question = check_childcare(children=[sole], book=BOOK)
+        self.assertIn("if they live with you or share care", question.reason)
 
     def test_childcare_age_14(self):
         old = check_childcare(children=[{**CHILD, "age_at_year_end": 15}], book=BOOK)

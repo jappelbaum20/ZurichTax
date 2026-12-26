@@ -134,7 +134,7 @@ def federal_tax(income: Decimal, tariff: str, book: ClaimBook) -> tuple[Decimal,
 # ------------------------------------------------------------------ public API
 def estimate_income_tax(*, taxable_income_cantonal: Any, taxable_income_federal: Any = None, marital: str = "single",
                         municipality: Any = None, church: str = "none", area: int | None = None,
-                        children_federal: int = 0, book: ClaimBook | None = None) -> dict:
+                        children_federal: int = 0, supported_federal: int = 0, book: ClaimBook | None = None) -> dict:
     """Income tax for the pack year on the given taxable incomes.
 
     Returns Decimals: ``basic_tax_cantonal`` (einfache Staatssteuer), ``state_tax``, ``municipal_tax``,
@@ -149,6 +149,8 @@ def estimate_income_tax(*, taxable_income_cantonal: Any, taxable_income_federal:
     income_f = income_c if taxable_income_federal is None else dec(taxable_income_federal, "taxable income (federal)")
     if type(children_federal) is not int or children_federal < 0:
         raise NeedsInput("the number of children must be a whole number")
+    if tariff == "married" and (type(supported_federal) is not int or supported_federal < 0):
+        raise NeedsInput("the number of qualifying needy people other than the children already counted")
     out: dict[str, Any] = {"year": book.year, "tariff": tariff, "label": book.label, "blocked": [],
                            "basic_tax_cantonal": None, "state_tax": None, "municipal_tax": None, "church_tax": None,
                            "cantonal_municipal_tax": None, "federal_tax": None, "total_tax": None,
@@ -168,8 +170,8 @@ def estimate_income_tax(*, taxable_income_cantonal: Any, taxable_income_federal:
         out["blocked"].append(f"canton and municipality {CANNOT}: {exc}")
     try:
         fed, slope = federal_tax(income_f, tariff, book)
-        if children_federal and tariff == "married":
-            credit = book.value("tariff.dbst.child_credit", "DBST") * children_federal
+        if tariff == "married" and (children_federal or supported_federal):
+            credit = book.value("tariff.dbst.child_credit", "DBST") * (children_federal + supported_federal)
             reduced = fed - credit
             fed = max(Decimal(0), reduced)
             if reduced < 0:
