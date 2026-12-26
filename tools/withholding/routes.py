@@ -27,6 +27,7 @@ from tools.comparisons._core import ClaimBook, MissingClaim, NeedsInput, chf, de
 from tools import year_pack
 
 from .book import load_book
+from .tariff import spouse_income, tariff_children
 
 ROUTES = ("ordinary", "withholding_only", "mandatory_nov", "voluntary_nov", "tariff_correction", "needs_advisor")
 ROUTE_TITLES = {
@@ -220,6 +221,11 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
     pay = get("wt_gross_income")
     if pay:
         rows = pay if isinstance(pay, list) else [pay]
+        first = rows[0] if isinstance(rows[0], Mapping) else {}
+        for key in ("eligible_children", "other_dependants", "spouse_worldwide_income"):
+            if key in first:
+                facts[key] = first[key]
+        facts["simple_rate"] = first.get("simple_rate")
         payers = [row.get("swiss_payer") if isinstance(row, Mapping) else None for row in rows]
         facts["swiss_payer"] = False if False in payers else True if all(v is True for v in payers) else None
         for key in ("taxable_gross_correct", "rate_gross_correct"):
@@ -256,7 +262,7 @@ def _tariff_mismatch(facts: Mapping, book: ClaimBook) -> list[str]:
     letter, children, church = match[1], int(match[2]), match[3].upper()
     found: list[str] = []
     civil = facts.get("civil_status")
-    spouse = facts.get("spouse_status")
+    spouse = spouse_income(facts)
     if letter in "ABCH":
         for tariff in ("a", "b", "c", "h"):
             book.claim(f"wh.tariff.{tariff}")
@@ -264,16 +270,16 @@ def _tariff_mismatch(facts: Mapping, book: ClaimBook) -> list[str]:
         found.append("your code starts with a letter for married people, but your civil status is not married")
     if letter in "AH" and civil in ("married", "registered_partnership"):
         found.append("your code is for people who are not married, but you are married")
-    if letter == "B" and spouse == "spouse_withheld":
-        found.append("code B is for couples where only one spouse works, but your spouse also works")
-    if letter == "C" and spouse in ("spouse_no_income",):
+    if letter == "B" and spouse is True:
+        found.append("code B is for couples where only one spouse works, but your spouse has work or replacement income")
+    if letter == "C" and spouse is False:
         found.append("code C is for couples where both spouses work, but your spouse has no income")
-    kids = facts.get("children_count")
+    kids = tariff_children(facts)
     if isinstance(kids, int) and letter in "ABCH" and kids != children:
         found.append(f"your code counts {children} child(ren) but you told us {kids}")
         book.claim("wh.tariff.taxpayer_must_report_changes")
     if letter == "A" and isinstance(kids, int) and kids > 0 and civil in ("single", "divorced", "widowed", "separated"):
-        found.append("code A is for people without children in the household; with children, code H may apply")
+        found.append("check code H for children you live with and mainly support")
     member = facts.get("church_member")
     if church and isinstance(member, bool):
         book.claim("wh.tariff.church")
@@ -316,6 +322,13 @@ def decide_route(facts: Mapping[str, Any], *, book: ClaimBook | None = None, tax
         return RouteDecision(None, "no_rules", title="No figures yet", reason=book.provisional_note, label=book.label)
     try:
         result = _decide(facts, book, tax_year)
+        if result.route and facts.get("withheld") and facts.get("tariff_code"):
+            _, due = _request_deadline(book, tax_year)
+            if tariff_children(facts) is None:
+                result.notes.append(f"Ask the tax office about eligible children and other dependants before {due}.")
+            if facts.get("civil_status") in ("married", "registered_partnership") and spouse_income(facts) is None:
+                result.notes.append(f"Check your spouse's worldwide work and replacement income before {due}, even small amounts.")
+            result.notes.append("Tell payroll promptly about changes in your work or replacement income or your spouse's.")
         if facts.get("withheld") and result.route and (result.route in ("mandatory_nov", "voluntary_nov")
                                                        or any(facts.get(k, True) is not True for k in GROSS_CHECKS)):
             _use(book, "wh.recalc.zh_contest_liability", "wh.recalc.reasons_wrong_gross",

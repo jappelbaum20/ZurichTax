@@ -244,6 +244,8 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
         part_year, months_liable, paid_months, arrived_in_year, arrival_from = _comparison_period(
             book.year, facts or {}, part_year, months_liable, arrived_in_year, arrival_from)
         estimating = withheld_tax is None or (tariff_code and gross_salary is not None)
+        if estimating and facts and facts.get("simple_rate", True) is not True:
+            raise NeedsInput("the actual withholding statement for concurrent jobs or foreign pay. Leave out gross pay for the comparison")
         if part_year and estimating and facts and facts.get("gross_irregular") and not dec(one_off_pay, "one-off pay"):
             raise NeedsInput("the one-off payment included in gross pay or the actual withholding statement")
         if paid_months > months_liable and estimating:

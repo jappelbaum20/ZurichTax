@@ -216,6 +216,12 @@ class RouteTests(unittest.TestCase):
                    spouse_gross_income=D(40000), tariff_code="C2Y", children_count=2, church_member=True)
         self.assertEqual(ok.route, "withholding_only")
 
+    def test_check_support_and_spouse_income_abroad(self):
+        for eligible in (0, None):
+            self.assertEqual(route(tariff_code="A0N", children_count=1, eligible_children=eligible).route, "withholding_only")
+        self.assertEqual(route(civil_status="married", spouse_status="spouse_abroad", tariff_code="B0N",
+                               spouse_worldwide_income=True).route, "tariff_correction")
+
     def test_tariff_letters_by_civil_status(self):
         # consistent: A single, B married sole earner, C married two earners, H single parent
         cases = [("A0N", "single", None, 0), ("A0N", "divorced", None, 0), ("B1N", "married", "spouse_no_income", 1),
@@ -223,7 +229,7 @@ class RouteTests(unittest.TestCase):
         for code, civil, spouse, kids in cases:
             with self.subTest(code=code, civil=civil):
                 extra = {"spouse_status": spouse, "spouse_gross_income": D(40000)} if spouse else {}
-                result = route(civil_status=civil, tariff_code=code, children_count=kids, church_member=False, **extra)
+                result = route(civil_status=civil, tariff_code=code, children_count=kids, eligible_children=kids, church_member=False, **extra)
                 self.assertEqual(result.route, "withholding_only", result.reason if hasattr(result, "reason") else "")
         # inconsistent: wrong letter for the civil status, or wrong earner pattern
         wrong = [("A0N", "married", None, 0), ("H1N", "married", None, 1), ("B1N", "single", None, 1),
@@ -232,7 +238,7 @@ class RouteTests(unittest.TestCase):
         for code, civil, spouse, kids in wrong:
             with self.subTest(code=code, civil=civil, spouse=spouse):
                 extra = {"spouse_status": spouse, "spouse_gross_income": D(40000)} if spouse else {}
-                result = route(civil_status=civil, tariff_code=code, children_count=kids, church_member=False, **extra)
+                result = route(civil_status=civil, tariff_code=code, children_count=kids, eligible_children=kids, church_member=False, **extra)
                 self.assertEqual(result.route, "tariff_correction")
 
     def test_payer_and_liability_challenge_are_separate_from_filing(self):

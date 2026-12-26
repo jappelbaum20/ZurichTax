@@ -170,10 +170,24 @@ class EstimateTests(unittest.TestCase):
         # Wrong way round: too little withheld -> negative
         self.assertEqual(correction_effect(BOOK.fresh(), "A0N", "A0Y", 80000)["refund"], D("-168.00"))
 
+    def test_family_and_concurrent_income_need_separate_checks(self):
+        facts = dict(civil_status="single", children_count=1, church_member=False)
+        self.assertIsNone(suggest_code(facts))
+        self.assertEqual(suggest_code(dict(facts, eligible_children=0)), "A0N")
+        self.assertIsNone(suggest_code(dict(facts, eligible_children=1, other_dependants=True)))
+        couple = dict(facts, civil_status="married", eligible_children=0, spouse_status="spouse_abroad")
+        self.assertIsNone(suggest_code(couple))
+        self.assertEqual(suggest_code(dict(couple, spouse_worldwide_income=True)), "C0N")
+        for simple in (False, None):
+            with self.assertRaises(NeedsInput):
+                estimate_withholding(BOOK, "A0N", 4000, months=1, simple_rate=simple)
+            with self.assertRaises(NeedsInput):
+                correction_effect(BOOK, "A0N", "A0Y", 4000, months=1, simple_rate=simple)
+
     def test_the_code_the_facts_point_to(self):
-        facts = {"civil_status": "single", "children_count": 1, "church_member": False}
+        facts = {"civil_status": "single", "children_count": 1, "eligible_children": 1, "church_member": False}
         self.assertEqual(suggest_code(facts), "H1N")
-        self.assertEqual(suggest_code({**facts, "children_count": 0, "church_member": True}), "A0Y")
+        self.assertEqual(suggest_code({**facts, "children_count": 0, "eligible_children": 0, "church_member": True}), "A0Y")
         self.assertEqual(suggest_code({**facts, "civil_status": "married", "spouse_status": "spouse_withheld"}), "C1N")
         self.assertEqual(suggest_code({**facts, "civil_status": "married", "spouse_status": "spouse_no_income"}), "B1N")
         self.assertIsNone(suggest_code({**facts, "civil_status": "married"}))  # whether the spouse earns is unknown
@@ -356,7 +370,7 @@ class CompareWithTariffTests(unittest.TestCase):
         self.assertIn("estimate", opt.note.lower())
         # facts decide the correct code: single, one child, no church -> H1N
         res = compare_voluntary_nov(net_salary=60000, withheld_tax=6216, municipality="Zürich", tariff_code="A0N", gross_salary=80000,
-                                    facts={"civil_status": "single", "children_count": 1, "church_member": False})
+                                    facts={"civil_status": "single", "children_count": 1, "eligible_children": 1, "church_member": False})
         self.assertEqual(res.option("tariff_correction").tax_effect["total"], D("3520.00"))
         # no code: still cannot quantify
         res = compare_voluntary_nov(net_salary=60000, withheld_tax=6216, municipality="Zürich")

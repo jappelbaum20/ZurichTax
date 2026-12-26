@@ -83,7 +83,7 @@ class Estimate:
 
 
 def estimate_withholding(book: ClaimBook, code: str, gross, *, months: int = 12, partial_days: int | None = None,
-                         one_off=0, thirteenth: Mapping | None = None) -> Estimate:
+                         one_off=0, thirteenth: Mapping | None = None, simple_rate: bool | None = True) -> Estimate:
     """Estimated tax at source for ``gross`` paid over ``months`` months, by the monthly model.
 
     Regular pay is split evenly over the months. ``partial_days`` (1 to 29): the first or last month is an entry or exit
@@ -91,6 +91,8 @@ def estimate_withholding(book: ClaimBook, code: str, gross, *, months: int = 12,
     payment in ``one_off``, give ``thirteenth`` with contractual ``period_months`` (3, 6 or 12), ``covered_days`` on a
     30-day basis and, if there are both full and partial months, whether it was ``paid_in_partial_month``.
     """
+    if simple_rate is not True:
+        raise NeedsInput("the withholding statement for concurrent jobs or foreign pay. One salary cannot establish the rate")
     gross = dec(gross, "gross income")
     one_off = dec(one_off, "one-off pay")
     if gross <= 0:
@@ -168,15 +170,27 @@ def estimate_withholding(book: ClaimBook, code: str, gross, *, months: int = 12,
 
 
 def correction_effect(book: ClaimBook, applied_code: str, correct_code: str, gross, *, months: int = 12,
-                      partial_days: int | None = None, one_off=0, thirteenth: Mapping | None = None) -> dict:
+                      partial_days: int | None = None, one_off=0, thirteenth: Mapping | None = None, simple_rate: bool | None = True) -> dict:
     """What a corrected tariff code changes: tax at source with the code applied minus tax with the correct code.
 
     Positive: too much was withheld (a recalculation would refund this estimate). Negative: too little was withheld.
     """
-    kwargs = {"months": months, "partial_days": partial_days, "one_off": one_off, "thirteenth": thirteenth}
+    kwargs = {"simple_rate": simple_rate, "months": months, "partial_days": partial_days, "one_off": one_off, "thirteenth": thirteenth}
     applied = estimate_withholding(book, applied_code, gross, **kwargs)
     correct = estimate_withholding(book, correct_code, gross, **kwargs)
     return {"applied": applied, "correct": correct, "refund": applied.amount - correct.amount}
+
+
+def tariff_children(facts):
+    if facts.get("other_dependants", False) is not False:
+        return None
+    return facts.get("eligible_children", 0 if facts.get("children_count") == 0 else None)
+
+
+def spouse_income(facts):
+    if "spouse_worldwide_income" in facts:
+        return facts["spouse_worldwide_income"]
+    return {"spouse_withheld": True, "spouse_no_income": False}.get(facts.get("spouse_status"))
 
 
 def suggest_code(facts: Mapping[str, Any]) -> str | None:
@@ -185,18 +199,18 @@ def suggest_code(facts: Mapping[str, Any]) -> str | None:
     A: single without children. H: single with children in the household. B: married, one earner. C: married, both earn.
     """
     civil = facts.get("civil_status")
-    kids = facts.get("children_count")
+    kids = tariff_children(facts)
     member = facts.get("church_member")
-    if not isinstance(kids, int) or not 0 <= kids <= 9 or not isinstance(member, bool):
+    if type(kids) is not int or not 0 <= kids <= 9 or not isinstance(member, bool):
         return None
     church = "Y" if member else "N"
     if civil in ("single", "divorced", "widowed", "separated"):
         return f"{'H' if kids else 'A'}{kids}{church}"
     if civil in ("married", "registered_partnership"):
-        spouse = facts.get("spouse_status")
-        if spouse == "spouse_no_income":
+        spouse = spouse_income(facts)
+        if spouse is False:
             return f"B{kids}{church}"
-        if spouse == "spouse_withheld":
+        if spouse is True:
             return f"C{kids}{church}"
     return None
 
