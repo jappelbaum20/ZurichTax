@@ -484,12 +484,8 @@ class NotionRunTests(JourneyCase):
 
 
 class WithholdingCase(JourneyCase):
-    def test_taxed_at_source_over_120000_goes_to_the_entry_sheet(self):
-        j = self.open(2025, consent=consent(), rules_root=None)        # the shipped pack, reviewed
-        j.triage({**TRIAGE, "t_household": "alone", "t_withheld": "yes", "t_permit": "foreign_other", "t_gross_over": "yes",
-                  "t_home_office_commute": "none"})
-        self.assertEqual(j.session.triage_result(), "complex")
-        given = {**ANSWERS, "quellensteuer": True, "residence_permit": "permit_b", "civil_status_dec31": "single",
+    def _withholding_answers(self):
+        return {**ANSWERS, "quellensteuer": True, "residence_permit": "permit_b", "civil_status_dec31": "single",
                  "children": False, "church_membership": False, "household_members": ["Nora Muster (fictional)"],
                  "wt_tariff_code": "A0", "wt_gross_income": [{"employer": "Acme AG (fictional)", "amount": 130000}],
                  "wt_spouse_status": "no_spouse", "wt_untaxed": "none", "wt_months_withheld": 12, "wt_months_in_ch": 12,
@@ -499,6 +495,92 @@ class WithholdingCase(JourneyCase):
                  "wt_arrival_date": "", "wt_departure_date": "", "wt_previous_nov": False,
                  "wt_untaxed_income_amount": [], "wt_untaxed_wealth_amount": [], "wt_vst_refund": False,
                  "wt_foreign_tax_paid": False, "wt_wants_nov": False, "wt_children_count": 0, "wt_untaxed_details": []}
+
+    def _finish_move_intake(self, arrival, departure, *, moved=True, unknown=False, saved=False):
+        j = self.open(2025, consent=consent())
+        j.triage({**TRIAGE, "t_household": "alone", "t_withheld": "yes", "t_permit": "foreign_other",
+                  "t_gross_over": "no", "t_home_office_commute": "none", "t_arrival_departure": "yes" if moved else "no"})
+        given = {**self._withholding_answers(), "wt_gross_income": [{"amount": 40000}], "wt_wants_nov": True,
+                 "moved_during_year": moved, "move_details": ["Moved to Zürich (fictional)"],
+                 "cross_border_dates": [date for date in (arrival, departure) if date and date[0].isdigit()],
+                 "wt_moved_from": "canton" if arrival == "I didn't arrive this year" else "abroad",
+                 "wt_months_in_ch": 6 if moved else 12, "wt_arrival_date": arrival, "wt_departure_date": departure}
+        seen = set()
+        while (q := j.next_question()) is not None:
+            key = q["id"]
+            self.assertNotIn(key, seen)
+            seen.add(key)
+            if key in ("wt_arrival_date", "wt_departure_date"):
+                self.assertIn("I don't know yet", q["input_hint"])
+            if unknown and (key == "cross_border_dates" or (saved and key in ("wt_arrival_date", "wt_departure_date"))):
+                j.answer(key, status="pending")
+            else:
+                j.answer(key, given[key])
+            if saved and key == "wt_departure_date":
+                j = self.open(2025)  # reopen the existing answered or pending record without re-entering either date
+        self.assertIn("wt_departure_date", seen)
+        self.assertEqual("wt_arrival_date" in seen, moved)
+        result = j.submit_intake()
+        self.assertTrue(result.awaiting_approval, result.problems)
+        summary = Path(j.out_dir / "intake-summary.txt").read_text(encoding="utf-8")
+        self.assertIn("send the request before you deregister", summary)
+        j.approve("01-intake", taxpayer_said_yes=True)
+        return j.session.answers, summary
+
+    def test_staying_closes_departure_without_an_unknown_summary_row(self):
+        answers, summary = self._finish_move_intake(None, "I'm staying", moved=False)
+        self.assertEqual(answers["wt_departure_date"]["status"], "not applicable")
+        self.assertNotIn("Datum der Abmeldung", summary)
+
+    def test_unknown_departure_after_a_year_without_a_move(self):
+        answers, summary = self._finish_move_intake(None, "I don't know yet", moved=False)
+        self.assertEqual(answers["wt_departure_date"]["status"], "pending")
+        self.assertIn("(Datum der Abmeldung) Not sure yet.", summary)
+        self.assertIn("31 March 2026", summary)
+
+    def test_leaving_without_arrival_closes_both_questions(self):
+        answers, summary = self._finish_move_intake("I didn't arrive this year", "30.09.2025")
+        self.assertEqual(answers["wt_arrival_date"]["status"], "not applicable")
+        self.assertNotIn("Datum der Einreise", summary)
+        self.assertIn("30 September 2025 at the latest", summary)
+
+    def test_arriving_and_staying_closes_both_questions(self):
+        answers, summary = self._finish_move_intake("01.07.2025", "I'm staying")
+        self.assertEqual(answers["wt_arrival_date"]["value"], "01.07.2025")
+        self.assertNotIn("Datum der Abmeldung", summary)
+
+    def test_unknown_move_dates_can_be_confirmed_later(self):
+        answers, summary = self._finish_move_intake("I don't know yet", "I don't know yet", unknown=True)
+        for key in ("wt_departure_date", "wt_arrival_date", "cross_border_dates"):
+            self.assertEqual(answers[key]["status"], "pending")
+            self.assertNotIn("value", answers[key])
+        for term in ("Datum der Einreise", "Datum der Abmeldung"):
+            self.assertIn(f"({term}) Not sure yet.", summary)
+
+    def test_saved_pending_move_dates_do_not_reopen(self):
+        answers, summary = self._finish_move_intake(None, None, unknown=True, saved=True)
+        self.assertEqual(answers["wt_arrival_date"]["status"], "pending")
+        self.assertEqual(answers["wt_departure_date"]["status"], "pending")
+        self.assertIn("31 March 2026", summary)
+
+    def test_saved_dates_still_reach_the_summary(self):
+        answers, summary = self._finish_move_intake("01.04.2025", "30.09.2025", saved=True)
+        self.assertEqual(answers["wt_arrival_date"]["value"], "01.04.2025")
+        self.assertEqual(answers["wt_departure_date"]["value"], "30.09.2025")
+        self.assertIn("30 September 2025 at the latest", summary)
+
+    def test_saved_empty_dates_still_allow_intake(self):
+        answers, summary = self._finish_move_intake("", "", saved=True)
+        self.assertEqual(answers["wt_arrival_date"]["value"], "")
+        self.assertEqual(answers["wt_departure_date"]["value"], "")
+        self.assertIn("31 March 2026", summary)
+
+    def test_taxed_at_source_over_120000_goes_to_the_entry_sheet(self):
+        j = self.open(2025, consent=consent(), rules_root=None)        # the shipped pack, reviewed
+        j.triage({**TRIAGE, "t_household": "alone", "t_withheld": "yes", "t_permit": "foreign_other", "t_gross_over": "yes",
+                  "t_home_office_commute": "none"})
+        self.assertEqual(j.session.triage_result(), "complex")
+        given = self._withholding_answers()
         while (q := j.next_question()) is not None:
             j.answer(q["id"], given[q["id"]])
         route = j.withholding_route()

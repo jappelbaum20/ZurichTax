@@ -3087,7 +3087,7 @@
    "section": "withholding",
    "text": "On what date did you arrive in Switzerland? (Datum der Einreise)",
    "term_de": "Datum der Einreise",
-   "example": "The date on your registration confirmation, for example 01.04.2025 (made up). Leave it as Not sure if you were here all year.",
+   "example": "The date on your registration confirmation, for example 01.04.2025 (made up). If you did not arrive during the year, just say so. No date is needed.",
    "why_it_matters": "It shows how many months of income and wealth belong to this return.",
    "answer_type": "text",
    "choices": null,
@@ -3095,7 +3095,7 @@
     "offered": true,
     "label": "Not sure",
     "records_as": "pending",
-    "effect": "We leave it blank and treat the year as a full year until you tell us otherwise."
+    "effect": "You can continue. We will need the date before using it to work out your time in Switzerland."
    },
    "applies_to": [
     "standard",
@@ -3124,7 +3124,7 @@
      }
     ]
    },
-   "input_hint": "Write the date as day.month.year.",
+   "input_hint": "Give the date as day.month.year, say “I didn't arrive this year” or say “I don't know yet”.",
    "free_text_reason": "A date cannot be offered as choices."
   },
   {
@@ -3195,7 +3195,7 @@
    "section": "withholding",
    "text": "If you are leaving or have left Switzerland, on what date do you deregister from your municipality? (Datum der Abmeldung)",
    "term_de": "Datum der Abmeldung",
-   "example": "The date on your deregistration confirmation, for example 30.09.2025 (made up). Include departures early in the following year. If you left without deregistering, give the day you left. Leave it as Not sure if you are staying or do not know the date yet.",
+   "example": "The date on your deregistration confirmation, for example 30.09.2025 (made up). Include departures early in the following year. If you left without deregistering, give the day you left. If the date is not fixed yet, give the earliest day you may deregister if you know it. If you are staying, no date is needed.",
    "why_it_matters": "Leaving can shorten the deadline for a voluntary ordinary assessment. It does not shorten the tariff correction deadline.",
    "answer_type": "text",
    "choices": null,
@@ -3203,7 +3203,7 @@
     "offered": true,
     "label": "Not sure",
     "records_as": "pending",
-    "effect": "We leave the date open. If you are leaving, send any voluntary request before you deregister."
+    "effect": "You can continue. If you are leaving, send any voluntary request before you deregister."
    },
    "applies_to": [
     "standard",
@@ -3223,7 +3223,7 @@
     "op": "equals",
     "value": false
    },
-   "input_hint": "Write the date as day.month.year.",
+   "input_hint": "Give the date as day.month.year, say “I'm staying” or say “I don't know yet”.",
    "free_text_reason": "A date cannot be offered as choices."
   },
   {

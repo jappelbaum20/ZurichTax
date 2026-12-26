@@ -418,6 +418,8 @@ class Journey:
                 if q.get("section") != section["id"] or q["id"] not in answers:
                     continue
                 rec = answers[q["id"]]
+                if rec["status"] == "not applicable":
+                    continue
                 if rec["status"] != "answered":
                     rows.append(f"- {q['text']} Not sure yet.")
                     continue
@@ -428,6 +430,9 @@ class Journey:
         route = self.withholding_route()
         if route:
             lines += ["", "Tax taken at source", route["text"]]
+            if (answers.get("wt_departure_date", {}).get("status") == "pending"
+                    and route["route"] not in ("voluntary_nov", "withholding_only", "mandatory_nov", "ordinary")):
+                lines.append("If you are leaving and want a voluntary assessment, send the request before you deregister.")
         if self.mode == "collect_only":
             lines += ["", self.policy.message]
         return "\n".join(lines) + "\n"

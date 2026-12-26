@@ -159,6 +159,18 @@ class SessionProgressTests(unittest.TestCase):
         session.answer("household_members", ["Alex (fictional)"])
         self.assertEqual(resume_card(session)["progress"], f"About you, question 2 of {session.question_progress()[1]}")
 
+    def test_pending_cross_border_dates_only_defer_with_an_unknown_withholding_date(self):
+        session = self.start()
+        session.answer("cross_border_move", True)
+        session.answer("cross_border_dates", status="pending")
+        session.answer("quellensteuer", True)
+        session.answer("wt_arrival_date", status="not applicable")
+        self.assertIn("cross_border_dates", {q["id"] for q in session.open_questions()})
+        session.answer("wt_departure_date", status="pending")
+        self.assertNotIn("cross_border_dates", {q["id"] for q in session.open_questions()})
+        session.answer("quellensteuer", False, change=True)
+        self.assertIn("cross_border_dates", {q["id"] for q in session.open_questions()})
+
     def test_triage_sets_the_question_list_and_fills_settled_answers(self):
         session = self.start()
         answers = {"t_canton": "yes", "t_self_employed": "no", "t_household": "alone", "t_property": "no",

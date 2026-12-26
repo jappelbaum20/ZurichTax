@@ -37,6 +37,8 @@ STATE_NAME = "run-state.json"
 PREV_NAME = "run-state.prev.json"
 FORMAT = "zurich-tax-run-state"
 
+MOVE_DATE_REPLIES = {"wt_departure_date": "I'm staying", "wt_arrival_date": "I didn't arrive this year"}
+
 DOC_STATUSES = ("received", "not applicable", "pending")
 
 STEP_NAMES = {
@@ -318,6 +320,12 @@ class RunSession:
                sync_vault: bool = True) -> None:
         """Record an answer and save at once. An answered question is only changed on request."""
         question = self._question(question_id)
+        if status == "answered" and question_id in MOVE_DATE_REPLIES and isinstance(value, str):
+            reply = value.strip().replace("’", "'").casefold()
+            if reply == MOVE_DATE_REPLIES[question_id].casefold():
+                status = "not applicable"
+            elif reply in ("i don't know yet", "not sure"):
+                status = "pending"
         if status not in ("answered", "pending", "not applicable"):
             raise SessionError("invalid answer status")
         if origin not in ("new", "carried and confirmed", "changed"):
@@ -450,6 +458,17 @@ class RunSession:
             return True
         return group != "out_of_scope" and group in question.get("applies_to", ["simple", "standard", "complex"])
 
+    def _deferred_move_date(self, qid: str) -> bool:
+        """Keep unknown withholding dates pending for follow-up without asking in a loop."""
+        if self.answers.get(qid, {}).get("status") != "pending":
+            return False
+        if qid in MOVE_DATE_REPLIES:
+            return True
+        # The earlier home question can ask for the very same missing date.
+        return (qid == "cross_border_dates" and self.answers.get("quellensteuer", {}).get("value") is True
+                and any(self.answers.get(key, {}).get("status") == "pending" and not self._skipped(self._question(key))
+                        for key in MOVE_DATE_REPLIES))
+
     def open_questions(self) -> list[dict[str, Any]]:
         """Questions still to answer, in order: new ones first, then ones put off."""
         fresh, later = [], []
@@ -459,7 +478,7 @@ class RunSession:
             record = self.answers.get(question["id"])
             if record is not None and record["status"] in ("answered", "not applicable"):
                 continue
-            if self._skipped(question):
+            if self._skipped(question) or self._deferred_move_date(question["id"]):
                 continue
             (later if record is not None else fresh).append(question)
         return fresh + later
@@ -645,6 +664,8 @@ def _progress(session: RunSession, stage: Mapping[str, Any], current: Mapping[st
     if stage["unit"] == "question":
         number, total = session.question_progress()
         if session.next_question() is None:
+            if any(session._deferred_move_date(key) for key in session.effective_answers()):
+                return f"{name}, {total} questions answered, move dates to confirm"
             return f"{name}, all {total} questions answered"
         return f"{name}, question {number} of {total}"
     if stage["unit"] == "document":
