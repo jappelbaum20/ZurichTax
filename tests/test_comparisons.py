@@ -164,6 +164,14 @@ class DeductionTests(unittest.TestCase):
         business = compare_property_maintenance(gross_yield=20000, actual_costs=5000, mainly_business_use=True, book=BOOK)
         self.assertEqual([o.id for o in business.options], ["actual"])   # property.maintenance.flat_not_if_business
 
+    def test_ground_lease_exception_for_lower_federal_rental_value(self):
+        result = compare_property_maintenance(gross_yield=20000, actual_costs=3000, building_age_years=12, book=BOOK)
+        note = result.option("flat").note
+        self.assertIn("direct federal tax", note)
+        self.assertIn("ground lease interest is not deductible", note)
+        self.assertIn("lower rental value based only on", note)
+        self.assertIn("Zeitbauwert", note)
+
     def test_property_federal_figures_can_differ(self):
         result = compare_property_maintenance(gross_yield=20000, actual_costs=3000, gross_yield_federal=15000,
                                               actual_costs_federal=2000, building_age_years=12, book=BOOK)

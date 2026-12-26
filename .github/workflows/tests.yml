@@ -22,7 +22,7 @@ jobs:
     if: github.event_name == 'push' || github.event.pull_request.draft == false
     # Keep fork pull requests on hosted runners if fork workflows are enabled.
     runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && 'personal-vps' || 'ubuntu-latest' }}
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

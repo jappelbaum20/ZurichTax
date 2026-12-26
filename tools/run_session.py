@@ -37,6 +37,8 @@ STATE_NAME = "run-state.json"
 PREV_NAME = "run-state.prev.json"
 FORMAT = "zurich-tax-run-state"
 
+MOVE_DATE_REPLIES = {"wt_departure_date": "I'm staying", "wt_arrival_date": "I didn't arrive this year"}
+
 DOC_STATUSES = ("received", "not applicable", "pending")
 
 STEP_NAMES = {
@@ -117,6 +119,10 @@ class RunSession:
         self.catalog = catalog if catalog is not None else load_catalog()
         self.storage = storage
         self.answers: dict[str, dict[str, Any]] = answers or {}
+        # Older sessions asked for months lived AND worked. Preserve an ambiguous answer for the follow-up.
+        months = self.answers.get("wt_months_in_ch", {})
+        if months.get("status") == "answered" and months.get("value") != 12 and not months.get("residence_only"):
+            months.update(status="pending", previous_months=months.pop("value"))
         self.documents: dict[str, dict[str, Any]] = documents or {}
         self.pack_status = pack_status
         self.triage = triage
@@ -318,6 +324,12 @@ class RunSession:
                sync_vault: bool = True) -> None:
         """Record an answer and save at once. An answered question is only changed on request."""
         question = self._question(question_id)
+        if status == "answered" and question_id in MOVE_DATE_REPLIES and isinstance(value, str):
+            reply = value.strip().replace("’", "'").casefold()
+            if reply == MOVE_DATE_REPLIES[question_id].casefold():
+                status = "not applicable"
+            elif reply in ("i don't know yet", "not sure"):
+                status = "pending"
         if status not in ("answered", "pending", "not applicable"):
             raise SessionError("invalid answer status")
         if origin not in ("new", "carried and confirmed", "changed"):
@@ -340,6 +352,12 @@ class RunSession:
                 raise SessionError(f"answer does not fit the question type {kind}")
         self.answers[question_id] = {"status": status, "origin": origin,
                                      **({"value": copy.deepcopy(value)} if status == "answered" else {})}
+        if question_id == "wt_months_in_ch":
+            record = self.answers[question_id]
+            if old and "previous_months" in old:
+                record["previous_months"] = old["previous_months"]
+            if status == "answered":
+                record["residence_only"] = True
         if self.storage is not None and sync_vault:
             row = {"id": f"{self.run.tax_year}:{question_id}", "tax_year": self.run.tax_year,
                    "question_id": question_id, "state": status, "origin": origin}
@@ -397,6 +415,10 @@ class RunSession:
             if not any(q["id"] == qid for q in self.questions):
                 continue
             value = rec.get("value")
+            # A vault row alone has no record of which wording was confirmed.
+            if qid == "wt_months_in_ch" and value != 12:
+                self.answers[qid] = {"status": "pending", "origin": rec["origin"], "previous_months": value}
+                continue
             if isinstance(value, str) and (looks_masked(value) or value.startswith("on file")):
                 value = self._local_identifier(rec, policy)
                 if value is None:
@@ -450,6 +472,17 @@ class RunSession:
             return True
         return group != "out_of_scope" and group in question.get("applies_to", ["simple", "standard", "complex"])
 
+    def _deferred_move_date(self, qid: str) -> bool:
+        """Keep unknown withholding dates pending for follow-up without asking in a loop."""
+        if self.answers.get(qid, {}).get("status") != "pending":
+            return False
+        if qid in MOVE_DATE_REPLIES:
+            return True
+        # The earlier home question can ask for the very same missing date.
+        return (qid == "cross_border_dates" and self.answers.get("quellensteuer", {}).get("value") is True
+                and any(self.answers.get(key, {}).get("status") == "pending" and not self._skipped(self._question(key))
+                        for key in MOVE_DATE_REPLIES))
+
     def open_questions(self) -> list[dict[str, Any]]:
         """Questions still to answer, in order: new ones first, then ones put off."""
         fresh, later = [], []
@@ -459,8 +492,11 @@ class RunSession:
             record = self.answers.get(question["id"])
             if record is not None and record["status"] in ("answered", "not applicable"):
                 continue
-            if self._skipped(question):
+            if self._skipped(question) or self._deferred_move_date(question["id"]):
                 continue
+            if record and "previous_months" in record:
+                question = {**question, "text": f"You previously gave {record['previous_months']} months for living and working here. "
+                            + question["text"]}
             (later if record is not None else fresh).append(question)
         return fresh + later
 
@@ -645,6 +681,8 @@ def _progress(session: RunSession, stage: Mapping[str, Any], current: Mapping[st
     if stage["unit"] == "question":
         number, total = session.question_progress()
         if session.next_question() is None:
+            if any(session._deferred_move_date(key) for key in session.effective_answers()):
+                return f"{name}, {total} questions answered, move dates to confirm"
             return f"{name}, all {total} questions answered"
         return f"{name}, question {number} of {total}"
     if stage["unit"] == "document":

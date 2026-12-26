@@ -29,7 +29,7 @@ def table_id(book: ClaimBook) -> str:
 CENT = Decimal("0.01")
 CODE_RE = re.compile(r"\s*([A-Z])\s*(\d{1,2})\s*([YNyn]?)\s*")
 ESTIMATE_NOTE = ("This is an estimate from the published tariff, month by month: your employer may have rounded or handled special "
-                 "cases (for example a 13th salary paid in parts) slightly differently.")
+                 "payments differently.")
 
 
 def parse_code(code: str) -> tuple[str, int, str]:
@@ -83,13 +83,13 @@ class Estimate:
 
 
 def estimate_withholding(book: ClaimBook, code: str, gross, *, months: int = 12, partial_days: int | None = None,
-                         one_off=0) -> Estimate:
+                         one_off=0, thirteenth: Mapping | None = None) -> Estimate:
     """Estimated tax at source for ``gross`` paid over ``months`` months, by the monthly model.
 
     Regular pay is split evenly over the months. ``partial_days`` (1 to 29): the first or last month is an entry or exit
-    month with that many days; its regular pay is converted to 30 days for the rate only. ``one_off``: irregular pay
-    (bonus, 13th salary paid once a year, counted in full) that falls in one month with a full month's pay; it is added
-    to that month's rate-determining income and taxed in that month.
+    month with that many days; its regular pay is converted to 30 days for the rate only. For a single 13th salary
+    payment in ``one_off``, give ``thirteenth`` with contractual ``period_months`` (3, 6 or 12), ``covered_days`` on a
+    30-day basis and, if there are both full and partial months, whether it was ``paid_in_partial_month``.
     """
     gross = dec(gross, "gross income")
     one_off = dec(one_off, "one-off pay")
@@ -121,23 +121,43 @@ def estimate_withholding(book: ClaimBook, code: str, gross, *, months: int = 12,
         lines.append({"label": label, "months": count, "gross": month_gross, "rate_income": rate_income.quantize(CENT, ROUND_HALF_UP),
                       "rate_percent": rate, "tax": month_gross * rate / 100 * count})
 
+    rate_extra = one_off
+    paid_in_partial = not full_months
+    if thirteenth is not None:
+        if not isinstance(thirteenth, Mapping) or not one_off:
+            raise NeedsInput("the 13th salary amount and the period it covers")
+        period = thirteenth.get("period_months")
+        days = thirteenth.get("covered_days")
+        if type(period) is not int or period not in (3, 6, 12):
+            raise NeedsInput("the contractual 13th salary payment interval (3, 6 or 12 months)")
+        if type(days) is not int or not 1 <= days <= period * 30:
+            raise NeedsInput("how many days the 13th salary covers (count 30 days per full month)")
+        paid_in_partial = thirteenth.get("paid_in_partial_month", None if partial_days and full_months else not full_months)
+        if not isinstance(paid_in_partial, bool) or not (partial_days if paid_in_partial else full_months):
+            raise NeedsInput("whether the 13th salary was paid in the partial month")
+        # KS 45 pp. 21–22, 29–30: scale only the rate component to the contractual period.
+        rate_extra = one_off * (period * 30) / days
+        notes.append(f"For the rate only, the 13th salary was converted from {days} to {period * 30} days (KS 45, pp. 21–22, 29–30).")
+    elif one_off:
+        notes.append("If this includes a 13th salary for only part of a payment period, the estimated tax is too low. "
+                     "If a 13th salary was paid in several parts, the estimate may be wrong. Tell me how often it is paid "
+                     "and how many days it covers (30 days per full month).")
     if one_off > 0:
         for claim_id in ("wh.method.thirteenth_in_payment_month", "wh.method.thirteenth_share_annual", "wh.method.aperiodic_added_after"):
             book.claim(claim_id)
-        notes.append("One-off pay is taxed in the month it is paid and added to that month's rate-determining income.")
     if full_months:
-        regular_full = full_months - (1 if one_off > 0 else 0)
+        regular_full = full_months - (1 if one_off and not paid_in_partial else 0)
         if regular_full:
             add(regular_full, monthly, monthly, "regular month")
-        if one_off > 0:
-            add(1, monthly + one_off, monthly + one_off, "month with one-off pay")
+        if one_off and not paid_in_partial:
+            add(1, monthly + one_off, monthly + rate_extra, "month with one-off pay")
     if partial_days:
         book.claim("wh.method.entry_exit_month_30_days")
         book.claim("wh.method.only_periodic_converted")
         notes.append(f"In the entry or exit month ({partial_days} days) the regular pay was converted to 30 days to find the rate.")
         actual = monthly * partial_days / 30
-        if one_off > 0 and not full_months:
-            add(1, actual + one_off, monthly + one_off, "entry or exit month with one-off pay")
+        if one_off and paid_in_partial:
+            add(1, actual + one_off, monthly + rate_extra, "entry or exit month with one-off pay")
         else:
             add(1, actual, monthly, "entry or exit month")
     amount = sum((line["tax"] for line in lines), Decimal(0)).quantize(CENT, rounding=ROUND_HALF_UP)
@@ -148,12 +168,12 @@ def estimate_withholding(book: ClaimBook, code: str, gross, *, months: int = 12,
 
 
 def correction_effect(book: ClaimBook, applied_code: str, correct_code: str, gross, *, months: int = 12,
-                      partial_days: int | None = None, one_off=0) -> dict:
+                      partial_days: int | None = None, one_off=0, thirteenth: Mapping | None = None) -> dict:
     """What a corrected tariff code changes: tax at source with the code applied minus tax with the correct code.
 
     Positive: too much was withheld (a recalculation would refund this estimate). Negative: too little was withheld.
     """
-    kwargs = {"months": months, "partial_days": partial_days, "one_off": one_off}
+    kwargs = {"months": months, "partial_days": partial_days, "one_off": one_off, "thirteenth": thirteenth}
     applied = estimate_withholding(book, applied_code, gross, **kwargs)
     correct = estimate_withholding(book, correct_code, gross, **kwargs)
     return {"applied": applied, "correct": correct, "refund": applied.amount - correct.amount}

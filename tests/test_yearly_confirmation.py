@@ -466,7 +466,7 @@ class NotionTests(BackendCase, TempCase):
         self.assertTrue(props["Content hash"])
 
 
-WT_ANSWERS = dict(hh.ANSWERS, quellensteuer=True, wt_tariff_code="B1Y",
+WT_ANSWERS = dict(hh.ANSWERS, quellensteuer=True, wt_tariff_code="B1Y", wt_departure_date="I'm staying",
                   wt_gross_income=[{"employer": "Acme AG (fictional)", "chf": 100000}],
                   wt_spouse_status="spouse_ordinary", wt_untaxed="none", wt_months_withheld=12, wt_months_in_ch=12,
                   wt_withheld_total=[{"employer": "Acme AG (fictional)", "chf": 5000}], wt_gross_irregular=[],

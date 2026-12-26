@@ -233,12 +233,77 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(route(civil_status="married", spouse_status="spouse_abroad",
                                deduction_signals=["alimony"]).route, "needs_advisor")
 
-    def test_departure_deadline_is_the_deregistration_date(self):
-        # 80'000 over 9 months is 106'666.67 annualised, below 120'000, so the request is voluntary
-        result = route(deduction_signals=["pillar_3a"], gross_income=D(80000), departure_date="30.09.2025",
-                       deregistered_date="30.09.2025", months_liable=9)
-        self.assertEqual(result.route, "voluntary_nov")
-        self.assertEqual(result.deadline, "2025-09-30")
+    def test_only_voluntary_requests_expire_early(self):
+        # 80,000 over nine months stays below the annualised threshold.
+        for departure, voluntary in [(None, "2026-03-31"), ("30.09.2025", "2025-09-30"),
+                                     ("15.02.2026", "2026-02-15"), ("01.04.2026", "2026-03-31")]:
+            with self.subTest(departure=departure):
+                facts = dict(gross_income=D(80000), departure_date=departure, deregistered_date=departure,
+                             months_liable=9 if departure == "30.09.2025" else 12)
+                request = route(**facts, deduction_signals=["pillar_3a"])
+                self.assertEqual((request.route, request.deadline), ("voluntary_nov", voluntary))
+                correction = route(**facts, tariff_code="B0N")
+                self.assertEqual((correction.route, correction.deadline), ("tariff_correction", "2026-03-31"))
+                for mandatory in (route(**facts, other_income=5000), route(**facts, event="separated_or_divorced")):
+                    self.assertEqual((mandatory.route, mandatory.deadline), ("mandatory_nov", "2026-03-31"))
+                    self.assertNotIn("wh.nov.voluntary.departure_deadline", mandatory.claims)
+                self.assertNotIn("wh.nov.voluntary.departure_deadline", correction.claims)
+                self.assertIn("Tariff correction deadline: 31 March 2026", route(**facts).deadline_text)
+
+    def test_both_deadlines_are_visible(self):
+        facts = dict(departure_date="30.09.2025", deregistered_date="30.09.2025", months_liable=9, gross_income=80000)
+        comparison = compare_voluntary_nov(net_salary=60000, withheld_tax=5000, municipality="Zürich",
+                                           part_year=True, months_liable=9, facts=facts)
+        for text in (route(**facts).text(), route(**facts, wants_ordinary=True, tariff_code="B0N").text(), comparison.text()):
+            self.assertIn("30 September 2025", text)
+            self.assertIn("Tariff correction deadline: 31 March 2026", text)
+        leaving = next(s for s in load_suggestions() if s["id"] == "wh-leaving")
+        self.assertIn("Tariff corrections and mandatory requests", leaving["text"])
+
+    def test_departure_without_deregistration_and_distinct_dates(self):
+        facts = dict(departure_date="30.09.2025", wants_ordinary=True, months_liable=9, gross_income=80000)
+        planned = route(**facts)
+        self.assertEqual(planned.deadline, "2025-09-30")
+        self.assertIn("at the latest", planned.deadline_text)
+        self.assertIn("send the request before you deregister", planned.deadline_text)
+        earlier = route(**facts, deregistered_date="25.09.2025")
+        self.assertEqual(earlier.deadline, "2025-09-25")
+        self.assertIn("the day you deregister", earlier.deadline_text)
+        self.assertIn("Send the request before you deregister", earlier.deadline_text)
+        late = route(**facts, deregistered_date="15.10.2025")
+        self.assertEqual(late.deadline, "2025-09-30")
+        self.assertIn("at the latest", late.deadline_text)
+        april = route(departure_date="15.04.2026", wants_ordinary=True)
+        self.assertEqual(april.deadline, "2026-03-31")
+        self.assertIn("send the request before you deregister", april.deadline_text)
+        self.assertNotIn("wh.nov.mandatory.annualise_any_part_year", april.claims)
+
+    def test_intake_departure_can_be_after_year_end_or_unknown(self):
+        question = next(q for q in QUESTIONS["questions"] if q["id"] == "wt_departure_date")
+        answers = answered(quellensteuer=True, cross_border_move=False, wt_departure_date="15.02.2026")
+        self.assertFalse(evaluate(question["skip_if"], answers))
+        self.assertTrue(evaluate(question["skip_if"], answered(quellensteuer=False)))
+        facts = facts_from_answers(answers)
+        self.assertIsNone(facts.get("deregistered_date"))
+        february = route(departure_date=facts["departure_date"], wants_ordinary=True)
+        self.assertEqual(february.deadline, "2026-02-15")
+        self.assertIn("at the latest", february.deadline_text)
+        answers["wt_departure_date"] = {"status": "pending"}
+        unknown = facts_from_answers(answers)["departure_date"]
+        for wants in (True, False):
+            result = route(departure_date=unknown, wants_ordinary=wants)
+            self.assertIn("31 March 2026", result.deadline_text)
+            self.assertIn("send the request before you deregister", result.deadline_text)
+        comparison = compare_voluntary_nov(net_salary=60000, withheld_tax=5000, municipality="Zürich")
+        self.assertIn("send the request before you deregister", comparison.text())
+
+    def test_mandatory_electronic_request_has_its_own_authority(self):
+        result = route(other_income=5000)
+        self.assertIn("wh.nov.mandatory.request_for_other_triggers", result.claims)
+        self.assertNotIn("wh.nov.voluntary.electronic_both_spouses", result.claims)
+        self.assertIn("Rz 14 (2)", result.text())
+        self.assertIn("both spouses", result.text())
+        self.assertNotIn("ZHServices", result.text())
 
     def test_figures_are_labelled_provisional_only_while_the_pack_is_a_candidate(self):
         self.assertNotIn("PROVISIONAL", route().label.upper())            # the shipped pack is reviewed

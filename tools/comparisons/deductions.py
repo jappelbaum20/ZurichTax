@@ -96,7 +96,10 @@ def compare_property_maintenance(*, gross_yield: Any, actual_costs: Any, gross_y
             except MissingClaim:
                 blocked.append(f"the federal flat rate for a building up to ten years old is not in our rule set yet (federal flat rate {CANNOT})")
         options.insert(0, Option("flat", f"Flat rate ({pct(rate)} of gross yield for canton and municipality; federal rate by building age)",
-                                 yield_c * rate, federal_flat, note="No other upkeep deductions on top, apart from ground lease interest."))
+                                 yield_c * rate, federal_flat, note=(
+                                     "No other upkeep deductions on top, apart from ground lease interest. For direct federal tax, "
+                                     "ground lease interest is not deductible if you use the lower rental value based only on the "
+                                     "building’s current value (Zeitbauwert, Wegleitung p. 29).")))
         _effects(book, tax, options)
         pick, _ = choose(options)
     _effects(book, tax, options)
