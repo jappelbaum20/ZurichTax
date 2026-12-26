@@ -222,6 +222,14 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(route(civil_status="married", spouse_status="spouse_abroad", tariff_code="B0N",
                                spouse_worldwide_income=True).route, "tariff_correction")
 
+    def test_worldwide_income_resolves_a_no_income_status(self):
+        facts = dict(civil_status="married", spouse_status="spouse_no_income", spouse_worldwide_income=True,
+                     children_count=0, church_member=False)
+        self.assertEqual(route(**facts, tariff_code="B0N").route, "tariff_correction")
+        correct = route(**facts, tariff_code="C0N")
+        self.assertEqual(correct.route, "withholding_only")
+        self.assertNotIn("Does your spouse", correct.text())
+
     def test_conflicting_followups_do_not_set_a_code(self):
         self.assertIn("How many children", route(tariff_code="A0N", children_count=1, eligible_children=2).text())
         facts = dict(civil_status="married", spouse_status="spouse_withheld", spouse_gross_income=40000, tariff_code="B0N")

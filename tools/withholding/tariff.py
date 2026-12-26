@@ -209,7 +209,9 @@ def spouse_income(facts):
     worldwide = facts.get("spouse_worldwide_income")
     if worldwide is None:
         return status
-    return worldwide if status is None or status == worldwide else None
+    if worldwide is True:
+        return True
+    return None if status is True else False
 
 
 def tariff_questions(facts):
