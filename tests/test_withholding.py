@@ -198,7 +198,7 @@ class RouteTests(unittest.TestCase):
                 self.assertEqual(result.route, "tariff_correction" if answer is False else "withholding_only")
                 comparison = compare_voluntary_nov(net_salary=50000, withheld_tax=3000, municipality="Zürich",
                                                    tariff_code="A0N", correct_code="A0N", facts=facts)
-                self.assertEqual(comparison.status, "ok" if answer else CANNOT)
+                self.assertEqual(comparison.status, CANNOT if answer is False else "ok")
                 if not answer:
                     self.assertIn("31 March 2026", result.text())
                     self.assertIn("gross pay", comparison.text())

@@ -751,6 +751,25 @@ class ArrivalOriginJourneyTests(JourneyCase):
         j.answer("wt_gross_income", [{"amount": 60000, "swiss_payer": None}], change=True)
         self.assertEqual(self.open(2025).withholding_route()["route"], "needs_advisor")
 
+    def test_statement_compares_even_when_payroll_rate_is_unknown(self):
+        from tools.withholding.compare import standard_deductions
+        j = self.start()
+        deductions = standard_deductions(j.book(), net_salary=80000, insurance_paid=3000,
+                                         subsidy_remaining=0, pillar_3a_paid=7258)
+        for checks in ({}, {"rate_gross_correct": None}, {"rate_gross_correct": True, "simple_rate": None}):
+            row = dict(amount=90000, swiss_payer=True, taxable_gross_correct=True, **checks)
+            j.answer("wt_gross_income", [row], change=True)
+            j = self.open(2025)
+            args = dict(net_salary=80000, gross_salary=90000, tariff_code="A0N", correct_code="A0Y",
+                        municipality="Zürich", deductions=deductions)
+            result = j.run_voluntary_assessment(**args, withheld_tax=9000)
+            self.assertEqual(result["status"], "ok", result["text"])
+            self.assertEqual(result["recommendation"], "voluntary_nov")
+            self.assertEqual(result["tax_by_option_chf"]["voluntary_nov"], "8207.15")
+            self.assertIsNone(result["tax_by_option_chf"]["tariff_correction"])
+            self.assertIn("31 March 2026", result["text"])
+            self.assertIsNone(j.run_voluntary_assessment(**args)["recommendation"])
+
     def test_divorce_from_b_spouse_does_not_restart_withholding(self):
         j = self.start(wt_permit_change="separated_or_divorced", civil_status_dec31="divorced")
         self.assertEqual(j.withholding_route()["status"], "needs_facts")

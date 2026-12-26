@@ -256,17 +256,25 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
             raise NeedsInput("whether each employer is based in Switzerland or confirmed subject to Swiss withholding")
         if facts and facts.get("swiss_payer", True) is not True:
             raise NeedsInput("the tax office's confirmation of the employer's withholding duty")
-        for key, label in GROSS_CHECKS.items():
-            if facts and facts.get(key, True) is not True:
-                raise NeedsInput(f"whether {label} is correct. Check it with payroll before comparing. "
-                                 "Ask for a correction via ZHServices by the tariff correction deadline")
+        uncertain_pay = [label for key, label in GROSS_CHECKS.items() if facts and facts.get(key, True) is not True]
+        if uncertain_pay:
+            binding += " Check " + " and ".join(uncertain_pay) + " with payroll. Ask for correction via ZHServices by the tariff correction deadline."
+            if any(facts.get(key) is False for key in GROSS_CHECKS):
+                raise NeedsInput("corrected gross pay from payroll before comparing")
+            if withheld_tax is None:
+                raise NeedsInput("the tax actually withheld on your statement")
+            gross_salary = None
         if facts and facts.get("civil_status") in ("married", "registered_partnership") and marital != "married":
             raise NeedsInput("please confirm the married tax tariff and your spouse's residence period")
         part_year, months_liable, paid_months, arrived_in_year, arrival_from = _comparison_period(
             book.year, facts or {}, part_year, months_liable, arrived_in_year, arrival_from)
         estimating = withheld_tax is None or (tariff_code and gross_salary is not None)
         if estimating and facts and facts.get("simple_rate", True) is not True:
-            raise NeedsInput("the actual withholding statement for concurrent jobs or foreign pay. Leave out gross pay for the comparison")
+            if withheld_tax is None:
+                raise NeedsInput("the actual withholding statement for concurrent jobs or foreign pay")
+            gross_salary = None
+            estimating = False
+            binding += " The statement covers withholding. A code correction needs confirmed monthly rate income."
         if part_year and estimating and facts and facts.get("gross_irregular") and not dec(one_off_pay, "one-off pay"):
             raise NeedsInput("the one-off payment included in gross pay or the actual withholding statement")
         if paid_months > months_liable and estimating:
