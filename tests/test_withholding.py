@@ -220,6 +220,18 @@ class RouteTests(unittest.TestCase):
                 result = route(civil_status=civil, tariff_code=code, children_count=kids, church_member=False, **extra)
                 self.assertEqual(result.route, "tariff_correction")
 
+    def test_payer_and_liability_challenge_are_separate_from_filing(self):
+        challenge = route(permit="swiss_citizen")
+        self.assertIn("File your ordinary return by 31 March 2026", challenge.text())
+        for payer in (False, None, True):
+            row = {"amount": 75000}
+            if payer is not None:
+                row["swiss_payer"] = payer
+            facts = facts_from_answers(answered(wt_gross_income=[row]))
+            result = route(swiss_payer=facts["swiss_payer"])
+            self.assertEqual(result.route, "withholding_only" if payer else "needs_advisor")
+            self.assertIn("31 March 2026", result.text())
+
     def test_swiss_or_c_holders_are_not_taxed_at_source(self):
         self.assertEqual(route(permit="permit_c", withheld=False).route, "ordinary")
         self.assertEqual(route(permit="swiss_citizen", withheld=False).route, "ordinary")
@@ -327,7 +339,7 @@ class RouteTests(unittest.TestCase):
             self.assertIn("PROVISIONAL", decide_route({**BASE}, book=book).label.upper())
 
     def test_facts_from_answers(self):
-        answers = answered(residence_permit="permit_b", quellensteuer=True, civil_status_dec31="single", wt_gross_income=[{"amount": 50000}, {"amount": 40000}],
+        answers = answered(residence_permit="permit_b", quellensteuer=True, civil_status_dec31="single", wt_gross_income=[{"swiss_payer": True, "amount": 50000}, {"swiss_payer": True, "amount": 40000}],
                            wt_untaxed="none", self_employment=False, wt_previous_nov=False, wt_vst_refund=False,
                            pillar_3a=True, children=False, wt_months_in_ch=12)
         facts = facts_from_answers(answers)

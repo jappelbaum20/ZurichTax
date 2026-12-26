@@ -233,6 +233,8 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
         if not book.figures_allowed:
             raise MissingClaim("year pack")
         binding = _binding_with_dates(book, facts)
+        if facts and facts.get("swiss_payer", True) is not True:
+            raise NeedsInput("whether each employer is subject to Swiss withholding. Please check with the tax office")
         if facts and facts.get("civil_status") in ("married", "registered_partnership") and marital != "married":
             raise NeedsInput("please confirm the married tax tariff and your spouse's residence period")
         part_year, months_liable, paid_months, arrived_in_year, arrival_from = _comparison_period(

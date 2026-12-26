@@ -586,6 +586,8 @@ class Journey:
             if not (intake.get("departure_date") and supplied.get("departure_date")
                     and intake["departure_date"] != supplied["departure_date"]):
                 deadline_facts = {**supplied, "departure_date": intake.get("departure_date") or supplied.get("departure_date")}
+            if intake.get("swiss_payer", True) is not True:
+                raise tax_estimate.NeedsInput("Ask the tax office whether the foreign or unknown employer should withhold Swiss tax.")
             if missing:
                 raise tax_estimate.NeedsInput("A fact is missing or unclear: still needed: " + ", ".join(missing) + ".")
             if intake.get("civil_status") in ("married", "registered_partnership"):

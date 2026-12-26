@@ -217,6 +217,11 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
     for key, source in (("gross_income", "wt_gross_income"), ("spouse_gross_income", "wt_gross_income_spouse"),
                         ("gross_irregular", "wt_gross_irregular"), ("withheld_total", "wt_withheld_total")):
         facts[key] = _money_sum(get(source))
+    pay = get("wt_gross_income")
+    if pay:
+        rows = pay if isinstance(pay, list) else [pay]
+        payers = [row.get("swiss_payer") if isinstance(row, Mapping) else None for row in rows]
+        facts["swiss_payer"] = False if False in payers else True if all(v is True for v in payers) else None
     untaxed = get("wt_untaxed")
     income_amount = _money_sum(get("wt_untaxed_income_amount"))
     wealth_amount = _money_sum(get("wt_untaxed_wealth_amount"))
@@ -466,7 +471,9 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
             reason="Tax was taken from your salary, but as a Swiss citizen, permit C holder or spouse of one you should not be taxed at source "
                    "(unless something changed during the year). You can ask the tax office to review whether you owe the tax.",
             deadline=ded, deadline_text=dtext,
-            what_to_do=["Ask your employer for the withholding statement.",
+            what_to_do=[f"File your ordinary return by {date.fromisoformat(book.claim('wh.filing.deadline')['value']):%d %B %Y} "
+                        "even if you challenge withholding.",
+                        "Ask your employer for the withholding statement.",
                         "Ask the tax office for a decision on whether you owe tax at source (Verfügung über Bestand und Umfang), "
                         "electronically through ZHServices, by the deadline.",
                         "Tell us if you changed permit or married during the year; that is a different route."],
@@ -478,6 +485,15 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
         return _advisor("You are a foreign national without a settlement permit, but no tax was taken from your salary.",
                         "Your employer should normally take it, and the tax office can claim it later. The official texts we use do not "
                         "say what to do in your case.", book, "wh.liable.start_with_work", "wh.recalc.employer_refund")
+
+    if facts.get("swiss_payer", True) is not True:
+        decision = _advisor("Is each employer based in Switzerland or confirmed subject to Swiss withholding?",
+                            "For a foreign or unknown employer, ask the tax office about ordinary filing and any "
+                            "Swiss establishment, effective employer or staff leasing exception before the deadline.", book)
+        decision.deadline, correction = _request_deadline(book, year)
+        _, voluntary = _request_deadline(book, year, voluntary_facts=facts)
+        decision.deadline_text = f"Withholding challenge: {correction}. Voluntary assessment: {voluntary}"
+        return decision
 
     triggers: list[dict] = []
     needs: list[str] = []
