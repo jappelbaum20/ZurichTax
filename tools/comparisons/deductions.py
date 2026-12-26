@@ -244,11 +244,14 @@ def check_childcare(*, children: Sequence[Mapping], tax: Mapping | None = None, 
         if any(child.get(key) is False for key in conditions):
             notes.append(f"{name}: conditions are not met for these costs")
             continue
+        if any(key in child and child[key] is None for key in conditions):
+            raise NeedsInput(f"the tax office's confirmation of eligible care hours and support for {name}")
         if any(child.get(key) is not True for key in conditions):
-            raise NeedsInput(f"whether you support {name} in your household and paid only for hours when all responsible "
-                             "carers were simultaneously working, training or unable both to work and to provide care")
+            raise NeedsInput(f"whether you support {name} in your household and paid only for hours when you "
+                             "(and the other parent if they live with you or share care) were working, training "
+                             "or unable both to work and to provide care")
         if child.get("half_share", False) is None:
-            raise NeedsInput(f"whether the childcare deduction for {name} is shared")
+            raise NeedsInput(f"the tax office's confirmation of the share for {name}")
         half = child.get("half_share") is True
         if half and child.get("joint_proof") is True:
             other = dec(child.get("other_parent_cost"), f"the other parent's documented eligible costs for {name}")
@@ -256,16 +259,24 @@ def check_childcare(*, children: Sequence[Mapping], tax: Mapping | None = None, 
                 cap = book.value(cap_id, j)
                 if cost + other > cap:
                     if j == FED:
-                        raise NeedsInput(f"the tax office's federal allocation for {name} because the combined costs exceed the limit")
+                        blocked.append(f"Ask the tax office for the federal allocation for {name}. The combined costs exceed the limit.")
+                        continue
                     total[j] += cost * cap / (cost + other)
                 else:
                     total[j] += cost
             continue
         if half and cost > book.value("childcare.half_cap.zh", ZH) and child.get("joint_proof") is not False:
+            if "joint_proof" in child:
+                raise NeedsInput(f"the tax office's confirmation of the documented split for {name}")
             raise NeedsInput(f"whether both parents can document a different split of the care costs for {name}")
         for j, cap_id in ((ZH, "childcare.half_cap.zh" if half else "childcare.cap.zh"),
                           (FED, "childcare.half_cap.dbst" if half else "childcare.cap.dbst")):
             total[j] += min(cost, book.value(cap_id, j))
+    if blocked:
+        reason = (f"The cantonal childcare deduction is {chf(total[ZH])}. The federal amount for the other children "
+                  f"is {chf(total[FED])}. The federal total is still open.")
+        return Result("childcare", check_childcare.title, "partial",
+                      [Option("claim", "Claim the childcare costs", total[ZH], None)], reason=reason, blocked=blocked)
     options, pick = _claim_or_not(book, tax, "childcare", "", "Claim the childcare costs", total[ZH], total[FED])
     status = "partial" if blocked else "ok"
     if total[ZH] == 0 and total[FED] == 0:

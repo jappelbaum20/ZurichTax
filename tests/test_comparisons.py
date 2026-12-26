@@ -213,7 +213,20 @@ class DeductionTests(unittest.TestCase):
         self.assertEqual(ded(default, "claim"), (D(12500), D(12900)))
         proven = dict(shared, joint_proof=True, other_parent_cost=7000)
         self.assertEqual(ded(check_childcare(children=[proven], book=BOOK), "claim"), (D(18000), D(18000)))
-        self.assertEqual(check_childcare(children=[dict(proven, other_parent_cost=12000)], book=BOOK).status, CANNOT)
+        over = dict(proven, other_parent_cost=12000)
+        partial = check_childcare(children=[over], book=BOOK)
+        self.assertEqual(partial.status, "partial")
+        self.assertEqual(ded(partial, "claim"), (D(15000), None))
+        self.assertIsNone(partial.recommendation)
+        sole = dict(CHILD, age_at_year_end=6, cost=15000)
+        together = check_childcare(children=[over, sole], book=BOOK)
+        self.assertEqual(ded(together, "claim"), (D(30000), None))
+        self.assertIn("15", together.reason)
+        unsure = check_childcare(children=[dict(sole, all_carers_unavailable=None)], book=BOOK)
+        self.assertIn("tax office", unsure.reason)
+        del sole["all_carers_unavailable"]
+        question = check_childcare(children=[sole], book=BOOK)
+        self.assertIn("if they live with you or share care", question.reason)
 
     def test_childcare_age_14(self):
         old = check_childcare(children=[{**CHILD, "age_at_year_end": 15}], book=BOOK)
