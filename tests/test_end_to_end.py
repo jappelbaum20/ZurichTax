@@ -813,6 +813,16 @@ class ArrivalOriginJourneyTests(JourneyCase):
         j.answer("wt_gross_income", [{"amount": 60000, "swiss_payer": None}], change=True)
         self.assertEqual(self.open(2025).withholding_route()["route"], "needs_advisor")
 
+    def test_part_year_filing_duty_with_unresolved_employer(self):
+        j = self.start(cross_border_move=True, wt_arrival_date="01.07.2025", wt_months_in_ch=6, wt_months_withheld=6)
+        for row in ({"amount": 75000}, {"amount": 75000, "swiss_payer": None}):
+            j.answer("wt_gross_income", [row], change=True)
+            route = self.open(2025).withholding_route()
+            self.assertIn("You must file a full return", route["text"])
+            self.assertEqual(route["route"], "needs_advisor" if "swiss_payer" in row else None)
+        j.answer("wt_gross_irregular", [{"amount": 40000}], change=True)
+        self.assertNotIn("You must file a full return", j.withholding_route()["text"])
+
     def test_statement_compares_even_when_payroll_rate_is_unknown(self):
         from tools.withholding.compare import standard_deductions
         j = self.start()

@@ -707,7 +707,8 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
         _, voluntary = _request_deadline(book, year, voluntary_facts=facts)
         deadlines = f"Withholding challenge: {correction}. Voluntary assessment: {voluntary}"
         duty = ""
-        if facts.get("gross_income") is not None and dec(facts["gross_income"]) >= threshold:
+        if facts.get("gross_income") is not None and annualised(
+                dec(facts["gross_income"]), dec(facts.get("gross_irregular") or 0)) >= threshold:
             duty = f"You must file a full return. Ask for the forms by {correction} if they do not arrive."
         if questions:
             return RouteDecision(None, "needs_facts", title=duty, missing=questions + referrals, deadline=due,
