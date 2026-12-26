@@ -152,13 +152,27 @@ class RouteTests(unittest.TestCase):
         self.assertIn("wh.switch.following_month", result.claims)
         self.assertIn("July", result.reason)
         # marriage to a Swiss citizen is the same
-        self.assertEqual(route(event="married_swiss_or_c").route, "ordinary")
+        self.assertEqual(route(event="married_swiss_or_c", spouse_status="spouse_ordinary").route, "ordinary")
         # a divorce brings withholding back: mandatory NOV for the year
         self.assertEqual(route(event="separated_or_divorced").route, "mandatory_nov")
         # an event the sources do not name goes to an advisor
         other = route(event="other")
         self.assertEqual(other.route, "needs_advisor")
         self.assertTrue(other.advisor_reason)
+
+    def test_household_changes_depend_on_continuing_liability(self):
+        for event in ("married_swiss_or_c", "spouse_got_c_or_swiss"):
+            self.assertEqual(route(event=event, spouse_status="spouse_abroad", civil_status="married").route, "withholding_only")
+            self.assertEqual(route(event=event, spouse_status="spouse_ordinary").route, "ordinary")
+            self.assertEqual(route(event=event, spouse_status=None).status, "needs_facts")
+        self.assertEqual(route(event="separated_or_divorced", permit="permit_c", withheld=False).route, "ordinary")
+        self.assertEqual(route(event="spouse_died").status, "needs_facts")
+        for day, start in (("10", "11 June"), ("30", "01 July")):
+            result = route(event="spouse_died", event_date=f"{day}.06.2025")
+            self.assertEqual(result.route, "needs_advisor")
+            self.assertIn(start, result.text())
+            self.assertIn("01 July 2025", result.text())
+            self.assertNotIn("wh.switch.back_means_nov_whole_year", result.claims)
 
     def test_an_event_value_that_is_not_listed_goes_to_an_advisor_not_to_a_silent_pass(self):
         for value in ("zzz", "moved to Mars", "C_PERMIT ", 7):

@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 import sys
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any, Mapping
 
@@ -393,6 +393,28 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
         _use(book, "wh.liable.spouse_abroad_stays")
 
     # ---- change of status during the year -----------------------------------------------------
+    if event in ("married_swiss_or_c", "spouse_got_c_or_swiss") and not swiss_or_c:
+        if facts.get("spouse_status") in (None, "no_spouse"):
+            raise NeedsInput("whether your spouse lives separately abroad or lives in Switzerland")
+        if spouse_abroad:
+            _use(book, "wh.liable.spouse_abroad_stays")
+            event = None
+    if event in EVENT_STARTS_WITHHOLDING and not liable:
+        event = None
+    if event == "spouse_died":
+        when = _date(facts.get("event_date"))
+        if not when or when.year != year:
+            raise NeedsInput(f"the date your spouse died in {year}, so the tax office can split the two periods")
+        following = when + timedelta(days=1)
+        payroll = date(when.year + (when.month == 12), when.month % 12 + 1, 1)
+        result = _advisor("If your Swiss or C permit spouse's status had exempted you from withholding, "
+                          f"joint assessment runs through {when:%d %B %Y}.",
+                          f"Your own subsequent ordinary assessment starts {following:%d %B %Y} and withholding resumes "
+                          f"{payroll:%d %B %Y}. Ask the tax office to confirm both periods.",
+                          book, EVENT_STARTS_WITHHOLDING[event])
+        result.deadline, result.deadline_text = _request_deadline(book, year)
+        result.deadline_text += " (ask for the forms if they have not arrived)"
+        return result
     if event in EVENT_ENDS_WITHHOLDING:
         _use(book, EVENT_ENDS_WITHHOLDING[event], "wh.switch.whole_period_ordinary", "wh.switch.following_month",
              "wh.nov.credit_interest_free")
@@ -413,7 +435,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
         ded, dtext = _request_deadline(book, year)
         return RouteDecision(
             "mandatory_nov", "decided",
-            reason="After the end of your marriage (divorce, separation or death) you are taxed at source again from the next month. "
+            reason="After the end of your marriage (divorce or separation) you are taxed at source again from the next month. "
                    "Because you were first assessed in the ordinary way and then at source in the same year, your whole year is assessed "
                    "afterwards in the ordinary procedure, and this continues until you stop being taxed at source.",
             deadline=ded, deadline_text=f"{dtext} (the tax return is sent to you; ask for the forms if it does not arrive)",
