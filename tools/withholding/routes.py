@@ -181,6 +181,7 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
     (for example "no income outside the salary" means 0).
     """
     get = lambda key: _answer(answers, key)  # noqa: E731
+    # The single intake date may be a plan. Only a separate confirmed date sets deregistered_date.
     facts: dict[str, Any] = {"permit": get("residence_permit"), "withheld": get("quellensteuer"),
                              "civil_status": get("civil_status_dec31"), "spouse_status": get("wt_spouse_status"),
                              "spouse_swiss_or_c": get("wt_spouse_swiss_c"), "tariff_code": get("wt_tariff_code"),
@@ -190,7 +191,7 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
                              "self_employment": get("self_employment"), "vst_refund": get("wt_vst_refund"),
                              "foreign_property": get("foreign_property"), "event": get("wt_permit_change"),
                              "event_date": get("wt_permit_change_date"), "arrival_date": get("wt_arrival_date"),
-                             "departure_date": get("wt_departure_date"), "deregistered_date": get("wt_departure_date")}
+                             "departure_date": get("wt_departure_date")}
     if get("children") is False:
         facts["children_count"] = 0
     facts["moved_during_year"] = get("moved_during_year")
@@ -272,13 +273,18 @@ def _request_deadline(book: ClaimBook, year: int, *, voluntary_facts: Mapping | 
     """Only a voluntary NOV request can expire early on departure (ZStB 87.3, Rz 15)."""
     final = date(year + 1, int(book.value("nov.request.month")), int(book.value("nov.request.day")))
     suffix = ""
-    if voluntary_facts:
+    if voluntary_facts is not None:
+        book.claim("wh.nov.voluntary.departure_deadline")
         dereg = _date(voluntary_facts.get("deregistered_date"))
-        cutoff = dereg or _date(voluntary_facts.get("departure_date"))
-        if cutoff and cutoff < final:
-            book.claim("wh.nov.voluntary.departure_deadline")
-            final = cutoff
-            suffix = " (deregistration or actual departure without deregistration)"
+        departure = _date(voluntary_facts.get("departure_date"))
+        if dereg and dereg < final and (not departure or dereg <= departure):
+            final = dereg
+            suffix = " (the day you deregister). Send the request before you deregister."
+        elif departure:
+            final = min(final, departure)
+            suffix = " at the latest. The time ends earlier if you deregister earlier, so send the request before you deregister."
+        else:
+            suffix = ". If you leave Switzerland before then, send the request before you deregister."
     return final.isoformat(), f"{final.day} {MONTHS[final.month - 1]} {final.year}{suffix}"
 
 
@@ -448,6 +454,8 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
     threshold = book.value("nov.gross_income.threshold")
     months = facts.get("months_liable")
     arrival, departure = _date(facts.get("arrival_date")), _date(facts.get("departure_date"))
+    if departure and departure.year != year:
+        departure = None  # A later departure can limit a request without shortening this tax year.
     origin = facts.get("arrival_from")
     if origin == "canton":
         # from another canton: Zürich taxes the whole year, the income of the whole year counts, nothing is scaled
@@ -639,7 +647,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
         "withholding_only", "decided",
         reason="Your tax was taken at source and none of the situations that require a tax return applies to you, so no tax return is needed.",
         deadline=None,
-        deadline_text=f"nothing to file. Tariff correction deadline: {dtext}. Voluntary ordinary assessment deadline: {voluntary_text}.",
+        deadline_text=f"nothing to file. Tariff correction deadline: {dtext}. Voluntary ordinary assessment deadline: {voluntary_text}",
         what_to_do=["Check that the tax on your wage statement matches your withholding statement.",
                     "Check the code on your payslip: marital status, number of children and church tax."],
         binds_future_years=False, binding_note="You can decide again every year.", notes=notes, flags=flags)

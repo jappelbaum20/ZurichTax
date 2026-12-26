@@ -274,7 +274,7 @@
               }
             ]
           },
-          "text": "Request a voluntary ordinary assessment electronically by 31 March of the following year or, if earlier, when you deregister to leave Switzerland (on departure if you do not deregister). For a couple, both spouses ask. You cannot take the request back, and the ordinary assessment then continues in the following years. A request that comes too late leaves the withheld tax final for that year.",
+          "text": "Request a voluntary ordinary assessment electronically by 31 March of the following year or, if earlier, when you deregister to leave Switzerland (on departure if you do not deregister). If you are leaving, send the request before you deregister. For a couple, both spouses ask. You cannot take the request back, and the ordinary assessment then continues in the following years. A request that comes too late leaves the withheld tax final for that year.",
           "claims": [
             "wh.nov.voluntary.deadline",
             "wh.nov.voluntary.departure_deadline",
@@ -290,7 +290,7 @@
         },
         {
           "id": "wh-leaving",
-          "title": "Leaving Switzerland can shorten the voluntary assessment deadline",
+          "title": "If you are leaving Switzerland, ask before you deregister",
           "when": {
             "all": [
               {

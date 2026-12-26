@@ -245,7 +245,9 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
                      f"{fix['correct'].code} instead of {fix['applied'].code}")
         corr_note += (f" With code {fix['correct'].code} instead of {fix['applied'].code} the tax at source would be about "
                       f"{chf(fix['correct'].amount)} instead of {chf(fix['applied'].amount)}: an estimate of "
-                      f"{chf(abs(corr_total))} {'refunded' if corr_total >= 0 else 'still to pay'}. " + " ".join(fix["correct"].notes))
+                      f"{chf(abs(corr_total))} {'refunded' if corr_total >= 0 else 'still to pay'}.")
+        if estimated_withheld is None:
+            corr_note += " " + " ".join(fix["correct"].notes)
     elif same:
         corr_note += " Your code matches your facts, so a correction would change nothing."
     else:
@@ -257,12 +259,11 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
     for claim_id in ("wh.recalc.no_extra_deductions", "wh.recalc.deadline"):
         book.claim(claim_id)
     binding = _binding_text(book)
-    if facts and (facts.get("departure_date") or facts.get("deregistered_date")):
-        book.claim("wh.nov.voluntary.deadline")
-        book.claim("wh.recalc.zh_deadline")
-        _, voluntary = _request_deadline(book, book.year, voluntary_facts=facts)
-        _, correction = _request_deadline(book, book.year)
-        binding += f" Voluntary ordinary assessment deadline: {voluntary}. Tariff correction deadline: {correction}."
+    book.claim("wh.nov.voluntary.deadline")
+    book.claim("wh.recalc.zh_deadline")
+    _, voluntary = _request_deadline(book, book.year, voluntary_facts=facts or {})
+    _, correction = _request_deadline(book, book.year)
+    binding += f" Voluntary ordinary assessment deadline: {voluntary} Tariff correction deadline: {correction}."
     options = [stay_opt, nov_opt, corr_opt]
     tax_by = {"stay": withheld_all, "voluntary_nov": ordinary,
               "tariff_correction": None if corr_total is None else withheld_all - corr_total}

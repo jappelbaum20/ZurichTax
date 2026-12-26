@@ -545,6 +545,15 @@ class ArrivalOriginJourneyTests(JourneyCase):
             j.session.answer(key, value, origin="new", change=True)
         return j
 
+    def test_following_february_departure_reaches_the_comparison(self):
+        j = self.start(moved_during_year=False, cross_border_move=False, wt_departure_date="15.02.2026", wt_wants_nov=True)
+        self.assertEqual(j.withholding_route()["deadline"], "2026-02-15")
+        result = j.run_voluntary_assessment(net_salary=50000, withheld_tax=4000, municipality="Zürich",
+                                            facts={"civil_status": "single"})
+        self.assertIn("15 February 2026 at the latest", result["text"])
+        self.assertIn("send the request before you deregister", result["text"])
+        self.assertIn("Tariff correction deadline: 31 March 2026", result["text"])
+
     def test_from_abroad_the_route_scales_and_the_comparison_gets_the_arrival_facts(self):
         from unittest import mock
         j = self.start(moved_during_year=True, cross_border_move=True, wt_arrival_date="16.03.2025")

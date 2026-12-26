@@ -118,7 +118,7 @@ I continue with the next page you open. I will not type the finished pages again
 ## nov_request_deadline
 
 You are taxed at source and chose to ask for an ordinary assessment. The request is made electronically in the tax office's
-online service, by [deadline]. For a couple, both spouses ask. I prepare what you need; you send the request yourself, and
+online service, by [deadline]. If you are leaving Switzerland, send it before you deregister. For a couple, both spouses ask. I prepare what you need; you send the request yourself, and
 I never ask for or type your login. Once you have asked, you cannot take it back.
 
 ## nov_filing_after_request

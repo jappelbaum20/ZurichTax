@@ -262,8 +262,40 @@ class RouteTests(unittest.TestCase):
 
     def test_departure_without_deregistration_and_distinct_dates(self):
         facts = dict(departure_date="30.09.2025", wants_ordinary=True, months_liable=9, gross_income=80000)
-        self.assertEqual(route(**facts).deadline, "2025-09-30")
-        self.assertEqual(route(**facts, deregistered_date="25.09.2025").deadline, "2025-09-25")
+        planned = route(**facts)
+        self.assertEqual(planned.deadline, "2025-09-30")
+        self.assertIn("at the latest", planned.deadline_text)
+        self.assertIn("send the request before you deregister", planned.deadline_text)
+        earlier = route(**facts, deregistered_date="25.09.2025")
+        self.assertEqual(earlier.deadline, "2025-09-25")
+        self.assertIn("the day you deregister", earlier.deadline_text)
+        self.assertIn("Send the request before you deregister", earlier.deadline_text)
+        late = route(**facts, deregistered_date="15.10.2025")
+        self.assertEqual(late.deadline, "2025-09-30")
+        self.assertIn("at the latest", late.deadline_text)
+        april = route(departure_date="15.04.2026", wants_ordinary=True)
+        self.assertEqual(april.deadline, "2026-03-31")
+        self.assertIn("send the request before you deregister", april.deadline_text)
+        self.assertNotIn("wh.nov.mandatory.annualise_any_part_year", april.claims)
+
+    def test_intake_departure_can_be_after_year_end_or_unknown(self):
+        question = next(q for q in QUESTIONS["questions"] if q["id"] == "wt_departure_date")
+        answers = answered(quellensteuer=True, cross_border_move=False, wt_departure_date="15.02.2026")
+        self.assertFalse(evaluate(question["skip_if"], answers))
+        self.assertTrue(evaluate(question["skip_if"], answered(quellensteuer=False)))
+        facts = facts_from_answers(answers)
+        self.assertIsNone(facts.get("deregistered_date"))
+        february = route(departure_date=facts["departure_date"], wants_ordinary=True)
+        self.assertEqual(february.deadline, "2026-02-15")
+        self.assertIn("at the latest", february.deadline_text)
+        answers["wt_departure_date"] = {"status": "pending"}
+        unknown = facts_from_answers(answers)["departure_date"]
+        for wants in (True, False):
+            result = route(departure_date=unknown, wants_ordinary=wants)
+            self.assertIn("31 March 2026", result.deadline_text)
+            self.assertIn("send the request before you deregister", result.deadline_text)
+        comparison = compare_voluntary_nov(net_salary=60000, withheld_tax=5000, municipality="Zürich")
+        self.assertIn("send the request before you deregister", comparison.text())
 
     def test_mandatory_electronic_request_has_its_own_authority(self):
         result = route(other_income=5000)

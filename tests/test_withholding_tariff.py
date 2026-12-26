@@ -118,7 +118,11 @@ class EstimateTests(unittest.TestCase):
         for months, partial, gross, paid, period, days, taxable, rate_income in [
                 (5, None, 32500, 2500, 6, 150, 8500, 9000),
                 (1, 15, 3250, 250, 3, 15, 3250, 7500),
-                (7, 15, 42250, 3250, 12, 195, 6250, 12000)]:
+                (6, 15, 35750, 2750, 6, 165, 5750, 9000),
+                (5, 15, 29250, 2250, 6, 135, 5250, 9000),
+                (12, 15, 74750, 5750, 12, 345, 8750, 12000),
+                (7, 15, 42250, 3250, 12, 195, 6250, 12000),
+                (12, None, 78000, 6000, 12, 360, 12000, 12000)]:
             with self.subTest(period=period):
                 est = estimate_withholding(BOOK.fresh(), "A0N", gross, months=months, partial_days=partial, one_off=paid,
                                            thirteenth={"period_months": period, "covered_days": days,
@@ -134,6 +138,12 @@ class EstimateTests(unittest.TestCase):
         generic = estimate_withholding(BOOK.fresh(), "A0N", 32500, months=5, one_off=2500)
         self.assertEqual(generic.lines[-1]["rate_income"], 8500)
         self.assertIn("too low", " ".join(generic.notes))
+
+    def test_thirteenth_salary_details_require_positive_pay(self):
+        for amount in (0, -1):
+            with self.assertRaises(NeedsInput):
+                estimate_withholding(BOOK.fresh(), "A0N", 72000, one_off=amount,
+                                     thirteenth={"period_months": 12, "covered_days": 360})
 
     def test_entry_month_converts_regular_pay_to_thirty_days_for_the_rate_only(self):
         # A0N, six months paid, first month 15 days: full month 6'000, so the entry month earns 3'000 actually (15 / 30).
@@ -200,6 +210,14 @@ class CompareWithTariffTests(unittest.TestCase):
         for option, code in [("stay", "A0N"), ("tariff_correction", "A0Y")]:
             expected = (36000 * rate_percent(BOOK.fresh(), code, 6000) + 6250 * rate_percent(BOOK.fresh(), code, 12000)) / 100
             self.assertEqual(result.tax_by_option[option], expected.quantize(D("0.01"), rounding=ROUND_HALF_UP))
+
+    def test_split_payment_warning_appears_once_even_with_a_correction(self):
+        args = dict(net_salary=70000, gross_salary=78000, tariff_code="A0N", correct_code="A0Y", municipality="Zürich")
+        for withheld in (None, 6000):
+            result = compare_voluntary_nov(**args, withheld_tax=withheld, one_off_pay=6000)
+            self.assertEqual(result.text().count("paid in several parts"), 1)
+            self.assertEqual(result.text().count("estimated tax is too low"), 1)
+        self.assertNotIn("paid in several parts", compare_voluntary_nov(**args).text())
 
     def test_part_year_comparison_is_quantified(self):
         # 6 months, actual net 40'000, deductions 6'279 (canton) / 5'729 (federal). Scaled to twelve months (x 2): net 80'000,

@@ -525,7 +525,8 @@ class Journey:
 
     def run_voluntary_assessment(self, **facts: Any) -> dict[str, Any]:
         """For a taxpayer taxed at source: stay at source or ask for an ordinary assessment, in estimated CHF."""
-        arrival = arrival_facts(facts_from_answers(self.effective_answers()), self.year)
+        intake = facts_from_answers(self.effective_answers())
+        arrival = arrival_facts(intake, self.year)
         if arrival["arrived_in_year"]:       # the same arrival facts as the route; what the caller passes wins
             facts = {**{key: value for key, value in arrival.items() if value is not None}, **facts}
         missing = [name.replace("_", " ") for name in _required_facts(compare_voluntary_nov) if name not in facts]
@@ -533,6 +534,9 @@ class Journey:
             return {"comparison": "voluntary_nov", "status": CANNOT, "recommendation": None,
                     "text": "Cannot quantify yet. A fact is missing or unclear: still needed: " + ", ".join(missing) + "."}
         try:
+            supplied = facts.get("facts") or {}
+            if intake.get("departure_date") and isinstance(supplied, Mapping) and not supplied.get("departure_date"):
+                facts["facts"] = {**supplied, "departure_date": intake["departure_date"]}
             result = compare_voluntary_nov(**facts, book=self._claim_book())
         except (tax_estimate.NeedsInput, TypeError, ValueError, KeyError, ArithmeticError):
             return {"comparison": "voluntary_nov", "status": CANNOT, "recommendation": None,

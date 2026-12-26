@@ -3193,9 +3193,9 @@
    "id": "wt_departure_date",
    "group": "withholding",
    "section": "withholding",
-   "text": "On what date do you leave Switzerland, or did you leave? (Datum der Abmeldung)",
+   "text": "If you are leaving or have left Switzerland, on what date do you deregister from your municipality? (Datum der Abmeldung)",
    "term_de": "Datum der Abmeldung",
-   "example": "Use the deregistration date, for example 30.09.2025 (made up), or the actual departure date if you left without deregistering. Leave it as Not sure if you did not leave.",
+   "example": "The date on your deregistration confirmation, for example 30.09.2025 (made up). Include departures early in the following year. If you left without deregistering, give the day you left. Leave it as Not sure if you are staying or do not know the date yet.",
    "why_it_matters": "Leaving can shorten the deadline for a voluntary ordinary assessment. It does not shorten the tariff correction deadline.",
    "answer_type": "text",
    "choices": null,
@@ -3203,7 +3203,7 @@
     "offered": true,
     "label": "Not sure",
     "records_as": "pending",
-    "effect": "We leave it blank and treat the year as a full year until you tell us otherwise."
+    "effect": "We leave the date open. If you are leaving, send any voluntary request before you deregister."
    },
    "applies_to": [
     "standard",
@@ -3219,18 +3219,9 @@
     }
    ],
    "skip_if": {
-    "any": [
-     {
-      "question": "quellensteuer",
-      "op": "equals",
-      "value": false
-     },
-     {
-      "question": "cross_border_move",
-      "op": "equals",
-      "value": false
-     }
-    ]
+    "question": "quellensteuer",
+    "op": "equals",
+    "value": false
    },
    "input_hint": "Write the date as day.month.year.",
    "free_text_reason": "A date cannot be offered as choices."

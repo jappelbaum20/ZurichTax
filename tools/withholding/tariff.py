@@ -139,8 +139,9 @@ def estimate_withholding(book: ClaimBook, code: str, gross, *, months: int = 12,
         rate_extra = one_off * (period * 30) / days
         notes.append(f"For the rate only, the 13th salary was converted from {days} to {period * 30} days (KS 45, pp. 21–22, 29–30).")
     elif one_off:
-        notes.append("If this one-off pay is a pro-rata 13th salary, the income used to estimate the rate is too low. "
-                     "Give the payment interval and how many days it covers (30 days per full month).")
+        notes.append("If this includes a 13th salary for only part of a payment period, the estimated tax is too low. "
+                     "If a 13th salary was paid in several parts, the estimate may be wrong. Tell me how often it is paid "
+                     "and how many days it covers (30 days per full month).")
     if one_off > 0:
         for claim_id in ("wh.method.thirteenth_in_payment_month", "wh.method.thirteenth_share_annual", "wh.method.aperiodic_added_after"):
             book.claim(claim_id)
