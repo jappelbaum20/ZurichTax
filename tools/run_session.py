@@ -397,8 +397,9 @@ class RunSession:
             changed = False
             for qid, rec in list(self.answers.items()):
                 question = by_id.get(qid)
-                if (question is not None and rec["status"] == "answered"
-                        and rec.get("origin") in ("carried and confirmed", "changed") and self._skipped(question)):
+                if (question is not None and (qid == "wt_children_count" or
+                        (rec["status"] == "answered" and rec.get("origin") in ("carried and confirmed", "changed")))
+                        and self._skipped(question)):
                     del self.answers[qid]
                     dropped.append(qid)
                     changed = True
@@ -504,6 +505,11 @@ class RunSession:
                 continue
             record = self.answers.get(question["id"])
             if record is not None and record["status"] in ("answered", "not applicable"):
+                continue
+            if (question["id"] in ("children", "wt_children_count")
+                    and self.answers.get("quellensteuer", {}).get("value") is True
+                    and (self.answers.get("children", {}).get("status") == "pending"
+                         or (record and record["status"] == "pending"))):
                 continue
             if self._skipped(question) or self._deferred_move_date(question["id"]):
                 continue

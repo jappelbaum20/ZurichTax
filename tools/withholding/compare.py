@@ -22,7 +22,7 @@ from tools.comparisons.deductions import check_two_earner_deduction
 
 from .book import load_book
 from .routes import GROSS_CHECKS, _date, _request_deadline
-from .tariff import correction_effect, estimate_withholding, suggest_code, tariff_questions
+from .tariff import correction_effect, estimate_withholding, suggest_code, tariff_questions, tariff_uncertainty
 
 ZERO = Decimal(0)
 BINDING_CLAIMS = ("wh.nov.voluntary.irrevocable", "wh.nov.voluntary.binds_later_years", "wh.nov.voluntary.late_request_final")
@@ -142,12 +142,19 @@ def _binding_with_dates(book, facts):
     return binding
 
 
+class UnclearTariff(NeedsInput):
+    """A complete question or referral to show without a missing-fact prefix."""
+
+
 def _comparison_period(year, facts, part_year, months, arrived, origin, *, voluntary=True):
     """Resolve Swiss liability separately from the months of pay used by the monthly tariff."""
     event = facts.get("event")
     # W25 pp. 4–5: the assessment periods split regardless of withholding status.
     if event == "spouse_died":
         raise NeedsInput("the tax office's assessment of the periods before and after your spouse's death")
+    issue = tariff_uncertainty(facts)
+    if issue:
+        raise UnclearTariff(issue)
     if event == "separated_or_divorced" and facts.get("permit") not in ("swiss_citizen", "permit_c"):
         if (facts.get("spouse_swiss_or_c")
                 and facts.get("civil_status") in ("married", "registered_partnership") and facts.get("spouse_status") != "spouse_abroad"):
@@ -270,8 +277,13 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
             raise NeedsInput("whether each employer is based in Switzerland or confirmed subject to Swiss withholding")
         if facts and facts.get("swiss_payer", True) is not True:
             raise NeedsInput("the tax office's confirmation of the employer's withholding duty")
-        if tariff_code and facts and not correct_code:
+        if tariff_code and facts:
+            if facts.get("tariff_code") and facts["tariff_code"] != tariff_code:
+                issue = tariff_uncertainty(facts)
+                if issue:
+                    raise UnclearTariff(issue)
             facts = {**facts, "tariff_code": tariff_code}
+        if tariff_code and facts and not correct_code and not tariff_uncertainty(facts):
             for question in tariff_questions(facts):
                 binding += " " + question
         uncertain_pay = [label for key, label in GROSS_CHECKS.items() if facts and facts.get(key, True) is not True]
@@ -315,7 +327,8 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
             f"The official rules for this are not in our {book.year} rule set yet (missing: {exc}), so no amount is given."
         res = VoluntaryResult("voluntary_nov", title, CANNOT, reason=reason, blocked=[reason])
     except NeedsInput as exc:
-        reason = f"{exc}." if str(exc).startswith("You ") else f"A fact is missing or unclear: {exc}."
+        reason = str(exc) if isinstance(exc, UnclearTariff) else (
+            f"{exc}." if str(exc).startswith("You ") else f"A fact is missing or unclear: {exc}.")
         res = VoluntaryResult("voluntary_nov", title, CANNOT, reason=reason, blocked=[reason])
     res.binding = binding
     res.claims_used = list(book.used)

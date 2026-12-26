@@ -27,7 +27,7 @@ from tools.comparisons._core import ClaimBook, MissingClaim, NeedsInput, chf, de
 from tools import year_pack
 
 from .book import load_book
-from .tariff import spouse_income, tariff_children, tariff_questions
+from .tariff import spouse_income, tariff_children, tariff_questions, tariff_uncertainty
 
 ROUTES = ("ordinary", "withholding_only", "mandatory_nov", "voluntary_nov", "tariff_correction", "needs_advisor")
 ROUTE_TITLES = {
@@ -207,6 +207,11 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
             facts[key + "_status"] = status
     if get("children") is False:
         facts["children_count"] = 0
+    elif get("quellensteuer") is True:
+        if any(answers.get(key, {}).get("status") == "pending" for key in ("children", "wt_children_count")):
+            facts["children_unsure"] = True
+        elif get("children") is True and facts["children_count"] is None:
+            facts["children_count_missing"] = True
     facts["cross_border_move"] = get("cross_border_move")
     facts["moved_during_year"] = get("moved_during_year")
     facts["moved_from"] = get("wt_moved_from")
@@ -266,7 +271,7 @@ GROSS_CHECKS = {"taxable_gross_correct": "taxable gross pay", "rate_gross_correc
 def _tariff_mismatch(facts: Mapping, book: ClaimBook) -> list[str]:
     """Differences between the tariff code on the payslip and the facts. Empty list: nothing found or not checkable."""
     code = facts.get("tariff_code")
-    if not isinstance(code, str):
+    if not isinstance(code, str) or tariff_uncertainty(facts):
         return []
     match = re.fullmatch(r"\s*([A-Z])\s*(\d{1,2})\s*([YNyn]?)\s*", code)
     if not match:
@@ -285,7 +290,7 @@ def _tariff_mismatch(facts: Mapping, book: ClaimBook) -> list[str]:
     if letter == "B" and spouse is True:
         found.append("code B is for couples where only one spouse works, but your spouse has work or replacement income")
     if letter == "C" and spouse is False:
-        found.append("code C requires qualifying income from both spouses. Your spouse has no income that counts for this tariff")
+        found.append("code C is for couples where both spouses have income that counts, but your spouse has none")
     kids = tariff_children(facts)
     if isinstance(kids, int) and letter in "ABCH" and kids != children:
         found.append(f"your code counts {children} child(ren) but you told us {kids}")
@@ -334,10 +339,15 @@ def decide_route(facts: Mapping[str, Any], *, book: ClaimBook | None = None, tax
         return RouteDecision(None, "no_rules", title="No figures yet", reason=book.provisional_note, label=book.label)
     try:
         result = _decide(facts, book, tax_year)
+        issue = tariff_uncertainty(facts) if facts.get("withheld") else None
+        if issue and result.status == "needs_facts":
+            result.missing.append(issue)
+        elif issue and not facts.get("tariff_code"):
+            result.notes.append(issue)
         if result.route and facts.get("withheld") and facts.get("tariff_code"):
             _, due = _request_deadline(book, tax_year)
             for question in tariff_questions(facts):
-                result.notes.append(f"{question} Check the code by {due}.")
+                result.notes.append(f"{question} Check the code no later than {due}.")
             if result.route not in ("ordinary", "needs_advisor") and facts.get("permit") not in SWISS_OR_C and not (
                     facts.get("spouse_swiss_or_c") and facts.get("spouse_status") != "spouse_abroad" and not facts.get("living_separately")):
                 result.notes.append("Tell payroll promptly about changes in your work or replacement income or your spouse's.")
@@ -346,7 +356,7 @@ def decide_route(facts: Mapping[str, Any], *, book: ClaimBook | None = None, tax
             _use(book, "wh.recalc.zh_contest_liability", "wh.recalc.reasons_wrong_gross",
                  "wh.recalc.reasons_wrong_rate_income", "wh.recalc.reasons_wrong_tariff", "wh.recalc.zh_electronic")
             _, due = _request_deadline(book, tax_year)
-            result.notes.append(f"Check both gross amounts on each payslip. By {due} you can ask via ZHServices for a "
+            result.notes.append(f"Check both gross amounts on each payslip. No later than {due} you can ask via ZHServices for a "
                                 "decision on withholding liability, taxable gross pay, gross pay used for the rate or the tariff.")
     except NeedsInput as exc:
         result = RouteDecision(None, "needs_facts", missing=[str(exc)])
@@ -615,7 +625,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
         needs.append("your gross income for the year from all employers, before any deduction")
     else:
         own_test = annualised(dec(gross), dec(irregular))
-        if part_year:
+        if part_year and gross:
             notes.append(f"For the {chf(threshold)} test we scaled your income of {chf(dec(gross))} over {str(months) if isinstance(months, int) else format(months, '.2f')} month(s) up to "
                          f"twelve months: {chf(own_test)}. One-off payments are not scaled.")
         if own_test >= threshold:
@@ -749,12 +759,17 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
                          "deductions, but it can fix the code or gross amounts.")
             notes.append(f"Tariff correction deadline: {dtext}.")
             _use(book, "wh.recalc.no_extra_deductions", "wh.recalc.zh_deadline")
+        next_step = "Let me compare the two options in CHF before you decide."
+        if facts.get("event") == "spouse_died":
+            next_step = "Ask the tax office to assess the periods before and after your spouse's death."
+        elif tariff_uncertainty(facts):
+            next_step = "Clarify the tariff before comparing the two options."
         return RouteDecision(
             "voluntary_nov", "decided",
-            reason=f"{why}. You may ask for an ordinary assessment; whether it pays off depends on the figures, which I compare for you. "
+            reason=f"{why}. You may ask for an ordinary assessment; whether it pays off depends on the figures. "
                    "It can also cost more, because the whole income and wealth are then taxed.",
             deadline=voluntary, deadline_text=voluntary_text,
-            what_to_do=["Let me compare the two options in CHF before you decide.",
+            what_to_do=[next_step,
                         "If you decide to ask, send the request electronically through ZHServices by the deadline (both spouses for a couple).",
                         "Then file a fully completed tax return with the deduction proofs."],
             binds_future_years=True,

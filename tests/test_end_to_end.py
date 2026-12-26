@@ -734,6 +734,83 @@ class ArrivalOriginJourneyTests(JourneyCase):
             j.session.answer(key, value, origin="new", change=True)
         return j
 
+    def _family(self, code, status, **checks):
+        j = self.start(civil_status_dec31="married", wt_spouse_status=status, wt_tariff_code=code,
+                       children=False, church_membership=False, municipality_dec31="Zürich")
+        if status == "spouse_withheld":
+            j.answer("wt_gross_income_spouse", [{"amount": 1000}], change=True)
+        j.answer("wt_gross_income", [dict(amount=96000, swiss_payer=True, taxable_gross_correct=True,
+                                          rate_gross_correct=True, simple_rate=True, **checks)], change=True)
+        return j
+
+    def _check_open_tariff(self, j, message):
+        from tools.withholding.routes import facts_from_answers
+        from tools.withholding.tariff import suggest_code
+        j = self.open(2025)
+        facts = facts_from_answers(j.effective_answers())
+        self.assertIsNone(suggest_code(facts))
+        self.assertEqual(j.withholding_route()["route"], "withholding_only")
+        self.assertIn(message, j.intake_summary_text())
+        for extra in ({}, {"tariff_code": facts["tariff_code"], "correct_code": "C1Y"},
+                      {"tariff_code": "A0N", "correct_code": "C1Y"}):
+            result = j.run_voluntary_assessment(net_salary=80000, gross_salary=96000, withheld_tax=5000,
+                                                 municipality="Zürich", spouse_part_year=False, spouse_earns=True, **extra)
+            self.assertFalse(result["tax_by_option_chf"])
+            self.assertIsNone(result["recommendation"])
+            self.assertIn(message, result["text"])
+        estimate = j.estimate(80000)
+        self.assertIsNone(estimate["total_tax"])
+        self.assertIn(message, estimate["message"])
+
+    def test_c_needs_worldwide_income_before_challenge(self):
+        j = self._family("C0N", "spouse_no_income")
+        self._check_open_tariff(j, "Does your spouse have work or replacement income anywhere")
+        row = j.effective_answers()["wt_gross_income"]["value"][0]
+        j.answer("wt_gross_income", [dict(row, spouse_worldwide_income=None)], change=True)
+        self._check_open_tariff(j, "Not sure whether code C is right. Ask the tax office.")
+        for income, route in ((True, "withholding_only"), (False, "tariff_correction")):
+            j.answer("wt_gross_income", [dict(row, spouse_worldwide_income=income)], change=True)
+            self.assertEqual(j.withholding_route()["route"], route)
+            self.assertNotIn("Does your spouse", j.withholding_route()["text"])
+
+    def test_child_count_reasked_after_no_then_yes(self):
+        j = self._family("B2N", "spouse_no_income")
+        j.answer("children", True, change=True)
+        j.answer("wt_children_count", 0, change=True)
+        j.answer("children", False, change=True)
+        j.answer("children", True, change=True)
+        self.assertNotIn("wt_children_count", j.effective_answers())
+        self._check_open_tariff(j, "How many children live with you now?")
+        j.answer("wt_children_count", status="pending", change=True)
+        self._check_open_tariff(j, "Not sure how many children count. Ask the tax office.")
+        self.assertNotIn("wt_children_count", [q["id"] for q in j.session.open_questions()])
+        j.answer("wt_children_count", 2, change=True)
+        row = j.effective_answers()["wt_gross_income"]["value"][0]
+        j.answer("wt_gross_income", [dict(row, eligible_children=2, eligible_children_elsewhere=0)], change=True)
+        self.assertEqual(j.withholding_route()["route"], "withholding_only")
+        self.assertIsNotNone(j.estimate(80000)["total_tax"])
+
+    def test_contradictory_simplified_and_worldwide_pay(self):
+        j = self._family("C0N", "spouse_withheld", spouse_simplified_only=True, spouse_worldwide_income=True)
+        self._check_open_tariff(j, "contradict each other. Not sure which code applies. Ask the tax office.")
+        j.answer("wt_wants_nov", True, change=True)
+        self.assertIn("Clarify the tariff", j.withholding_route()["text"])
+
+    def test_pending_children_overrides_stored_count(self):
+        j = self._family("B2N", "spouse_no_income")
+        j.answer("children", True, change=True)
+        j.answer("wt_children_count", 1, change=True)
+        row = j.effective_answers()["wt_gross_income"]["value"][0]
+        j.answer("wt_gross_income", [dict(row, eligible_children=1)], change=True)
+        j.answer("children", status="pending", change=True)
+        self._check_open_tariff(j, "Not sure how many children count. Ask the tax office.")
+        self.assertNotIn("children", [q["id"] for q in j.session.open_questions()])
+
+    def test_b_with_unknown_simplified_pay_explains_exception(self):
+        j = self._family("B0N", "spouse_withheld", spouse_simplified_only=None)
+        self._check_open_tariff(j, "Not sure whether code B is right. It only applies here if your spouse has nothing but "
+                                   "simplified pay. Ask the tax office.")
+
     def test_correcting_children_removes_stale_refund_after_reopening(self):
         pay = dict(amount=80000, swiss_payer=True, taxable_gross_correct=True, rate_gross_correct=True,
                    simple_rate=True, eligible_children=1, spouse_worldwide_income=None)
@@ -871,6 +948,7 @@ class ArrivalOriginJourneyTests(JourneyCase):
         route = j.withholding_route()
         self.assertEqual(route["route"], "withholding_only")
         self.assertIn("only pay taxed under the simplified procedure", route["text"])
+        self.assertIn("employer can tell you", route["text"])
         result = j.run_voluntary_assessment(net_salary=70000, gross_salary=80000, tariff_code="B0N",
                                              spouse_earns=True, spouse_part_year=False, withheld_tax=5000, municipality="Zürich")
         self.assertIsNone(result["tax_by_option_chf"]["tariff_correction"])
@@ -962,7 +1040,13 @@ class ArrivalOriginJourneyTests(JourneyCase):
             self.assertIn("periods before and after", result["text"])
             estimate = j.estimate(50000)
             self.assertIsNone(estimate["total_tax"])
-            self.assertIn("periods before and after", estimate["message"])
+            self.assertIn("Ask the tax office to assess the periods before and after", estimate["message"])
+        j.answer("wt_gross_income", [dict(amount=60000, swiss_payer=True, previous_spouse_exempt=False)], change=True)
+        j.answer("wt_wants_nov", True, change=True)
+        result = j.withholding_route()
+        self.assertEqual(result["route"], "voluntary_nov")
+        self.assertIn("Ask the tax office to assess", result["text"])
+        self.assertNotIn("Let me compare", result["text"])
 
     def test_changed_answers_also_invalidate_commute_and_stored_estimate(self):
         j = self.start(cross_border_move=False, municipality_dec31="Zürich", wt_departure_date="I'm staying")

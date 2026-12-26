@@ -561,7 +561,7 @@
     "offered": true,
     "label": "Not sure",
     "records_as": "pending",
-    "effect": "We keep this question open and ask again later. Related documents are shown as 'to check' until you decide."
+    "effect": "Related documents stay marked as 'to check'. If you pay tax at source, ask the tax office which children count. Otherwise we will ask again later."
    },
    "applies_to": [
     "simple",
@@ -3550,7 +3550,7 @@
     "offered": true,
     "label": "Not sure",
     "records_as": "pending",
-    "effect": "We leave this blank for now and ask again later. Nothing is assumed or filled in for you."
+    "effect": "Ask the tax office which children count. You can enter the answer later."
    },
    "applies_to": [
     "standard",
