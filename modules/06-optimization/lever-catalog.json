@@ -274,9 +274,10 @@
               }
             ]
           },
-          "text": "You ask for an ordinary assessment electronically, up to 31 March of the year after the tax year; for a couple, both spouses ask. You cannot take the request back, and the ordinary assessment then continues in the following years. A request that comes too late leaves the withheld tax final for that year.",
+          "text": "Request a voluntary ordinary assessment electronically by 31 March of the following year or, if earlier, when you deregister to leave Switzerland (on departure if you do not deregister). For a couple, both spouses ask. You cannot take the request back, and the ordinary assessment then continues in the following years. A request that comes too late leaves the withheld tax final for that year.",
           "claims": [
             "wh.nov.voluntary.deadline",
+            "wh.nov.voluntary.departure_deadline",
             "wh.nov.voluntary.electronic_both_spouses",
             "wh.nov.voluntary.irrevocable",
             "wh.nov.voluntary.binds_later_years",
@@ -289,7 +290,7 @@
         },
         {
           "id": "wh-leaving",
-          "title": "If you are leaving Switzerland, ask before you deregister",
+          "title": "Leaving Switzerland can shorten the voluntary assessment deadline",
           "when": {
             "all": [
               {
@@ -303,9 +304,12 @@
               }
             ]
           },
-          "text": "If you leave Switzerland, the time to ask for an ordinary assessment ends when you deregister from your municipality, which can be before 31 March of the following year.",
+          "text": "Request a voluntary ordinary assessment by 31 March of the following year or, if earlier, when you deregister (on departure if you do not deregister). Tariff corrections and mandatory requests are still due by 31 March of the following year.",
           "claims": [
-            "wh.nov.voluntary.departure_deadline"
+            "wh.nov.voluntary.departure_deadline",
+            "wh.nov.voluntary.deadline",
+            "wh.recalc.zh_deadline",
+            "wh.nov.mandatory.request_for_other_triggers"
           ],
           "action": "route_deadline",
           "lever": "voluntary-ordinary-assessment"

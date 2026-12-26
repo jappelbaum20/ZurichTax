@@ -3195,8 +3195,8 @@
    "section": "withholding",
    "text": "On what date do you leave Switzerland, or did you leave? (Datum der Abmeldung)",
    "term_de": "Datum der Abmeldung",
-   "example": "The date on your deregistration confirmation, for example 30.09.2025 (made up). Leave it as Not sure if you did not leave.",
-   "why_it_matters": "If you leave, the time to ask for changes can end earlier.",
+   "example": "Use the deregistration date, for example 30.09.2025 (made up), or the actual departure date if you left without deregistering. Leave it as Not sure if you did not leave.",
+   "why_it_matters": "Leaving can shorten the deadline for a voluntary ordinary assessment. It does not shorten the tariff correction deadline.",
    "answer_type": "text",
    "choices": null,
    "unsure": {

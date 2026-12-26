@@ -268,22 +268,18 @@ def _use(book: ClaimBook, *ids: str) -> None:
         book.claim(claim_id)
 
 
-def _request_deadline(book: ClaimBook, year: int, facts: Mapping) -> tuple[str, str, list[str]]:
-    """31 March of the following year (the claims name month and day), or the deregistration date for leavers."""
-    month, day = int(book.value("nov.request.month")), int(book.value("nov.request.day"))
-    final = date(year + 1, month, day)
-    text = f"{day} {MONTHS[month - 1]} {year + 1}"
-    notes: list[str] = []
-    departing = _date(facts.get("departure_date")) is not None
-    if departing:
-        _use(book, "wh.nov.voluntary.departure_deadline")
-        dereg = _date(facts.get("deregistered_date"))
-        if dereg is not None and dereg < final:
-            return dereg.isoformat(), f"{dereg.day} {MONTHS[dereg.month - 1]} {dereg.year} (the day you deregister)", notes
-        notes.append("Because you are leaving Switzerland, the time to ask ends on the day you deregister, not on the later "
-                     "date. Ask before you deregister.")
-        return final.isoformat(), f"{text}, but no later than the day you deregister from your municipality", notes
-    return final.isoformat(), text, notes
+def _request_deadline(book: ClaimBook, year: int, *, voluntary_facts: Mapping | None = None) -> tuple[str, str]:
+    """Only a voluntary NOV request can expire early on departure (ZStB 87.3, Rz 15)."""
+    final = date(year + 1, int(book.value("nov.request.month")), int(book.value("nov.request.day")))
+    suffix = ""
+    if voluntary_facts:
+        dereg = _date(voluntary_facts.get("deregistered_date"))
+        cutoff = dereg or _date(voluntary_facts.get("departure_date"))
+        if cutoff and cutoff < final:
+            book.claim("wh.nov.voluntary.departure_deadline")
+            final = cutoff
+            suffix = " (deregistration or actual departure without deregistration)"
+    return final.isoformat(), f"{final.day} {MONTHS[final.month - 1]} {final.year}{suffix}"
 
 
 def decide_route(facts: Mapping[str, Any], *, book: ClaimBook | None = None, tax_year: int | None = None) -> RouteDecision:
@@ -387,7 +383,6 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
              "wh.nov.credit_interest_free")
         when = _date(facts.get("event_date"))
         month_text = f"from {MONTHS[when.month % 12]}" if when else "from the month after"
-        ded, dtext, _ = _request_deadline(book, year, {})
         filing = date.fromisoformat(book.claim("wh.filing.deadline")["value"])
         return RouteDecision(
             "ordinary", "decided",
@@ -400,7 +395,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
             binds_future_years=None, binding_note="From now on you file an ordinary return every year.", flags=flags)
     if event in EVENT_STARTS_WITHHOLDING:
         _use(book, EVENT_STARTS_WITHHOLDING[event], "wh.switch.back_means_nov_whole_year", "wh.nov.credit_interest_free")
-        ded, dtext, notes = _request_deadline(book, year, facts)
+        ded, dtext = _request_deadline(book, year)
         return RouteDecision(
             "mandatory_nov", "decided",
             reason="After the end of your marriage (divorce, separation or death) you are taxed at source again from the next month. "
@@ -408,7 +403,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
                    "afterwards in the ordinary procedure, and this continues until you stop being taxed at source.",
             deadline=ded, deadline_text=f"{dtext} (the tax return is sent to you; ask for the forms if it does not arrive)",
             what_to_do=["File an ordinary return for the whole year; tax already withheld is credited."],
-            binds_future_years=True, binding_note="It continues in later years until withholding ends.", notes=notes, flags=flags)
+            binds_future_years=True, binding_note="It continues in later years until withholding ends.", flags=flags)
     if event == "other" or (event is not None and event not in EVENT_ENDS_WITHHOLDING and event not in EVENT_STARTS_WITHHOLDING):
         return _advisor("Something changed that affects your permit or marriage.",
                         "The official texts we use settle a C permit, Swiss citizenship, marriage to a Swiss citizen or C-permit holder, "
@@ -428,7 +423,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
                 what_to_do=["Follow the normal steps: documents, numbers, deductions and filing."], binds_future_years=None, flags=flags)
         _use(book, "wh.recalc.zh_contest_liability", "wh.recalc.zh_deadline", "wh.liable.spouse_swiss_or_c_exempt" if spouse_exempt
              else "wh.liable.resident_without_c")
-        ded, dtext, _ = _request_deadline(book, year, {})
+        ded, dtext = _request_deadline(book, year)
         return RouteDecision(
             "tariff_correction", "decided",
             reason="Tax was taken from your salary, but as a Swiss citizen, permit C holder or spouse of one you should not be taxed at source "
@@ -555,15 +550,14 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
     # ---- mandatory NOV -------------------------------------------------------------------------
     if triggers:
         _use(book, "wh.nov.mandatory.whole_income_and_wealth", "wh.nov.credit_interest_free", "wh.nov.mandatory.stays_in_later_years")
-        ded, dtext, dnotes = _request_deadline(book, year, facts)
+        ded, dtext = _request_deadline(book, year)
         asks = any(t["ask_for_forms"] for t in triggers)
         reasons = "; ".join(t["label"] for t in triggers)
         todo = ["File a full tax return with all income and all wealth, including what is not taxed at source.",
                 "Add the wage statement and the withholding statement; the tax already taken is credited once, without interest."]
         if asks:
-            todo.insert(0, "Ask the cantonal tax office for the tax return forms by the deadline, electronically through ZHServices "
-                           "(both spouses for a couple).")
-            _use(book, "wh.nov.voluntary.electronic_both_spouses")
+            todo.insert(0, "Request the forms electronically from the cantonal tax office by the deadline. "
+                           "For couples, both spouses must apply (ZStB 87.3, p. 4, Rz 14 (2)).")
             dtext_full = f"{dtext} (request the forms by then)"
         else:
             dtext_full = f"{dtext} for the request; the municipality should send the return to you, so tell us if it does not arrive"
@@ -580,7 +574,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
                    "income and wealth are assessed and the tax withheld is credited.",
             deadline=ded, deadline_text=dtext_full, what_to_do=todo, binds_future_years=True,
             binding_note="This stays the same in later years until you stop being taxed at source, even if the figures drop below the limits.",
-            triggers=[{k: v for k, v in t.items() if k != "ask_for_forms"} for t in triggers], notes=notes + dnotes, flags=flags)
+            triggers=[{k: v for k, v in t.items() if k != "ask_for_forms"} for t in triggers], notes=notes, flags=flags)
 
     # ---- not mandatory: facts that would have decided it must be known --------------------------
     if needs:
@@ -593,8 +587,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
     _use(book, "wh.liable.resident_without_c")
     notes.append("The quasi-resident request (90% rule) is only for people who live abroad; it does not apply to you.")
     _use(book, "wh.quasi_resident.abroad_only")
-    ded, dtext, dnotes = _request_deadline(book, year, facts)
-    notes += dnotes
+    ded, dtext = _request_deadline(book, year)
     mismatches = _tariff_mismatch(facts, book)
     signals = list(facts.get("deduction_signals") or [])
     wants = facts.get("wants_ordinary") is True
@@ -604,6 +597,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
                         "compare the two routes for you.", book, "wh.liable.spouse_abroad_stays", flags=flags)
 
     if signals or wants:
+        voluntary, voluntary_text = _request_deadline(book, year, voluntary_facts=facts)
         _use(book, "wh.nov.voluntary.deadline", "wh.nov.voluntary.purpose_deductions", "wh.nov.voluntary.irrevocable",
              "wh.nov.voluntary.binds_later_years", "wh.nov.voluntary.late_request_final", "wh.nov.voluntary.electronic_both_spouses",
              "wh.nov.credit_interest_free", "wh.nov.mandatory.whole_income_and_wealth")
@@ -613,12 +607,13 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
         if mismatches:
             notes.append("Your deduction code may also be wrong (" + "; ".join(mismatches) + "). A correction request cannot add "
                          "deductions, but it can fix the code.")
-            _use(book, "wh.recalc.no_extra_deductions")
+            notes.append(f"Tariff correction deadline: {dtext}.")
+            _use(book, "wh.recalc.no_extra_deductions", "wh.recalc.zh_deadline")
         return RouteDecision(
             "voluntary_nov", "decided",
             reason=f"{why}. You may ask for an ordinary assessment; whether it pays off depends on the figures, which I compare for you. "
                    "It can also cost more, because the whole income and wealth are then taxed.",
-            deadline=ded, deadline_text=dtext,
+            deadline=voluntary, deadline_text=voluntary_text,
             what_to_do=["Let me compare the two options in CHF before you decide.",
                         "If you decide to ask, send the request electronically through ZHServices by the deadline (both spouses for a couple).",
                         "Then file a fully completed tax return with the deduction proofs."],
@@ -638,12 +633,13 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
                         "Add proof of your situation, for example a family certificate or proof of church membership."],
             binds_future_years=None, binding_note="The texts we use do not say that a recalculation request binds later years.",
             notes=notes, flags=flags)
-    _use(book, "wh.nov.voluntary.deadline", "wh.recalc.deadline")
+    _use(book, "wh.nov.voluntary.deadline", "wh.recalc.deadline", "wh.recalc.zh_deadline")
+    _, voluntary_text = _request_deadline(book, year, voluntary_facts=facts)
     return RouteDecision(
         "withholding_only", "decided",
         reason="Your tax was taken at source and none of the situations that require a tax return applies to you, so no tax return is needed.",
         deadline=None,
-        deadline_text=f"nothing to file; if something changes you can still ask for a correction or an ordinary assessment until {dtext}",
+        deadline_text=f"nothing to file. Tariff correction deadline: {dtext}. Voluntary ordinary assessment deadline: {voluntary_text}.",
         what_to_do=["Check that the tax on your wage statement matches your withholding statement.",
                     "Check the code on your payslip: marital status, number of children and church tax."],
         binds_future_years=False, binding_note="You can decide again every year.", notes=notes, flags=flags)

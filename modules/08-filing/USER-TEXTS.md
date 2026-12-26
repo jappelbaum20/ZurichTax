@@ -128,5 +128,4 @@ taken at source is credited once, without interest.
 
 ## nov_mandatory_filing
 
-An ordinary assessment is required in your case, so you file a full tax return with all income and wealth. [Ask for the forms
-by [deadline] through the online service if they do not arrive.] The tax already taken at source is credited once.
+An ordinary assessment is required in your case, so you file a full tax return with all income and wealth. [If a request is required, apply electronically by [deadline]. Both spouses must apply for a couple (ZStB 87.3, p. 4, Rz 14 (2)). Otherwise contact the municipality if the forms do not arrive.] The tax already taken at source is credited once.

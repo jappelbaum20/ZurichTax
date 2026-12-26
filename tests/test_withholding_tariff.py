@@ -12,7 +12,7 @@ import re
 import shutil
 import sys
 import unittest
-from decimal import Decimal as D
+from decimal import ROUND_HALF_UP, Decimal as D
 from pathlib import Path
 
 from pdf_quotes import page_contains
@@ -113,6 +113,28 @@ class EstimateTests(unittest.TestCase):
         self.assertEqual(est.amount, D("6201.00"))
         self.assertEqual([(l["months"], l["rate_percent"]) for l in est.lines], [(11, D("7.07")), (1, D("12.79"))])
 
+    def test_thirteenth_salary_uses_contract_period_for_rate_only(self):
+        # KS 45 pp. 22, 29 and 30. Each job pays 6,000 per full month.
+        for months, partial, gross, paid, period, days, taxable, rate_income in [
+                (5, None, 32500, 2500, 6, 150, 8500, 9000),
+                (1, 15, 3250, 250, 3, 15, 3250, 7500),
+                (7, 15, 42250, 3250, 12, 195, 6250, 12000)]:
+            with self.subTest(period=period):
+                est = estimate_withholding(BOOK.fresh(), "A0N", gross, months=months, partial_days=partial, one_off=paid,
+                                           thirteenth={"period_months": period, "covered_days": days,
+                                                       "paid_in_partial_month": bool(partial)})
+                self.assertEqual((est.lines[-1]["gross"], est.lines[-1]["rate_income"]), (taxable, rate_income))
+                self.assertEqual(sum(line["gross"] * line["months"] for line in est.lines), gross)
+
+    def test_thirteenth_salary_needs_coverage_and_payment_month(self):
+        for details in ({"period_months": 12}, {"period_months": 12, "covered_days": 195},
+                        {"period_months": 6, "covered_days": 195, "paid_in_partial_month": True}):
+            with self.assertRaises(NeedsInput):
+                estimate_withholding(BOOK.fresh(), "A0N", 42250, months=7, partial_days=15, one_off=3250, thirteenth=details)
+        generic = estimate_withholding(BOOK.fresh(), "A0N", 32500, months=5, one_off=2500)
+        self.assertEqual(generic.lines[-1]["rate_income"], 8500)
+        self.assertIn("too low", " ".join(generic.notes))
+
     def test_entry_month_converts_regular_pay_to_thirty_days_for_the_rate_only(self):
         # A0N, six months paid, first month 15 days: full month 6'000, so the entry month earns 3'000 actually (15 / 30).
         # Gross 5 x 6'000 + 3'000 = 33'000. Rate income of the entry month: 3'000 converted to 30 days = 6'000 -> 7.07 %
@@ -165,6 +187,19 @@ class EstimateTests(unittest.TestCase):
 
 class CompareWithTariffTests(unittest.TestCase):
     DEDUCTIONS = [item("all", "Proven deductions", D("6279"), D("5729"))]  # half of 2'400 + 2'900 + 7'258 and 2'400 + 1'800 + 7'258
+
+    def test_comparison_and_code_correction_use_the_same_thirteenth_salary(self):
+        args = dict(net_salary=35000, gross_salary=42250, tariff_code="A0N", correct_code="A0Y", municipality="Zürich",
+                    part_year=True, months_liable=7, entry_exit_days=15, one_off_pay=3250)
+        self.assertIn("too low", compare_voluntary_nov(**args).text())
+        missing = compare_voluntary_nov(**args, thirteenth={"period_months": 12})
+        self.assertEqual(missing.status, CANNOT)
+        self.assertIn("how many days", missing.reason)
+        result = compare_voluntary_nov(**args, thirteenth={"period_months": 12, "covered_days": 195,
+                                                          "paid_in_partial_month": True})
+        for option, code in [("stay", "A0N"), ("tariff_correction", "A0Y")]:
+            expected = (36000 * rate_percent(BOOK.fresh(), code, 6000) + 6250 * rate_percent(BOOK.fresh(), code, 12000)) / 100
+            self.assertEqual(result.tax_by_option[option], expected.quantize(D("0.01"), rounding=ROUND_HALF_UP))
 
     def test_part_year_comparison_is_quantified(self):
         # 6 months, actual net 40'000, deductions 6'279 (canton) / 5'729 (federal). Scaled to twelve months (x 2): net 80'000,
