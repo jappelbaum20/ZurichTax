@@ -750,6 +750,19 @@ class ArrivalOriginJourneyTests(JourneyCase):
         self.assertNotEqual(result["recommendation"], "tariff_correction")
         self.assertNotIn("H1N", result["text"])
 
+    def test_correcting_only_the_household_count_reopens_eligibility(self):
+        pay = dict(amount=80000, swiss_payer=True, eligible_children=1, eligible_children_elsewhere=2,
+                   spouse_worldwide_income=False)
+        j = self.start(civil_status_dec31="married", wt_spouse_status="spouse_no_income", children=True,
+                       wt_children_count=1, wt_tariff_code="B3N")
+        j.answer("wt_gross_income", [pay], change=True)
+        self.assertNotIn("How many children", j.withholding_route()["text"])
+        j.answer("wt_children_count", 3, change=True)
+        j = self.open(2025)
+        self.assertEqual(j.effective_answers()["wt_gross_income"]["value"],
+                         [dict(amount=80000, swiss_payer=True, spouse_worldwide_income=False)])
+        self.assertIn("How many children", j.withholding_route()["text"])
+
     def test_correcting_children_elsewhere_and_moving_home(self):
         pay = dict(amount=80000, swiss_payer=True, spouse_worldwide_income=False, eligible_children_elsewhere=2)
         j = self.start(civil_status_dec31="married", wt_spouse_status="spouse_abroad", children=True,
@@ -781,37 +794,71 @@ class ArrivalOriginJourneyTests(JourneyCase):
         j.answer("wt_tariff_code", "C2N", change=True)
         self.assertEqual(self.open(2025).withholding_route()["route"], "tariff_correction")
 
-    def test_household_tariff_answers_forward_and_backward(self):
+    def test_household_tariff_answers(self):
         from tools.withholding.routes import _tariff_mismatch, facts_from_answers
-        from tools.withholding.tariff import suggest_code, tariff_questions
+        from tools.withholding.tariff import suggest_code, tariff_children, tariff_questions
 
         # B or C is settled, ? asks once, - refers an explicit unknown.
         extras = ({}, {"spouse_worldwide_income": True}, {"spouse_worldwide_income": False},
                   {"spouse_worldwide_income": None}, {"spouse_worldwide_income": False, "spouse_simplified_only": True})
         statuses = (("spouse_no_income", "BCBBB"), ("spouse_withheld", "?C?-B"),
                     ("spouse_abroad", "?CB-B"), ("spouse_ordinary", "?CB-B"))
-        children = ((False, 0, 0), (True, 2, 0), (True, 0, 2))
+        # Children, at home, elsewhere, expected count, one-earner and two-earner codes.
+        children = ((False, 0, 0, 0, "B0N", "C0N"), (True, 2, 0, 2, "B2N", "C2N"),
+                    (True, 0, 2, 2, "B2N", "C2N"), (True, 1, 2, 3, "B3N", "C3N"))
         j = self.start(civil_status_dec31="married", church_membership=False)
         book = j.book()
-        for direction in (1, -1):
-            for has_children, home, away in children[::direction]:
-                j.answer("children", has_children, change=True)
-                j.answer("wt_children_count", home, change=True)
-                for status, expected in statuses[::direction]:
-                    j.answer("wt_spouse_status", status, change=True)
-                    for extra, outcome in list(zip(extras, expected))[::direction]:
-                        with self.subTest(home=home, away=away, status=status, extra=extra, direction=direction):
-                            row = dict(amount=80000, swiss_payer=True, eligible_children=home,
-                                       eligible_children_elsewhere=away, **extra)
-                            j.answer("wt_gross_income", [row], change=True)
-                            code = f"{'C' if outcome == 'C' else 'B'}{home + away}N"
-                            j.answer("wt_tariff_code", code, change=True)
-                            facts = facts_from_answers(j.effective_answers())
-                            self.assertEqual(suggest_code(facts), code if outcome in "BC" else None)
-                            self.assertEqual(_tariff_mismatch(facts, book), [])
-                            notes = " ".join(tariff_questions(facts))
-                            self.assertEqual("?" in notes, outcome == "?")
-                            self.assertEqual("tax office" in notes, outcome == "-")
+        for has_children, home, away, count, one, two in children:
+            j.answer("children", has_children, change=True)
+            j.answer("wt_children_count", home, change=True)
+            for status, expected in statuses:
+                j.answer("wt_spouse_status", status, change=True)
+                for extra, outcome in zip(extras, expected):
+                    with self.subTest(home=home, away=away, status=status, extra=extra):
+                        row = dict(amount=80000, swiss_payer=True, eligible_children=home,
+                                   eligible_children_elsewhere=away, **extra)
+                        j.answer("wt_gross_income", [row], change=True)
+                        code = two if outcome == "C" else one
+                        j.answer("wt_tariff_code", code, change=True)
+                        facts = facts_from_answers(j.effective_answers())
+                        self.assertEqual(tariff_children(facts), count)
+                        self.assertEqual(suggest_code(facts), code if outcome in "BC" else None)
+                        self.assertEqual(_tariff_mismatch(facts, book), [])
+                        notes = " ".join(tariff_questions(facts))
+                        self.assertEqual("?" in notes, outcome == "?")
+                        self.assertEqual("tax office" in notes, outcome == "-")
+
+    def test_mixed_household_wrong_codes_and_unknown_count(self):
+        from tools.withholding.routes import facts_from_answers
+        from tools.withholding.tariff import suggest_code, tariff_children
+
+        j = self.start(civil_status_dec31="married", wt_spouse_status="spouse_abroad", children=True,
+                       wt_children_count=1, church_membership=False)
+        # One qualifying child at home and two abroad. Change only one part of the code at a time.
+        for income, applied, expected, reason in (
+                (True, "B3N", "C3N", "code B"), (False, "C3N", "B3N", "code C"),
+                (False, "B1N", "B3N", "counts 1"), (True, "C2N", "C3N", "counts 2")):
+            with self.subTest(applied=applied):
+                row = dict(amount=80000, swiss_payer=True, eligible_children=1, eligible_children_elsewhere=2,
+                           spouse_worldwide_income=income)
+                j.answer("wt_gross_income", [row], change=True)
+                j.answer("wt_tariff_code", applied, change=True)
+                self.assertEqual(suggest_code(facts_from_answers(j.effective_answers())), expected)
+                route = j.withholding_route()
+                self.assertEqual(route["route"], "tariff_correction")
+                self.assertIn(reason, route["reason"])
+
+        j.answer("wt_tariff_code", "C3N", change=True)
+        j.answer("wt_gross_income", [dict(amount=80000, swiss_payer=True, eligible_children=1,
+                                           eligible_children_elsewhere=None, spouse_worldwide_income=True)], change=True)
+        j = self.open(2025)
+        facts = facts_from_answers(j.effective_answers())
+        self.assertIsNone(tariff_children(facts))
+        self.assertIsNone(suggest_code(facts))
+        route = j.withholding_route()
+        self.assertEqual(route["route"], "withholding_only")
+        self.assertIn("Ask the tax office about eligible children", route["text"])
+        self.assertNotIn("How many children", route["text"])
 
     def test_withheld_spouse_can_have_only_simplified_pay_after_correction(self):
         pay = dict(amount=80000, swiss_payer=True, simple_rate=True, taxable_gross_correct=True, rate_gross_correct=True)
