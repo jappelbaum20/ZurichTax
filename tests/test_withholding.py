@@ -370,9 +370,12 @@ class RouteTests(unittest.TestCase):
         result = route(other_income=5000)
         self.assertIn("wh.nov.mandatory.request_for_other_triggers", result.claims)
         self.assertNotIn("wh.nov.voluntary.electronic_both_spouses", result.claims)
-        self.assertIn("Rz 14 (2)", result.text())
-        self.assertIn("both spouses", result.text())
-        self.assertNotIn("ZHServices", result.text())
+        request = " ".join([result.deadline_text, *result.what_to_do])
+        self.assertIn("Rz 14 (2)", request)
+        self.assertIn("both spouses", request)
+        self.assertIn("electronically", request)
+        self.assertNotIn("ZHServices", request)
+        self.assertTrue(any("ZHServices" in note and "gross pay" in note for note in result.notes))
 
     def test_figures_are_labelled_provisional_only_while_the_pack_is_a_candidate(self):
         self.assertNotIn("PROVISIONAL", route().label.upper())            # the shipped pack is reviewed
