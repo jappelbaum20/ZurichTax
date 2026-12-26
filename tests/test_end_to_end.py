@@ -734,6 +734,39 @@ class ArrivalOriginJourneyTests(JourneyCase):
             j.session.answer(key, value, origin="new", change=True)
         return j
 
+    def test_saved_pay_without_payer_and_mixed_employers(self):
+        j = self.start(wt_gross_income=[{"amount": 60000}])
+        for amount in (60000, 130000):
+            j.answer("wt_gross_income", [{"amount": amount}], change=True)
+            j = self.open(2025)
+            route = j.withholding_route()
+            self.assertEqual(route["status"], "needs_facts")
+            self.assertIn("each employer", route["text"])
+            if amount == 130000:
+                self.assertIn("full return", route["text"])
+            result = j.run_voluntary_assessment(net_salary=50000, withheld_tax=3000, municipality="Zürich")
+            self.assertIn("each employer", result["text"])
+        j.answer("wt_gross_income", [{"amount": 130000, "swiss_payer": True}, {"amount": 5000, "swiss_payer": False}], change=True)
+        self.assertEqual(j.withholding_route()["route"], "mandatory_nov")
+        j.answer("wt_gross_income", [{"amount": 60000, "swiss_payer": None}], change=True)
+        self.assertEqual(self.open(2025).withholding_route()["route"], "needs_advisor")
+
+    def test_divorce_from_b_spouse_does_not_restart_withholding(self):
+        j = self.start(wt_permit_change="separated_or_divorced", civil_status_dec31="divorced")
+        self.assertEqual(j.withholding_route()["status"], "needs_facts")
+        j.answer("wt_gross_income", [dict(amount=60000, swiss_payer=True, previous_spouse_exempt=False)], change=True)
+        self.assertEqual(self.open(2025).withholding_route()["route"], "withholding_only")
+
+    def test_survivor_needs_the_previous_exemption_for_a_split(self):
+        j = self.start(wt_permit_change="spouse_died", wt_permit_change_date="10.06.2025", municipality_dec31="Zürich")
+        self.assertEqual(j.withholding_route()["status"], "needs_facts")
+        for answer in (True, None, False):
+            j.answer("wt_gross_income", [{"amount": 60000, "swiss_payer": True, "previous_spouse_exempt": answer,
+                                           "taxable_gross_correct": True, "rate_gross_correct": True}], change=True)
+            result = j.run_voluntary_assessment(net_salary=50000, withheld_tax=3000, municipality="Zürich")
+            self.assertEqual(result["status"] == "ok", answer is False)
+            self.assertEqual(j.estimate(50000)["total_tax"] is not None, answer is False)
+
     def test_changed_answers_also_invalidate_commute_and_stored_estimate(self):
         j = self.start(cross_border_move=False, municipality_dec31="Zürich", wt_departure_date="I'm staying")
         j.run_choice("commute", {"public_transport_cost": 1200}, taxable_income=80000)

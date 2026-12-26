@@ -93,6 +93,8 @@ class RouteDecision:
         if self.status == "needs_facts":
             lines.append("I cannot say yet which route applies. I still need:")
             lines += [f"- {item}" for item in self.missing]
+            if self.deadline_text:
+                lines.append(self.deadline_text)
             return "\n".join(lines)
         if self.status == "no_rules":
             lines.append(self.reason)
@@ -195,6 +197,8 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
                              "foreign_property": get("foreign_property"), "event": get("wt_permit_change"),
                              "event_date": get("wt_permit_change_date"), "arrival_date": get("wt_arrival_date"),
                              "departure_date": get("wt_departure_date")}
+    if answers.get("wt_permit_change_date", {}).get("status") == "pending":
+        facts["event_date_unsure"] = True
     if answers.get("wt_months_in_ch", {}).get("status") == "pending":
         facts["confirm_residence_months"] = True
     for key in ("arrival_date", "departure_date"):
@@ -222,11 +226,14 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
     if pay:
         rows = pay if isinstance(pay, list) else [pay]
         first = rows[0] if isinstance(rows[0], Mapping) else {}
-        for key in ("eligible_children", "other_dependants", "spouse_worldwide_income"):
+        for key in ("eligible_children", "other_dependants", "spouse_worldwide_income", "previous_spouse_exempt"):
             if key in first:
                 facts[key] = first[key]
         facts["simple_rate"] = first.get("simple_rate")
         payers = [row.get("swiss_payer") if isinstance(row, Mapping) else None for row in rows]
+        facts["payer_unasked"] = any(not isinstance(row, Mapping) or "swiss_payer" not in row for row in rows)
+        facts["payer_unsure"] = any(isinstance(row, Mapping) and "swiss_payer" in row and row["swiss_payer"] is None for row in rows)
+        facts["confirmed_gross"] = _money_sum([row for row in rows if isinstance(row, Mapping) and row.get("swiss_payer") is True])
         facts["swiss_payer"] = False if False in payers else True if all(v is True for v in payers) else None
         for key in ("taxable_gross_correct", "rate_gross_correct"):
             checks = [row.get(key) if isinstance(row, Mapping) else None for row in rows]
@@ -328,7 +335,9 @@ def decide_route(facts: Mapping[str, Any], *, book: ClaimBook | None = None, tax
                 result.notes.append(f"Ask the tax office about eligible children and other dependants before {due}.")
             if facts.get("civil_status") in ("married", "registered_partnership") and spouse_income(facts) is None:
                 result.notes.append(f"Check your spouse's worldwide work and replacement income before {due}, even small amounts.")
-            result.notes.append("Tell payroll promptly about changes in your work or replacement income or your spouse's.")
+            if result.route not in ("ordinary", "needs_advisor") and facts.get("permit") not in SWISS_OR_C and not (
+                    facts.get("spouse_swiss_or_c") and facts.get("spouse_status") != "spouse_abroad"):
+                result.notes.append("Tell payroll promptly about changes in your work or replacement income or your spouse's.")
         if facts.get("withheld") and result.route and (result.route in ("mandatory_nov", "voluntary_nov")
                                                        or any(facts.get(k, True) is not True for k in GROSS_CHECKS)):
             _use(book, "wh.recalc.zh_contest_liability", "wh.recalc.reasons_wrong_gross",
@@ -435,13 +444,26 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
             event = None
     if event in EVENT_STARTS_WITHHOLDING and not liable:
         event = None
+    questions, referrals = [], []
+    if event in EVENT_STARTS_WITHHOLDING and facts.get("previous_spouse_exempt") is not True:
+        if "previous_spouse_exempt" not in facts:
+            questions.append("Was your spouse Swiss or a C permit holder living in Switzerland before the change?")
+        elif facts["previous_spouse_exempt"] is None:
+            referrals.append("Ask the tax office whether your former spouse's status exempted you from withholding.")
+        event = None
     if event == "spouse_died":
         when = _date(facts.get("event_date"))
+        if facts.get("event_date_unsure"):
+            result = _advisor("You must file a full return.", "Ask the tax office to establish the date and the two assessment periods.",
+                              book, EVENT_STARTS_WITHHOLDING[event])
+            result.deadline, result.deadline_text = _request_deadline(book, year)
+            return result
         if not when or when.year != year:
-            raise NeedsInput(f"the date your spouse died in {year}, so the tax office can split the two periods")
+            return RouteDecision(None, "needs_facts", missing=[f"You must file a full return. When did your spouse die in {year}? "
+                                                             f"Ask for the forms by {_request_deadline(book, year)[1]}."])
         following = when + timedelta(days=1)
         payroll = date(when.year + (when.month == 12), when.month % 12 + 1, 1)
-        result = _advisor("If your Swiss or C permit spouse's status had exempted you from withholding, "
+        result = _advisor("You must file a full return. Your spouse's status exempted you from withholding and "
                           f"joint assessment runs through {when:%d %B %Y}.",
                           f"Your own subsequent ordinary assessment starts {following:%d %B %Y} and withholding resumes "
                           f"{payroll:%d %B %Y}. Ask the tax office to confirm both periods.",
@@ -515,14 +537,12 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
                         "Your employer should normally take it, and the tax office can claim it later. The official texts we use do not "
                         "say what to do in your case.", book, "wh.liable.start_with_work", "wh.recalc.employer_refund")
 
-    if facts.get("swiss_payer", True) is not True:
-        decision = _advisor("Is each employer based in Switzerland or confirmed subject to Swiss withholding?",
-                            "For a foreign or unknown employer, ask the tax office about ordinary filing and any "
-                            "Swiss establishment, effective employer or staff leasing exception before the deadline.", book)
-        decision.deadline, correction = _request_deadline(book, year)
-        _, voluntary = _request_deadline(book, year, voluntary_facts=facts)
-        decision.deadline_text = f"Withholding challenge: {correction}. Voluntary assessment: {voluntary}"
-        return decision
+    if facts.get("payer_unasked"):
+        questions.append("Is each employer based in Switzerland or confirmed subject to Swiss withholding?")
+    if facts.get("swiss_payer") is False or facts.get("payer_unsure") or (
+            not facts.get("payer_unasked") and facts.get("swiss_payer", True) is None):
+        referrals.append("A foreign employer normally means an ordinary return. Ask the tax office to check "
+                         "any Swiss establishment, effective employer or staff leasing exception.")
 
     triggers: list[dict] = []
     needs: list[str] = []
@@ -576,6 +596,9 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
 
     gross = facts.get("gross_income")
     irregular = facts.get("gross_irregular") or Decimal(0)
+    if facts.get("swiss_payer", True) is not True:
+        gross = facts.get("confirmed_gross", Decimal(0))
+        irregular = min(irregular, gross)
     own_test = None
     if gross is None:
         needs.append("your gross income for the year from all employers, before any deduction")
@@ -638,6 +661,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
         needs.append("whether you want to reclaim Swiss withholding tax (Verrechnungssteuer) on interest or dividends")
 
     # ---- mandatory NOV -------------------------------------------------------------------------
+    notes.extend(questions + referrals)
     if triggers:
         _use(book, "wh.nov.mandatory.whole_income_and_wealth", "wh.nov.credit_interest_free", "wh.nov.mandatory.stays_in_later_years")
         ded, dtext = _request_deadline(book, year)
@@ -667,6 +691,19 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
             triggers=[{k: v for k, v in t.items() if k != "ask_for_forms"} for t in triggers], notes=notes, flags=flags)
 
     # ---- not mandatory: facts that would have decided it must be known --------------------------
+    if questions or referrals:
+        due, correction = _request_deadline(book, year)
+        _, voluntary = _request_deadline(book, year, voluntary_facts=facts)
+        deadlines = f"Withholding challenge: {correction}. Voluntary assessment: {voluntary}"
+        duty = ""
+        if facts.get("gross_income") is not None and dec(facts["gross_income"]) >= threshold:
+            duty = f"You must file a full return. Ask for the forms by {correction} if they do not arrive."
+        if questions:
+            return RouteDecision(None, "needs_facts", title=duty, missing=questions + referrals, deadline=due,
+                                 deadline_text=deadlines)
+        decision = _advisor(duty, " ".join(referrals), book)
+        decision.deadline, decision.deadline_text = due, deadlines
+        return decision
     if needs:
         return RouteDecision(None, "needs_facts", missing=needs)
     if facts.get("foreign_property") is True:

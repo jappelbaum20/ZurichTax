@@ -154,7 +154,7 @@ class RouteTests(unittest.TestCase):
         # marriage to a Swiss citizen is the same
         self.assertEqual(route(event="married_swiss_or_c", spouse_status="spouse_ordinary").route, "ordinary")
         # a divorce brings withholding back: mandatory NOV for the year
-        self.assertEqual(route(event="separated_or_divorced").route, "mandatory_nov")
+        self.assertEqual(route(event="separated_or_divorced", previous_spouse_exempt=True).route, "mandatory_nov")
         # an event the sources do not name goes to an advisor
         other = route(event="other")
         self.assertEqual(other.route, "needs_advisor")
@@ -168,7 +168,7 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(route(event="separated_or_divorced", permit="permit_c", withheld=False).route, "ordinary")
         self.assertEqual(route(event="spouse_died").status, "needs_facts")
         for day, start in (("10", "11 June"), ("30", "01 July")):
-            result = route(event="spouse_died", event_date=f"{day}.06.2025")
+            result = route(event="spouse_died", previous_spouse_exempt=True, event_date=f"{day}.06.2025")
             self.assertEqual(result.route, "needs_advisor")
             self.assertIn(start, result.text())
             self.assertIn("01 July 2025", result.text())
@@ -246,12 +246,20 @@ class RouteTests(unittest.TestCase):
         self.assertIn("File your ordinary return by 31 March 2026", challenge.text())
         for payer in (False, None, True):
             row = {"amount": 75000}
-            if payer is not None:
-                row["swiss_payer"] = payer
+            row["swiss_payer"] = payer
             facts = facts_from_answers(answered(wt_gross_income=[row]))
             result = route(swiss_payer=facts["swiss_payer"])
             self.assertEqual(result.route, "withholding_only" if payer else "needs_advisor")
             self.assertIn("31 March 2026", result.text())
+
+    def test_unsettled_payer_or_spouse_cannot_hide_a_duty(self):
+        for extra in (dict(other_income=5000), dict(self_employment=True), dict(vst_refund=True), dict(previously_in_nov=True)):
+            self.assertEqual(route(swiss_payer=None, **extra).route, "mandatory_nov")
+        for event in ("spouse_died", "separated_or_divorced"):
+            self.assertEqual(route(event=event, previous_spouse_exempt=False).route, "withholding_only")
+            self.assertEqual(route(event=event).status, "needs_facts")
+            self.assertEqual(route(event=event, previous_spouse_exempt=None).route, "needs_advisor")
+            self.assertEqual(route(event=event, gross_income=130000).route, "mandatory_nov")
 
     def test_swiss_or_c_holders_are_not_taxed_at_source(self):
         self.assertEqual(route(permit="permit_c", withheld=False).route, "ordinary")
@@ -298,7 +306,7 @@ class RouteTests(unittest.TestCase):
                 self.assertEqual((request.route, request.deadline), ("voluntary_nov", voluntary))
                 correction = route(**facts, tariff_code="B0N")
                 self.assertEqual((correction.route, correction.deadline), ("tariff_correction", "2026-03-31"))
-                for mandatory in (route(**facts, other_income=5000), route(**facts, event="separated_or_divorced")):
+                for mandatory in (route(**facts, other_income=5000), route(**facts, event="separated_or_divorced", previous_spouse_exempt=True)):
                     self.assertEqual((mandatory.route, mandatory.deadline), ("mandatory_nov", "2026-03-31"))
                     self.assertNotIn("wh.nov.voluntary.departure_deadline", mandatory.claims)
                 self.assertNotIn("wh.nov.voluntary.departure_deadline", correction.claims)

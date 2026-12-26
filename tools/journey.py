@@ -586,8 +586,6 @@ class Journey:
             if not (intake.get("departure_date") and supplied.get("departure_date")
                     and intake["departure_date"] != supplied["departure_date"]):
                 deadline_facts = {**supplied, "departure_date": intake.get("departure_date") or supplied.get("departure_date")}
-            if intake.get("swiss_payer", True) is not True:
-                raise tax_estimate.NeedsInput("Ask the tax office whether the foreign or unknown employer should withhold Swiss tax.")
             if missing:
                 raise tax_estimate.NeedsInput("A fact is missing or unclear: still needed: " + ", ".join(missing) + ".")
             if intake.get("civil_status") in ("married", "registered_partnership"):
@@ -597,9 +595,9 @@ class Journey:
             arrival = arrival_facts(intake, self.year)
             if arrival["arrived_in_year"]:
                 facts = {**{key: value for key, value in arrival.items() if value is not None}, **facts}
-            for key in ("taxable_gross_correct", "rate_gross_correct", "simple_rate", "eligible_children",
+            for key in ("payer_unasked", "swiss_payer", "event", "permit", "previous_spouse_exempt", "taxable_gross_correct", "rate_gross_correct", "simple_rate", "eligible_children",
                         "other_dependants", "spouse_worldwide_income", "children_count", "spouse_status", "church_member", "civil_status"):
-                if key in intake and (intake[key] is not None or key not in supplied or key in ("taxable_gross_correct", "rate_gross_correct")):
+                if key in intake and (intake[key] is not None or key not in supplied or key in ("swiss_payer", "previous_spouse_exempt", "taxable_gross_correct", "rate_gross_correct")):
                     supplied[key] = intake[key]
             for key in ("arrival_date", "departure_date", "arrival_date_status", "departure_date_status",
                         "arrival_from", "cross_border_move", "confirm_residence_months", "months_liable", "months_withheld", "gross_irregular"):
@@ -665,8 +663,15 @@ class Journey:
         self.data["estimate"] = None
         self.data["estimate_basis"] = self._choice_basis()
         if not self._full_year_basis():
-            self.data["estimate"] = {"status": "needs input", "total_tax": None,
-                                     "message": "This estimate needs a full year of Swiss residence. Check your move dates and months before using it."}
+            message = "This estimate needs a full year of Swiss residence. Check your move dates and months before using it."
+            try:
+                _comparison_period(self.year, facts_from_answers(self.effective_answers()), None, None, None, None)
+            except tax_estimate.NeedsInput as exc:
+                if self.effective_answers().get("wt_permit_change", {}).get("value") in ("spouse_died", "separated_or_divorced"):
+                    message = f"Before estimating, please check {exc}."
+            except ValueError:
+                pass
+            self.data["estimate"] = {"status": "needs input", "total_tax": None, "message": message}
             self._save()
             return self.data["estimate"]
         basis = self.tax_basis(taxable_income_cantonal)

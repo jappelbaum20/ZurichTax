@@ -144,6 +144,11 @@ def _binding_with_dates(book, facts):
 
 def _comparison_period(year, facts, part_year, months, arrived, origin):
     """Resolve Swiss liability separately from the months of pay used by the monthly tariff."""
+    if facts.get("event") == "spouse_died" and facts.get("permit") not in ("swiss_citizen", "permit_c"):
+        if "previous_spouse_exempt" not in facts:
+            raise NeedsInput("whether your spouse was Swiss or had a C permit and lived in Switzerland before the death")
+        if facts["previous_spouse_exempt"] is not False:
+            raise NeedsInput("the tax office's assessment of the periods before and after your spouse's death")
     if facts.get("confirm_residence_months"):
         raise NeedsInput("how many months you lived in Switzerland. If you lived here all year but worked only part of it, answer 12")
     pending = [key.replace("_", " ") for key in ("arrival_date", "departure_date")
@@ -247,12 +252,14 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
         if not book.figures_allowed:
             raise MissingClaim("year pack")
         binding = _binding_with_dates(book, facts)
+        if facts and facts.get("payer_unasked"):
+            raise NeedsInput("whether each employer is based in Switzerland or confirmed subject to Swiss withholding")
+        if facts and facts.get("swiss_payer", True) is not True:
+            raise NeedsInput("the tax office's confirmation of the employer's withholding duty")
         for key, label in GROSS_CHECKS.items():
             if facts and facts.get(key, True) is not True:
                 raise NeedsInput(f"whether {label} is correct. Check it with payroll before comparing. "
                                  "Ask for a correction via ZHServices by the tariff correction deadline")
-        if facts and facts.get("swiss_payer", True) is not True:
-            raise NeedsInput("whether each employer is subject to Swiss withholding. Please check with the tax office")
         if facts and facts.get("civil_status") in ("married", "registered_partnership") and marital != "married":
             raise NeedsInput("please confirm the married tax tariff and your spouse's residence period")
         part_year, months_liable, paid_months, arrived_in_year, arrival_from = _comparison_period(
