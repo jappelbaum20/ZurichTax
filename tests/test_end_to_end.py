@@ -818,15 +818,21 @@ class ArrivalOriginJourneyTests(JourneyCase):
         j.answer("wt_gross_income", [dict(amount=60000, swiss_payer=True, previous_spouse_exempt=False)], change=True)
         self.assertEqual(self.open(2025).withholding_route()["route"], "withholding_only")
 
-    def test_survivor_needs_the_previous_exemption_for_a_split(self):
+    def test_survivor_always_needs_two_periods_but_not_always_a_return(self):
         j = self.start(wt_permit_change="spouse_died", wt_permit_change_date="10.06.2025", municipality_dec31="Zürich")
         self.assertEqual(j.withholding_route()["status"], "needs_facts")
-        for answer in (True, None, False):
-            j.answer("wt_gross_income", [{"amount": 60000, "swiss_payer": True, "previous_spouse_exempt": answer,
+        for answer, amount, route in ((True, 60000, "needs_advisor"), (None, 60000, "needs_advisor"),
+                                      (False, 60000, "withholding_only"), (False, 130000, "mandatory_nov")):
+            j.answer("wt_gross_income", [{"amount": amount, "swiss_payer": True, "previous_spouse_exempt": answer,
                                            "taxable_gross_correct": True, "rate_gross_correct": True}], change=True)
             result = j.run_voluntary_assessment(net_salary=50000, withheld_tax=3000, municipality="Zürich")
-            self.assertEqual(result["status"] == "ok", answer is False)
-            self.assertEqual(j.estimate(50000)["total_tax"] is not None, answer is False)
+            self.assertEqual(j.withholding_route()["route"], route)
+            self.assertIsNone(result["recommendation"])
+            self.assertFalse(result["tax_by_option_chf"])
+            self.assertIn("periods before and after", result["text"])
+            estimate = j.estimate(50000)
+            self.assertIsNone(estimate["total_tax"])
+            self.assertIn("periods before and after", estimate["message"])
 
     def test_changed_answers_also_invalidate_commute_and_stored_estimate(self):
         j = self.start(cross_border_move=False, municipality_dec31="Zürich", wt_departure_date="I'm staying")

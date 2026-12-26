@@ -145,8 +145,11 @@ def _binding_with_dates(book, facts):
 def _comparison_period(year, facts, part_year, months, arrived, origin, *, voluntary=True):
     """Resolve Swiss liability separately from the months of pay used by the monthly tariff."""
     event = facts.get("event")
-    if event in ("spouse_died", "separated_or_divorced") and facts.get("permit") not in ("swiss_citizen", "permit_c"):
-        if (event == "separated_or_divorced" and facts.get("spouse_swiss_or_c")
+    # W25 pp. 4–5: the assessment periods split regardless of withholding status.
+    if event == "spouse_died":
+        raise NeedsInput("the tax office's assessment of the periods before and after your spouse's death")
+    if event == "separated_or_divorced" and facts.get("permit") not in ("swiss_citizen", "permit_c"):
+        if (facts.get("spouse_swiss_or_c")
                 and facts.get("civil_status") in ("married", "registered_partnership") and facts.get("spouse_status") != "spouse_abroad"):
             if "living_separately" not in facts:
                 raise NeedsInput("whether you are living separately despite being married")
@@ -154,15 +157,12 @@ def _comparison_period(year, facts, part_year, months, arrived, origin, *, volun
                 raise NeedsInput("the tax office's decision on the reported separation")
         if "previous_spouse_exempt" not in facts:
             raise NeedsInput("whether your spouse was Swiss or had a C permit and lived in Switzerland before the change")
-        if event == "separated_or_divorced":
-            if facts["previous_spouse_exempt"] is None:
-                raise NeedsInput("the tax office's decision on the previous exemption")
-            if voluntary and facts["previous_spouse_exempt"]:
-                raise NeedsInput("You must file an ordinary return after separation. A voluntary request is unnecessary")
-            if facts.get("civil_status") in ("married", "registered_partnership"):
-                raise NeedsInput("the assessment status for separated spouses from the tax office")
-        elif facts["previous_spouse_exempt"] is not False:
-            raise NeedsInput("the tax office's assessment of the periods before and after your spouse's death")
+        if facts["previous_spouse_exempt"] is None:
+            raise NeedsInput("the tax office's decision on the previous exemption")
+        if voluntary and facts["previous_spouse_exempt"]:
+            raise NeedsInput("You must file an ordinary return after separation. A voluntary request is unnecessary")
+        if facts.get("civil_status") in ("married", "registered_partnership"):
+            raise NeedsInput("the assessment status for separated spouses from the tax office")
     if facts.get("confirm_residence_months"):
         raise NeedsInput("how many months you lived in Switzerland. If you lived here all year but worked only part of it, answer 12")
     pending = [key.replace("_", " ") for key in ("arrival_date", "departure_date")
