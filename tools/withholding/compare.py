@@ -25,6 +25,7 @@ from .routes import GROSS_CHECKS, _date, _request_deadline, other_income_warning
 from .tariff import correction_effect, estimate_withholding, suggest_code, tariff_questions, tariff_uncertainty
 
 ZERO = Decimal(0)
+REQUEST_MARGIN = Decimal(100)  # Our caution when comparing estimates, not a tax rule.
 BINDING_CLAIMS = ("wh.nov.voluntary.irrevocable", "wh.nov.voluntary.binds_later_years", "wh.nov.voluntary.late_request_final")
 
 
@@ -124,8 +125,9 @@ def standard_deductions(book: ClaimBook, *, net_salary, spouse_net_salary=0, mar
 def _binding_text(book: ClaimBook) -> str:
     for claim_id in BINDING_CLAIMS:
         book.claim(claim_id)
-    return ("If you ask for the ordinary assessment, you cannot take the request back, and the tax office then assesses you in the "
-            "ordinary way every following year until you are no longer taxed at source. If you ask too late, the tax at source "
+    return ("If you ask for the ordinary assessment, you cannot take the request back. It binds you in later years. "
+            "The tax office assesses you in the ordinary way every following year until you are no longer taxed at source. "
+            "If you ask too late, the tax at source "
             "stays final for that year (Zürcher Steuerbuch Nr. 87.3, Rz 15).")
 
 
@@ -291,7 +293,7 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
     ``tariff_code`` and ``gross_salary`` (gross pay in the year, before deductions) let the tool estimate the tax at
     source when ``withheld_tax`` is missing, and the effect of a corrected code (``correct_code``, or the code the
     ``facts`` point to). Full calendar months of liability can come from the dates or ``months_liable``; ``entry_exit_days`` (days in the entry or exit month) and ``one_off_pay`` refine the tariff estimate. For a 13th salary pass ``thirteenth`` as in ``estimate_withholding``."""
-    title = "Stay taxed at source or ask for an ordinary assessment?"
+    title = "Stay taxed at source, correct the tariff or request an ordinary assessment?"
     book = (book or load_book()).fresh()
     binding = ""
     filing_note = _filing_note(book.fresh(), other_income, facts) if book.figures_allowed else ""
@@ -303,6 +305,8 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
             raise NeedsInput("whether each employer is based in Switzerland or confirmed subject to Swiss withholding")
         if facts and facts.get("swiss_payer", True) is not True:
             raise NeedsInput("the tax office's confirmation of the employer's withholding duty")
+        intake_code = (facts or {}).get("tariff_code")
+        code_conflict = bool(intake_code and tariff_code and intake_code != tariff_code)
         if tariff_code and facts:
             if facts.get("tariff_code") and facts["tariff_code"] != tariff_code:
                 issue = tariff_uncertainty(facts)
@@ -333,7 +337,7 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
             binding += " The statement covers withholding. A code correction needs confirmed monthly rate income."
         if part_year and estimating and facts and facts.get("gross_irregular") and not dec(one_off_pay, "one-off pay"):
             raise NeedsInput("the one-off payment included in gross pay or the actual withholding statement")
-        if paid_months > months_liable and estimating:
+        if paid_months > months_liable:
             raise NeedsInput("please check the months of withholding, which exceed the months of Swiss liability")
         estimated_withheld = None
         if withheld_tax is None:
@@ -348,7 +352,7 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
                        dec(spouse_withheld_tax, "spouse withheld tax"), spouse_earns, part_year, tariff_mismatch, months_liable,
                        tariff_code, correct_code, gross_salary, facts, estimated_withheld, entry_exit_days, one_off_pay,
                        arrived_in_year, arrival_from, thirteenth, paid_months=paid_months, spouse_part_year=spouse_part_year,
-                       check_filing=bool(filing_note))
+                       check_filing=bool(filing_note), code_conflict=code_conflict)
     except MissingClaim as exc:
         reason = book.provisional_note if not book.figures_allowed else \
             f"The official rules for this are not in our {book.year} rule set yet (missing: {exc}), so no amount is given."
@@ -368,7 +372,8 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
 
 def _compare(book, title, net, withheld, deductions, marital, municipality, church, area, children_federal, supported_federal, other,
              wealth, spouse_net, spouse_withheld, spouse_earns, part_year, mismatch, months, tariff_code, correct_code, gross,
-             facts, estimated_withheld, entry_exit_days=None, one_off_pay=0, arrived_in_year=False, arrival_from=None, thirteenth=None, *, paid_months, spouse_part_year, check_filing) -> Result:
+             facts, estimated_withheld, entry_exit_days=None, one_off_pay=0, arrived_in_year=False, arrival_from=None, thirteenth=None, *,
+             paid_months, spouse_part_year, check_filing, code_conflict) -> Result:
     if net <= 0:
         raise NeedsInput("net salary must be above zero")
     if withheld < 0:
@@ -380,7 +385,14 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
             raise NeedsInput("whether your spouse lived in Switzerland for the whole year")
         if spouse_part_year:
             raise NeedsInput("a part year for a couple cannot be quantified yet. Ask the tax office before sending a request")
-    target = correct_code or (suggest_code(facts) if facts else None)
+    inferred = suggest_code(facts) if facts else None
+    target = correct_code or inferred
+    applied = tariff_code or (facts or {}).get("tariff_code")
+    confirmed = (inferred is not None and applied is not None and inferred == applied.upper().replace(" ", "")
+                 and not code_conflict and not mismatch and not tariff_questions(facts)
+                 and facts.get("simple_rate", True) is True
+                 and all(facts.get(key, True) is True for key in GROSS_CHECKS)
+                 and (not correct_code or inferred == correct_code.upper().replace(" ", "")))
     same = bool(tariff_code and target) and target.upper().replace(" ", "") == tariff_code.upper().replace(" ", "")
     fix = None
     if tariff_code and target and gross is not None and not same:
@@ -465,8 +477,7 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
                      "statement did not give it. " + " ".join(estimated_withheld.notes))
     effect = withheld_all - ordinary
     stay_opt = Option("stay", "Stay taxed at source", None, None,
-                      {"cantonal_municipal": None, "federal": None, "total": ZERO, "note": f"tax at source {chf(withheld_all)}"},
-                      f"Tax withheld {chf(withheld_all)}." if check_filing else f"Tax withheld {chf(withheld_all)}; nothing to file.")
+                      {"cantonal_municipal": None, "federal": None, "total": ZERO, "note": f"tax at source {chf(withheld_all)}"})
     nov_opt = Option("voluntary_nov", "Ask for an ordinary assessment", claims_c + extra_c, claims_f + extra_f,
                      {"cantonal_municipal": None, "federal": None, "total": effect,
                       "note": f"estimated ordinary tax {chf(ordinary)} against {chf(withheld_all)} withheld"},
@@ -482,7 +493,7 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
                       f"{chf(abs(corr_total))} {'refunded' if corr_total >= 0 else 'still to pay'}.")
         if estimated_withheld is None:
             corr_note += " " + " ".join(fix["correct"].notes)
-    elif same:
+    elif confirmed:
         corr_note += " The code matches. Check taxable gross pay and the gross pay used for the rate separately."
     else:
         corr_note += " The amount cannot be quantified yet: we need your tariff code, the code your facts point to, and your gross pay."
@@ -495,25 +506,60 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
     options = [stay_opt, nov_opt, corr_opt]
     tax_by = {"stay": withheld_all, "voluntary_nov": ordinary,
               "tariff_correction": None if corr_total is None else withheld_all - corr_total}
-    # without the municipal wealth share the cost of an ordinary assessment is understated
-    if wealth > 0:
-        status, pick = "partial", None
+    # Compare existing option totals. A recommendation never selects or approves an option.
+    corrected = tax_by["tariff_correction"]
+    status, pick = ("partial" if wealth > 0 else "ok"), None
+    caution = f"We use a margin of {chf(REQUEST_MARGIN)} as a precaution. It is not an official figure."
+    clarify = "Please clarify the code first with payroll or the tax office."
+    irregular = (facts or {}).get("gross_irregular")
+    unplaced = irregular and dec(irregular, "irregular pay") != dec(one_off_pay, "one-off pay")
+    if corrected is not None:
+        reason = (f"Estimated tax after a tariff correction is {chf(corrected)}. "
+                  f"An ordinary assessment would cost {'at least ' if wealth else 'about '}{chf(ordinary)}.")
+        if unplaced:
+            reason += " Check which month included the one-off payment."
+        if code_conflict or unplaced or (inferred and inferred != target.upper().replace(" ", "")):
+            reason += " " + clarify
+        elif corrected < withheld_all and corrected <= ordinary + REQUEST_MARGIN:
+            pick = "tariff_correction"
+            reason += " I recommend asking for a tariff correction."
+            if corrected > ordinary:
+                reason += " The difference is too small to justify an irrevocable request. " + caution
+        else:
+            if corrected >= withheld_all:
+                reason += " A correction would not reduce the tax withheld."
+            if ordinary < corrected and not wealth:
+                reason += f" The ordinary assessment is {chf(corrected - ordinary)} less than the corrected tax."
+            reason += " " + clarify
+    elif wealth > 0:
         reason = (f"Your estimated ordinary tax is {chf(ordinary)} plus the municipal wealth share we cannot quantify, against "
                   f"{chf(withheld_all)} withheld, so I cannot name a winner.")
-    elif effect > 0:
-        status, pick = "ok", "voluntary_nov"
-        reason = (f"With your deductions the ordinary tax is about {chf(ordinary)}, which is {chf(effect)} less than the "
-                  f"{chf(withheld_all)} withheld. The saving only counts if the request is on time and every deduction is proven.")
-    elif effect == 0:
-        status, pick = "ok", "stay"
-        reason = ("The two routes cost about the same." if check_filing else
-                  "The two routes cost about the same, so staying at source is simpler and does not bind later years.")
+        if not confirmed:
+            reason += " " + clarify
     else:
-        status, pick = "ok", "stay"
+        if effect > 0:
+            reason = (f"With your deductions the ordinary tax is about {chf(ordinary)}, which is {chf(effect)} less than the "
+                      f"{chf(withheld_all)} withheld.")
+        elif effect == 0:
+            reason = f"The two routes cost about the same. Both amounts are {chf(ordinary)}."
+        else:
+            reason = (f"An ordinary assessment would cost about {chf(-effect)} more: the ordinary tax is about {chf(ordinary)} against "
+                      f"{chf(withheld_all)} withheld.")
+        if not confirmed:
+            reason += " " + clarify
+        elif estimated_withheld is not None or unplaced:
+            reason += " I cannot tell how accurate this estimate is. Check the monthly payments against your withholding statement before deciding."
+        elif abs(effect) <= REQUEST_MARGIN:
+            reason += " The difference is too small to decide on. " + caution
+        elif effect > 0 and not check_filing:
+            pick = "voluntary_nov"
+            reason += " I recommend requesting an ordinary assessment if you can prove the deductions and apply on time. " + caution
+        elif effect < 0 and not check_filing:
+            pick = "stay"
+            reason += " I recommend staying taxed at source."
+    if effect < 0 and corrected is None:
         mult = book.value("wh.params.municipal_avg_church" if church not in ("none", None, "") else "wh.params.municipal_avg_no_church")
-        reason = (f"An ordinary assessment would cost about {chf(-effect)} more: the ordinary tax is about {chf(ordinary)} against "
-                  f"{chf(withheld_all)} withheld. Your deductions are not enough, and your own municipal tax rate is applied instead "
-                  f"of the average of {mult}% built into the withholding tariff. Asking would also bind the following years.")
+        notes.append(f"An ordinary assessment uses your own municipal tax rate instead of the average of {mult}% in the withholding tariff.")
         book.claim("wh.params.professional_pct")
     if other > 0:
         notes.append(f"Income outside your salary of {chf(other)} is included in the ordinary tax.")

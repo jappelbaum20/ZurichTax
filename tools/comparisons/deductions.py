@@ -273,8 +273,10 @@ def check_childcare(*, children: Sequence[Mapping], tax: Mapping | None = None, 
                           (FED, "childcare.half_cap.dbst" if half else "childcare.cap.dbst")):
             total[j] += min(cost, book.value(cap_id, j))
     if blocked:
-        reason = (f"The cantonal childcare deduction is {chf(total[ZH])}. The federal amount for the other children "
-                  f"is {chf(total[FED])}. The federal total is still open.")
+        reason = f"The cantonal childcare deduction is {chf(total[ZH])}."
+        if total[FED]:
+            reason += f" The federal amount for the other children is {chf(total[FED])}."
+        reason += " The federal total is still open."
         return Result("childcare", check_childcare.title, "partial",
                       [Option("claim", "Claim the childcare costs", total[ZH], None)], reason=reason, blocked=blocked)
     options, pick = _claim_or_not(book, tax, "childcare", "", "Claim the childcare costs", total[ZH], total[FED])

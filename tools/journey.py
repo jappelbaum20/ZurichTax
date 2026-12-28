@@ -615,7 +615,7 @@ class Journey:
             result = compare_voluntary_nov(**facts, book=self._claim_book())
         except (TypeError, ValueError, KeyError, ArithmeticError) as exc:
             reason = str(exc) if isinstance(exc, tax_estimate.NeedsInput) else "Please check the facts given for this comparison."
-            result = VoluntaryResult("voluntary_nov", "Stay taxed at source or ask for an ordinary assessment?",
+            result = VoluntaryResult("voluntary_nov", "Stay taxed at source, correct the tariff or request an ordinary assessment?",
                                      CANNOT, reason=reason, blocked=[reason])
             book = self._claim_book()
             if deadline_facts is not None and book.figures_allowed:
@@ -719,6 +719,8 @@ class Journey:
         for key, entry in sorted(self.data["choices"].items()):
             res = entry["result"]
             text.append(f"- {res.get('title', key)}: your choice: {entry['choice'] or 'none yet'}. {res.get('reason', '')}")
+            if key == "voluntary_nov" and res.get("binding"):
+                text.append(res["binding"])
         warning = (self.data.get("estimate") or {}).get("federal_warning")
         if warning and not any(warning in line for line in text):
             text.append(warning)

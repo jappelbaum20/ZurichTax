@@ -5,14 +5,14 @@ Plain language. Show these as written; fill in only the bracketed parts. Amounts
 
 ## nov_comparison_intro
 
-You are taxed at source. I can compare two ways in francs: staying as you are, or asking the tax office for an ordinary
+You are taxed at source. I can compare staying as you are, correcting your tariff and asking for an ordinary
 assessment (nachträgliche ordentliche Veranlagung). Nothing is requested until you decide.
 
 ## nov_comparison_result
 
 Stay taxed at source: CHF [withheld amount] already taken.
 Ask for an ordinary assessment: about CHF [estimated ordinary tax].
-Difference: about CHF [difference] [less / more] with an ordinary assessment.
+Ask for a tariff correction: [estimated corrected tax or reason no amount is available].
 
 [reason]
 
@@ -34,7 +34,7 @@ that year.
 
 ## nov_choice
 
-Choice for your approval (deduction choices): [stay taxed at source / ask for an ordinary assessment]
+Choice for your approval (deduction choices): [stay taxed at source / ask for a tariff correction / ask for an ordinary assessment / undecided]
 
 Reason: [one or two sentences]
 

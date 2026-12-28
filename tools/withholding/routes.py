@@ -608,7 +608,8 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
         end = departure if departure and departure.year == year else date(year, 12, 31)
         if origin == "abroad" and arrival and arrival.year == year and not departure:
             # income counts from the arrival date; the entry month counts by its days out of 30, as the tariff does
-            months = Decimal(_months_between(start, end) - 1) + Decimal(_entry_days(arrival)) / 30
+            days = 30 if arrival.day == 1 else _entry_days(arrival)
+            months = Decimal(_months_between(start, end) - 1) + Decimal(days) / 30
             shown = f"{months:.2f}".rstrip("0").rstrip(".")
             notes.append(f"We counted {shown} month(s) in Switzerland from your arrival date: the days of the arrival month count out of 30. "
                          "Tell us if your employer counted differently.")
@@ -633,11 +634,22 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
     if facts.get("swiss_payer", True) is not True:
         gross = facts.get("confirmed_gross", Decimal(0))
         irregular = min(irregular, gross)
+    # The sources require annualisation but do not give a day convention for this test.
+    # Flag a partial month when one month's difference could change the result.
+    partial_month = (arrival and arrival.day != 1) or (departure and (departure + timedelta(days=1)).day != 1)
+    day_warning = (f"The official guidance does not say how to count partial months for the {chf(threshold)} test. "
+                   "Ask the tax office whether you must file a full return.")
+
+    def check_days(amount):
+        if partial_month and abs(amount - threshold) * months <= threshold and day_warning not in warnings:
+            warnings.append(day_warning)
+
     own_test = None
     if gross is None:
         needs.append("your gross income for the year from all employers, before any deduction")
     else:
         own_test = annualised(dec(gross), dec(irregular))
+        check_days(own_test)
         if part_year and gross:
             notes.append(f"For the {chf(threshold)} test we scaled your income of {chf(dec(gross))} over {str(months) if isinstance(months, int) else format(months, '.2f')} month(s) up to "
                          f"twelve months: {chf(own_test)}. One-off payments are not scaled.")
@@ -652,6 +664,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
             needs.append("your spouse's gross income for the year")
         else:
             spouse_test = annualised(dec(spouse_gross), Decimal(0)) if part_year else dec(spouse_gross)
+            check_days(spouse_test)
             if part_year:
                 warnings.append(f"The {chf(threshold)} test for your spouse may be wrong if you lived in Switzerland for "
                                 "different months or your spouse received a one-off payment. "

@@ -262,7 +262,7 @@ class CompareWithTariffTests(unittest.TestCase):
         inputs = dict(net_salary=40000, months_liable=6, insurance_paid=3000, subsidy_remaining=0, pension_contributions=True)
         regular = standard_deductions(BOOK, **inputs)
         result = compare_voluntary_nov(**args, deductions=regular)
-        self.assertEqual(result.recommendation, "stay")
+        self.assertIsNone(result.recommendation)
         self.assertEqual(result.option("voluntary_nov").deduction_cantonal, D(2650))
         self.assertEqual(result.option("voluntary_nov").deduction_federal, D(2100))
         self.assertEqual(result.tax_by_option["voluntary_nov"], D("4841.945"))
@@ -368,7 +368,7 @@ class CompareWithTariffTests(unittest.TestCase):
         self.assertEqual(res.status, "ok")
         self.assertEqual(res.tax_by_option["voluntary_nov"].quantize(CENT), D("4103.58"))
         self.assertEqual(res.option("voluntary_nov").tax_effect["total"].quantize(CENT), D("-1103.58"))
-        self.assertEqual(res.recommendation, "stay")
+        self.assertIsNone(res.recommendation)
         self.assertIn("reading", res.text())  # labelled as our interpretation
         for cid in ("wh.part_year.annualise_for_rate", "wh.part_year.irregular_not_annualised"):
             self.assertIn(cid, res.claims_used)

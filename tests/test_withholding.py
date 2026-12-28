@@ -489,7 +489,7 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual([d["id"] for d in deductions], ["professional_flat_own", "insurance", "pillar_3a"])
         result = compare_voluntary_nov(net_salary=80000, withheld_tax=9000, deductions=deductions, municipality="Zürich")
         self.assertEqual(result.status, "ok")
-        self.assertEqual(result.recommendation, "voluntary_nov")
+        self.assertIsNone(result.recommendation)
         # (exact: 3'356.36 x 2.17 = 7'283.3012, so 8'207.1512 and 792.8488; compared to the cent)
         cent = D("0.01")
         self.assertEqual(result.option("voluntary_nov").tax_effect["total"].quantize(cent), D("792.85"))
@@ -509,7 +509,7 @@ class ComparisonTests(unittest.TestCase):
         # Ordinary total 4'125.17 + 348.00 = 4'473.17 -> 473.17 MORE than the 4'000 withheld.
         deductions = standard_deductions(BOOK.fresh(), net_salary=50000)
         result = compare_voluntary_nov(net_salary=50000, withheld_tax=4000, deductions=deductions, municipality="Zürich")
-        self.assertEqual(result.recommendation, "stay")
+        self.assertIsNone(result.recommendation)
         self.assertEqual(result.option("voluntary_nov").tax_effect["total"], D("-473.17"))
         self.assertIn("473.17 more", result.text())
         self.assertIn("bind", result.text())  # a request binds the following years

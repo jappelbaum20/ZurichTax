@@ -276,7 +276,9 @@ class Result:
                         parts.append(f"deduction {chf(o.deduction_cantonal)} for canton and municipality, "
                                      f"{chf(o.deduction_federal)} for federal tax")
                 effect = o.tax_effect
-                if effect and effect.get("total") is not None:
+                if self.comparison_id == "voluntary_nov" and effect and effect.get("note"):
+                    parts.append(effect["note"])
+                elif effect and effect.get("total") is not None:
                     parts.append(f"about {chf(effect['total'])} less tax")
                 elif effect and effect.get("note"):
                     parts.append(effect["note"])
