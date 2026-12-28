@@ -11,6 +11,7 @@ import hashlib
 import inspect
 import json
 import os
+from collections import Counter
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
@@ -71,15 +72,28 @@ def _read(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf8"))
 
 
+def _absent(path: Path) -> bool:
+    """Only absence qualifies. Leave unreadable files and broken links to the normal source check."""
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+    return False
+
+
 class ClaimBook:
     """The year pack's claims and tables, read-only, with a record of what was used."""
 
     def __init__(self, year: int, claims: Mapping[str, Mapping], tables: Mapping[str, Mapping],
                  documents: Mapping[str, Mapping], *, status: str, label: str, figures_allowed: bool,
                  provisional_note: str, verified: bool | None = None, problems: Sequence[str] = (),
-                 origin: Mapping[str, str] | None = None, file_status: Mapping[str, str] | None = None):
+                 origin: Mapping[str, str] | None = None, file_status: Mapping[str, str] | None = None,
+                 display_claims: Mapping[str, Mapping] | None = None):
         self.year = year
         self._claims = dict(claims)
+        self._display_claims = dict(display_claims or {})
         self._tables = dict(tables)
         self.documents = dict(documents)
         self.status = status
@@ -118,21 +132,38 @@ class ClaimBook:
         documents = dict(lock["documents"])
         origin = {cid: "rules" for cid in claims}
         file_status = {"rules": policy.status}
-        for cf in year_pack.claim_files(pack):
-            data = _read(cf.path)
-            file_status[cf.id] = cf.status
-            for cid, item in data.get("claims", {}).items():
-                claims[cid] = item
-                origin[cid] = cf.id
-            for tid, item in data.get("tables", {}).items():
-                tables[tid] = item
-                origin[tid] = cf.id
-            documents.update(data.get("documents", {}))
-        book = cls(year, claims, tables, documents, status=policy.status, label=policy.label,
-                   figures_allowed=True, provisional_note=policy.message, origin=origin, file_status=file_status)
         directory = source_dir or os.environ.get("TAX_SKILL_SOURCE_DIR")
         if require_sources and not directory:
             directory = year_pack.ROOT / "documents" / "official"
+        files = [(cf, _read(cf.path)) for cf in year_pack.claim_files(pack)]
+        pins = [documents] + [data.get("documents", {}) for _, data in files]
+        ids = Counter(key for group in pins for key in group)
+        names = Counter(doc["cache_filename"] for group in pins for doc in group.values())
+        display_claims = {}
+        for cf, data in files:
+            display = data.get("display_only") is True
+            own = data.get("documents", {})
+            missing = set()
+            if display and directory:
+                missing = {key for key, doc in own.items()
+                           if ids[key] == 1 and names[doc["cache_filename"]] == 1
+                           and _absent(Path(directory) / doc["cache_filename"])}
+            # Even when one pin is absent, verify every remaining pin for altered bytes.
+            documents.update({key: doc for key, doc in own.items() if key not in missing})
+            if missing:
+                continue
+            file_status[cf.id] = cf.status
+            target = display_claims if display else claims
+            for cid, item in data.get("claims", {}).items():
+                target[cid] = item
+                origin[cid] = cf.id
+            if not display:
+                for tid, item in data.get("tables", {}).items():
+                    tables[tid] = item
+                    origin[tid] = cf.id
+        book = cls(year, claims, tables, documents, status=policy.status, label=policy.label,
+                   figures_allowed=True, provisional_note=policy.message, origin=origin, file_status=file_status,
+                   display_claims=display_claims)
         if directory:
             book.verified, book.problems = book.verify_sources(directory)
             mismatches = [p for p in book.problems if "does not match" in p]
@@ -162,16 +193,16 @@ class ClaimBook:
         other = ClaimBook(self.year, self._claims, self._tables, self.documents, status=self.status, label=self._label,
                           figures_allowed=self.figures_allowed, provisional_note=self.provisional_note,
                           verified=self.verified, problems=self.problems, origin=self._origin,
-                          file_status=self._file_status)
+                          file_status=self._file_status, display_claims=self._display_claims)
         return other
 
     # -- lookup
     def has(self, claim_id: str) -> bool:
-        return claim_id in self._claims
+        return claim_id in self._claims or claim_id in self._display_claims
 
     def reviewed_value(self, claim_id: str) -> Decimal | None:
         """Read optional display data without recording a calculation dependency."""
-        item = self._claims.get(claim_id)
+        item = self._display_claims.get(claim_id) or self._claims.get(claim_id)
         if self.status != "reviewed" or not item or item.get("tax_year") != self.year:
             return None
         if self._file_status.get(self._origin.get(claim_id)) != "reviewed":

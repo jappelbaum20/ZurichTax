@@ -137,7 +137,9 @@ class OnboardingTests(TempRules):
         manifest["claim_files"] = [{"id": "collection", "file": name, "status": "candidate", "review_receipt": None}]
         (base / "pack.json").write_text(json.dumps(manifest), encoding="utf8")
         self.run_onboarding()
-        book = ClaimBook.load(2026, root=self.root, source_dir=self.pdf_dir)
+        # Isolate draft status from the separate missing-cache check.
+        with mock.patch.dict(os.environ, {"TAX_SKILL_SOURCE_DIR": ""}):
+            book = ClaimBook.load(2026, root=self.root)
         self.assertEqual(book.status, "candidate")
         self.assertTrue(book.has("collection.dbst.minimum_amount"))
         self.assertEqual(federal_warning(book, Decimal(24)), "")
