@@ -2,7 +2,7 @@
  "schema_version": 1,
  "year": 2025,
  "status": "reviewed",
- "status_reason": "Source review recorded on 2026-11-13 (independent AI source reviewer (did not build or correct the pack); not a tax professional or the tax office); rules, field map, source lock and claim files carry a receipt whose hashes match the files. Open interpretations are listed in REVIEW-QUEUE.md.",
+ "status_reason": "Source review recorded on 2026-11-13 (independent AI source reviewer (did not build or correct the pack); not a tax professional or the tax office); rules, field map, source lock and claim files carry a receipt whose hashes match the files. Open interpretations are listed in REVIEW-QUEUE.md. The separate collection file was reviewed on 2026-12-28.",
  "files": {
   "rules": "zh-2025.json",
   "field_map": "field-map-zh.json",
@@ -49,8 +49,14 @@
   {
    "id": "collection",
    "file": "collection-2025.json",
-   "status": "candidate",
-   "review_receipt": null
+   "status": "reviewed",
+   "review_receipt": {
+    "reviewer": "independent AI source reviewer (did not build or correct the claim); not a tax professional or the tax office",
+    "date": "2026-12-28",
+    "sha256": "1baccacb06deea9fae574f2e80a22a1eb1e72ceb3f74235be476ee2d8f181b8a",
+    "scope": "Checked rules/2025/collection-2025.json (commit 6fc12391f13cdefea2f2c6a99a388ec2e233cf01, reviewed bytes sha256 db56420d91c822685b5ee5ff14b0a94ab06861d77be8a78161cbc5e62c705da8) against the local cached official Federal Direct Tax Act PDF (fedlex-dbg-1991-1184-20250101.pdf, no network fetch): verified file sha256 (fb9c592497c5d060f2c88a1111e48918f40996cae889d773009b5a839c7d2521), byte size (965242), PDF page count (100), title and version date on p. 1 (DBG SR 642.11, Stand am 1. Januar 2025, AS 1991 1184), official Fedlex URL host and ELI structure, exact German quote ('Steuerbeträge unter 25 Franken werden nicht erhoben.') on PDF p. 29 / printed p. 29 / 100 under Art. 36 para. 3 in Zweiter Teil (Besteuerung der natürlichen Personen), value ('25'), unit ('CHF'), federal-only jurisdiction (['DBST']), source_tier 3, tax_year 2025 applicability, display_only true, absence of contradictions or duplicate IDs across all six other 2025 rule files, and byte-identity of those six rule files with commit 7a5a9227.",
+    "reviewed_sha256": "db56420d91c822685b5ee5ff14b0a94ab06861d77be8a78161cbc5e62c705da8"
+   }
   }
  ],
  "source_tiers": {

@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "tax_year": 2025,
- "candidate_only": true,
+ "candidate_only": false,
  "display_only": true,
  "note": "For the collection warning only. Does not adjust the tax estimate.",
  "documents": {

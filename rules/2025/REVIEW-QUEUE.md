@@ -309,7 +309,7 @@ The two proposed `zh-2025.json` edits below require a new independent review rec
 
 ## Separate review for the federal collection warning
 
-`collection-2025.json` requires its own review against DBG Art. 36 para. 3.
+`collection-2025.json` was reviewed on its own against DBG Art. 36 para. 3 on 28 December 2026. The receipt is in `pack.json`.
 
 | Claim id | Document | PDF page | Quoted sentence |
 |---|---|---|---|

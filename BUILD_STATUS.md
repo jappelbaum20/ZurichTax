@@ -6,7 +6,7 @@ what was run, on which platform, with what result, and what is still open. Goal 
 
 ## 2025.2.2 source list
 
-The pack lists 25 public files. The fourth claim file covers only the federal collection warning and requires its own review before the warning appears.
+The pack lists 25 public files. The fourth claim file covers only the federal collection warning. An independent AI reviewer checked it against the federal act on 28 December 2026.
 
 ## 2025.1 install files
 
@@ -24,7 +24,7 @@ The private native skill ZIP includes all 24 public source files for 2025. Each 
 
 ## Known limits
 
-- The 2025 core pack is `reviewed`. The original six files (rules, field map, source lock, extension, withholding, withholding tariff)
+- The 2025 pack is `reviewed`. The original six files (rules, field map, source lock, extension, withholding, withholding tariff)
   carry a recorded review of 13 November 2026. The review was done by an independent AI reviewer against the pinned official documents. It was not done by a tax professional or the tax office, and the disclaimer still applies. Figures are no longer labelled provisional and the
   filing gate opens after the three approvals. A taxpayer's own facts, the screen map and open interpretations (church
   rate derivation, rounding of Zürich taxable income, municipal and church share of the wealth tax) are not settled by
