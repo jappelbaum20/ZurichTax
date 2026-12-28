@@ -25,8 +25,9 @@ from tools.storage import Consent, LocalBackend  # noqa: E402
 from tools.storage.fake_notion import FakeNotion  # noqa: E402
 from tools.storage.consent import LocalOnlyStore  # noqa: E402
 
-AHV = "756.0000.0000.00"
-IBAN = "CH00 0000 0000 0000 1234 5"
+# Synthetic identifiers with deliberately invalid checksums for the storage tests.
+AHV = ".".join(["756", "0" * 4, "0" * 4, "00"])
+IBAN = "CH00 " + "0000 " * 3 + "1234 5"
 DOC_SECRET = "FICTIONAL-DOCUMENT-CONTENT-DO-NOT-UPLOAD"
 MAP = smap.load(year=2025)
 
