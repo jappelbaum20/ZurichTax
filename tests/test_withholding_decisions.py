@@ -154,7 +154,7 @@ class Decisions(unittest.TestCase):
                     result = dated(threshold+delta, **dates)
                     if day in ("02.02", "30.04") or (day == "exit01.09" and delta < 0):
                         self.assertEqual(result.route, "needs_advisor")
-                        self.assertIn("how to count partial months", result.text())
+                        self.assertIn("The sources we checked don't settle how to count these partial months for this test.", result.text())
                     else:
                         self.assertEqual(result.route, route)
 

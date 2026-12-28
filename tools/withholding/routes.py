@@ -263,12 +263,15 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
 # ------------------------------------------------------------------------------------------ helpers
 def partial_month_dates(arrival_in_year, departure, origin, year):
     partial = []
-    if origin != "canton":
-        if arrival_in_year and arrival_in_year.year == year and arrival_in_year.day != 1:
-            partial.append(f"arrival on {arrival_in_year:%d.%m.%Y}")
-        if departure and departure.year == year and (departure + timedelta(days=1)).day != 1:
-            partial.append(f"departure on {departure:%d.%m.%Y}")
+    if origin != "canton" and arrival_in_year and arrival_in_year.year == year and arrival_in_year.day != 1:
+        partial.append(f"arrival on {arrival_in_year:%d.%m.%Y}")
+    if departure and departure.year == year and (departure + timedelta(days=1)).day != 1:
+        partial.append(f"departure on {departure:%d.%m.%Y}")
     return partial
+
+
+def _months_text(count, qualifier=""):
+    return f"{count} {qualifier}month{'s' if count != 1 else ''}"
 
 
 def _months_between(start: date, end: date) -> int:
@@ -415,9 +418,13 @@ def _advisor(reason: str, why_not_settled: str, book: ClaimBook, *claims: str, f
                          advisor_reason=why_not_settled, flags=flags or [])
 
 
+def _other_income_context(limit: Decimal) -> str:
+    return (f"Your other income is below Zurich's limit of {chf(limit)}, but the federal circular "
+            "(KS 45, section 11.2, pp. 64–65) gives no minimum for this income.")
+
+
 def other_income_warning(limit: Decimal, deadline: str, *, below_limit: bool = True) -> str:
-    context = (f"Your other income is below Zurich's limit of {chf(limit)}, but the federal circular "
-               "(KS 45, section 11.2, pp. 64–65) gives no minimum for this income. " if below_limit else "")
+    context = _other_income_context(limit) + " " if below_limit else ""
     return (context + "Please ask the tax office in writing whether you must file a full return. "
             f"If you must file, request the forms no later than {deadline}, even if you have left Switzerland.")
 
@@ -602,10 +609,13 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
     if origin == "canton" and arrival_in_year and facts.get("cross_border_move") is True:
         raise NeedsInput("when you moved into Switzerland and when you changed cantons, so the income period can be checked")
     if origin == "canton":
-        # from another canton: Zürich taxes the whole year, the income of the whole year counts, nothing is scaled
+        # The move between cantons does not change the start of Swiss liability.
         _use(book, "wh.part_year.arrival_from_canton_whole_year", "wh.part_year.arrival_from_canton_declare_whole_income")
-        notes.append("You moved to Zürich from another canton, so Zürich taxes the whole of the year and the income of the whole year "
-                     "counts for the limit, including the time before the move. We do not scale it up.")
+        if departure:
+            notes.append("Your move between cantons did not shorten your Swiss tax year. We count from 1 January until you left Switzerland.")
+        else:
+            notes.append("You moved to Zürich from another canton, so Zürich taxes the whole of the year and the income of the whole year "
+                         "counts for the limit, including the time before the move. We do not scale it up.")
         arrival = None
         months = 12 if not departure else months
     elif origin == "abroad":
@@ -617,7 +627,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
     invalid_months = False
     uncertain = False
     if partial:
-        start = arrival_in_year or date(year, 1, 1)
+        start = arrival if arrival and arrival.year == year else date(year, 1, 1)
         end = departure or date(year, 12, 31)
         if end < start:
             raise NeedsInput("your arrival and departure dates, as departure is before arrival")
@@ -628,13 +638,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
         start = arrival if arrival and arrival.year == year else date(year, 1, 1)
         end = departure if departure and departure.year == year else date(year, 12, 31)
         months = _months_between(start, end)
-        if origin == "abroad" and arrival and arrival.year == year and not departure:
-            months = Decimal(months)
-            notes.append(f"We counted {months} month(s) in Switzerland from your arrival date: the days of the arrival month count out of 30. "
-                         "Tell us if your employer counted differently.")
-        else:
-            notes.append(f"We counted {months} month(s) in Switzerland from your dates, with a part month counted as a full month. "
-                         "Tell us if your employer counted differently.")
+        notes.append(f"We counted {_months_text(months)} in Switzerland from your dates.")
     book.flag("wh.nov.mandatory.threshold_reached")
     book.claim("nov.gross_income.threshold")
 
@@ -649,7 +653,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
         if partial:
             # Compare before division so reaching the threshold exactly counts.
             regular = (gross - irregular) * 12
-            if regular > 0 and (not full or (threshold - irregular) * full <= regular < (threshold - irregular) * touched):
+            if regular > 0 and (threshold - irregular) * full <= regular < (threshold - irregular) * touched:
                 uncertain = True
                 return None
             return regular / touched + irregular  # lower bound, never a choice of day convention
@@ -668,7 +672,7 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
     else:
         own_test = annualised(dec(gross), dec(irregular))
         if part_year and gross and not partial:
-            notes.append(f"For the {chf(threshold)} test we scaled your income of {chf(dec(gross))} over {str(months) if isinstance(months, int) else format(months, '.2f')} month(s) up to "
+            notes.append(f"For the {chf(threshold)} test we scaled your income of {chf(dec(gross))} over {_months_text(months)} up to "
                          f"twelve months: {chf(own_test)}. One-off payments are not scaled.")
         if own_test is not None and own_test >= threshold:
             triggers.append({"id": "gross_income", "label": f"your gross income of {'at least ' if partial else ''}{chf(own_test)} reaches {chf(threshold)}",
@@ -730,8 +734,8 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
     # ---- mandatory NOV -------------------------------------------------------------------------
     notes.extend(questions + referrals)
     if invalid_months:
-        check = (f"Please check the number of months you lived in Switzerland. Your dates cover {full} full "
-                 f"calendar months and touch {touched} calendar months.")
+        check = ("Please check the number of months you lived in Switzerland. "
+                 f"Your dates cover {_months_text(full, 'full calendar ')} and touch {_months_text(touched, 'calendar ')}.")
         if not triggers:
             return RouteDecision(None, "needs_facts", missing=[check], flags=flags + ["check_residence_months"])
         notes.append(check)
@@ -763,19 +767,38 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
             binding_note="This stays the same in later years until you stop being taxed at source, even if the figures drop below the limits.",
             triggers=[{k: v for k, v in t.items() if k != "ask_for_forms"} for t in triggers], notes=notes, flags=flags)
 
-    if uncertain:
+    # When payroll status is open, confirmed pay alone may understate the filing duty.
+    duty = ""
+    if (questions or referrals) and facts.get("gross_income") is not None:
+        total = annualised(dec(facts["gross_income"]), dec(facts.get("gross_irregular") or 0))
+        if total is not None and total >= threshold:
+            _, correction = _request_deadline(book, year)
+            duty = f"You must file a full return. Ask for the forms by {correction} if they do not arrive."
+    if uncertain and not duty:
         due, march = _request_deadline(book, year)
         _, voluntary = _request_deadline(book, year, voluntary_facts=facts)
+        deadlines = (f"If you must file, request the forms no later than {march}, even if you have left Switzerland. "
+                     f"Voluntary ordinary assessment deadline: {voluntary} Tariff correction deadline: {march}.")
+        if needs or questions:
+            return RouteDecision(None, "needs_facts", missing=needs + questions + referrals, deadline=due,
+                                 deadline_text=deadlines, flags=flags + ["check_residence_months"])
         decision = _advisor(
-            "Partial months: " + " and ".join(partial) + ".",
-            f"The official guidance does not say how to count partial months for the {chf(threshold)} test. "
+            ("Partial month: " if len(partial) == 1 else "Partial months: ") + " and ".join(partial) + ".",
+            f"It is unclear whether the {chf(threshold)} limit is reached. "
+            "The sources we checked don't settle how to count these partial months for this test. "
             "Ask the tax office in writing whether you must file a full return.",
             book, "wh.nov.mandatory.request_for_other_triggers", "wh.recalc.zh_deadline",
             flags=flags + ["check_residence_months"])
         decision.deadline = due
-        decision.deadline_text = (f"If you must file, request the forms no later than {march}, even if you have left Switzerland. "
-                                  f"Voluntary ordinary assessment deadline: {voluntary} Tariff correction deadline: {march}.")
-        decision.notes.extend(questions + referrals)
+        decision.deadline_text = deadlines
+        decision.notes.extend(notes)
+        income_limit = book.value("nov.other_income.threshold")
+        if 0 < dec(other) < income_limit:
+            decision.notes.append(_other_income_context(income_limit))
+        if facts.get("foreign_property") is True:
+            book.claim("wh.foreign.property_declared")
+            decision.notes.append("You own property abroad. The official texts we use do not say whether income or value of property abroad "
+                                  "counts towards the limits that make an ordinary assessment mandatory.")
         return decision
 
     # ---- not mandatory: facts that would have decided it must be known --------------------------
@@ -783,10 +806,6 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
         due, correction = _request_deadline(book, year)
         _, voluntary = _request_deadline(book, year, voluntary_facts=facts)
         deadlines = f"Withholding challenge: {correction}. Voluntary assessment: {voluntary}"
-        duty = ""
-        if not partial and facts.get("gross_income") is not None and annualised(
-                dec(facts["gross_income"]), dec(facts.get("gross_irregular") or 0)) >= threshold:
-            duty = f"You must file a full return. Ask for the forms by {correction} if they do not arrive."
         if questions:
             return RouteDecision(None, "needs_facts", title=duty, missing=questions + referrals, deadline=due,
                                  deadline_text=deadlines)

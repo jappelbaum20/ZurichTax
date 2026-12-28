@@ -77,12 +77,77 @@ class PartialMonths(unittest.TestCase):
             result = stay(months_liable=4, **changes)
             self.assertEqual(result.route, "mandatory_nov")
             self.assertEqual([t["id"] for t in result.triggers], [reason])
-            self.assertNotIn("how to count partial months", result.text())
+            self.assertNotIn("The sources we checked don't settle how to count these partial months for this test.", result.text())
+
+    def test_zero_full_months_at_limit(self):
+        dates = dict(arrival_date="02.09.2025", departure_date="20.09.2025", months_liable=1)
+        self.assertEqual(stay(**dates, gross_income=D(10000)).route, "mandatory_nov")
+        self.assertEqual(stay(**dates, gross_income=D(9999)).route, "needs_advisor")
+        self.assertEqual(stay(**dates, gross_income=D(130000), gross_irregular=D(125000)).route, "mandatory_nov")
+        spouse = stay(**dates, gross_income=D(100), civil_status="married", spouse_status="spouse_withheld",
+                      spouse_gross_income=D(10000))
+        self.assertEqual(spouse.route, "mandatory_nov")
+        self.assertEqual(spouse.triggers[0]["id"], "spouse_gross_income")
+        self.assertIn("test for your spouse may be wrong", spouse.text())
+        adjacent = dict(arrival_date="15.04.2025", departure_date="15.05.2025", months_liable=2)
+        self.assertEqual(stay(**adjacent, gross_income=D(20000)).route, "mandatory_nov")
+        self.assertEqual(stay(**adjacent, gross_income=D(19999)).route, "needs_advisor")
+
+    def test_canton_departure(self):
+        # January through September gives 113,333.33. January through August gives 127,500.
+        args = dict(arrival_from="canton", arrival_date=None, gross_income=D(85000), months_liable=9)
+        result = stay(**args)
+        self.assertNotIn("nothing to file", result.text())
+        self.assertEqual(result.route, "needs_advisor")
+        self.assertIn("Partial month: departure on 01.09.2025", result.text())
+        self.assertIn("from 1 January", result.text())
+        self.assertIn("The sources we checked don't settle how to count these partial months for this test.", result.text())
+        self.assertNotIn("We do not scale it up", result.text())
+        self.assertEqual(stay(**dict(args, arrival_date="15.04.2025")).route, "needs_advisor")
+        for count in (7, 10):
+            self.assertEqual(stay(**dict(args, months_liable=count)).status, "needs_facts")
+        self.assertEqual(stay(**dict(args, gross_income=D(90000))).route, "mandatory_nov")
+        self.assertEqual(stay(**dict(args, gross_income=D(79999))).route, "withholding_only")
+
+    def test_open_employer(self):
+        for extra in (dict(swiss_payer=None, payer_unasked=True), dict(swiss_payer=False)):
+            result = stay(**extra, gross_income=D(60000), confirmed_gross=D(0))
+            self.assertIn("You must file a full return. Ask for the forms by 31 March 2026 if they do not arrive.", result.text())
+            below = stay(**extra, gross_income=D(59999), confirmed_gross=D(0))
+            self.assertNotIn("You must file a full return.", below.text())
+
+    def test_missing_trigger_first(self):
+        for extra in (dict(previously_in_nov=None), dict(wealth=None), dict(other_income=None),
+                      dict(civil_status="married", spouse_status="spouse_withheld", spouse_gross_income=None)):
+            result = stay(**extra)
+            self.assertEqual(result.status, "needs_facts")
+            self.assertTrue(result.missing)
+            self.assertIn("check_residence_months", result.flags)
+            self.assertIn("31 March 2026", result.text())
+        self.assertEqual(stay(wealth=None, previously_in_nov=True).route, "mandatory_nov")
+
+    def test_advisor_notes(self):
+        result = stay(other_income=D(500), foreign_property=True)
+        self.assertEqual(result.route, "needs_advisor")
+        self.assertIn("below Zurich's limit of CHF 3'000", result.text())
+        self.assertIn("no minimum", result.text())
+        self.assertIn("You own property abroad.", result.text())
+        self.assertIn("wh.foreign.property_declared", result.claims)
+        self.assertNotIn("no minimum", stay().text())
+
+    def test_month_wording(self):
+        result = stay(arrival_date="01.07.2025", departure_date=None, months_liable=None)
+        self.assertIn("We counted 6 months in Switzerland from your dates.", result.text())
+        self.assertNotRegex(result.text(), r"out of 30|month\(s\)|6\.00 months")
+        invalid = stay(arrival_date="02.09.2025", departure_date="20.09.2025", months_liable=2)
+        self.assertIn("0 full calendar months and touch 1 calendar month.", invalid.text())
+        invalid = stay(arrival_date="02.07.2025", months_liable=4)
+        self.assertIn("1 full calendar month and touch 3 calendar months.", invalid.text())
 
     def test_no_pay(self):
         result = stay(arrival_date="02.09.2025", departure_date="20.09.2025", months_liable=1, gross_income=D(0))
         self.assertEqual(result.route, "withholding_only")
-        self.assertNotIn("how to count partial months", result.text())
+        self.assertNotIn("The sources we checked don't settle how to count these partial months for this test.", result.text())
 
 
 class Intake(journeys.JourneyCase):
@@ -112,7 +177,8 @@ class Intake(journeys.JourneyCase):
         j = self.intake()
         self.assertEqual(j.withholding_route()["route"], "needs_advisor")
         summary = j.intake_summary_text()
-        self.assertNotRegex(summary.lower(), "nothing to file|no tax return|assessment is required")
+        self.assertNotRegex(summary.lower(), "nothing to file|no tax return|assessment is required|out of 30|30 days")
+        self.assertIn("The sources we checked don't settle how to count these partial months for this test.", summary)
         for phrase in ("arrival on 30.04.2025", "departure on 01.09.2025", "Ask the tax office in writing",
                        "request the forms no later than 31 March 2026, even if you have left Switzerland",
                        "Voluntary ordinary assessment deadline: 1 September 2025", "send the request before you deregister",
@@ -127,6 +193,21 @@ class Intake(journeys.JourneyCase):
                 j.approve(module, taxpayer_said_yes=True)
         with self.assertRaisesRegex(journeys.FilingBlocked, "Ask the tax office in writing"):
             j.mark_filed("2026-03-20", taxpayer_submitted=True)
+
+    def test_canton_then_departure(self):
+        for count, expected in ((9, "needs_advisor"), (None, "needs_advisor"), (3, None)):
+            self.home = self.tmp / str(count)
+            j = self.intake(count, 85000, "I didn't arrive this year", "01.09.2025", wt_moved_from="canton")
+            result = j.withholding_route()
+            self.assertNotIn("nothing to file", result["text"])
+            self.assertEqual(result["route"], expected)
+            self.assertIn("from 1 January" if expected else "Please check the number of months", result["text"])
+            comparison = j.run_voluntary_assessment(net_salary=72000, withheld_tax=5000, municipality="Zürich")
+            self.assertIsNone(comparison["recommendation"])
+            for text in (result["text"], j.intake_summary_text(), comparison["text"]):
+                self.assertNotRegex(text.lower(), "whole (of the )?year|do not scale it up|out of 30|30 days")
+            origin = next(q for q in j.session.questions if q["id"] == "wt_moved_from")
+            self.assertIn("Moving between cantons does not shorten your Swiss tax year.", origin["why_it_matters"])
 
     def test_pending(self):
         self.assertEqual(self.intake(None).withholding_route()["route"], "needs_advisor")
@@ -149,7 +230,7 @@ class Intake(journeys.JourneyCase):
             self.home = self.tmp / str(i)
             result = self.intake(months, pay, start, end).withholding_route()
             self.assertEqual(result["route"], expected, result["text"])
-            self.assertEqual("how to count partial months" in result["text"], expected == "needs_advisor")
+            self.assertEqual("The sources we checked don't settle how to count these partial months for this test." in result["text"], expected == "needs_advisor")
 
     def test_irregular_and_exact_threshold(self):
         j = self.intake(wt_gross_irregular=[{"amount": 7500}])
