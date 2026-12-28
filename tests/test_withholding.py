@@ -437,12 +437,11 @@ class ArrivalOriginTests(unittest.TestCase):
         self.assertIn("wh.part_year.arrival_income_from_arrival", below.claims)
         self.assertTrue(any("6 month" in n for n in below.notes))
 
-    def test_the_entry_month_counts_by_its_days_out_of_30(self):
-        # arrived 16 March: 16 of 31 days left in March count as 16/30, plus 9 full months = 9.5333 months
-        # 95'333 x 12 / 9.5333 = 119'999.6 (below); 95'334 x 12 / 9.5333 = 120'000.8 (reaches the limit)
-        base = dict(months_liable=None, arrival_date="16.03.2025", arrival_from="abroad")
-        self.assertEqual(route(gross_income=D(95333), **base).route, "withholding_only")
-        self.assertEqual(route(gross_income=D(95334), **base).route, "mandatory_nov")
+    def test_partial_march_cannot_be_settled_using_payroll_days(self):
+        # Nine full months, ten touched. Both incomes straddle the threshold.
+        for gross in (95333, 95334):
+            result = route(gross_income=D(gross), months_liable=None, arrival_date="16.03.2025", arrival_from="abroad")
+            self.assertEqual(result.route, "needs_advisor")
 
     def test_from_another_canton_zurich_taxes_the_whole_year_and_nothing_is_scaled(self):
         base = dict(months_liable=None, arrival_date="01.07.2025", arrival_from="canton")

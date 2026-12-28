@@ -277,6 +277,8 @@ class Journey:
                         reasons.append(f"A rule used for a figure is missing from this year’s pack: {claim_id}.")
             if "provisional" in book.label.lower():
                 reasons.append(f"Some figures rest on rules that have not been reviewed yet: {book.label}.")
+        if not reasons and (issue := self._residence_issue()):
+            return False, issue
         return (not reasons, " ".join(reasons))
 
     # ---- stage 1: About you ---------------------------------------------------------------------------
@@ -508,8 +510,19 @@ class Journey:
         amounts = {key: row["chf"] for key, row in self.data["figures"].items()} if figures else {}
         return hashlib.sha256(json.dumps([answers, amounts], sort_keys=True, default=str).encode()).hexdigest()
 
+    def _residence_issue(self) -> str:
+        answers = self.effective_answers()
+        if answers.get("quellensteuer", {}).get("value") is True and any(
+                answers.get(key, {}).get("value") for key in ("wt_arrival_date", "wt_departure_date")):
+            result = decide_route(facts_from_answers(answers), book=self._claim_book())
+            if "check_residence_months" in result.flags:
+                return result.text()
+        return ""
+
     def _check_approved_request(self) -> None:
         """A request cannot be withdrawn, so the filing steps need an approval for the current answers."""
+        if issue := self._residence_issue():
+            raise FilingBlocked(issue)
         if "voluntary_nov" in self.data["choices"] and self.data.get("approved_answers") != self._choice_basis(figures=False):
             raise JourneyError("The comparison of staying at source with an ordinary assessment is not approved for your current "
                                "answers. Please run it again, then submit and approve your choices. Do not send a request before that.")
@@ -526,6 +539,8 @@ class Journey:
         return self.data.get("estimate_basis") == self._choice_basis() and self._full_year_basis()
 
     def _check_choices(self, *, approving: bool = False) -> None:
+        if issue := self._residence_issue():
+            raise JourneyError(issue)
         if self.data.get("estimate") and not self._estimate_current():
             self.data["estimate"] = None
             self.data.pop("choices_submitted", None)
@@ -800,6 +815,8 @@ class Journey:
 
     def mark_filed(self, filed_on: str, *, taxpayer_submitted: bool) -> list[str]:
         """The taxpayer says they pressed submit themselves. Keeps the filed figure of every field and the date."""
+        if issue := self._residence_issue():
+            raise FilingBlocked(issue)
         if taxpayer_submitted is not True:
             raise JourneyError("Only you can submit the return. Say so here once you have pressed submit yourself.")
         if self.session.status("08-filing")["state"] != "closed":
@@ -884,6 +901,8 @@ class Journey:
             self._save()
 
     def _require_filing_open(self) -> None:
+        if issue := self._residence_issue():
+            raise FilingBlocked(issue)
         ok, reason = self.filing_gate()
         if not ok:
             raise FilingBlocked("Filing is blocked: " + reason + " A source review must pass before the entry sheet can be "

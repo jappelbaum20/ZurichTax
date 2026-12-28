@@ -261,6 +261,16 @@ def facts_from_answers(answers: Mapping[str, Mapping]) -> dict:
 
 
 # ------------------------------------------------------------------------------------------ helpers
+def partial_month_dates(arrival_in_year, departure, origin, year):
+    partial = []
+    if origin != "canton":
+        if arrival_in_year and arrival_in_year.year == year and arrival_in_year.day != 1:
+            partial.append(f"arrival on {arrival_in_year:%d.%m.%Y}")
+        if departure and departure.year == year and (departure + timedelta(days=1)).day != 1:
+            partial.append(f"departure on {departure:%d.%m.%Y}")
+    return partial
+
+
 def _months_between(start: date, end: date) -> int:
     return (end.year - start.year) * 12 + end.month - start.month + 1
 
@@ -582,8 +592,6 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
     needs: list[str] = []
     notes: list[str] = []
     threshold = book.value("nov.gross_income.threshold")
-    if facts.get("confirm_residence_months"):
-        raise NeedsInput("how many months you lived in Switzerland, including months without work")
     months = facts.get("months_liable")
     arrival, departure = _date(facts.get("arrival_date")), _date(facts.get("departure_date"))
     if arrival and arrival.year < year:
@@ -603,30 +611,50 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
     elif origin == "abroad":
         _use(book, "wh.part_year.arrival_income_from_arrival")
     part_year = bool(arrival or departure) or (isinstance(months, int) and months < 12)
-    if months is None and (arrival or departure):
+    partial = partial_month_dates(arrival_in_year, departure, origin, year)
+    if facts.get("confirm_residence_months") and not partial:
+        raise NeedsInput("how many months you lived in Switzerland, including months without work")
+    invalid_months = False
+    uncertain = False
+    if partial:
+        start = arrival_in_year or date(year, 1, 1)
+        end = departure or date(year, 12, 31)
+        if end < start:
+            raise NeedsInput("your arrival and departure dates, as departure is before arrival")
+        touched = _months_between(start, end)
+        full = max(0, touched - len(partial))
+        invalid_months = months is not None and (type(months) is not int or not max(1, full) <= months <= touched)
+    elif months is None and (arrival or departure):
         start = arrival if arrival and arrival.year == year else date(year, 1, 1)
         end = departure if departure and departure.year == year else date(year, 12, 31)
+        months = _months_between(start, end)
         if origin == "abroad" and arrival and arrival.year == year and not departure:
-            # income counts from the arrival date; the entry month counts by its days out of 30, as the tariff does
-            days = 30 if arrival.day == 1 else _entry_days(arrival)
-            months = Decimal(_months_between(start, end) - 1) + Decimal(days) / 30
-            shown = f"{months:.2f}".rstrip("0").rstrip(".")
-            notes.append(f"We counted {shown} month(s) in Switzerland from your arrival date: the days of the arrival month count out of 30. "
+            months = Decimal(months)
+            notes.append(f"We counted {months} month(s) in Switzerland from your arrival date: the days of the arrival month count out of 30. "
                          "Tell us if your employer counted differently.")
         else:
-            months = _months_between(start, end)
             notes.append(f"We counted {months} month(s) in Switzerland from your dates, with a part month counted as a full month. "
                          "Tell us if your employer counted differently.")
     book.flag("wh.nov.mandatory.threshold_reached")
     book.claim("nov.gross_income.threshold")
 
-    def annualised(gross: Decimal, irregular: Decimal) -> Decimal:
+    def annualised(gross: Decimal, irregular: Decimal) -> Decimal | None:
+        nonlocal uncertain
         if not part_year:
             return gross
-        if not isinstance(months, (int, Decimal)) or isinstance(months, bool) or not 0 < months <= 12:
-            raise NeedsInput("the number of months you lived in Switzerland in the year (1 to 12)")
+        if invalid_months:
+            return None
         _use(book, "wh.nov.mandatory.annualise_part_year", "wh.nov.mandatory.annualise_any_part_year",
              "wh.nov.mandatory.irregular_not_annualised")
+        if partial:
+            # Compare before division so reaching the threshold exactly counts.
+            regular = (gross - irregular) * 12
+            if regular > 0 and (not full or (threshold - irregular) * full <= regular < (threshold - irregular) * touched):
+                uncertain = True
+                return None
+            return regular / touched + irregular  # lower bound, never a choice of day convention
+        if not isinstance(months, (int, Decimal)) or isinstance(months, bool) or not 0 < months <= 12:
+            raise NeedsInput("the number of months you lived in Switzerland in the year (1 to 12)")
         return (gross - irregular) * 12 / months + irregular
 
     gross = facts.get("gross_income")
@@ -634,27 +662,16 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
     if facts.get("swiss_payer", True) is not True:
         gross = facts.get("confirmed_gross", Decimal(0))
         irregular = min(irregular, gross)
-    # The sources require annualisation but do not give a day convention for this test.
-    # Flag a partial month when one month's difference could change the result.
-    partial_month = (arrival and arrival.day != 1) or (departure and (departure + timedelta(days=1)).day != 1)
-    day_warning = (f"The official guidance does not say how to count partial months for the {chf(threshold)} test. "
-                   "Ask the tax office whether you must file a full return.")
-
-    def check_days(amount):
-        if partial_month and abs(amount - threshold) * months <= threshold and day_warning not in warnings:
-            warnings.append(day_warning)
-
     own_test = None
     if gross is None:
         needs.append("your gross income for the year from all employers, before any deduction")
     else:
         own_test = annualised(dec(gross), dec(irregular))
-        check_days(own_test)
-        if part_year and gross:
+        if part_year and gross and not partial:
             notes.append(f"For the {chf(threshold)} test we scaled your income of {chf(dec(gross))} over {str(months) if isinstance(months, int) else format(months, '.2f')} month(s) up to "
                          f"twelve months: {chf(own_test)}. One-off payments are not scaled.")
-        if own_test >= threshold:
-            triggers.append({"id": "gross_income", "label": f"your gross income of {chf(own_test)} reaches {chf(threshold)}",
+        if own_test is not None and own_test >= threshold:
+            triggers.append({"id": "gross_income", "label": f"your gross income of {'at least ' if partial else ''}{chf(own_test)} reaches {chf(threshold)}",
                              "ask_for_forms": False})
             _use(book, "wh.nov.mandatory.threshold_reached", "wh.nov.mandatory.forms_sent_by_municipality")
     if facts.get("spouse_status") == "spouse_withheld":
@@ -664,14 +681,13 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
             needs.append("your spouse's gross income for the year")
         else:
             spouse_test = annualised(dec(spouse_gross), Decimal(0)) if part_year else dec(spouse_gross)
-            check_days(spouse_test)
-            if part_year:
+            if part_year and (not partial or spouse_gross):
                 warnings.append(f"The {chf(threshold)} test for your spouse may be wrong if you lived in Switzerland for "
                                 "different months or your spouse received a one-off payment. "
                                 "Ask the tax office whether you must file a full return.")
-            if spouse_test >= threshold:
+            if spouse_test is not None and spouse_test >= threshold:
                 triggers.append({"id": "spouse_gross_income",
-                                 "label": f"your spouse's gross income of {chf(spouse_test)} reaches {chf(threshold)}",
+                                 "label": f"your spouse's gross income of {'at least ' if partial else ''}{chf(spouse_test)} reaches {chf(threshold)}",
                                  "ask_for_forms": False})
             elif own_test is not None and own_test < threshold:
                 notes.append("The two incomes are not added together for this test.")
@@ -713,6 +729,12 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
 
     # ---- mandatory NOV -------------------------------------------------------------------------
     notes.extend(questions + referrals)
+    if invalid_months:
+        check = (f"Please check the number of months you lived in Switzerland. Your dates cover {full} full "
+                 f"calendar months and touch {touched} calendar months.")
+        if not triggers:
+            return RouteDecision(None, "needs_facts", missing=[check], flags=flags + ["check_residence_months"])
+        notes.append(check)
     if triggers:
         _use(book, "wh.nov.mandatory.whole_income_and_wealth", "wh.nov.credit_interest_free", "wh.nov.mandatory.stays_in_later_years")
         ded, dtext = _request_deadline(book, year)
@@ -741,13 +763,28 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
             binding_note="This stays the same in later years until you stop being taxed at source, even if the figures drop below the limits.",
             triggers=[{k: v for k, v in t.items() if k != "ask_for_forms"} for t in triggers], notes=notes, flags=flags)
 
+    if uncertain:
+        due, march = _request_deadline(book, year)
+        _, voluntary = _request_deadline(book, year, voluntary_facts=facts)
+        decision = _advisor(
+            "Partial months: " + " and ".join(partial) + ".",
+            f"The official guidance does not say how to count partial months for the {chf(threshold)} test. "
+            "Ask the tax office in writing whether you must file a full return.",
+            book, "wh.nov.mandatory.request_for_other_triggers", "wh.recalc.zh_deadline",
+            flags=flags + ["check_residence_months"])
+        decision.deadline = due
+        decision.deadline_text = (f"If you must file, request the forms no later than {march}, even if you have left Switzerland. "
+                                  f"Voluntary ordinary assessment deadline: {voluntary} Tariff correction deadline: {march}.")
+        decision.notes.extend(questions + referrals)
+        return decision
+
     # ---- not mandatory: facts that would have decided it must be known --------------------------
     if questions or referrals:
         due, correction = _request_deadline(book, year)
         _, voluntary = _request_deadline(book, year, voluntary_facts=facts)
         deadlines = f"Withholding challenge: {correction}. Voluntary assessment: {voluntary}"
         duty = ""
-        if facts.get("gross_income") is not None and annualised(
+        if not partial and facts.get("gross_income") is not None and annualised(
                 dec(facts["gross_income"]), dec(facts.get("gross_irregular") or 0)) >= threshold:
             duty = f"You must file a full return. Ask for the forms by {correction} if they do not arrive."
         if questions:

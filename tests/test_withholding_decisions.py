@@ -144,7 +144,7 @@ class Decisions(unittest.TestCase):
 
     def test_boundaries(self):
         # ZStB 87.3 Rz 13 and KS 45 p. 64 annualise regular gross. KS 45 p. 22 uses
-        # 30 days for payroll, without specifying the threshold convention. Keep departure months whole.
+        # 30 days for payroll, without specifying the threshold convention. Use only full months and months touched.
         for day, threshold in [("01.01", 120000), ("01.02", 110000), ("01.03", 100000),
                                ("02.02", 109000), ("30.04", D("80333.33")), ("exit01.09", 90000), ("exit30.09", 90000)]:
             dates = (dict(departure_date=day[4:]+".2025") if day.startswith("exit") else
@@ -152,9 +152,11 @@ class Decisions(unittest.TestCase):
             for delta, route in [(-1, "withholding_only"), (1, "mandatory_nov")]:
                 with self.subTest(day=day, delta=delta):
                     result = dated(threshold+delta, **dates)
-                    self.assertEqual(result.route, route)
-                    if day in ("02.02", "30.04", "exit01.09"):
+                    if day in ("02.02", "30.04") or (day == "exit01.09" and delta < 0):
+                        self.assertEqual(result.route, "needs_advisor")
                         self.assertIn("how to count partial months", result.text())
+                    else:
+                        self.assertEqual(result.route, route)
 
     def test_statement_period(self):
         result = compare_voluntary_nov(net_salary=40000, withheld_tax=5400, municipality="Zürich",
