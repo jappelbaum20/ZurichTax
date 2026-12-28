@@ -7,6 +7,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,7 +15,8 @@ sys.path.insert(0, str(ROOT))
 from pack_helpers import candidate_pack, review_pack  # noqa: E402
 from tools import year_pack  # noqa: E402
 from tools.comparisons import ClaimBook, compare_pillar_3a, compare_professional_expenses  # noqa: E402
-from tools.tax_estimate import estimate_income_tax  # noqa: E402
+from tools.tax_estimate import estimate_income_tax, federal_warning  # noqa: E402
+from tools.withholding.compare import compare_voluntary_nov  # noqa: E402
 
 
 class ClaimFileTests(unittest.TestCase):
@@ -46,10 +48,54 @@ class ClaimFileTests(unittest.TestCase):
         self.edit_pack(status="reviewed", claim_files=[entry])
 
     def test_the_shipped_pack_lists_its_claim_files_as_reviewed_and_the_candidate_copy_as_candidates(self):
-        files = year_pack.claim_files(year_pack.load_pack(2025))
-        self.assertEqual([(f.id, f.status) for f in files], [("extension", "reviewed"), ("withholding", "reviewed"), ("withholding-tariff", "reviewed")])
-        files = year_pack.claim_files(year_pack.load_pack(2025, self.root))
-        self.assertEqual([(f.id, f.status) for f in files], [("extension", "candidate"), ("withholding", "candidate"), ("withholding-tariff", "candidate")])
+        ids = ["extension", "withholding", "withholding-tariff", "collection"]
+        for root, status in [(None, "reviewed"), (self.root, "candidate")]:
+            files = year_pack.claim_files(year_pack.load_pack(2025, root))
+            self.assertEqual([(f.id, f.status) for f in files], [(key, status) for key in ids])
+
+    def test_collection_warning_requires_both_reviews_and_changes_only_text(self):
+        review_pack(self.root, 2025)
+        entries = json.loads(self.pack_path.read_text(encoding="utf8"))["claim_files"]
+        baseline = None
+        for state in ("reviewed", "missing", "candidate file", "candidate pack"):
+            with self.subTest(state=state):
+                files = [dict(entry) for entry in entries]
+                if state == "missing":
+                    files = [entry for entry in files if entry["id"] != "collection"]
+                if state == "candidate file":
+                    for entry in files:
+                        if entry["id"] == "collection":
+                            entry.update(status="candidate", review_receipt=None)
+                self.edit_pack(status="candidate" if state == "candidate pack" else "reviewed", claim_files=files)
+                book = ClaimBook.load(2025, root=self.root, source_dir=self.tmp / "empty-cache")
+                estimate = estimate_income_tax(taxable_income_cantonal=55900, municipality="Zürich",
+                                               marital="single_parent", children_federal=1, book=book)
+                self.assertEqual(estimate["federal_tax"], 24)
+                self.assertEqual(bool(estimate.pop("federal_warning", "")), state == "reviewed")
+                self.assertNotIn("collection.dbst.minimum_amount", book.used)
+                result = compare_voluntary_nov(net_salary=10800, withheld_tax=500, municipality="Zürich",
+                                               part_year=True, months_liable=6, book=book,
+                                               facts={"arrival_from": "abroad", "arrival_date": "01.07.2025"})
+                self.assertEqual(result.status, "ok")
+                self.assertEqual("almost CHF 25 too high" in result.text(), state == "reviewed")
+                comparison = result.to_dict()
+                comparison.pop("reason")
+                actual = estimate, comparison, result.tax_by_option
+                if state == "reviewed":
+                    baseline = actual
+                elif state != "candidate pack":  # A draft pack has its own provisional label.
+                    self.assertEqual(actual, baseline)
+
+    def test_warning_uses_the_reviewed_limit_without_recording_it(self):
+        path = self.pack_path.parent / "collection-2025.json"
+        data = json.loads(path.read_text(encoding="utf8"))
+        data["claims"]["collection.dbst.minimum_amount"]["value"] = "30"  # fictional
+        path.write_text(json.dumps(data), encoding="utf8")
+        review_pack(self.root, 2025)
+        book = ClaimBook.load(2025, root=self.root)
+        self.assertEqual(federal_warning(book, Decimal(29)), "Federal tax amounts under CHF 30 are not collected, "
+                         "so the federal tax estimate can be up to CHF 29 too high.")
+        self.assertEqual(book.used, [])
 
     def test_figure_from_a_candidate_file_is_provisional_even_if_the_pack_is_reviewed(self):
         self.make_reviewed(receipt=None)

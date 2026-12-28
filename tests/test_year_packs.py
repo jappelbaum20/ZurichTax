@@ -7,11 +7,14 @@ import os
 import shutil
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
 from pack_helpers import review_pack
 from tools import onboard_year, year_pack
+from tools.comparisons import ClaimBook
+from tools.tax_estimate import federal_warning
 from tools.validate_sources import SourceValidationError, inspect_rule_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -126,6 +129,20 @@ class OnboardingTests(TempRules):
     def run_onboarding(self, **kwargs):
         return onboard_year.onboard(2026, index_html=self.index, rules_root=self.root, pdf_dir=self.pdf_dir, today="2026-01-01", **kwargs)
 
+    def test_carried_collection_claim_cannot_warn_in_a_draft_year(self):
+        base = self.root / "2025"
+        name = "collection-2025.json"
+        shutil.copy(ROOT / "rules" / "2025" / name, base)
+        manifest = json.loads((base / "pack.json").read_text(encoding="utf8"))
+        manifest["claim_files"] = [{"id": "collection", "file": name, "status": "candidate", "review_receipt": None}]
+        (base / "pack.json").write_text(json.dumps(manifest), encoding="utf8")
+        self.run_onboarding()
+        book = ClaimBook.load(2026, root=self.root, source_dir=self.pdf_dir)
+        self.assertEqual(book.status, "candidate")
+        self.assertTrue(book.has("collection.dbst.minimum_amount"))
+        self.assertEqual(federal_warning(book, Decimal(24)), "")
+        self.assertEqual(book.used, [])
+
     def test_discovery_picks_the_full_guide_not_the_partial_year_one(self):
         html = (FIX / "site" / "index-2026-no-guide.html").read_text(encoding="utf8")
         found = onboard_year.discover(html, onboard_year.INDEX_URL, 2026)
@@ -140,6 +157,7 @@ class OnboardingTests(TempRules):
         self.assertEqual([p.name for p in (self.root / "2026").iterdir()], ["pack.json"])
         self.assertEqual(year_pack.pack_status(2026, self.root), "missing")
         self.assertFalse(year_pack.figure_policy(2026, self.root).figures_allowed)
+        self.assertEqual(federal_warning(ClaimBook.load(2026, root=self.root), Decimal(24)), "")
 
     def test_candidate_pack_is_drafted_with_copied_unverified_claims(self):
         result = self.run_onboarding()

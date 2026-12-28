@@ -1,0 +1,42 @@
+{
+ "schema_version": 1,
+ "tax_year": 2025,
+ "candidate_only": true,
+ "note": "For the collection warning only. Does not adjust the tax estimate.",
+ "documents": {
+  "FED_DBG": {
+   "title": "Bundesgesetz über die direkte Bundessteuer (DBG, SR 642.11), Stand am 1. Januar 2025, Fedlex",
+   "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20250101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20250101-de-pdf-a.pdf",
+   "sha256": "fb9c592497c5d060f2c88a1111e48918f40996cae889d773009b5a839c7d2521",
+   "size_bytes": 965242,
+   "tax_year": 2025,
+   "tax_year_basis": "in_force_2025_01_01",
+   "pdf_pages": 100,
+   "printed_page_numbering": "29 / 100",
+   "cache_filename": "fedlex-dbg-1991-1184-20250101.pdf",
+   "source_tier": 3
+  }
+ },
+ "claims": {
+  "collection.dbst.minimum_amount": {
+   "tax_year": 2025,
+   "jurisdictions": [
+    "DBST"
+   ],
+   "value": "25",
+   "unit": "CHF",
+   "description": "DBG Art. 36 para. 3. Direct federal tax below this amount is not collected.",
+   "source": {
+    "document_id": "FED_DBG",
+    "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20250101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20250101-de-pdf-a.pdf",
+    "sha256": "fb9c592497c5d060f2c88a1111e48918f40996cae889d773009b5a839c7d2521",
+    "tax_year": 2025,
+    "pdf_page": 29,
+    "printed_page": 29,
+    "locator": "Steuerbeträge unter 25 Franken werden nicht erhoben."
+   },
+   "source_tier": 3
+  }
+ },
+ "tables": {}
+}

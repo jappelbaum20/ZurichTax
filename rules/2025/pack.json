@@ -45,6 +45,12 @@
     "scope": "Every claim, table and field of the named files in rules/2025 was checked against the pinned official documents: source file present and sha256 matching, quote on the cited page, value, unit, condition, tax (cantonal or federal) and year; the withholding tariff table row by row against tar25zh.txt (24,570 records), the federal and Zurich tariff tables and municipal multipliers row by row in the first review (unchanged since); the source lock (13 documents: id, cache file, official URL host, size and sha256) and that every cited document is in the lock or a claim file's documents block with a matching hash and URL; and cross-file consistency (no claim contradicts another in subject, value or scope). Files as reviewed at commit 08895d3 (byte-identical at 7353a0d), sha256: zh-2025.json c1e157f1e7eb2c038b2fa7621f316759af6beb129754040961eba851a853247f; field-map-zh.json fcd00e65db3dfcf78e7398a7c8bec99498d910bef68d38788e6910963554e2c5; source-lock-2025.json e40abec801503e5f5eda8d253554ac1d39331bb68139ca25ea63e87f9021ebd0; extension-2025.json 9e9d5c3b27590b12aa5fe847581095d05c85fe638841064cd2ee7a69ac9f6377; withholding-2025.json fbd625b2f33ad205562e521c96928f7bca08d18ebed82a9f83ea0f211eacb8be; withholding-tariff-2025.json 025d2c4f305ae37bd2850d1503c66e90e915bec9ac54694ffc025ab87dd5a549. The only change permitted between these reviewed bytes and the bytes recorded in the receipt is setting candidate_only to false.",
     "reviewed_sha256": "025d2c4f305ae37bd2850d1503c66e90e915bec9ac54694ffc025ab87dd5a549"
    }
+  },
+  {
+   "id": "collection",
+   "file": "collection-2025.json",
+   "status": "candidate",
+   "review_receipt": null
   }
  ],
  "source_tiers": {

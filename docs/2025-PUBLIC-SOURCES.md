@@ -2,6 +2,8 @@
 
 The 2025.1 release contains the 24 public files referenced by the core source lock and the three additional claim files. Each file was checked against its recorded byte count and SHA-256 digest. The installable skill includes them under `zurich-tax-skill/documents/official/`. For an existing checkout, extract the separate **zurich-tax-2025-sources.zip** at the repository root. [Download the release](https://github.com/jappelbaum20/ZurichTax/releases/tag/tax-2025.1)
 
+Version 2025.2.2 lists 25 public files. The fourth claim file, `collection-2025.json`, adds the [Federal Direct Tax Act, version of 1 January 2025](https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20250101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20250101-de-pdf-a.pdf), Art. 36 para. 3, p. 29. The cached file `fedlex-dbg-1991-1184-20250101.pdf` is 965,242 bytes with SHA-256 `fb9c592497c5d060f2c88a1111e48918f40996cae889d773009b5a839c7d2521`.
+
 ## Where the seven missing copies came from
 
 | Reviewed document | Publisher | Verified download |

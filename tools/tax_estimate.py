@@ -131,13 +131,14 @@ def federal_tax(income: Decimal, tariff: str, book: ClaimBook) -> tuple[Decimal,
     return (tax // unit) * unit, slope
 
 
-def federal_warning(year: int, amount: Decimal | None) -> str:
-    """Display only, after credits and any part-year adjustment. DBG Art. 36(3), 2025, p. 29."""
-    if year != 2025 or amount is None or not 0 < amount < 25:
+def federal_warning(book: ClaimBook, amount: Decimal | None) -> str:
+    """Display only, after credits and any part-year adjustment."""
+    limit = book.reviewed_value("collection.dbst.minimum_amount")
+    if limit is None or amount is None or not 0 < amount < limit:
         return ""
-    # A part-year share can include cents above CHF 24.
-    excess = "up to CHF 24" if amount <= 24 else "almost CHF 25"
-    return f"Federal tax amounts under CHF 25 are not collected, so the federal tax estimate can be {excess} too high."
+    # A part-year share can include cents above the last whole franc.
+    excess = f"up to CHF {limit - 1}" if amount <= limit - 1 else f"almost CHF {limit}"
+    return f"Federal tax amounts under CHF {limit} are not collected, so the federal tax estimate can be {excess} too high."
 
 
 # ------------------------------------------------------------------ public API
@@ -186,7 +187,7 @@ def estimate_income_tax(*, taxable_income_cantonal: Any, taxable_income_federal:
             if reduced < 0:
                 slope = Decimal(0)    # the child credit has wiped out the tax: one more franc of income costs nothing yet
         out["federal_tax"] = fed
-        if warning := federal_warning(book.year, fed):
+        if warning := federal_warning(book, fed):
             out["federal_warning"] = warning
         out["marginal_rate_federal"] = slope
     except NeedsInput as exc:

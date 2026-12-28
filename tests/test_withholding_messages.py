@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 from tools.comparisons.deductions import compare_pillar_3a
 from tools.journey import Journey
-from tools.tax_estimate import estimate_income_tax
+from tools.tax_estimate import estimate_income_tax, federal_warning
 from tools.withholding import decide_route, load_book
 from tools.withholding.compare import compare_voluntary_nov
 
@@ -143,6 +143,9 @@ class FilingMessages(unittest.TestCase):
 class FederalMessages(unittest.TestCase):
     warning = "Federal tax amounts under CHF 25 are not collected"
 
+    def test_unknown_amount_has_no_warning(self):
+        self.assertEqual(federal_warning(load_book(), None), "")
+
     def test_estimate_after_family_credits(self):
         # ESTV Form 58c (2025), p. 1. Family tariff less CHF 263 per child.
         # 259 - 263 floored at zero, 287 - 263 = 24, 551 - 526 = 25.
@@ -174,4 +177,5 @@ class FederalMessages(unittest.TestCase):
                 self.assertEqual(result.status, "ok")
                 self.assertEqual(result.text().count(self.warning), int(bool(facts)))
                 if pay == 10800:  # CHF 49.25 / 2 exceeds CHF 24.
-                    self.assertIn("almost CHF 25 too high", result.text())
+                    self.assertIn(self.warning + ", so the federal tax estimate can be almost CHF 25 too high.",
+                                  result.text())

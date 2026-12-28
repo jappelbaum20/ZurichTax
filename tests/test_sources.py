@@ -126,7 +126,8 @@ class CandidateStructureTests(unittest.TestCase):
 
     def test_year_download_includes_claim_sources(self):
         docs = fetch.pack_documents(load_pack(2025))
-        self.assertEqual(len(docs), 24)
+        self.assertEqual(len(docs), 25)
+        self.assertEqual(docs["FED_DBG"]["cache_filename"], "fedlex-dbg-1991-1184-20250101.pdf")
         self.assertTrue(all(fetch.allowed(doc["url"]) for doc in docs.values()))
         self.assertEqual(docs["QS_ZH"]["container_member"], "tar25zh.txt")
         self.assertEqual(docs["ZH_STF"]["format"], "csv")

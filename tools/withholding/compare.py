@@ -463,7 +463,7 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
         reason = "The ordinary tax cannot be calculated yet: " + "; ".join(est["blocked"])
         return VoluntaryResult("voluntary_nov", title, CANNOT, reason=reason, blocked=est["blocked"])
     ordinary = est["total_tax"] * scale + (wealth_state or ZERO)
-    if warning := tax_estimate.federal_warning(book.year, est["federal_tax"] * scale):
+    if warning := tax_estimate.federal_warning(book, est["federal_tax"] * scale):
         notes.append(warning)
     if part_year:
         duration = "1 month" if months == 1 else f"{months} months"

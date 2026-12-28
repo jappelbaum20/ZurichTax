@@ -169,6 +169,15 @@ class ClaimBook:
     def has(self, claim_id: str) -> bool:
         return claim_id in self._claims
 
+    def reviewed_value(self, claim_id: str) -> Decimal | None:
+        """Read optional display data without recording a calculation dependency."""
+        item = self._claims.get(claim_id)
+        if self.status != "reviewed" or not item or item.get("tax_year") != self.year:
+            return None
+        if self._file_status.get(self._origin.get(claim_id)) != "reviewed":
+            return None
+        return Decimal(item["value"])
+
     def claim(self, claim_id: str, jurisdiction: str | None = None) -> Mapping:
         item = self._claims.get(claim_id)
         if item is None or (jurisdiction and jurisdiction not in item.get("jurisdictions", ())):

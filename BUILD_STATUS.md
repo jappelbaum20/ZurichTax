@@ -4,6 +4,10 @@ Version 2 (guided, multi-year, Canton Zürich) is on `main`. This file says
 what was run, on which platform, with what result, and what is still open. Goal by goal evidence is in
 [docs/GOAL-EVIDENCE.md](docs/GOAL-EVIDENCE.md); the goals are in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
+## 2025.2.2 source list
+
+The pack lists 25 public files. The fourth claim file covers only the federal collection warning and requires its own review before the warning appears.
+
 ## 2025.1 install files
 
 The private native skill ZIP includes all 24 public source files for 2025. Each matches the size and SHA-256 recorded in the reviewed year pack. The Project knowledge file supports the guided method. The native skill includes the executable runner and public source files for calculations. [Release files](https://github.com/jappelbaum20/ZurichTax/releases/tag/tax-2025.1) · [Source provenance](docs/2025-PUBLIC-SOURCES.md)
@@ -20,7 +24,7 @@ The private native skill ZIP includes all 24 public source files for 2025. Each 
 
 ## Known limits
 
-- The 2025 pack is `reviewed`: all six files (rules, field map, source lock, extension, withholding, withholding tariff)
+- The 2025 core pack is `reviewed`. The original six files (rules, field map, source lock, extension, withholding, withholding tariff)
   carry a recorded review of 13 November 2026. The review was done by an independent AI reviewer against the pinned official documents. It was not done by a tax professional or the tax office, and the disclaimer still applies. Figures are no longer labelled provisional and the
   filing gate opens after the three approvals. A taxpayer's own facts, the screen map and open interpretations (church
   rate derivation, rounding of Zürich taxable income, municipal and church share of the wealth tax) are not settled by

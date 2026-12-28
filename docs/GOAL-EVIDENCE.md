@@ -4,7 +4,7 @@ One row per bullet of `docs/ACCEPTANCE.md` (G1 to G14), in the order of that fil
 `not met`. A test id is `file::Class::test`; a row with no test says what was checked by hand. Every test id in this
 file is checked to exist by `tests/test_goals.py::GoalEvidenceTests::test_every_test_id_exists`.
 
-Limits that apply to every row that touches a tax figure: the 2025 pack and its three claim files are `reviewed`
+Limits that apply to every row that touches a tax figure: the 2025 core pack and its three original claim files are `reviewed`
 (independent AI source review of 13 November 2026, recorded; not a tax professional, not the tax office; the
 disclaimer still applies), so figures are no longer labelled provisional and the filing gate opens after the three
 approvals. The open interpretations (church rate derivation, rounding of Zürich taxable income, municipal and church
@@ -34,7 +34,7 @@ not been run: Notion is proven against the fake connector only. The three enviro
 | G2 | `record_review` refuses when findings are open | `tools/record_review.py` | `tests/test_record_review.py::RecordReviewTests::test_open_findings_are_refused_and_nothing_is_written` | met | the tool records a review; it does not perform one |
 | G2 | A full review is recorded in one command and opens the pack | `tools/record_review.py` | `tests/test_record_review.py::RecordReviewTests::test_a_full_review_in_one_command_makes_the_pack_reviewed` | met | the 2025 pack is still candidate: no independent review exists |
 | G2 | `record_review` checks the reviewer's sha256 against the bytes with `candidate_only` put back, and refuses a changed file | `tools/record_review.py` | `tests/test_record_review.py::ReviewedHashTests::test_a_file_changed_after_the_review_is_refused` | met | both sides tested: matching hashes record, a changed or reformatted file is refused |
-| G2 | The 2025 pack is reviewed: receipts for all six files, status reported by the tools | `rules/2025/`, `tools/year_pack.py` | `tests/test_claim_files.py::ClaimFileTests::test_the_shipped_pack_lists_its_claim_files_as_reviewed_and_the_candidate_copy_as_candidates` | met | review by an independent AI reviewer, not a tax professional |
+| G2 | The original six files have receipts. The fourth claim file needs separate review for the collection warning | `rules/2025/`, `tools/year_pack.py` | `tests/test_claim_files.py::ClaimFileTests::test_the_shipped_pack_lists_its_claim_files_as_reviewed_and_the_candidate_copy_as_candidates` | met | review by an independent AI reviewer, not a tax professional |
 | G12 | The shipped 2025 pack runs first start to archive with the filing gate open | `tools/journey.py` | `tests/test_end_to_end.py::ShippedPackTests::test_the_shipped_2025_pack_runs_to_the_archive_with_the_filing_gate_open` | met | real files under `rules/2025`, no copy and no test double |
 | G2 | Onboarding carries every claim file and the screen map as candidate and unverified | `tools/onboard_year.py` | `tests/test_year_packs.py::OnboardingTests::test_every_claim_file_the_screen_map_and_the_catalogue_baseline_are_carried` | met | also puts the document catalogue baseline in the pack |
 | G2 | An identical guide reports 0 changed claims on Windows (UTF-8 text, normalised) | `tools/onboard_year.py` | `tests/test_year_packs.py::CatalogueAndTextTests::test_an_identical_guide_reports_no_changed_claim` | met | skips without the PDF cache and `pdftotext`; a mock test covers the UTF-8 reading |

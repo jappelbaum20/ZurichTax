@@ -81,6 +81,9 @@ files only; it cannot guarantee that arbitrary edited public files are anonymous
 ## Install the skill
 
 Get the ready-to-upload ZIP and the individual [Claude](../adapters/claude/INSTALL-CLAUDE.md) and [ChatGPT](../adapters/chatgpt/INSTALL-CHATGPT.md) instructions from the [2025.1 release](https://github.com/jappelbaum20/ZurichTax/releases/tag/tax-2025.1). Its skill ZIP includes all 24 checksum-verified 2025 public files. For a local checkout, unpack the separate source ZIP at the repository root. [Sources and provenance](2025-PUBLIC-SOURCES.md)
+
+Version 2025.2.2 uses 25 public files, including the federal act linked in the source list.
+
 To make the install files yourself, use a terminal (Git Bash on Windows) with Python 3 and Git.
 Start in a clean checkout of this private repository. From the repository root run the command below.
 The ZIP contains the committed skill, Python runner and year packs. The Markdown file is the

@@ -1,6 +1,6 @@
 # Install Zürich Tax Return Assistant in Claude
 
-1. Download **zurich-tax-skill.zip** from the [public GitHub release](https://github.com/jappelbaum20/ZurichTax/releases/latest). Keep the ZIP intact. The release includes the Python runner and all 24 public source files for 2025.
+1. Download **zurich-tax-skill.zip** from the [public GitHub release](https://github.com/jappelbaum20/ZurichTax/releases/latest). Keep the ZIP intact. The release includes the Python runner and the public source files for 2025 (25 files in version 2025.2.2).
 2. In Claude, open **Customize → Skills**, select **+ → Create skill**, and choose the option to upload a skill. Select the ZIP and enable the Zürich Tax Skill. Your workspace needs skill uploads and code execution enabled. [Claude’s Skills guide](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
 3. Start a new chat and say **“Use the Zürich Tax Skill to start my 2025 Zürich return. Ask me one question at a time.”**
 4. Choose where to save your records. If you choose Notion, connect it in Claude’s settings and grant access to the page where the vault should live. The assistant checks the connection, asks for your consent and identifier preferences, then creates the tables and saves your answers. Enter local-only identifiers only in a setup running on your own device.
