@@ -54,6 +54,8 @@ This is a guide based on the official texts for [tax year]. Please check it with
 
 ## route_needs_facts
 
+[route title, if present, including any warning]
+
 I cannot say yet which route applies to you. I still need:
 - [missing fact]
 

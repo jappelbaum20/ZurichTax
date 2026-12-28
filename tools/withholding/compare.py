@@ -21,7 +21,7 @@ from tools.comparisons._core import CANNOT, FED, ZH, ClaimBook, MissingClaim, Ne
 from tools.comparisons.deductions import check_two_earner_deduction
 
 from .book import load_book
-from .routes import GROSS_CHECKS, _date, _request_deadline
+from .routes import GROSS_CHECKS, _date, _request_deadline, other_income_warning
 from .tariff import correction_effect, estimate_withholding, suggest_code, tariff_questions, tariff_uncertainty
 
 ZERO = Decimal(0)
@@ -422,6 +422,8 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
         reason = "The ordinary tax cannot be calculated yet: " + "; ".join(est["blocked"])
         return VoluntaryResult("voluntary_nov", title, CANNOT, reason=reason, blocked=est["blocked"])
     ordinary = est["total_tax"] * scale + (wealth_state or ZERO)
+    if warning := tax_estimate.federal_warning(book.year, est["federal_tax"] * scale):
+        notes.append(warning)
     if part_year:
         duration = "1 month" if months == 1 else f"{months} months"
         notes.append(f"Because your Swiss tax liability lasted {duration}, we scaled regular pay and recurring deductions to twelve months "
@@ -433,9 +435,21 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
         notes.append(f"The tax withheld ({chf(withheld)}) is an estimate from the tariff for code {estimated_withheld.code}, because your "
                      "statement did not give it. " + " ".join(estimated_withheld.notes))
     effect = withheld_all - ordinary
+    reported = (facts or {}).get("other_income")
+    check_filing = False
+    if (other or reported) and book.has("nov.other_income.threshold"):
+        limit = book.fresh().value("nov.other_income.threshold")
+        try:
+            reported = dec(reported) if reported is not None else ZERO
+        except NeedsInput:
+            reported = ZERO  # An unreadable optional note must not change the comparison.
+        check_filing = 0 < other < limit or 0 < reported < limit
+        if check_filing:
+            voluntary, _ = _request_deadline(book, book.year, voluntary_facts=facts or {})
+            notes.append(other_income_warning(limit, voluntary))
     stay_opt = Option("stay", "Stay taxed at source", None, None,
                       {"cantonal_municipal": None, "federal": None, "total": ZERO, "note": f"tax at source {chf(withheld_all)}"},
-                      f"Tax withheld {chf(withheld_all)}; nothing to file.")
+                      f"Tax withheld {chf(withheld_all)}." if check_filing else f"Tax withheld {chf(withheld_all)}; nothing to file.")
     nov_opt = Option("voluntary_nov", "Ask for an ordinary assessment", claims_c + extra_c, claims_f + extra_f,
                      {"cantonal_municipal": None, "federal": None, "total": effect,
                       "note": f"estimated ordinary tax {chf(ordinary)} against {chf(withheld_all)} withheld"},

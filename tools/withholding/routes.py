@@ -337,8 +337,9 @@ def decide_route(facts: Mapping[str, Any], *, book: ClaimBook | None = None, tax
     book = (book or load_book(tax_year)).fresh()
     if not book.figures_allowed:
         return RouteDecision(None, "no_rules", title="No figures yet", reason=book.provisional_note, label=book.label)
+    warnings: list[str] = []
     try:
-        result = _decide(facts, book, tax_year)
+        result = _decide(facts, book, tax_year, warnings)
         issue = tariff_uncertainty(facts) if facts.get("withheld") else None
         if issue and result.status == "needs_facts":
             result.missing.append(issue)
@@ -364,6 +365,11 @@ def decide_route(facts: Mapping[str, Any], *, book: ClaimBook | None = None, tax
         result = RouteDecision("needs_advisor", "decided", title=ROUTE_TITLES["needs_advisor"],
                                reason=f"The official rules for this are not in our {tax_year} rule set yet (missing: {exc}).",
                                advisor_reason=f"missing rule {exc}")
+    if warnings:
+        if result.status == "needs_facts":
+            result.title = " ".join(filter(None, [result.title, *warnings]))
+        else:
+            result.reason = " ".join([result.reason, *warnings])
     if result.route:
         result.title = result.title or ROUTE_TITLES[result.route]
     result.claims = list(book.used)
@@ -399,7 +405,14 @@ def _advisor(reason: str, why_not_settled: str, book: ClaimBook, *claims: str, f
                          advisor_reason=why_not_settled, flags=flags or [])
 
 
-def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecision:
+def other_income_warning(limit: Decimal, deadline: str) -> str:
+    due = date.fromisoformat(deadline)
+    return (f"Your other income is below Zurich's limit of {chf(limit)}, but the federal circular "
+            "(KS 45, section 11.2, pp. 64–65) gives no minimum for this income. "
+            f"Before {due.day} {MONTHS[due.month - 1]} {due.year}, ask the tax office in writing whether you must file a full return.")
+
+
+def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list[str]) -> RouteDecision:
     permit, withheld = facts.get("permit"), facts.get("withheld")
     missing = []
     if permit is None:
@@ -639,6 +652,10 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
             needs.append("your spouse's gross income for the year")
         else:
             spouse_test = annualised(dec(spouse_gross), Decimal(0)) if part_year else dec(spouse_gross)
+            if part_year:
+                warnings.append(f"The {chf(threshold)} test for your spouse may be wrong if you lived in Switzerland for "
+                                "different months or your spouse received a one-off payment. "
+                                "Ask the tax office whether you must file a full return.")
             if spouse_test >= threshold:
                 triggers.append({"id": "spouse_gross_income",
                                  "label": f"your spouse's gross income of {chf(spouse_test)} reaches {chf(threshold)}",
@@ -746,6 +763,9 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
                         "The texts we use do not settle how an ordinary assessment treats a spouse who lives in another country, so I cannot "
                         "compare the two routes for you.", book, "wh.liable.spouse_abroad_stays", flags=flags)
 
+    limit = book.value("nov.other_income.threshold")
+    check_filing = 0 < dec(other) < limit
+    title = "Taxed at source: check whether you must file a full return" if check_filing else ""
     if signals or wants:
         voluntary, voluntary_text = _request_deadline(book, year, voluntary_facts=facts)
         _use(book, "wh.nov.voluntary.deadline", "wh.nov.voluntary.purpose_deductions", "wh.nov.voluntary.irrevocable",
@@ -759,15 +779,17 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
                          "deductions, but it can fix the code or gross amounts.")
             notes.append(f"Tariff correction deadline: {dtext}.")
             _use(book, "wh.recalc.no_extra_deductions", "wh.recalc.zh_deadline")
-        next_step = "Let me compare the two options in CHF before you decide."
+        next_step = ("If filing is optional, compare the costs before deciding." if check_filing
+                     else "Let me compare the two options in CHF before you decide.")
         if facts.get("event") == "spouse_died":
             next_step = "Ask the tax office to assess the periods before and after your spouse's death."
         elif tariff_uncertainty(facts):
             next_step = "Clarify the tariff before comparing the two options."
         return RouteDecision(
-            "voluntary_nov", "decided",
-            reason=f"{why}. You may ask for an ordinary assessment; whether it pays off depends on the figures. "
-                   "It can also cost more, because the whole income and wealth are then taxed.",
+            "voluntary_nov", "decided", title=title,
+            reason=(other_income_warning(limit, voluntary) + " An ordinary assessment can cost more because it covers all your income and wealth."
+                    if check_filing else f"{why}. You may ask for an ordinary assessment; whether it pays off depends on the figures. "
+                    "It can also cost more, because the whole income and wealth are then taxed."),
             deadline=voluntary, deadline_text=voluntary_text,
             what_to_do=[next_step,
                         "If you decide to ask, send the request electronically through ZHServices by the deadline (both spouses for a couple).",
@@ -789,15 +811,17 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int) -> RouteDecisi
             binds_future_years=None, binding_note="The texts we use do not say that a recalculation request binds later years.",
             notes=notes, flags=flags)
     _use(book, "wh.nov.voluntary.deadline", "wh.recalc.deadline", "wh.recalc.zh_deadline")
-    _, voluntary_text = _request_deadline(book, year, voluntary_facts=facts)
+    voluntary, voluntary_text = _request_deadline(book, year, voluntary_facts=facts)
     return RouteDecision(
-        "withholding_only", "decided",
-        reason="Your tax was taken at source and none of the situations that require a tax return applies to you, so no tax return is needed.",
+        "withholding_only", "decided", title=title,
+        reason=other_income_warning(limit, voluntary) if check_filing else
+               "Your tax was taken at source and none of the situations that require a tax return applies to you, so no tax return is needed.",
         deadline=None,
-        deadline_text=f"nothing to file. Tariff correction deadline: {dtext}. Voluntary ordinary assessment deadline: {voluntary_text}",
+        deadline_text=("" if check_filing else "nothing to file. ") + f"Tariff correction deadline: {dtext}. "
+                      f"Voluntary ordinary assessment deadline: {voluntary_text}",
         what_to_do=["Check that the tax on your wage statement matches your withholding statement.",
                     "Check the code on your payslip: marital status, number of children and church tax."],
-        binds_future_years=False, binding_note="You can decide again every year.", notes=notes, flags=flags)
+        binds_future_years=False, binding_note="" if check_filing else "You can decide again every year.", notes=notes, flags=flags)
 
 
 def main(argv: list[str] | None = None) -> int:  # pragma: no cover - thin CLI

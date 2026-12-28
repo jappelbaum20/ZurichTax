@@ -608,6 +608,9 @@ class Journey:
                 if supplied.get(key) not in (None, "", intake[key]):
                     raise tax_estimate.NeedsInput(f"Please check the {key.replace('_', ' ')}. It differs from your intake answer.")
                 supplied[key] = intake[key]
+            # For the filing warning only. The comparison still uses its own income input.
+            if intake.get("other_income"):
+                supplied["other_income"] = intake["other_income"]
             facts["facts"] = supplied
             result = compare_voluntary_nov(**facts, book=self._claim_book())
         except (TypeError, ValueError, KeyError, ArithmeticError) as exc:
@@ -699,7 +702,7 @@ class Journey:
         if figures:
             archive.record_estimate(self.vault, self.year, figures)
         self.data["estimate"] = {k: (str(v) if isinstance(v, Decimal) else v) for k, v in out.items()
-                                 if k in ("cantonal_municipal_tax", "federal_tax", "total_tax", "marginal_rate_total", "label", "status", "blocked")}
+                                 if k in ("cantonal_municipal_tax", "federal_tax", "total_tax", "marginal_rate_total", "label", "status", "blocked", "federal_warning")}
         self._save()
         return self.data["estimate"]
 
@@ -716,6 +719,9 @@ class Journey:
         for key, entry in sorted(self.data["choices"].items()):
             res = entry["result"]
             text.append(f"- {res.get('title', key)}: your choice: {entry['choice'] or 'none yet'}. {res.get('reason', '')}")
+        warning = (self.data.get("estimate") or {}).get("federal_warning")
+        if warning and not any(warning in line for line in text):
+            text.append(warning)
         files = {"deduction-choices.json": self._write("deduction-choices.json", json.dumps(self.data["choices"], indent=1, sort_keys=True, default=str)),
                  "deduction-choices.txt": self._write("deduction-choices.txt", "\n".join(text) + "\n"),
                  "estimate.json": self._write("estimate.json", json.dumps(self.data["estimate"], indent=1, sort_keys=True))}
@@ -835,6 +841,8 @@ class Journey:
         bits = [f"Filed {self.data.get('filed_on')}"] if self.data.get("filed_on") else []
         if est.get("total_tax") and self._estimate_current():
             bits.append(f"estimated tax CHF {Decimal(est['total_tax']):.0f}")
+            if est.get("federal_warning"):
+                bits.append(est["federal_warning"])
         return "; ".join(bits)
 
     # ---- later: the assessment and the final bill -----------------------------------------------------

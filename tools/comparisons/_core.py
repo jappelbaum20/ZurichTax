@@ -318,6 +318,10 @@ def comparison(comparison_id: str, title: str):
                 reason = ("A fact is missing or unclear: the facts given could not be used as they are"
                           + (f" (check: {', '.join(str(k).replace('_', ' ') for k in sorted(kwargs))})" if kwargs else "") + ".")
                 result = Result(comparison_id, title, CANNOT, reason=reason, blocked=[reason])
+            for option in result.options:
+                if warning := (option.tax_effect or {}).get("federal_warning"):
+                    result.reason += " " + warning
+                    break
             result.claims_used = list(used.used)
             result.label = used.label
             result.sources_verified = used.verified
@@ -362,7 +366,10 @@ def tax_effect(book: ClaimBook, tax: Mapping | None, deduction_cantonal: Decimal
         notes.append(f"canton and municipality {CANNOT}: " + "; ".join(before.get("blocked", [])))
     if federal is None:
         notes.append(f"federal {CANNOT}: " + "; ".join(before.get("blocked", [])))
-    return {"cantonal_municipal": cantonal, "federal": federal, "total": total, "note": " ".join(notes)}
+    effect = {"cantonal_municipal": cantonal, "federal": federal, "total": total, "note": " ".join(notes)}
+    if warning := before.get("federal_warning") or after.get("federal_warning"):
+        effect["federal_warning"] = warning
+    return effect
 
 
 def choose(options: Sequence[Option], ids: Sequence[str] | None = None) -> tuple[str | None, str]:
