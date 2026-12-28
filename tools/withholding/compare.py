@@ -252,6 +252,31 @@ def _comparison_period(year, facts, part_year, months, arrived, origin, *, volun
     return short, months or 12, paid or months or 12, arrived, origin
 
 
+def _filing_note(book, other_income, facts):
+    """Keep the filing question visible even if a part-year comparison cannot quote tax."""
+    reported = (facts or {}).get("other_income")
+    try:
+        other = dec(other_income)
+    except NeedsInput:
+        return ""
+    try:
+        reported = dec(reported) if reported is not None else None
+    except NeedsInput:
+        reported = None
+    notes = []
+    if reported is not None and reported != other:
+        notes.append(f"Your other income differs between intake ({chf(reported)}) and this comparison ({chf(other)}). "
+                     "Check both amounts against your statements before deciding.")
+    if other or reported:
+        try:
+            limit = book.value("nov.other_income.threshold")
+            _, deadline = _request_deadline(book, book.year)
+        except MissingClaim:
+            return " ".join(notes)
+        notes.append(other_income_warning(limit, deadline, below_limit=max(other, reported or ZERO) < limit))
+    return " ".join(notes)
+
+
 def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence[Mapping] = (), marital: str = "single",
                           municipality: Any = None, church: str = "none", area: int | None = None,
                           children_federal: int = 0, supported_federal: int = 0, other_income=0, wealth=0, spouse_net_salary=0,
@@ -269,6 +294,7 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
     title = "Stay taxed at source or ask for an ordinary assessment?"
     book = (book or load_book()).fresh()
     binding = ""
+    filing_note = _filing_note(book.fresh(), other_income, facts) if book.figures_allowed else ""
     try:
         if not book.figures_allowed:
             raise MissingClaim("year pack")
@@ -321,7 +347,8 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
                        dec(wealth, "wealth"), dec(spouse_net_salary, "spouse net salary"),
                        dec(spouse_withheld_tax, "spouse withheld tax"), spouse_earns, part_year, tariff_mismatch, months_liable,
                        tariff_code, correct_code, gross_salary, facts, estimated_withheld, entry_exit_days, one_off_pay,
-                       arrived_in_year, arrival_from, thirteenth, paid_months=paid_months, spouse_part_year=spouse_part_year)
+                       arrived_in_year, arrival_from, thirteenth, paid_months=paid_months, spouse_part_year=spouse_part_year,
+                       check_filing=bool(filing_note))
     except MissingClaim as exc:
         reason = book.provisional_note if not book.figures_allowed else \
             f"The official rules for this are not in our {book.year} rule set yet (missing: {exc}), so no amount is given."
@@ -330,6 +357,8 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
         reason = str(exc) if isinstance(exc, UnclearTariff) else (
             f"{exc}." if str(exc).startswith("You ") else f"A fact is missing or unclear: {exc}.")
         res = VoluntaryResult("voluntary_nov", title, CANNOT, reason=reason, blocked=[reason])
+    if filing_note:
+        res.reason += " " + filing_note
     res.binding = binding
     res.claims_used = list(book.used)
     res.label = book.label
@@ -339,7 +368,7 @@ def compare_voluntary_nov(*, net_salary, withheld_tax=None, deductions: Sequence
 
 def _compare(book, title, net, withheld, deductions, marital, municipality, church, area, children_federal, supported_federal, other,
              wealth, spouse_net, spouse_withheld, spouse_earns, part_year, mismatch, months, tariff_code, correct_code, gross,
-             facts, estimated_withheld, entry_exit_days=None, one_off_pay=0, arrived_in_year=False, arrival_from=None, thirteenth=None, *, paid_months, spouse_part_year) -> Result:
+             facts, estimated_withheld, entry_exit_days=None, one_off_pay=0, arrived_in_year=False, arrival_from=None, thirteenth=None, *, paid_months, spouse_part_year, check_filing) -> Result:
     if net <= 0:
         raise NeedsInput("net salary must be above zero")
     if withheld < 0:
@@ -435,18 +464,6 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
         notes.append(f"The tax withheld ({chf(withheld)}) is an estimate from the tariff for code {estimated_withheld.code}, because your "
                      "statement did not give it. " + " ".join(estimated_withheld.notes))
     effect = withheld_all - ordinary
-    reported = (facts or {}).get("other_income")
-    check_filing = False
-    if (other or reported) and book.has("nov.other_income.threshold"):
-        limit = book.fresh().value("nov.other_income.threshold")
-        try:
-            reported = dec(reported) if reported is not None else ZERO
-        except NeedsInput:
-            reported = ZERO  # An unreadable optional note must not change the comparison.
-        check_filing = 0 < other < limit or 0 < reported < limit
-        if check_filing:
-            voluntary, _ = _request_deadline(book, book.year, voluntary_facts=facts or {})
-            notes.append(other_income_warning(limit, voluntary))
     stay_opt = Option("stay", "Stay taxed at source", None, None,
                       {"cantonal_municipal": None, "federal": None, "total": ZERO, "note": f"tax at source {chf(withheld_all)}"},
                       f"Tax withheld {chf(withheld_all)}." if check_filing else f"Tax withheld {chf(withheld_all)}; nothing to file.")
@@ -489,7 +506,8 @@ def _compare(book, title, net, withheld, deductions, marital, municipality, chur
                   f"{chf(withheld_all)} withheld. The saving only counts if the request is on time and every deduction is proven.")
     elif effect == 0:
         status, pick = "ok", "stay"
-        reason = "The two routes cost about the same, so staying at source is simpler and does not bind later years."
+        reason = ("The two routes cost about the same." if check_filing else
+                  "The two routes cost about the same, so staying at source is simpler and does not bind later years.")
     else:
         status, pick = "ok", "stay"
         mult = book.value("wh.params.municipal_avg_church" if church not in ("none", None, "") else "wh.params.municipal_avg_no_church")

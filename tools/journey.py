@@ -609,7 +609,7 @@ class Journey:
                     raise tax_estimate.NeedsInput(f"Please check the {key.replace('_', ' ')}. It differs from your intake answer.")
                 supplied[key] = intake[key]
             # For the filing warning only. The comparison still uses its own income input.
-            if intake.get("other_income"):
+            if intake.get("other_income") is not None:
                 supplied["other_income"] = intake["other_income"]
             facts["facts"] = supplied
             result = compare_voluntary_nov(**facts, book=self._claim_book())

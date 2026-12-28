@@ -29,19 +29,12 @@ class WithholdingMessages(unittest.TestCase):
                         self.assertIn("below Zurich's limit of CHF 3'000", text)
                         self.assertIn("KS 45, section 11.2, pp. 64–65", text)
                         self.assertIn("no minimum", text)
-                        self.assertIn("Before 31 March 2026, ask the tax office in writing", text)
+                        self.assertIn("request the forms no later than 31 March 2026", text)
                         self.assertNotRegex(text.lower(), "nothing to file|no tax return|you may ask")
                     else:
                         self.assertNotIn("no minimum", text)
                         if income == 0:
                             self.assertIn("You may ask" if wants else "nothing to file", text)
-
-    def test_other_income_before_deregistration(self):
-        for wants in (False, True):
-            with self.subTest(wants=wants):
-                result = route(other_income=1, wants_ordinary=wants, months_liable=9,
-                               departure_date="30.09.2025", deregistered_date="25.09.2025")
-                self.assertIn("Before 25 September 2025, ask the tax office in writing", result.text())
 
     def test_comparison_keeps_the_filing_question_open(self):
         for inputs in (dict(other_income=1), dict(facts={"other_income": "2'999"})):
@@ -83,6 +76,68 @@ class WithholdingMessages(unittest.TestCase):
                 self.assertIn("Ask the tax office whether you must file a full return.", result.text())
         self.assertNotIn("test for your spouse", route(**couple).text())
         self.assertNotIn("test for your spouse", route(months_liable=6).text())
+
+
+class FilingMessages(unittest.TestCase):
+    forms = "request the forms no later than 31 March 2026, even if you have left Switzerland."
+    comparison = dict(net_salary=60000, municipality="Zürich")
+
+    def test_other_income_before_deregistration(self):
+        dates = dict(departure_date="30.09.2025", deregistered_date="25.09.2025")
+        for wants in (False, True):
+            with self.subTest(wants=wants):
+                result = route(other_income=1500, gross_income=45000, wants_ordinary=wants, months_liable=9, **dates)
+                self.assertIn(self.forms, result.text())
+                self.assertIn("25 September 2025 (the day you deregister)", result.text())
+                self.assertNotIn("Before 25 September 2025, ask", result.text())
+        blocked = compare_voluntary_nov(**self.comparison, withheld_tax=5000, other_income=1500, facts=dates)
+        self.assertIn(self.forms, blocked.text())
+        self.assertIn("Voluntary ordinary assessment deadline: 25 September 2025", blocked.text())
+
+    def test_planned_departure_after_tax_year(self):
+        dates = dict(departure_date="15.02.2026")
+        result = compare_voluntary_nov(**self.comparison, withheld_tax=5000, other_income=1500, facts=dates)
+        self.assertIn(self.forms, result.text())
+        self.assertIn("Voluntary ordinary assessment deadline: 15 February 2026", result.text())
+        self.assertIn("send the request before you deregister", result.text())
+
+    def test_correction_keeps_filing_question(self):
+        for dates in ({}, dict(departure_date="30.09.2025", deregistered_date="25.09.2025", months_liable=9)):
+            with self.subTest(dates=dates):
+                result = route(gross_income=60000, other_income=2500, wealth=10000, tariff_code="A0Y",
+                               church_member=False, **dates)
+                self.assertEqual((result.route, result.deadline_text), ("tariff_correction", "31 March 2026"))
+                self.assertIn("church tax", result.text())
+                self.assertIn("ZHServices", result.text())
+                self.assertIn("below Zurich's limit of CHF 3'000", result.text())
+                self.assertIn(self.forms, result.text())
+                if dates:
+                    self.assertIn("Voluntary ordinary assessment deadline: 25 September 2025", result.text())
+
+    def test_voluntary_reason_names_deductions(self):
+        result = route(other_income=500, deduction_signals=["pillar_3a", "childcare"])
+        self.assertIn("pillar 3a payments, childcare costs", result.text())
+        self.assertIn("no minimum", result.text())
+        self.assertIn("could save you money or cost you more", result.text())
+
+    def test_conflicting_income(self):
+        for intake, comparison in [(2500, 3200), (2500, 3000), (3200, 2500), (1, 2999), (0, 500)]:
+            with self.subTest(intake=intake, comparison=comparison):
+                result = compare_voluntary_nov(**self.comparison, withheld_tax=5000, other_income=comparison,
+                                               facts={"other_income": intake})
+                text = result.text()
+                self.assertIn("other income differs between intake", text)
+                self.assertIn("Check both amounts", text)
+                self.assertNotIn("nothing to file", text)
+                self.assertEqual("below Zurich's limit" in text, max(intake, comparison) < 3000)
+
+    def test_equal_cost_does_not_settle_filing(self):
+        args = dict(**self.comparison, other_income=1500)
+        ordinary = compare_voluntary_nov(**args, withheld_tax=5000).tax_by_option["voluntary_nov"]
+        result = compare_voluntary_nov(**args, withheld_tax=ordinary)
+        self.assertIn("The two routes cost about the same", result.text())
+        self.assertNotIn("does not bind later years", result.text())
+        self.assertIn("ask the tax office in writing", result.text())
 
 
 class FederalMessages(unittest.TestCase):

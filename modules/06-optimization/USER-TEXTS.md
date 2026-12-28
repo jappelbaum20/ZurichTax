@@ -29,6 +29,9 @@ If you ask for the ordinary assessment, you cannot take the request back. The ta
 way every following year until you are no longer taxed at source. If you ask too late, the tax at source stays final for
 that year.
 
+[voluntary ordinary assessment deadline, including any deregistration warning]
+[tariff correction deadline]
+
 ## nov_choice
 
 Choice for your approval (deduction choices): [stay taxed at source / ask for an ordinary assessment]

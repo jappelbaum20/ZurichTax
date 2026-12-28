@@ -405,11 +405,11 @@ def _advisor(reason: str, why_not_settled: str, book: ClaimBook, *claims: str, f
                          advisor_reason=why_not_settled, flags=flags or [])
 
 
-def other_income_warning(limit: Decimal, deadline: str) -> str:
-    due = date.fromisoformat(deadline)
-    return (f"Your other income is below Zurich's limit of {chf(limit)}, but the federal circular "
-            "(KS 45, section 11.2, pp. 64–65) gives no minimum for this income. "
-            f"Before {due.day} {MONTHS[due.month - 1]} {due.year}, ask the tax office in writing whether you must file a full return.")
+def other_income_warning(limit: Decimal, deadline: str, *, below_limit: bool = True) -> str:
+    context = (f"Your other income is below Zurich's limit of {chf(limit)}, but the federal circular "
+               "(KS 45, section 11.2, pp. 64–65) gives no minimum for this income. " if below_limit else "")
+    return (context + "Please ask the tax office in writing whether you must file a full return. "
+            f"If you must file, request the forms no later than {deadline}, even if you have left Switzerland.")
 
 
 def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list[str]) -> RouteDecision:
@@ -787,10 +787,11 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
             next_step = "Clarify the tariff before comparing the two options."
         return RouteDecision(
             "voluntary_nov", "decided", title=title,
-            reason=(other_income_warning(limit, voluntary) + " An ordinary assessment can cost more because it covers all your income and wealth."
+            reason=(f"{why}. " + other_income_warning(limit, dtext)
+                    + " If filing is optional, an ordinary assessment could save you money or cost you more."
                     if check_filing else f"{why}. You may ask for an ordinary assessment; whether it pays off depends on the figures. "
                     "It can also cost more, because the whole income and wealth are then taxed."),
-            deadline=voluntary, deadline_text=voluntary_text,
+            deadline=voluntary, deadline_text=("Voluntary ordinary assessment: " if check_filing else "") + voluntary_text,
             what_to_do=[next_step,
                         "If you decide to ask, send the request electronically through ZHServices by the deadline (both spouses for a couple).",
                         "Then file a fully completed tax return with the deduction proofs."],
@@ -798,12 +799,18 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
             binding_note="A request cannot be withdrawn, and the ordinary assessment then continues every year until you stop being taxed at source.",
             notes=notes, flags=flags)
     if mismatches:
+        if check_filing and (facts.get("departure_date") or facts.get("deregistered_date")):
+            try:
+                _, voluntary_text = _request_deadline(book.fresh(), year, voluntary_facts=facts)
+                notes.append(f"Voluntary ordinary assessment deadline: {voluntary_text}")
+            except (ValueError, MissingClaim):
+                notes.append("Check your departure dates and send any voluntary request before you deregister.")
         _use(book, "wh.recalc.deadline", "wh.recalc.reasons_wrong_tariff", "wh.recalc.no_extra_deductions",
              "wh.recalc.zh_deadline", "wh.recalc.zh_electronic")
         return RouteDecision(
             "tariff_correction", "decided",
             reason="The withholding on your payslip may not match your situation (" + "; ".join(mismatches) + "). You can ask for the "
-                   "tax at source to be recalculated.",
+                   "tax at source to be recalculated." + (" " + other_income_warning(limit, dtext) if check_filing else ""),
             deadline=ded, deadline_text=dtext,
             what_to_do=["Tell your employer about the change so the right code applies from now on.",
                         "Ask the tax office for a recalculation (Neuberechnung) electronically through ZHServices by the deadline.",
@@ -811,10 +818,10 @@ def _decide(facts: Mapping[str, Any], book: ClaimBook, year: int, warnings: list
             binds_future_years=None, binding_note="The texts we use do not say that a recalculation request binds later years.",
             notes=notes, flags=flags)
     _use(book, "wh.nov.voluntary.deadline", "wh.recalc.deadline", "wh.recalc.zh_deadline")
-    voluntary, voluntary_text = _request_deadline(book, year, voluntary_facts=facts)
+    _, voluntary_text = _request_deadline(book, year, voluntary_facts=facts)
     return RouteDecision(
         "withholding_only", "decided", title=title,
-        reason=other_income_warning(limit, voluntary) if check_filing else
+        reason=other_income_warning(limit, dtext) if check_filing else
                "Your tax was taken at source and none of the situations that require a tax return applies to you, so no tax return is needed.",
         deadline=None,
         deadline_text=("" if check_filing else "nothing to file. ") + f"Tariff correction deadline: {dtext}. "

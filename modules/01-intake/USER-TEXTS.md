@@ -43,12 +43,14 @@ How your tax at source fits your return
 
 [reason]
 
-Deadline: [deadline]
+Deadline: [deadline_text, if present]
 
 What you need to do:
 - [step]
 
 [whether this choice binds later years]
+
+[notes]
 
 This is a guide based on the official texts for [tax year]. Please check it with the tax office if your case is unusual.
 
@@ -58,6 +60,8 @@ This is a guide based on the official texts for [tax year]. Please check it with
 
 I cannot say yet which route applies to you. I still need:
 - [missing fact]
+
+[deadline_text, if present]
 
 ## route_needs_advisor
 
