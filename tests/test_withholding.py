@@ -437,12 +437,11 @@ class ArrivalOriginTests(unittest.TestCase):
         self.assertIn("wh.part_year.arrival_income_from_arrival", below.claims)
         self.assertTrue(any("6 month" in n for n in below.notes))
 
-    def test_the_entry_month_counts_by_its_days_out_of_30(self):
-        # arrived 16 March: 16 of 31 days left in March count as 16/30, plus 9 full months = 9.5333 months
-        # 95'333 x 12 / 9.5333 = 119'999.6 (below); 95'334 x 12 / 9.5333 = 120'000.8 (reaches the limit)
-        base = dict(months_liable=None, arrival_date="16.03.2025", arrival_from="abroad")
-        self.assertEqual(route(gross_income=D(95333), **base).route, "withholding_only")
-        self.assertEqual(route(gross_income=D(95334), **base).route, "mandatory_nov")
+    def test_partial_march_cannot_be_settled_using_payroll_days(self):
+        # Nine full months, ten touched. Both incomes straddle the threshold.
+        for gross in (95333, 95334):
+            result = route(gross_income=D(gross), months_liable=None, arrival_date="16.03.2025", arrival_from="abroad")
+            self.assertEqual(result.route, "needs_advisor")
 
     def test_from_another_canton_zurich_taxes_the_whole_year_and_nothing_is_scaled(self):
         base = dict(months_liable=None, arrival_date="01.07.2025", arrival_from="canton")
@@ -489,7 +488,7 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual([d["id"] for d in deductions], ["professional_flat_own", "insurance", "pillar_3a"])
         result = compare_voluntary_nov(net_salary=80000, withheld_tax=9000, deductions=deductions, municipality="Zürich")
         self.assertEqual(result.status, "ok")
-        self.assertEqual(result.recommendation, "voluntary_nov")
+        self.assertIsNone(result.recommendation)
         # (exact: 3'356.36 x 2.17 = 7'283.3012, so 8'207.1512 and 792.8488; compared to the cent)
         cent = D("0.01")
         self.assertEqual(result.option("voluntary_nov").tax_effect["total"].quantize(cent), D("792.85"))
@@ -509,7 +508,7 @@ class ComparisonTests(unittest.TestCase):
         # Ordinary total 4'125.17 + 348.00 = 4'473.17 -> 473.17 MORE than the 4'000 withheld.
         deductions = standard_deductions(BOOK.fresh(), net_salary=50000)
         result = compare_voluntary_nov(net_salary=50000, withheld_tax=4000, deductions=deductions, municipality="Zürich")
-        self.assertEqual(result.recommendation, "stay")
+        self.assertIsNone(result.recommendation)
         self.assertEqual(result.option("voluntary_nov").tax_effect["total"], D("-473.17"))
         self.assertIn("473.17 more", result.text())
         self.assertIn("bind", result.text())  # a request binds the following years

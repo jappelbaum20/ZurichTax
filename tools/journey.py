@@ -277,6 +277,8 @@ class Journey:
                         reasons.append(f"A rule used for a figure is missing from this year’s pack: {claim_id}.")
             if "provisional" in book.label.lower():
                 reasons.append(f"Some figures rest on rules that have not been reviewed yet: {book.label}.")
+        if not reasons and (issue := self._residence_issue()):
+            return False, issue
         return (not reasons, " ".join(reasons))
 
     # ---- stage 1: About you ---------------------------------------------------------------------------
@@ -508,8 +510,19 @@ class Journey:
         amounts = {key: row["chf"] for key, row in self.data["figures"].items()} if figures else {}
         return hashlib.sha256(json.dumps([answers, amounts], sort_keys=True, default=str).encode()).hexdigest()
 
+    def _residence_issue(self) -> str:
+        answers = self.effective_answers()
+        if answers.get("quellensteuer", {}).get("value") is True and any(
+                answers.get(key, {}).get("value") for key in ("wt_arrival_date", "wt_departure_date")):
+            result = decide_route(facts_from_answers(answers), book=self._claim_book())
+            if "check_residence_months" in result.flags:
+                return result.text()
+        return ""
+
     def _check_approved_request(self) -> None:
         """A request cannot be withdrawn, so the filing steps need an approval for the current answers."""
+        if issue := self._residence_issue():
+            raise FilingBlocked(issue)
         if "voluntary_nov" in self.data["choices"] and self.data.get("approved_answers") != self._choice_basis(figures=False):
             raise JourneyError("The comparison of staying at source with an ordinary assessment is not approved for your current "
                                "answers. Please run it again, then submit and approve your choices. Do not send a request before that.")
@@ -526,6 +539,8 @@ class Journey:
         return self.data.get("estimate_basis") == self._choice_basis() and self._full_year_basis()
 
     def _check_choices(self, *, approving: bool = False) -> None:
+        if issue := self._residence_issue():
+            raise JourneyError(issue)
         if self.data.get("estimate") and not self._estimate_current():
             self.data["estimate"] = None
             self.data.pop("choices_submitted", None)
@@ -608,11 +623,14 @@ class Journey:
                 if supplied.get(key) not in (None, "", intake[key]):
                     raise tax_estimate.NeedsInput(f"Please check the {key.replace('_', ' ')}. It differs from your intake answer.")
                 supplied[key] = intake[key]
+            # For the filing warning only. The comparison still uses its own income input.
+            if intake.get("other_income") is not None:
+                supplied["other_income"] = intake["other_income"]
             facts["facts"] = supplied
             result = compare_voluntary_nov(**facts, book=self._claim_book())
         except (TypeError, ValueError, KeyError, ArithmeticError) as exc:
             reason = str(exc) if isinstance(exc, tax_estimate.NeedsInput) else "Please check the facts given for this comparison."
-            result = VoluntaryResult("voluntary_nov", "Stay taxed at source or ask for an ordinary assessment?",
+            result = VoluntaryResult("voluntary_nov", "Stay taxed at source, correct the tariff or request an ordinary assessment?",
                                      CANNOT, reason=reason, blocked=[reason])
             book = self._claim_book()
             if deadline_facts is not None and book.figures_allowed:
@@ -699,7 +717,7 @@ class Journey:
         if figures:
             archive.record_estimate(self.vault, self.year, figures)
         self.data["estimate"] = {k: (str(v) if isinstance(v, Decimal) else v) for k, v in out.items()
-                                 if k in ("cantonal_municipal_tax", "federal_tax", "total_tax", "marginal_rate_total", "label", "status", "blocked")}
+                                 if k in ("cantonal_municipal_tax", "federal_tax", "total_tax", "marginal_rate_total", "label", "status", "blocked", "federal_warning")}
         self._save()
         return self.data["estimate"]
 
@@ -716,6 +734,11 @@ class Journey:
         for key, entry in sorted(self.data["choices"].items()):
             res = entry["result"]
             text.append(f"- {res.get('title', key)}: your choice: {entry['choice'] or 'none yet'}. {res.get('reason', '')}")
+            if key == "voluntary_nov" and res.get("binding"):
+                text.append(res["binding"])
+        warning = (self.data.get("estimate") or {}).get("federal_warning")
+        if warning and not any(warning in line for line in text):
+            text.append(warning)
         files = {"deduction-choices.json": self._write("deduction-choices.json", json.dumps(self.data["choices"], indent=1, sort_keys=True, default=str)),
                  "deduction-choices.txt": self._write("deduction-choices.txt", "\n".join(text) + "\n"),
                  "estimate.json": self._write("estimate.json", json.dumps(self.data["estimate"], indent=1, sort_keys=True))}
@@ -792,6 +815,8 @@ class Journey:
 
     def mark_filed(self, filed_on: str, *, taxpayer_submitted: bool) -> list[str]:
         """The taxpayer says they pressed submit themselves. Keeps the filed figure of every field and the date."""
+        if issue := self._residence_issue():
+            raise FilingBlocked(issue)
         if taxpayer_submitted is not True:
             raise JourneyError("Only you can submit the return. Say so here once you have pressed submit yourself.")
         if self.session.status("08-filing")["state"] != "closed":
@@ -835,6 +860,8 @@ class Journey:
         bits = [f"Filed {self.data.get('filed_on')}"] if self.data.get("filed_on") else []
         if est.get("total_tax") and self._estimate_current():
             bits.append(f"estimated tax CHF {Decimal(est['total_tax']):.0f}")
+            if est.get("federal_warning"):
+                bits.append(est["federal_warning"])
         return "; ".join(bits)
 
     # ---- later: the assessment and the final bill -----------------------------------------------------
@@ -874,6 +901,8 @@ class Journey:
             self._save()
 
     def _require_filing_open(self) -> None:
+        if issue := self._residence_issue():
+            raise FilingBlocked(issue)
         ok, reason = self.filing_gate()
         if not ok:
             raise FilingBlocked("Filing is blocked: " + reason + " A source review must pass before the entry sheet can be "

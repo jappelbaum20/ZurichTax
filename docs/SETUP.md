@@ -81,6 +81,9 @@ files only; it cannot guarantee that arbitrary edited public files are anonymous
 ## Install the skill
 
 Get the ready-to-upload ZIP and the individual [Claude](../adapters/claude/INSTALL-CLAUDE.md) and [ChatGPT](../adapters/chatgpt/INSTALL-CHATGPT.md) instructions from the [2025.1 release](https://github.com/jappelbaum20/ZurichTax/releases/tag/tax-2025.1). Its skill ZIP includes all 24 checksum-verified 2025 public files. For a local checkout, unpack the separate source ZIP at the repository root. [Sources and provenance](2025-PUBLIC-SOURCES.md)
+
+Version 2025.2.2 uses 25 public files, including the federal act linked in the source list.
+
 To make the install files yourself, use a terminal (Git Bash on Windows) with Python 3 and Git.
 Start in a clean checkout of this private repository. From the repository root run the command below.
 The ZIP contains the committed skill, Python runner and year packs. The Markdown file is the
@@ -167,4 +170,6 @@ release steps are in [REVIEW.md](../REVIEW.md) and [RELEASE_CHECKLIST.md](../REL
 
 ## Public source cache for marketplace installs
 
-The skill and plugin ZIPs include the reviewed public documents. A GitHub marketplace install contains the committed code and year packs. For 2025, download the [official source cache](https://github.com/jappelbaum20/ZurichTax/releases/download/tax-2025.1/zurich-tax-2025-sources.zip) and extract into a new folder on your device. Set `TAX_SKILL_SOURCE_DIR` to the absolute path of its `documents/official` subfolder for the runner. From the plugin root, run `python tools/validate_sources.py --year 2025 --source-dir "$TAX_SKILL_SOURCE_DIR" --accept --review-receipt rules/2025/source-review-2025.json`. In a hosted workspace without an external source cache, install the self-contained release ZIP to use the reviewed figures.
+The skill and plugin ZIPs include the reviewed public documents. A GitHub marketplace install contains the committed code and year packs. For 2025, download the [official source cache](https://github.com/jappelbaum20/ZurichTax/releases/download/tax-2025.2.2/zurich-tax-2025-sources.zip) and extract into a new folder on your device. Set `TAX_SKILL_SOURCE_DIR` to the absolute path of its `documents/official` subfolder for the runner. From the plugin root, run `python tools/validate_sources.py --year 2025 --source-dir "$TAX_SKILL_SOURCE_DIR" --accept --review-receipt rules/2025/source-review-2025.json`. In a hosted workspace without an external source cache, install the self-contained release ZIP to use the reviewed figures.
+
+The older 24-file ZIP still supports every calculation and filing step. Only the federal collection warning is unavailable without the extra PDF, and any file with a wrong checksum still stops all figures.

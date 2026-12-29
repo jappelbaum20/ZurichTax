@@ -262,7 +262,7 @@ class CompareWithTariffTests(unittest.TestCase):
         inputs = dict(net_salary=40000, months_liable=6, insurance_paid=3000, subsidy_remaining=0, pension_contributions=True)
         regular = standard_deductions(BOOK, **inputs)
         result = compare_voluntary_nov(**args, deductions=regular)
-        self.assertEqual(result.recommendation, "stay")
+        self.assertIsNone(result.recommendation)
         self.assertEqual(result.option("voluntary_nov").deduction_cantonal, D(2650))
         self.assertEqual(result.option("voluntary_nov").deduction_federal, D(2100))
         self.assertEqual(result.tax_by_option["voluntary_nov"], D("4841.945"))
@@ -271,8 +271,19 @@ class CompareWithTariffTests(unittest.TestCase):
         child = next(d for d in children if d["id"] == "children")
         self.assertEqual((child["cantonal"], child["federal"]), (D(4650), D(3400)))
         self.assertEqual(compare_voluntary_nov(**args, deductions=children, marital="single_parent", children_federal=1).status, "ok")
+        with_pillar = standard_deductions(BOOK, **inputs, pillar_3a_paid=7258)
+        # Independent illustration only. The comparison must still refer the one-off payment.
+        # Wegleitung pp. 7, 14–16: assume proportional annual caps and count 3a once.
+        actual_zh, actual_fed = (40000 - sum(d[key] for d in with_pillar) for key in ("cantonal", "federal"))
+        self.assertEqual((actual_zh, actual_fed), (D(30092), D(30642)))
+        # Rate incomes 67,442 and 68,542. RRB 2025-0833 p. 5, middle column,
+        # state 98% and Zürich 119% (2025, BFS 261). ESTV 58c p. 1 rounds down to 5 cents.
+        basic = D(98 + 144 + 316 + 480 + 660 + 903) + (67442 - 58000) * D("0.08")
+        federal = (D("819.90") + 35 * D("2.97")) // D("0.05") * D("0.05")
+        illustrative = basic * D("2.17") * actual_zh / 67442 + federal * actual_fed / 68542
+        self.assertEqual((illustrative - args["withheld_tax"]).quantize(D("0.01")), D("554.75"))
         for deductions, label in [
-                (standard_deductions(BOOK, **inputs, pillar_3a_paid=7258), "Pillar 3a"),
+                (with_pillar, "Pillar 3a"),
                 (standard_deductions(BOOK, net_salary=40000), "6 months"),
                 ([item("buyin", "Buy-in", 30000, recurring=False)], "Buy-in"),
                 ([item("unknown", "Unclassified", 1000)], "Unclassified")]:
@@ -357,7 +368,7 @@ class CompareWithTariffTests(unittest.TestCase):
         self.assertEqual(res.status, "ok")
         self.assertEqual(res.tax_by_option["voluntary_nov"].quantize(CENT), D("4103.58"))
         self.assertEqual(res.option("voluntary_nov").tax_effect["total"].quantize(CENT), D("-1103.58"))
-        self.assertEqual(res.recommendation, "stay")
+        self.assertIsNone(res.recommendation)
         self.assertIn("reading", res.text())  # labelled as our interpretation
         for cid in ("wh.part_year.annualise_for_rate", "wh.part_year.irregular_not_annualised"):
             self.assertIn(cid, res.claims_used)

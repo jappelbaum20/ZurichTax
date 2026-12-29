@@ -1,6 +1,6 @@
 # Zürich Tax Return Assistant for Claude and ChatGPT
 
-Prepare a Canton Zürich individual tax return in Claude or ChatGPT. Build a document checklist, review deductions and prepare the figures to enter in your return. The 2025 downloads include 24 verified public tax documents.
+Prepare a Canton Zürich individual tax return in Claude or ChatGPT. Build a document checklist, review deductions and prepare the figures to enter in your return. The 2025.2.2 package lists 25 public tax documents.
 
 ## Install
 

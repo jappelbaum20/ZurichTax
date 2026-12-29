@@ -2689,7 +2689,7 @@
     "op": "equals",
     "value": false
    },
-   "input_hint": "A whole number from 1 to 12. A part month counts as a full month.",
+   "input_hint": "Count each calendar month you lived in Switzerland, even for part of the month. Enter a whole number from 1 to 12.",
    "free_text_reason": "A number of months cannot be offered as choices."
   },
   {
@@ -3134,7 +3134,7 @@
    "text": "Where did you live before you moved to the canton of Zurich this year? (Herkunft bei Zuzug)",
    "term_de": "Herkunft bei Zuzug",
    "example": "You lived in Bern until March and then moved to Zurich: choose the second answer.",
-   "why_it_matters": "Someone who comes from another canton is taxed in Zurich for the whole year. Someone who comes from abroad is taxed from the day of arrival.",
+   "why_it_matters": "Moving between cantons does not shorten your Swiss tax year. Someone who comes from abroad is taxed from the day of arrival.",
    "answer_type": "single_choice",
    "choices": [
     {

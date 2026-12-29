@@ -380,10 +380,12 @@ class SourceTests(unittest.TestCase):
     """The new claims point at pinned official documents."""
 
     EXT = json.loads((ROOT / "rules/2025/extension-2025.json").read_text(encoding="utf8"))
+    COLLECTION = json.loads((ROOT / "rules/2025/collection-2025.json").read_text(encoding="utf8"))
+    ITEMS = {**EXT["claims"], **EXT["tables"], **COLLECTION["claims"]}
     CACHE = os.environ.get("TAX_SKILL_SOURCE_DIR")
 
     def test_every_source_has_a_pinned_official_document(self):
-        for cid, item in {**self.EXT["claims"], **self.EXT["tables"]}.items():
+        for cid, item in self.ITEMS.items():
             source = item["source"]
             doc = BOOK.documents.get(source["document_id"])
             self.assertIsNotNone(doc, cid)
@@ -398,15 +400,15 @@ class SourceTests(unittest.TestCase):
 
     def test_review_queue_lists_every_new_claim(self):
         queue = (ROOT / "rules/2025/REVIEW-QUEUE.md").read_text(encoding="utf8")
-        for cid in list(self.EXT["claims"]) + list(self.EXT["tables"]):
+        for cid in self.ITEMS:
             self.assertIn(cid, queue)
 
     @unittest.skipUnless(CACHE and shutil.which("pdftotext"), "needs TAX_SKILL_SOURCE_DIR and pdftotext (Poppler; Windows: scoop install poppler, Linux: apt install poppler-utils)")
     def test_cached_files_match_hashes_and_quotes_are_on_the_stated_page(self):
-        for doc_id, doc in self.EXT["documents"].items():
+        for doc_id, doc in {**self.EXT["documents"], **self.COLLECTION["documents"]}.items():
             path = Path(self.CACHE) / doc["cache_filename"]
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), doc["sha256"], doc_id)
-        for cid, item in {**self.EXT["claims"], **self.EXT["tables"]}.items():
+        for cid, item in self.ITEMS.items():
             source = item["source"]
             if source["pdf_page"] == 0:     # the municipal rates come from a CSV, not a PDF
                 continue

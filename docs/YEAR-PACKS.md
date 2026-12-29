@@ -21,9 +21,10 @@ Rules:
 - A figure is labelled provisional when the pack is a candidate or when any claim or table it used came from a
   candidate file (`ClaimBook.label`, evaluated after use).
 - Ids are unique across files; a later file replaces an earlier one with the same id, so avoid reuse.
-- When a cached official file is checked (`TAX_SKILL_SOURCE_DIR`), a hash that differs from the pinned one stops
-  all figures for that year; a file that is merely absent is reported but does not stop them.
+- A wrong checksum stops all figures, and real runs with a reviewed pack also require every source except those pinned exclusively by a single `display_only: true` file.
+- Display-only claims cannot enter calculations. If an exclusive source is missing, the file's messages are omitted, so the older 24-file cache still supports all figures.
 - `tools/build_knowledge.py` adds every listed claim file to the public core.
+- Before each release, confirm that year's direct federal tax collection limit (CHF 25 in 2025) against the applicable act. The fourth 2025 claim file, `collection-2025.json`, has its own review of 28 December 2026. The warning requires both the pack and the file to be reviewed.
 - Every new claim and table is also listed in `rules/<year>/REVIEW-QUEUE.md` with page and quoted sentence.
 - `tests/test_comparisons.py` checks that each quote is on its stated PDF page for claims and tables.
 
@@ -46,8 +47,8 @@ Set `candidate_only` to false in the reviewed files first (change nothing else);
   and both hashes in the receipt together, and the gate cannot tell. A test (`test_rewriting_both_hashes_is_not_detected_because_the_receipt_is_unsigned`) states that limit.
 - It protects against accidental drift (a file edited, reformatted or regenerated after the review), not against
   deliberate rewriting of both receipt and file. Tamper resistance needs a signature or a protected branch outside this repository.
-- What was reviewed: the six rule files under `rules/2025` (rules, field map, source lock, and the three claim files)
-  against the pinned official documents, by an independent AI reviewer.
+- What was reviewed: the six rule files under `rules/2025` (rules, field map, source lock, and the three original claim files)
+  against the pinned official documents, by an independent AI reviewer; and `collection-2025.json` separately on 28 December 2026.
 - What was not reviewed: the screen map, the question bank, the code and the texts. It is not a tax professional's sign-off.
 
 ## The glossary of a year

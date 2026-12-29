@@ -492,6 +492,15 @@ class RunSession:
             return False
         if qid in MOVE_DATE_REPLIES:
             return True
+        if qid == "wt_months_in_ch" and "previous_months" not in self.answers[qid]:
+            # The dates already give the bounds. Repeating the question cannot settle a partial month.
+            from tools.withholding.routes import _date, facts_from_answers, partial_month_dates
+            try:
+                facts = facts_from_answers(self.effective_answers())
+                return bool(partial_month_dates(_date(facts["arrival_date"]), _date(facts["departure_date"]),
+                                                facts["arrival_from"], self.run.tax_year))
+            except ValueError:
+                return False
         # The earlier home question can ask for the very same missing date.
         return (qid == "cross_border_dates" and self.answers.get("quellensteuer", {}).get("value") is True
                 and any(self.answers.get(key, {}).get("status") == "pending" and not self._skipped(self._question(key))

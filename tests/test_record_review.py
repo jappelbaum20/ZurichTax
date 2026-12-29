@@ -111,7 +111,7 @@ class TestDoubleTests(Base):
 class ReviewedHashTests(Base):
     """The reviewer's sha256 is checked by the tool: the bytes with candidate_only put back to true must hash to it."""
     NAMES = ["zh-2025.json", "field-map-zh.json", "source-lock-2025.json", "extension-2025.json",
-             "withholding-2025.json", "withholding-tariff-2025.json"]
+             "withholding-2025.json", "withholding-tariff-2025.json", "collection-2025.json"]
 
     def flip(self, *names):
         """The only change a review allows: candidate_only true to false, byte for byte (no reformatting)."""
@@ -234,7 +234,7 @@ class RecordReviewTests(Base):
 
     def test_a_full_review_in_one_command_makes_the_pack_reviewed(self):
         names = ["zh-2025.json", "field-map-zh.json", "source-lock-2025.json", "extension-2025.json",
-                 "withholding-2025.json", "withholding-tariff-2025.json"]
+                 "withholding-2025.json", "withholding-tariff-2025.json", "collection-2025.json"]
         self.unflag(*names)
         result = record_review(2025, self.findings(names), self.root)
         self.assertEqual(result["status"], "reviewed")

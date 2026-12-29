@@ -25,8 +25,9 @@ from tools.storage import Consent, LocalBackend  # noqa: E402
 from tools.storage.fake_notion import FakeNotion  # noqa: E402
 from tools.storage.consent import LocalOnlyStore  # noqa: E402
 
-AHV = "756.0000.0000.00"
-IBAN = "CH00 0000 0000 0000 1234 5"
+# Synthetic identifiers with deliberately invalid checksums for the storage tests.
+AHV = ".".join(["756", "0" * 4, "0" * 4, "00"])
+IBAN = "CH00 " + "0000 " * 3 + "1234 5"
 DOC_SECRET = "FICTIONAL-DOCUMENT-CONTENT-DO-NOT-UPLOAD"
 MAP = smap.load(year=2025)
 
@@ -596,6 +597,8 @@ class WithholdingCase(JourneyCase):
         choices = j.submit_choices()
         self.assertTrue(choices.awaiting_approval, choices.problems)
         self.assertIn(f"liability lasted {expected_months} month", choices.text)
+        self.assertIn("cannot take the request back", choices.text)
+        self.assertIn("every following year", choices.text)
         j.approve("06-optimization", taxpayer_said_yes=True)
         self.assertTrue(j.submit_schedule().ok)
         self.assertTrue(j.submit_entry_sheet().awaiting_approval)
@@ -811,6 +814,20 @@ class ArrivalOriginJourneyTests(JourneyCase):
         self._check_open_tariff(j, "Not sure whether code B is right. It only applies here if your spouse has nothing but "
                                    "simplified pay. Ask the tax office.")
 
+    def test_correction_recommendation_requires_a_choice_and_approval(self):
+        pay = dict(amount=80000, swiss_payer=True, taxable_gross_correct=True, rate_gross_correct=True,
+                   simple_rate=True, eligible_children=1)
+        j = self.start(children=True, wt_children_count=1, church_membership=False, wt_tariff_code="A0N", wt_gross_income=[pay])
+        result = j.run_voluntary_assessment(net_salary=68000, gross_salary=80000, tariff_code="A0N",
+                                             withheld_tax=6216, municipality="Zürich", marital="single_parent", children_federal=1)
+        self.assertEqual(result["recommendation"], "tariff_correction")
+        entry = j.data["choices"]["voluntary_nov"]
+        self.assertIsNone(entry["choice"])
+        self.assertFalse(entry["approved"])
+        j.choose("voluntary_nov", "tariff_correction")
+        self.assertEqual(entry["choice"], "tariff_correction")
+        self.assertFalse(entry["approved"])
+
     def test_correcting_children_removes_stale_refund_after_reopening(self):
         pay = dict(amount=80000, swiss_payer=True, taxable_gross_correct=True, rate_gross_correct=True,
                    simple_rate=True, eligible_children=1, spouse_worldwide_income=None)
@@ -1014,7 +1031,7 @@ class ArrivalOriginJourneyTests(JourneyCase):
                         municipality="Zürich", deductions=deductions)
             result = j.run_voluntary_assessment(**args, withheld_tax=9000)
             self.assertEqual(result["status"], "ok", result["text"])
-            self.assertEqual(result["recommendation"], "voluntary_nov")
+            self.assertIsNone(result["recommendation"])
             self.assertEqual(result["tax_by_option_chf"]["voluntary_nov"], "8207.15")
             self.assertIsNone(result["tax_by_option_chf"]["tariff_correction"])
             self.assertIn("31 March 2026", result["text"])

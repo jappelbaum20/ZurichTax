@@ -306,3 +306,11 @@ The two proposed `zh-2025.json` edits below require a new independent review rec
 7. For `two_earner.federal.equality_boundary` in `zh-2025.json`, use the contiguous locator `übersteigen, kann der Betrag vollumfänglich abgezogen werden.` On SO_DBST PDF p. 3, § 5, superscript 3 after CHF 8’600 identifies the footnote confirming tax year 2025. Record that context in the claim description.
 8. zh-2025.json: nov.other_income.threshold: Consider ['ZH','DBST'] (wealth thresholds may stay cantonal) or say in the description why the trigger is recorded as cantonal only.
 9. zh-2025.json: definitions.property_maintenance: Add 'cantonal; for DBST see property.federal.flat_rate_young/old' to the definition condition.
+
+## Separate review for the federal collection warning
+
+`collection-2025.json` was reviewed on its own against DBG Art. 36 para. 3 on 28 December 2026. The receipt is in `pack.json`.
+
+| Claim id | Document | PDF page | Quoted sentence |
+|---|---|---|---|
+| collection.dbst.minimum_amount | FED_DBG | 29 | Steuerbeträge unter 25 Franken werden nicht erhoben. |
